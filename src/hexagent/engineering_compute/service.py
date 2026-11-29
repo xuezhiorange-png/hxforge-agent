@@ -10,6 +10,10 @@ from typing import Any
 from pydantic import ValidationError
 
 from hexagent.canonical_json import canonical_sha256
+from hexagent.engineering_compute.boundary_types import (
+    CaseValidationBlocked,
+    KernelMatrixReportView,
+)
 from hexagent.engineering_compute.constants import (
     OFFICIAL_RATING_ENGINE_KEY,
     OFFICIAL_RESULT_SCHEMA,
@@ -19,22 +23,15 @@ from hexagent.engineering_compute.models import (
     OfficialComputeResponse,
     OfficialEngineeringResultV1,
     build_official_result,
-    kernel_rows_to_candidate_dicts,
+)
+from hexagent.engineering_compute.prototype_adapter import (
+    HYDRAULIC_AUTHORITY_ID,
+    KERNEL_AUTHORITY_ID,
+    build_solver_handoff_pipeline,
+    load_parsed_user_design_case,
+    run_kernel_matrix_for_pipeline,
 )
 from hexagent.properties.coolprop_provider import CoolPropProvider
-from prototypes.v08_general_user_case.errors import V08UserCaseValidationError
-from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
-from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
-from prototypes.v08_thermal_rating.v08_independent_engineering_rating_kernel_v1 import (
-    KERNEL_AUTHORITY_ID,
-)
-from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
-    KernelCaseEngineeringReport,
-    _run_kernel_case_engineering_matrix_core,
-)
-from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
-    HYDRAULIC_AUTHORITY_ID,
-)
 
 SERVICE_TASK_ID = "V09-01"
 SERVICE_BUILDER = "hexagent.engineering_compute.service.run_official_engineering_compute"
@@ -64,14 +61,13 @@ def _blocked_result(
     case_json_text: str,
     *,
     case_id: str,
-    exc: V08UserCaseValidationError,
+    issues: tuple[dict[str, Any], ...],
     config: dict[str, Any],
 ) -> OfficialEngineeringResultV1:
-    blockers = tuple(issue.as_dict() for issue in exc.issues)
     ingress_hash = _ingress_snapshot_hash(case_json_text)
     feasibility = "INPUT_BLOCKED"
-    for issue in exc.issues:
-        code = issue.code.value
+    for issue in issues:
+        code = str(issue.get("code") or "")
         if code == "THERMODYNAMICALLY_INFEASIBLE":
             feasibility = "THERMODYNAMICALLY_INFEASIBLE"
         elif code == "OUT_OF_ENVELOPE":
@@ -83,7 +79,7 @@ def _blocked_result(
         compute_status="INPUT_BLOCKED",
         engineering_feasibility_class=feasibility,
         input_validation_ok=False,
-        validation_blockers=blockers,
+        validation_blockers=issues,
         warnings=(),
         normalized_input_snapshot={"ingress_canonical_hash": ingress_hash},
         compute_config=config,
@@ -106,28 +102,28 @@ def _blocked_result(
     )
 
 
-def _feasibility_class(report: KernelCaseEngineeringReport) -> str:
+def _feasibility_class(report: KernelMatrixReportView) -> str:
     if report.successful_e2e_count >= 1:
         return "HAS_OFFICIAL_QUALIFIED_CANDIDATE"
     if report.thermal_duty_pass_count >= 1:
         return "THERMAL_ONLY_NO_JOINT_QUALIFIED"
-    if report.rows:
+    if report.structural_candidate_rows:
         return "NO_FEASIBLE_OFFICIAL_CANDIDATE"
     return "NO_CANDIDATES_EVALUATED"
 
 
-def _qualified_ids(report: KernelCaseEngineeringReport) -> tuple[str, ...]:
+def _qualified_ids(report: KernelMatrixReportView) -> tuple[str, ...]:
     return tuple(
         sorted(
-            r.candidate_id
-            for r in report.rows
-            if r.final_qualification == "KERNEL_JOINT_E2E_SUCCESS"
+            str(r["candidate_id"])
+            for r in report.structural_candidate_rows
+            if r.get("final_qualification") == "KERNEL_JOINT_E2E_SUCCESS"
         )
     )
 
 
 def _success_result(
-    report: KernelCaseEngineeringReport,
+    report: KernelMatrixReportView,
     *,
     handoff_dict: dict[str, Any],
     config: dict[str, Any],
@@ -150,7 +146,7 @@ def _success_result(
         normalized_input_snapshot=handoff_dict,
         compute_config=config,
         property_provider_identity=prop_id,
-        structural_candidates=kernel_rows_to_candidate_dicts(report.rows),
+        structural_candidates=report.structural_candidate_rows,
         qualified_official_candidate_ids=qualified,
         case_aggregates={
             "successful_e2e_count": report.successful_e2e_count,
@@ -174,22 +170,18 @@ def _success_result(
 def _synthetic_blocked(
     case_json_text: str, message: str, config: dict[str, Any]
 ) -> OfficialEngineeringResultV1:
-    from prototypes.v08_general_user_case.errors import V08ValidationCode, V08ValidationIssue
-
-    exc = V08UserCaseValidationError(
-        (
-            V08ValidationIssue(
-                code=V08ValidationCode.INVALID_INPUT,
-                field="case",
-                message=message,
-                context={},
-            ),
-        )
+    issues = (
+        {
+            "code": "INVALID_INPUT",
+            "field": "case",
+            "message": message,
+            "context": {},
+        },
     )
     return _blocked_result(
         case_json_text,
         case_id=_parse_case_id(case_json_text),
-        exc=exc,
+        issues=issues,
         config=config,
     )
 
@@ -207,45 +199,44 @@ def run_official_engineering_compute(
     }
     case_id = _parse_case_id(request.case_json_text)
     try:
-        case = load_general_user_design_case_json(request.case_json_text)
+        case = load_parsed_user_design_case(request.case_json_text)
     except (ValueError, ValidationError) as exc:
         blocked = _synthetic_blocked(request.case_json_text, str(exc), cfg)
         return OfficialComputeResponse(result=blocked, kernel_report=None)
     try:
-        pipeline = validate_and_build_solver_handoff(case, provider=active)
-    except V08UserCaseValidationError as exc:
+        pipeline = build_solver_handoff_pipeline(case, provider=active)
+    except CaseValidationBlocked as exc:
         blocked = _blocked_result(
             request.case_json_text,
             case_id=case_id,
-            exc=exc,
+            issues=exc.issues,
             config=cfg,
         )
         return OfficialComputeResponse(result=blocked, kernel_report=None)
     # Stable SI ingress snapshot (e.g. target_duty_w decimal text) for form/case_json parity.
     canonical_case_text = json.dumps(
-        pipeline.normalized.input_snapshot_dict(),
+        pipeline.normalized_input_snapshot,
         indent=2,
         ensure_ascii=False,
     )
-    case = load_general_user_design_case_json(canonical_case_text)
-    pipeline = validate_and_build_solver_handoff(case, provider=active)
-    handoff_dict = pipeline.handoff.as_dict()
+    case = load_parsed_user_design_case(canonical_case_text)
+    pipeline = build_solver_handoff_pipeline(case, provider=active)
+    handoff_dict = pipeline.handoff_dict
     try:
-        report = _run_kernel_case_engineering_matrix_core(
-            pipeline.normalized,
-            pipeline.handoff,
+        report = run_kernel_matrix_for_pipeline(
+            pipeline,
             source_label=request.config.source_label,
             provider=active,
             max_candidates=request.config.max_candidates,
         )
     except ValueError as exc:
-        from prototypes.v08_general_user_case.errors import V08ValidationCode, V08ValidationIssue
-
-        matrix_blocker = V08ValidationIssue(
-            code=V08ValidationCode.OUT_OF_ENVELOPE,
-            field="candidate_enumeration",
-            message=str(exc),
-            context={},
+        matrix_blocker = (
+            {
+                "code": "OUT_OF_ENVELOPE",
+                "field": "candidate_enumeration",
+                "message": str(exc),
+                "context": {},
+            },
         )
         blocked = build_official_result(
             engineering_case_id=case_id,
@@ -254,7 +245,7 @@ def run_official_engineering_compute(
             compute_status="COMPUTE_COMPLETE",
             engineering_feasibility_class="NO_FEASIBLE_OFFICIAL_CANDIDATE",
             input_validation_ok=True,
-            validation_blockers=(matrix_blocker.as_dict(),),
+            validation_blockers=matrix_blocker,
             warnings=(f"candidate_enumeration:{type(exc).__name__}",),
             normalized_input_snapshot=handoff_dict,
             compute_config=cfg,

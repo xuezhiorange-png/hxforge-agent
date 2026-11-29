@@ -43,9 +43,9 @@ def resolve_case_json(*, case_json: str | None, form_fields: dict[str, Any]) -> 
     """``case_json`` wins when present; otherwise build from web form fields."""
     if case_json is not None and str(case_json).strip():
         return str(case_json)
-    from prototypes.v08_thermal_rating.web.case_builder import form_to_case_json
+    from hexagent.engineering_compute.prototype_adapter import form_fields_to_case_json
 
-    return form_to_case_json(form_fields)
+    return form_fields_to_case_json(form_fields)
 
 
 def validate_rating_engine(rating_engine: str) -> str:

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from typing import Any, Literal
 
+from hexagent.engineering_compute.boundary_types import KernelMatrixReportView
 from hexagent.engineering_compute.canonical_hash import canonical_engineering_result_hash
 from hexagent.engineering_compute.constants import (
     OFFICIAL_CALCULATION_AUTHORITY_ID,
@@ -12,9 +13,6 @@ from hexagent.engineering_compute.constants import (
     OFFICIAL_RESULT_SCHEMA,
 )
 from hexagent.engineering_compute.input_protocol import DEFAULT_MAX_CANDIDATES
-from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
-    KernelCaseEngineeringReport,
-)
 
 OfficialComputeStatus = Literal[
     "INPUT_BLOCKED",
@@ -157,14 +155,10 @@ def build_official_result(
     )
 
 
-def kernel_rows_to_candidate_dicts(rows: tuple[Any, ...]) -> tuple[dict[str, Any], ...]:
-    return tuple(asdict(r) for r in rows)
-
-
 @dataclass(frozen=True)
 class OfficialComputeResponse:
     result: OfficialEngineeringResultV1
-    kernel_report: KernelCaseEngineeringReport | None
+    kernel_report: KernelMatrixReportView | None
 
 
 __all__ = [
@@ -173,5 +167,4 @@ __all__ = [
     "OfficialComputeResponse",
     "OfficialEngineeringResultV1",
     "build_official_result",
-    "kernel_rows_to_candidate_dicts",
 ]
