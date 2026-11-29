@@ -1,0 +1,43 @@
+{
+  "register_id": "V09-02-BENCH-REGISTRY-R3",
+  "domain_envelope": "steady_single_phase_water_water",
+  "benches": [
+    {
+      "bench_id": "BENCH-001",
+      "status": "PENDING_PRIMARY_VERIFICATION",
+      "v09_domain_eligible": false,
+      "primary_source_doi": "10.1016/j.applthermaleng.2007.11.009",
+      "audit_witness": "docs/tasks/evidence/V09-02-bench-001-source-audit-r3.json",
+      "note": "IntechOpen E1 numeric set withdrawn from qualification pending Costa Tables 2-5 transcription"
+    },
+    {
+      "bench_id": "BENCH-002",
+      "status": "NUMERIC_INCOMPLETE",
+      "v09_domain_eligible": false,
+      "source_id": "SOURCE-001",
+      "case_label": "IntechOpen Case E5 partial"
+    },
+    {
+      "bench_id": "BENCH-003",
+      "status": "REGISTERED_SHELL_MODULE_ONLY",
+      "v09_domain_eligible": false,
+      "source_id": "SOURCE-002",
+      "case_label": "Energies shell-side validation"
+    },
+    {
+      "bench_id": "BENCH-CANDIDATE-JANNA-TP1",
+      "status": "REGISTERED_PENDING_DOMAIN_REVIEW",
+      "v09_domain_eligible": false,
+      "source": {
+        "primary": "Janna, Design of Thermal Systems, p.251",
+        "secondary": "https://ttctech.com/wp-content/uploads/2024/11/SHELLtest.pdf Test Problem 1"
+      },
+      "note": "Distilled + raw water (both water); complete U/h/dp/T_out in SI witness — review against V0.9 pure water charter before eligibility"
+    }
+  ],
+  "counts": {
+    "BENCH_REGISTERED_COUNT": 4,
+    "BENCH_NUMERIC_COMPLETE_COUNT": 0,
+    "BENCH_ELIGIBLE_COUNT": 0
+  }
+}

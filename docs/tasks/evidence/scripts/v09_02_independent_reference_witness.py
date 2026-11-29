@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 OUT = Path(__file__).resolve().parents[1]
 
@@ -16,14 +17,14 @@ def fakheri_ft(
     tco: float,
     *,
     n_shell: int = 1,
-) -> tuple[str, float | None, float, float]:
+) -> tuple[str, float | None, float | None, float | None]:
     """Fakheri 2003 / ht.hx F_LMTD_Fakheri (hot=shell-side T, cold=tube-side t)."""
     if tco <= tci:
-        return "INVALID_COLD_DRIVING", None, float("nan"), float("nan")
+        return "INVALID_COLD_DRIVING", None, None, None
     if thi <= tci:
-        return "TEMPERATURE_CROSS", None, float("nan"), float("nan")
+        return "TEMPERATURE_CROSS", None, None, None
     if tho >= thi:
-        return "INVALID_HOT_MONOTONIC", None, float("nan"), float("nan")
+        return "INVALID_HOT_MONOTONIC", None, None, None
     dt_c = tco - tci
     if abs(dt_c) < 1e-9:
         r = 1.0
@@ -32,8 +33,6 @@ def fakheri_ft(
     p = dt_c / (thi - tci)
     if p <= 0 or p >= 1:
         return "P_OUT_OF_OPEN_UNIT_INTERVAL", None, p, r
-    if not (0 < p < 1):
-        return "P_FEASIBILITY_FAIL", None, p, r
     if 0.999 < r < 1.001:
         a = n_shell - n_shell * p
         w = a / (a + p) if abs(a + p) > 1e-30 else 1.0
@@ -43,7 +42,7 @@ def fakheri_ft(
             j = w / (1.0 - w)
             k = (j + 2**-0.5) / (j - 2**-0.5)
             ft = 1.0 if k <= 1 else (2**0.5 * j) / math.log(k)
-        return "OK_R_UNITY_BRANCH", ft, p, r
+        return "OK_R_UNITY_LIMIT", ft, p, r
     w = ((1.0 - p * r) / (1.0 - p)) ** (1.0 / n_shell)
     s = math.sqrt(r * r + 1.0) / (r - 1.0)
     k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)
@@ -94,12 +93,39 @@ def eps_parallel(ntu: float, cr: float) -> float:
     return (1.0 - math.exp(-ntu * (1.0 + cr))) / (1.0 + cr)
 
 
+def row(
+    cid: str,
+    note: str,
+    thi: float,
+    tho: float,
+    tci: float,
+    tco: float,
+) -> dict[str, Any]:
+    status, ft, p, r = fakheri_ft(thi, tho, tci, tco, n_shell=1)
+    bow = bowman_1s_2p(thi, tho, tci, tco)
+    return {
+        "case_id": cid,
+        "note": note,
+        "temperatures_celsius": {
+            "shell_hot_in": thi,
+            "shell_hot_out": tho,
+            "tube_cold_in": tci,
+            "tube_cold_out": tco,
+        },
+        "p": p,
+        "r": r,
+        "f_fakheri_n_shell_1": ft,
+        "f_status": status,
+        "f_bowman_1s_even_tube": bow,
+        "f_agreement_abs": None if ft is None or bow is None else abs(ft - bow),
+    }
+
+
 def main() -> None:
     a1 = {
         "contract_id": "V09-02-A1-ANALYTIC-EPSILON-NTU-R2",
         "references": [
             {"id": "LIT-LIENHARD-AHTT-6", "section": "Ch.3 ε-NTU", "url": "https://ahtt.mit.edu/"},
-            {"id": "ANL-COUNTERFLOW-LMTD", "note": "Not reused from analytic_parallel_flow_q alone"},
         ],
         "cases": [
             {
@@ -145,44 +171,29 @@ def main() -> None:
         ],
     }
 
-    a2_rows = []
     rows = [
-        ("A2-HT-DOC", 130.0, 110.0, 15.0, 85.0, "ht.hx doc example"),
-        ("A2-BOWMAN-WEB", 150.0, 90.0, 30.0, 70.0, "FireCAD Bowman worked example"),
-        ("A2-R-UNITY", 100.0, 80.0, 40.0, 55.0, "R≈1 synthetic"),
-        ("A2-HIGH-P", 200.0, 150.0, 30.0, 120.0, "high P"),
-        ("A2-INTECH-E1-NOM", 67.0, 52.27, 17.0, 40.0, "IntechOpen E1 outlet targets (shell hot)"),
-        ("A2-INVALID-CROSS", 50.0, 60.0, 40.0, 55.0, "hot outlet above inlet"),
+        row("A2-HT-DOC", "ht.hx doc example", 130.0, 110.0, 15.0, 85.0),
+        row("A2-BOWMAN-WEB", "FireCAD Bowman worked example", 150.0, 90.0, 30.0, 70.0),
+        row("A2-R-EXACT-UNITY", "R=1 exact: deltaTh=deltaTc", 100.0, 80.0, 20.0, 40.0),
+        row("A2-R-NEAR-UNITY-HIGH", "R→1+ from above (1.002)", 100.0, 79.96, 20.0, 40.01),
+        row("A2-R-NEAR-UNITY-LOW", "R→1- from below (0.998)", 100.0, 80.04, 20.0, 39.99),
+        row("A2-HIGH-P-FEASIBLE", "P≈0.529 feasible", 200.0, 150.0, 30.0, 120.0),
+        row("A2-P-NEAR-UNITY", "P→1- interior", 120.0, 90.0, 25.0, 94.0),
+        row("A2-P-INFEASIBLE-LOW", "P→0 cold no rise", 100.0, 70.0, 30.0, 30.0),
+        row("A2-P-INFEASIBLE-HIGH", "P≥1 cold rise exceeds hot span", 100.0, 70.0, 30.0, 95.0),
+        row("A2-INVALID-CROSS", "hot outlet above inlet", 50.0, 60.0, 40.0, 55.0),
     ]
-    for cid, thi, tho, tci, tco, note in rows:
-        status, ft, p, r = fakheri_ft(thi, tho, tci, tco, n_shell=1)
-        bow = bowman_1s_2p(thi, tho, tci, tco)
-        a2_rows.append(
-            {
-                "case_id": cid,
-                "note": note,
-                "temperatures_celsius": {
-                    "shell_hot_in": thi,
-                    "shell_hot_out": tho,
-                    "tube_cold_in": tci,
-                    "tube_cold_out": tco,
-                },
-                "p": p,
-                "r": r,
-                "f_fakheri_n_shell_1": ft,
-                "f_status": status,
-                "f_bowman_1s_even_tube": bow,
-                "f_agreement_abs": None
-                if ft is None or bow is None
-                else abs(ft - bow)
-                if cid not in {"A2-INVALID-CROSS"}
-                else None,
-            }
-        )
 
     a2 = {
-        "contract_id": "V09-02-A2-F-FACTOR-NUMERIC-R2",
+        "contract_id": "V09-02-A2-F-FACTOR-NUMERIC-R3",
         "f_model_primary": "Fakheri_JHT_2003_N_shell_even_tube",
+        "f_domain_policy": {
+            "mathematical_domain": "0<P<1 with monotonic hot/cold bulk temperatures",
+            "numeric_feasibility": "finite real F from Fakheri or documented R=1 limit branch",
+            "engineering_guidance_only": "F below typical textbook design bands may warrant WARNING only — not a hard block unless owner authorizes",
+            "f_min_hard_block": "unset — F_MIN=0.75 NOT authorized",
+            "q_iteration_feasible_region": "Intersect enthalpy-solvable Q with P in (0,1) and f_status in OK*, no temperature cross",
+        },
         "cross_checks": [
             "Bowman_1S_even_tube_analytic",
             "ht.hx.F_LMTD_Fakheri",
@@ -192,18 +203,15 @@ def main() -> None:
             "supported": "even_positive_integer",
             "blocked": "odd_tube_passes_unless_future_citation",
         },
-        "rows": a2_rows,
+        "rows": rows,
     }
 
-    (OUT / "V09-02-a1-analytic-epsilon-ntu-reference-r2.json").write_text(
-        json.dumps(a1, indent=2, sort_keys=False) + "\n",
-        encoding="utf-8",
-    )
-    (OUT / "V09-02-a2-f-factor-reference-r2.json").write_text(
-        json.dumps(a2, indent=2, sort_keys=False) + "\n",
-        encoding="utf-8",
-    )
-    print("wrote A1/A2 witness JSON")
+    a1_path = OUT / "V09-02-a1-analytic-epsilon-ntu-reference-r2.json"
+    a2_path = OUT / "V09-02-a2-f-factor-reference-r3.json"
+    a1_path.write_text(json.dumps(a1, indent=2) + "\n", encoding="utf-8")
+    a2_path.write_text(json.dumps(a2, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    json.loads(a2_path.read_text())  # validate strict JSON
+    print("wrote", a1_path.name, a2_path.name)
 
 
 if __name__ == "__main__":

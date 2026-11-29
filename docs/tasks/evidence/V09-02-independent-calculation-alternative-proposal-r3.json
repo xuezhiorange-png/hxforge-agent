@@ -1,0 +1,48 @@
+{
+  "proposal_id": "V09-02-ANL-LIT-CALCULATION-BOOK-ALTERNATIVE-R3",
+  "status": "READY_FOR_OWNER_APPROVAL",
+  "charter_amendment_required_if_adopted": true,
+  "does_not_relax": [
+    "three complete water-water device cases",
+    "full A3 thermal and A4 hydraulic coverage per case",
+    "independence from HXForge runtime",
+    "traceable formula and correlation sources"
+  ],
+  "proposed_structure": {
+    "cases": 3,
+    "fluid_pair": "PURE_ORDINARY_WATER both sides",
+    "tooling": [
+      "Owner-reviewed Excel workbook OR standalone Python notebook stored under docs/tasks/evidence/",
+      "Zero import from hexagent or prototypes rating path"
+    ],
+    "label": "ANL/LIT_HYBRID_ENGINEERING_REFERENCE",
+    "forbidden_labels": ["COM", "DEV", "HXForge_replay"]
+  },
+  "case_blueprints_pre_authorized_not_executed": [
+    {
+      "id": "CALC-BOOK-001",
+      "basis": "Freeze one Costa & Queiroz Table 2-5 service row after BENCH-001 audit completes",
+      "role": "Anchor LIT geometry/service"
+    },
+    {
+      "id": "CALC-BOOK-002",
+      "basis": "Janna TP1 transcribed to SI from TTC witness",
+      "role": "Independent textbook S&T 1S-2P water-water"
+    },
+    {
+      "id": "CALC-BOOK-003",
+      "basis": "P4 or P6 fixture thermal service + hand-sized envelope from V09-02 pre-reg",
+      "role": "Charter P-band coverage without solver reverse engineering"
+    }
+  ],
+  "cross_module_validation": {
+    "shell_ho": "SOURCE-002 Energies experimental point",
+    "shell_dp_segments": "SOURCE-003 ANL-83-9 supplement",
+    "note": "Module checks do not substitute for full-device rows"
+  },
+  "audit_trail": [
+    "Independent reviewer sign-off on each workbook sheet",
+    "SHA256 per frozen input deck",
+    "Correlation ID + validity envelope per equation cell"
+  ]
+}

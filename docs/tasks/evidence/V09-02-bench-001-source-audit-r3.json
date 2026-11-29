@@ -1,0 +1,55 @@
+{
+  "audit_id": "V09-02-BENCH-001-SOURCE-AUDIT-R3",
+  "bench_id": "BENCH-001",
+  "status": "PENDING_PRIMARY_VERIFICATION",
+  "counts_toward_numeric_complete": false,
+  "counts_toward_eligible": false,
+  "primary_authority": {
+    "doi": "10.1016/j.applthermaleng.2007.11.009",
+    "citation": "Costa & Queiroz, Applied Thermal Engineering 28(14-15) (2008) 1798-1805",
+    "url": "https://doi.org/10.1016/j.applthermaleng.2007.11.009",
+    "tables_requested": ["Table 2", "Table 3", "Table 4", "Table 5"]
+  },
+  "secondary_transcription_risk": {
+    "source_id": "SOURCE-001",
+    "url": "https://doi.org/10.5772/intechopen.1005676",
+    "case_label": "IntechOpen Case E1",
+    "trust_level": "NOT_AUTHORITATIVE_FOR_BENCH"
+  },
+  "documented_intechopen_errors": [
+    {
+      "field": "tube_pitch",
+      "intechopen_transcription": "center_distance_m = 0.025",
+      "corrected_interpretation": "pitch_ratio rp = 1.25 (Costa/Goncalves discrete design variable); center distance = rp * OD",
+      "basis": "Goncalves et al. IECR 2017 Table 2; Costa optimization formulation"
+    },
+    {
+      "field": "tube_wall_thickness",
+      "intechopen_transcription": "id=0.0301 m with od=0.03175 m → ~0.00165 m implied",
+      "corrected_interpretation": "Explicit BWG 16 wall 1.65 mm is standard in Costa line papers",
+      "basis": "Goncalves MILP paper §6 standard discrete variables"
+    },
+    {
+      "field": "pressure_12_kpa",
+      "intechopen_transcription": "inlet pressure 12 kPa both sides",
+      "corrected_interpretation": "12 kPa is allowable pressure drop budget in thermal service tables, not static inlet pressure",
+      "basis": "Costa service tables (Lemos 2017 Table 2 cites analogous max Δp kPa column)"
+    },
+    {
+      "field": "mixed_table_rows",
+      "issue": "Area/Q/dp/h from IntechOpen Tables 6-8 belong to EES correlation re-solve, not a single frozen geometry/operating row",
+      "action": "FORBIDDEN to merge Table 6 Q with Table 7 h and Table 8 dp without single-case witness from primary paper"
+    }
+  ],
+  "pending_primary_fields": [
+    "tube_count tied to one discrete geometry row",
+    "baffle spacing / count consistent with that row",
+    "shell inner diameter",
+    "tube length",
+    "heat transfer area for same row",
+    "thermal service mdot and inlet/outlet temperatures",
+    "Δp limits vs calculated Δp on same row"
+  ],
+  "physical_legality_gate": "PASS_REQUIRED_AFTER_TRANSCRIPTION",
+  "next_action": "Blind transcribe Costa & Queiroz Tables 2-5 into bench row keyed by one optimization case ID; retire IntechOpen numeric witness"
+}

@@ -1,0 +1,38 @@
+{
+  "register_id": "V09-02-ACCURACY-THRESHOLD-REGISTER-R3",
+  "status": "SOURCE_VERIFIED_AWAITING_OWNER_FREEZE",
+  "ACCURACY_THRESHOLD_FREEZE_AUTHORIZED": false,
+  "conflicts_closed": [
+    {
+      "issue_id": "EPS_F_MIN_MAX_WORDING_R2",
+      "resolution": "A2 acceptance uses absolute_floor_0.02 OR cited chart transcription band — combined pass: sqrt(0.02^2 + chart_band^2) when both apply; removed misleading 'max(0.02, chart)' without combine rule"
+    }
+  ],
+  "threshold_classes": [
+    {
+      "class_id": "EPS_F_MODEL",
+      "purpose": "A2 F vs independent analytic witness",
+      "rule_absolute_floor": 0.02,
+      "chart_transcription_uncertainty_default": 0.01,
+      "rule_combined_when_chart_used": "|ΔF| ≤ hypot(absolute_floor, chart_transcription_uncertainty)",
+      "basis": "Charter §4.2; Lienhard Fig 3.14 read uncertainty",
+      "is_device_accuracy": false
+    },
+    {
+      "class_id": "EPS_F_ENGINEERING_GUIDANCE",
+      "purpose": "Low F design warning only",
+      "f_recommended_design_band_cited_in_textbooks": "typically > 0.75 for routine STHE design",
+      "hard_block_f_min": "unset — requires explicit owner authorization",
+      "basis": "Pedagogical design guidance only; not numeric acceptance tolerance"
+    }
+  ],
+  "inherits_r2_classes": [
+    "EPS_SOLVER",
+    "EPS_ENERGY",
+    "EPS_ANL",
+    "EPS_MODEL_THERMAL",
+    "EPS_BENCH_THERMAL",
+    "EPS_BENCH_HYDRAULIC"
+  ],
+  "pointer_r2_file": "docs/tasks/evidence/V09-02-accuracy-threshold-register-r2.json"
+}

@@ -1,0 +1,16 @@
+{
+  "register_id": "V09-02-INDEPENDENCE-SOURCE-REGISTER-R3",
+  "supersedes_pointer": "V09-02-independence-source-register-r2.json",
+  "additions": [
+    {
+      "source_id": "SRC-JANNA-DTS-TP1",
+      "class": "LIT",
+      "title": "Janna, Design of Thermal Systems, Test Problem (p.251)",
+      "secondary_url": "https://ttctech.com/wp-content/uploads/2024/11/SHELLtest.pdf",
+      "usability_review": "AVAILABLE",
+      "v09_02_role": ["CALC_BOOK_CANDIDATE", "BENCH-CANDIDATE-JANNA-TP1"],
+      "limitations": "US units in source; SI transcription required; both fluids water"
+    }
+  ],
+  "unchanged_module_sources": ["SOURCE-002", "SOURCE-003", "SRC-FAKHERI-2003", "SRC-LIENHARD-AHTT-6", "SRC-HT-HX"]
+}

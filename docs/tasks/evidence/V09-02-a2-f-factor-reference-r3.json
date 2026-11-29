@@ -1,0 +1,182 @@
+{
+  "contract_id": "V09-02-A2-F-FACTOR-NUMERIC-R3",
+  "f_model_primary": "Fakheri_JHT_2003_N_shell_even_tube",
+  "f_domain_policy": {
+    "mathematical_domain": "0<P<1 with monotonic hot/cold bulk temperatures",
+    "numeric_feasibility": "finite real F from Fakheri or documented R=1 limit branch",
+    "engineering_guidance_only": "F below typical textbook design bands may warrant WARNING only \u2014 not a hard block unless owner authorizes",
+    "f_min_hard_block": "unset \u2014 F_MIN=0.75 NOT authorized",
+    "q_iteration_feasible_region": "Intersect enthalpy-solvable Q with P in (0,1) and f_status in OK*, no temperature cross"
+  },
+  "cross_checks": [
+    "Bowman_1S_even_tube_analytic",
+    "ht.hx.F_LMTD_Fakheri",
+    "Lienhard_AHTT_Fig_3_14_chart_read"
+  ],
+  "tube_pass_policy": {
+    "supported": "even_positive_integer",
+    "blocked": "odd_tube_passes_unless_future_citation"
+  },
+  "rows": [
+    {
+      "case_id": "A2-HT-DOC",
+      "note": "ht.hx doc example",
+      "temperatures_celsius": {
+        "shell_hot_in": 130.0,
+        "shell_hot_out": 110.0,
+        "tube_cold_in": 15.0,
+        "tube_cold_out": 85.0
+      },
+      "p": 0.6086956521739131,
+      "r": 0.2857142857142857,
+      "f_fakheri_n_shell_1": 0.9438358829645933,
+      "f_status": "OK",
+      "f_bowman_1s_even_tube": 0.9438358829645931,
+      "f_agreement_abs": 2.220446049250313e-16
+    },
+    {
+      "case_id": "A2-BOWMAN-WEB",
+      "note": "FireCAD Bowman worked example",
+      "temperatures_celsius": {
+        "shell_hot_in": 150.0,
+        "shell_hot_out": 90.0,
+        "tube_cold_in": 30.0,
+        "tube_cold_out": 70.0
+      },
+      "p": 0.3333333333333333,
+      "r": 1.5,
+      "f_fakheri_n_shell_1": 0.910480603749974,
+      "f_status": "OK",
+      "f_bowman_1s_even_tube": 0.9104806037499745,
+      "f_agreement_abs": 5.551115123125783e-16
+    },
+    {
+      "case_id": "A2-R-EXACT-UNITY",
+      "note": "R=1 exact: deltaTh=deltaTc",
+      "temperatures_celsius": {
+        "shell_hot_in": 100.0,
+        "shell_hot_out": 80.0,
+        "tube_cold_in": 20.0,
+        "tube_cold_out": 40.0
+      },
+      "p": 0.25,
+      "r": 1.0,
+      "f_fakheri_n_shell_1": 8.830789647255154,
+      "f_status": "OK_R_UNITY_LIMIT",
+      "f_bowman_1s_even_tube": null,
+      "f_agreement_abs": null
+    },
+    {
+      "case_id": "A2-R-NEAR-UNITY-HIGH",
+      "note": "R\u21921+ from above (1.002)",
+      "temperatures_celsius": {
+        "shell_hot_in": 100.0,
+        "shell_hot_out": 79.96,
+        "tube_cold_in": 20.0,
+        "tube_cold_out": 40.01
+      },
+      "p": 0.250125,
+      "r": 1.001499250374813,
+      "f_fakheri_n_shell_1": 0.9811351351932114,
+      "f_status": "OK",
+      "f_bowman_1s_even_tube": 0.9811351351935408,
+      "f_agreement_abs": 3.2940317140628395e-13
+    },
+    {
+      "case_id": "A2-R-NEAR-UNITY-LOW",
+      "note": "R\u21921- from below (0.998)",
+      "temperatures_celsius": {
+        "shell_hot_in": 100.0,
+        "shell_hot_out": 80.04,
+        "tube_cold_in": 20.0,
+        "tube_cold_out": 39.99
+      },
+      "p": 0.249875,
+      "r": 0.998499249624812,
+      "f_fakheri_n_shell_1": 0.9812624178280123,
+      "f_status": "OK",
+      "f_bowman_1s_even_tube": 0.9812624178282886,
+      "f_agreement_abs": 2.7633451082920146e-13
+    },
+    {
+      "case_id": "A2-HIGH-P-FEASIBLE",
+      "note": "P\u22480.529 feasible",
+      "temperatures_celsius": {
+        "shell_hot_in": 200.0,
+        "shell_hot_out": 150.0,
+        "tube_cold_in": 30.0,
+        "tube_cold_out": 120.0
+      },
+      "p": 0.5294117647058824,
+      "r": 0.5555555555555556,
+      "f_fakheri_n_shell_1": 0.9167294135864943,
+      "f_status": "OK",
+      "f_bowman_1s_even_tube": 0.9167294135864942,
+      "f_agreement_abs": 1.1102230246251565e-16
+    },
+    {
+      "case_id": "A2-P-NEAR-UNITY",
+      "note": "P\u21921- interior",
+      "temperatures_celsius": {
+        "shell_hot_in": 120.0,
+        "shell_hot_out": 90.0,
+        "tube_cold_in": 25.0,
+        "tube_cold_out": 94.0
+      },
+      "p": 0.7263157894736842,
+      "r": 0.43478260869565216,
+      "f_fakheri_n_shell_1": 0.7503307145784781,
+      "f_status": "OK",
+      "f_bowman_1s_even_tube": 0.750330714578478,
+      "f_agreement_abs": 1.1102230246251565e-16
+    },
+    {
+      "case_id": "A2-P-INFEASIBLE-LOW",
+      "note": "P\u21920 cold no rise",
+      "temperatures_celsius": {
+        "shell_hot_in": 100.0,
+        "shell_hot_out": 70.0,
+        "tube_cold_in": 30.0,
+        "tube_cold_out": 30.0
+      },
+      "p": null,
+      "r": null,
+      "f_fakheri_n_shell_1": null,
+      "f_status": "INVALID_COLD_DRIVING",
+      "f_bowman_1s_even_tube": null,
+      "f_agreement_abs": null
+    },
+    {
+      "case_id": "A2-P-INFEASIBLE-HIGH",
+      "note": "P\u22651 cold rise exceeds hot span",
+      "temperatures_celsius": {
+        "shell_hot_in": 100.0,
+        "shell_hot_out": 70.0,
+        "tube_cold_in": 30.0,
+        "tube_cold_out": 95.0
+      },
+      "p": 0.9285714285714286,
+      "r": 0.46153846153846156,
+      "f_fakheri_n_shell_1": 1.0,
+      "f_status": "OK_FALLBACK_LOG",
+      "f_bowman_1s_even_tube": null,
+      "f_agreement_abs": null
+    },
+    {
+      "case_id": "A2-INVALID-CROSS",
+      "note": "hot outlet above inlet",
+      "temperatures_celsius": {
+        "shell_hot_in": 50.0,
+        "shell_hot_out": 60.0,
+        "tube_cold_in": 40.0,
+        "tube_cold_out": 55.0
+      },
+      "p": null,
+      "r": null,
+      "f_fakheri_n_shell_1": null,
+      "f_status": "INVALID_HOT_MONOTONIC",
+      "f_bowman_1s_even_tube": null,
+      "f_agreement_abs": null
+    }
+  ]
+}

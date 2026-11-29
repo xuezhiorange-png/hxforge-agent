@@ -72,7 +72,7 @@ S=\frac{\sqrt{R^2+1}}{R-1}
 | \(P \notin (0,1)\) open interval | `F_INVALID` / block |
 | Temperature cross (hot outlet ≥ hot inlet; cold outlet ≤ cold inlet) | `TEMPERATURE_CROSS` |
 | Local LMTD driving force ≤ 0 at solved outlets | `NO_THERMODYNAMIC_DRIVING_FORCE` (≠ mere low F) |
-| \(F < F_{min}\) (implementation default **0.75**, owner may cite stricter) | `F_BELOW_ENGINEERING_MINIMUM` |
+| Low F (textbook design band ~0.75) | **Guidance WARNING only** — not a hard block unless owner authorizes (`V09-02-accuracy-threshold-register-r3.json`) |
 | Odd tube pass count | `MODEL_BLOCKED` |
 
 **Coupling to Q loop:** recompute F(P,R) each iteration from enthalpy-solved bulk outlets; block if status ≠ OK.
