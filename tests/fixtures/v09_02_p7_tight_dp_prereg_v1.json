@@ -1,0 +1,26 @@
+{
+  "schema_version": "hxforge.general-user-design-case.v1",
+  "engineering_case_id": "V09_02_P7_PRESSURE_DROP_STRUCTURE",
+  "exchanger_type": "SHELL_AND_TUBE_FIXED_TUBESHEET_SINGLE_PHASE",
+  "tube_side": {
+    "fluid": "PURE_ORDINARY_WATER",
+    "inlet_temperature": {"value": 46, "unit": "degC"},
+    "inlet_pressure": {"value": 101.325, "unit": "kPa"},
+    "mass_flow": {"value": 12, "unit": "kg/s"}
+  },
+  "shell_side": {
+    "fluid": "PURE_ORDINARY_WATER",
+    "inlet_temperature": {"value": 21, "unit": "degC"},
+    "inlet_pressure": {"value": 101.325, "unit": "kPa"},
+    "mass_flow": {"value": 20, "unit": "kg/s"}
+  },
+  "target_heat_duty": {"value": 220, "unit": "kW"},
+  "max_tube_side_pressure_drop": {"value": 32, "unit": "kPa"},
+  "max_shell_side_pressure_drop": {"value": 28, "unit": "kPa"},
+  "design_envelope": {
+    "max_shell_inside_diameter_m": "1.2",
+    "max_tube_length_m": "5.0",
+    "provenance_note": "V09-02 P7 slot: max tube dp 32 kPa, shell 28 kPa, L<=5 m; not from HXForge candidate tuning; witness V09-02-p4-p7-fixture-witness-r2.json"
+  },
+  "notes": "V09-02 P7 hydraulic/structure stress pre-registration; V09-06 joint qualification."
+}

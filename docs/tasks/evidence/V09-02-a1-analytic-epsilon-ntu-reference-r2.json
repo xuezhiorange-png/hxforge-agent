@@ -1,0 +1,50 @@
+{
+  "contract_id": "V09-02-A1-ANALYTIC-EPSILON-NTU-R2",
+  "references": [
+    {
+      "id": "LIT-LIENHARD-AHTT-6",
+      "section": "Ch.3 \u03b5-NTU",
+      "url": "https://ahtt.mit.edu/"
+    },
+    {
+      "id": "ANL-COUNTERFLOW-LMTD",
+      "note": "Not reused from analytic_parallel_flow_q alone"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "A1-CF-001",
+      "arrangement": "pure_counterflow",
+      "inputs_si": {
+        "u_w_m2_k": 800.0,
+        "area_m2": 12.0,
+        "t_hot_in_k": 353.15,
+        "t_cold_in_k": 293.15,
+        "m_hot_kg_s": 2.0,
+        "m_cold_kg_s": 3.0,
+        "cp_j_kg_k": 4180.0
+      },
+      "ntu": 1.1483253588516746,
+      "cr": 0.6666666666666666,
+      "epsilon_analytic": 0.5831674200901552,
+      "q_expected_w": 292516.7779172218
+    },
+    {
+      "case_id": "A1-PF-001",
+      "arrangement": "parallel_flow",
+      "inputs_si": {
+        "u_w_m2_k": 600.0,
+        "area_m2": 10.0,
+        "t_hot_in_k": 343.15,
+        "t_cold_in_k": 283.15,
+        "m_hot_kg_s": 1.5,
+        "m_cold_kg_s": 2.5,
+        "cp_j_kg_k": 4180.0
+      },
+      "ntu": 0.9569377990430622,
+      "cr": 0.6,
+      "epsilon_analytic": 0.48981405903352354,
+      "q_expected_w": 184268.04900841156
+    }
+  ]
+}

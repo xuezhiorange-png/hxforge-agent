@@ -1,0 +1,27 @@
+{
+  "witness_id": "V09-02-P4-P7-FIXTURE-FREEZE-R2",
+  "P4_P7_FIXTURE_FREEZE_COUNT": 4,
+  "fixtures": [
+    {
+      "slot": "P4",
+      "path": "tests/fixtures/v09_02_p4_duty_190kw_prereg_v1.json",
+      "sha256": "aa01978669f57c7ec1612804d7b143990b9c5d4bed9bffa174a7edf667fd5530"
+    },
+    {
+      "slot": "P5",
+      "path": "tests/fixtures/v09_02_p5_flow_imbalance_prereg_v1.json",
+      "sha256": "62b6c25f50b918409c22077ab95636c515ac3d82571e7b9cb95f5ed827ca53f3"
+    },
+    {
+      "slot": "P6",
+      "path": "tests/fixtures/v09_02_p6_low_approach_prereg_v1.json",
+      "sha256": "dec5fd74c8feca866498d1afac35977bad1807cc8c8a2f8b355f2176813499b4"
+    },
+    {
+      "slot": "P7",
+      "path": "tests/fixtures/v09_02_p7_tight_dp_prereg_v1.json",
+      "sha256": "4a58e6b141f385dc9be768783f46d69c0c2b4b272c0a040876d71c1c3a272a38"
+    }
+  ],
+  "acceptance_deferred_to": "V09-06 joint qualification per fixture hard_constraints"
+}

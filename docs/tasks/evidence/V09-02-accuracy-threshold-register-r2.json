@@ -1,0 +1,82 @@
+{
+  "register_id": "V09-02-ACCURACY-THRESHOLD-REGISTER-R2",
+  "status": "SOURCE_VERIFIED_NOT_FULLY_FROZEN",
+  "note": "Per-charter: stricter cited band wins; owner sign-off required before MODEL_IMPLEMENTATION.",
+  "threshold_classes": [
+    {
+      "class_id": "EPS_SOLVER",
+      "purpose": "Scalar Q iteration / bisection closure",
+      "rule": "max(|ΔQ|) ≤ max(Q_ABSOLUTE_TOL_W, Q_RELATIVE_TOL·|Q|)",
+      "parameters": {
+        "Q_ABSOLUTE_TOL_W": 1.0,
+        "Q_RELATIVE_TOL": 1e-6
+      },
+      "basis": "V08_KERNEL_RATING_ACCEPTANCE_V1 §contract",
+      "is_device_accuracy": false
+    },
+    {
+      "class_id": "EPS_ENERGY",
+      "purpose": "Enthalpy balance audit on solved outlets",
+      "rule": "max(|residual|) ≤ max(ENERGY_ABSOLUTE_TOL_W, ENERGY_RELATIVE_TOL·|Q|)",
+      "parameters": {
+        "ENERGY_ABSOLUTE_TOL_W": 10.0,
+        "ENERGY_RELATIVE_TOL": 1e-4
+      },
+      "basis": "V08_KERNEL_RATING_ACCEPTANCE_V1",
+      "is_device_accuracy": false
+    },
+    {
+      "class_id": "EPS_ANL",
+      "purpose": "A1 independent ε-NTU / closed-form",
+      "rule_t_out": "|ΔT| ≤ 0.1 K",
+      "rule_q": "same as EPS_SOLVER on Q",
+      "basis": "V09 charter §4.1 default; Lienhard Ch.3 constant-cp toy regime",
+      "is_device_accuracy": false
+    },
+    {
+      "class_id": "EPS_F_MODEL",
+      "purpose": "A2 F vs independent analytic witness",
+      "rule": "|ΔF| ≤ max(0.02, chart_read_uncertainty)",
+      "chart_read_uncertainty_default": 0.01,
+      "basis": "Charter §4.2; Lienhard Fig 3.14 transcription ±0.01 when used",
+      "is_device_accuracy": false
+    },
+    {
+      "class_id": "EPS_MODEL_THERMAL",
+      "purpose": "A3 h, U vs LIT/COM",
+      "rule_u": "|ΔU/U_ref| ≤ band",
+      "default_u_relative": 0.02,
+      "per_source_override": {
+        "SOURCE-001_E1_self_consistency": 0.05,
+        "SOURCE-002_experiment_htc": 0.107
+      },
+      "basis": "Charter §4.3 default 2%; SOURCE-002 states ±10.7% HTC uncertainty",
+      "is_device_accuracy": true,
+      "caveat": "2% default applies only when LIT cites no wider band"
+    },
+    {
+      "class_id": "EPS_BENCH_THERMAL",
+      "purpose": "A3 Q, T_out on complete BENCH",
+      "rule_q_relative": 0.01,
+      "rule_q_absolute_w": 1.0,
+      "rule_t_out_k": 0.1,
+      "basis": "Charter §4.3; BENCH-001 Table 6/8 spread forces Q comparison against declared row",
+      "is_device_accuracy": true
+    },
+    {
+      "class_id": "EPS_BENCH_HYDRAULIC",
+      "purpose": "A4 segment or full-path dp",
+      "rule_relative": 0.05,
+      "rule_absolute_pa": 50.0,
+      "rule_combined": "pass if |Δ| ≤ max(absolute, relative·|ref|)",
+      "basis": "Charter §4.4 default; rejected as sole device accuracy metric",
+      "is_device_accuracy": true,
+      "segment_boundary_required": true
+    }
+  ],
+  "r1_values_superseded": {
+    "epsilon_u_2pct": "retained as default with source linkage",
+    "epsilon_h_5pct": "superseded by per-source uncertainty where stated",
+    "epsilon_dp_50Pa_5pct": "retained with combined rule explicitly documented"
+  }
+}

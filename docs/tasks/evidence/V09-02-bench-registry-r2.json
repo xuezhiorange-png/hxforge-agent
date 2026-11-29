@@ -1,0 +1,101 @@
+{
+  "register_id": "V09-02-BENCH-REGISTRY-R2",
+  "domain_envelope": "steady_single_phase_water_water",
+  "benches": [
+    {
+      "bench_id": "BENCH-001",
+      "source_id": "SOURCE-001",
+      "case_label": "IntechOpen Case E1 (Costa & Queiroz via Tables 4-8)",
+      "device_class": "shell_and_tube_water_water",
+      "flow_arrangement": "1_shell_4_tube_passes_triangular",
+      "status": "NUMERIC_COMPLETE_WITH_DOCUMENTED_DISCREPANCIES",
+      "v09_domain_eligible": true,
+      "transcribed_fields": {
+        "geometry": {
+          "shell_id_m": 0.438,
+          "tube_length_m": 3.048,
+          "tube_od_m": 0.03175,
+          "tube_id_m": 0.0301,
+          "tube_count": 87,
+          "pitch_m": 0.025,
+          "baffle_count": 10,
+          "tube_passes": 4
+        },
+        "operating_si": {
+          "shell_mdot_kg_s": 8.33,
+          "tube_mdot_kg_s": 13.88,
+          "shell_t_in_c": 17.0,
+          "tube_t_in_c": 67.0,
+          "shell_t_out_target_c": 40.0,
+          "tube_t_out_calc_c": 52.27,
+          "p_kpa": 12.0
+        },
+        "thermal_reference_lit": {
+          "area_m2_table6": 24.63,
+          "area_m2_table8": 25.84,
+          "q_w_table6": 813000.0,
+          "q_w_table8": 855000.0,
+          "hi_w_m2_k": 6303.0,
+          "ho_w_m2_k": 2098.0,
+          "correlation_pair": "Nutter_Sleicher + Bell_Delaware"
+        },
+        "hydraulic_reference_lit": {
+          "dp_tube_pa": 20922.0,
+          "dp_shell_pa": 339.4,
+          "boundary": "EES model internal+line losses per §2.2.3; not mapped to HXForge full-path row without segment list"
+        },
+        "reference_basis_notes": [
+          "Hot fluid in tubes, cold in shell (map T=tube hot, t=shell cold for Fakheri symmetric form).",
+          "Table 6 vs Table 8 Q and area differ; witness uses both with tolerance class 5 (literature self-inconsistency)."
+        ]
+      },
+      "missing_for_u_ua_single_row": "Published U not tabulated; derive only in harness from R-stack after area basis freeze."
+    },
+    {
+      "bench_id": "BENCH-002",
+      "source_id": "SOURCE-001",
+      "case_label": "IntechOpen Case E5 Model 1 Process 1 (Petukhov-Taborek row)",
+      "device_class": "shell_and_tube_water_water",
+      "flow_arrangement": "1_shell_1_tube_pass",
+      "status": "NUMERIC_INCOMPLETE",
+      "v09_domain_eligible": false,
+      "reason_incomplete": [
+        "Published Tables 23-28 omit explicit Q and segment dp for chosen row.",
+        "Shell inner diameter not listed in Table 22 extract.",
+        "Mass flows given as volumetric L/min with ambiguous pairing in Table 21 header (transcription risk)."
+      ],
+      "transcribed_partial": {
+        "tube_t_out_c_petukhov_taborek": 57.32,
+        "shell_t_out_c_petukhov_taborek": 31.06,
+        "u_global_w_m2_k": 373.4,
+        "hi_w_m2_k": 535.4,
+        "ho_w_m2_k": 1475.0,
+        "area_m2_model1": 2.65
+      }
+    },
+    {
+      "bench_id": "BENCH-003",
+      "source_id": "SOURCE-002",
+      "case_label": "Energies MDPI experimental STHE (shell HTC/dp study)",
+      "device_class": "shell_side_characterization_only",
+      "status": "REGISTERED_NOT_NUMERIC_COMPLETE_FOR_BENCH",
+      "v09_domain_eligible": false,
+      "reason_incomplete": [
+        "No full thermal path Q, both-side outlet temperatures, and tube dp in single cited operating point.",
+        "Copper tubes; water shell-side experimental matrix — useful for A3 ho and A4 shell segments only."
+      ],
+      "transcribed_partial": {
+        "shell_id_mm": 200.2,
+        "tube_length_mm": 518,
+        "tube_count": 85,
+        "experimental_uncertainty_dp_pct": 5.5,
+        "experimental_uncertainty_htc_pct": 10.7
+      }
+    }
+  ],
+  "counts": {
+    "BENCH_REGISTERED_COUNT": 3,
+    "BENCH_NUMERIC_COMPLETE_COUNT": 1,
+    "BENCH_ELIGIBLE_COUNT": 1
+  }
+}

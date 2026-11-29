@@ -1,0 +1,67 @@
+{
+  "register_id": "V09-02-INDEPENDENCE-SOURCE-REGISTER-R2",
+  "baseline_main_sha": "552fc9fed596a45fd8762841ab7b90a0ddeaebc7",
+  "sources": [
+    {
+      "source_id": "SRC-LIENHARD-AHTT-6",
+      "class": "LIT",
+      "title": "A Heat Transfer Textbook, 6th ed. v6.00 (2024)",
+      "url": "https://ahtt.mit.edu/",
+      "focus": "Ch.3 §3.2 Fig 3.14(a) shell-tube F; §3.3 LMTD",
+      "license": "Author-permitted educational PDF download",
+      "usability_review": "AVAILABLE",
+      "v09_02_role": ["F_factor_chart_crosscheck", "A2_chart_read_band"]
+    },
+    {
+      "source_id": "SRC-FAKHERI-2003",
+      "class": "LIT",
+      "title": "Fakheri, JHT 125(3):527-530",
+      "doi": "10.1115/1.1571078",
+      "url": "https://doi.org/10.1115/1.1571078",
+      "usability_review": "AVAILABLE_METADATA_AND_DERIVED_FORM",
+      "v09_02_role": ["F_factor_primary_analytic", "A2_numeric"]
+    },
+    {
+      "source_id": "SRC-HT-HX",
+      "class": "OPEN_SOFTWARE",
+      "title": "ht.hx F_LMTD_Fakheri",
+      "url": "https://ht.readthedocs.io/en/release/ht.hx.html",
+      "usability_review": "AVAILABLE",
+      "v09_02_role": ["A2_independent_reimplementation_witness", "not_production_authority"]
+    },
+    {
+      "source_id": "SOURCE-001",
+      "class": "LIT",
+      "title": "IntechOpen ch. shell-and-tube study",
+      "doi": "10.5772/intechopen.1005676",
+      "url": "https://doi.org/10.5772/intechopen.1005676",
+      "focus": "Case E1 Tables 4-8; E5 Tables 21-28 (partial)",
+      "usability_review": "AVAILABLE_OPEN_ACCESS",
+      "v09_02_role": ["BENCH-001", "BENCH-002_PARTIAL", "A3_A4_LIT"]
+    },
+    {
+      "source_id": "SOURCE-002",
+      "class": "LIT",
+      "title": "Energies 19(7) Bell-Delaware Aspen vs experiment",
+      "doi": "10.3390/en19071760",
+      "url": "https://doi.org/10.3390/en19071760",
+      "usability_review": "AVAILABLE_OPEN_ACCESS",
+      "v09_02_role": ["A3_shell_htc_module", "A4_shell_dp_module"],
+      "limitations": "Shell-side thermohydraulic focus; not full HX device benchmark for charter water-water qualification"
+    },
+    {
+      "source_id": "SOURCE-003",
+      "class": "LIT",
+      "title": "ANL-83-9 shell flow resistance (UNT digital)",
+      "ark": "ark:/67531/metadc283578",
+      "url": "https://digital.library.unt.edu/ark:/67531/metadc283578/",
+      "usability_review": "AVAILABLE_GOVERNMENT_REPORT",
+      "v09_02_role": ["A4_shell_segment_resistance_supplement"],
+      "limitations": "No complete STHE thermal rating dataset"
+    }
+  ],
+  "prohibited_as_reference": [
+    "HXForge kernel or official compute outputs",
+    "static hydrostatic proof pressure tests for operating dp"
+  ]
+}
