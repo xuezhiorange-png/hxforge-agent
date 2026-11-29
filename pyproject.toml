@@ -82,3 +82,8 @@ module = [
   "hexagent.exchangers.shell_tube.manufacturable_candidates.implementation_validation_task168",
 ]
 ignore_errors = true
+
+# V09-01: ``hexagent`` is strict; legacy V08 prototypes are runtime-only via ``prototype_adapter``.
+[[tool.mypy.overrides]]
+module = ["prototypes", "prototypes.*"]
+follow_imports = "skip"

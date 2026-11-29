@@ -5,6 +5,8 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from prototypes.v08_general_user_case.user_design_case import format_engineering_decimal
+
 
 def form_to_case_json(fields: dict[str, Any]) -> str:
     import json
@@ -20,7 +22,9 @@ def form_to_case_json(fields: dict[str, Any]) -> str:
     tube_dp = Decimal(str(fields["max_tube_side_pressure_drop_pa"]))
     shell_dp = Decimal(str(fields["max_shell_side_pressure_drop_pa"]))
     envelope: dict[str, Any] = {
-        "provenance_note": "V08 experimental user trial web MVP",
+        "provenance_note": str(
+            fields.get("design_envelope_provenance_note") or "V08 experimental user trial web MVP"
+        ),
     }
     if fields.get("max_shell_inside_diameter_m"):
         envelope["max_shell_inside_diameter_m"] = str(fields["max_shell_inside_diameter_m"])
@@ -42,7 +46,7 @@ def form_to_case_json(fields: dict[str, Any]) -> str:
             "inlet_pressure_pa": str(shell_p),
             "mass_flow_kg_s": str(shell_mdot),
         },
-        "target_duty_w": str((target_kw * Decimal(1000)).quantize(Decimal("0.1"))),
+        "target_duty_w": format_engineering_decimal(target_kw * Decimal(1000)),
         "max_tube_side_pressure_drop_pa": str(tube_dp),
         "max_shell_side_pressure_drop_pa": str(shell_dp),
         "design_envelope": envelope,

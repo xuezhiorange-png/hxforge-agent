@@ -349,6 +349,7 @@ __all__ = [
     "KernelCaseEngineeringReport",
     "run_kernel_case_engineering_from_json",
     "run_kernel_case_engineering_matrix",
+    "_run_kernel_case_engineering_matrix_core",
     "kernel_web_payload",
     "RATING_AUTHORITY_TIER",
 ]

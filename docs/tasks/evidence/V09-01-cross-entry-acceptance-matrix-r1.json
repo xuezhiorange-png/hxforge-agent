@@ -1,0 +1,367 @@
+{
+  "task_id": "V09-01-PR327_FINAL_ACCEPTANCE_CLOSURE",
+  "cross_entry_execution_count": 18,
+  "max_candidates": 32,
+  "rows": [
+    {
+      "slot": "P220",
+      "engineering_judgment": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+      "entries": {
+        "I1_CLI": {
+          "engineering_case_id": "v08-example-alt-water-water-task174-admissible",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "584a88e7eb85f36cfd0e9ac9db0eef81b761fb8d1a0634814aa7204ce84c97f2",
+          "kernel_report_hash": "885fc32c84d14ae6373075e9ff84ba607d562e0454a8413accca515d08742d1b",
+          "normalized_input_hash": "458ab8462e8d4ef983a2da83194cf23086fbb398b56d08034e28f06137d6a563",
+          "field_parity_key": "584a88e7eb85f36cfd0e9ac9db0eef81b761fb8d1a0634814aa7204ce84c97f2",
+          "hash_matches_i1": true
+        },
+        "I2_SYNC_API": {
+          "engineering_case_id": "v08-example-alt-water-water-task174-admissible",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "584a88e7eb85f36cfd0e9ac9db0eef81b761fb8d1a0634814aa7204ce84c97f2",
+          "kernel_report_hash": "885fc32c84d14ae6373075e9ff84ba607d562e0454a8413accca515d08742d1b",
+          "normalized_input_hash": "458ab8462e8d4ef983a2da83194cf23086fbb398b56d08034e28f06137d6a563",
+          "field_parity_key": "584a88e7eb85f36cfd0e9ac9db0eef81b761fb8d1a0634814aa7204ce84c97f2",
+          "hash_matches_i1": true
+        },
+        "I3_STREAM_API": {
+          "engineering_case_id": "v08-example-alt-water-water-task174-admissible",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "584a88e7eb85f36cfd0e9ac9db0eef81b761fb8d1a0634814aa7204ce84c97f2",
+          "kernel_report_hash": "885fc32c84d14ae6373075e9ff84ba607d562e0454a8413accca515d08742d1b",
+          "normalized_input_hash": "458ab8462e8d4ef983a2da83194cf23086fbb398b56d08034e28f06137d6a563",
+          "field_parity_key": "584a88e7eb85f36cfd0e9ac9db0eef81b761fb8d1a0634814aa7204ce84c97f2",
+          "hash_matches_i1": true
+        }
+      }
+    },
+    {
+      "slot": "P250",
+      "engineering_judgment": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+      "entries": {
+        "I1_CLI": {
+          "engineering_case_id": "v08-example-mid-duty-no-geometry-task174-admissible",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "1957c58092d3bad062134ae5b606ceddecc7939a53c873ed79a0de061441dce2",
+          "kernel_report_hash": "0ace1076cc12adc9c67f86621e8f05965b48133e02d6757cbfa86489e0c920fb",
+          "normalized_input_hash": "6f5052e8a551f5b1be3699bf604f994f8548fc2f9e97942e4700c0cb75f7d8c5",
+          "field_parity_key": "1957c58092d3bad062134ae5b606ceddecc7939a53c873ed79a0de061441dce2",
+          "hash_matches_i1": true
+        },
+        "I2_SYNC_API": {
+          "engineering_case_id": "v08-example-mid-duty-no-geometry-task174-admissible",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "1957c58092d3bad062134ae5b606ceddecc7939a53c873ed79a0de061441dce2",
+          "kernel_report_hash": "0ace1076cc12adc9c67f86621e8f05965b48133e02d6757cbfa86489e0c920fb",
+          "normalized_input_hash": "6f5052e8a551f5b1be3699bf604f994f8548fc2f9e97942e4700c0cb75f7d8c5",
+          "field_parity_key": "1957c58092d3bad062134ae5b606ceddecc7939a53c873ed79a0de061441dce2",
+          "hash_matches_i1": true
+        },
+        "I3_STREAM_API": {
+          "engineering_case_id": "v08-example-mid-duty-no-geometry-task174-admissible",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "1957c58092d3bad062134ae5b606ceddecc7939a53c873ed79a0de061441dce2",
+          "kernel_report_hash": "0ace1076cc12adc9c67f86621e8f05965b48133e02d6757cbfa86489e0c920fb",
+          "normalized_input_hash": "6f5052e8a551f5b1be3699bf604f994f8548fc2f9e97942e4700c0cb75f7d8c5",
+          "field_parity_key": "1957c58092d3bad062134ae5b606ceddecc7939a53c873ed79a0de061441dce2",
+          "hash_matches_i1": true
+        }
+      }
+    },
+    {
+      "slot": "P275",
+      "engineering_judgment": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+      "entries": {
+        "I1_CLI": {
+          "engineering_case_id": "V08_06_P3_KERNEL_ACCEPTANCE_V1",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "fbfdfc07cef20741ba3c884b18db546cb471f3e4e27ac51e1aa2039a8b990249",
+          "kernel_report_hash": "03215197582a6f116ef11b9a5165653c8b109ce8d440e59b1a9c6b2ab7ac1fa0",
+          "normalized_input_hash": "afb87d955e34ffb6d843acdaf31f41a42d082dabcbb920342cd1607d13402026",
+          "field_parity_key": "fbfdfc07cef20741ba3c884b18db546cb471f3e4e27ac51e1aa2039a8b990249",
+          "hash_matches_i1": true
+        },
+        "I2_SYNC_API": {
+          "engineering_case_id": "V08_06_P3_KERNEL_ACCEPTANCE_V1",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "fbfdfc07cef20741ba3c884b18db546cb471f3e4e27ac51e1aa2039a8b990249",
+          "kernel_report_hash": "03215197582a6f116ef11b9a5165653c8b109ce8d440e59b1a9c6b2ab7ac1fa0",
+          "normalized_input_hash": "afb87d955e34ffb6d843acdaf31f41a42d082dabcbb920342cd1607d13402026",
+          "field_parity_key": "fbfdfc07cef20741ba3c884b18db546cb471f3e4e27ac51e1aa2039a8b990249",
+          "hash_matches_i1": true
+        },
+        "I3_STREAM_API": {
+          "engineering_case_id": "V08_06_P3_KERNEL_ACCEPTANCE_V1",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 3,
+          "qualified_official_candidate_ids": [
+            "80900646-2b7b-52a8-b474-951e1bd25ff8",
+            "9277ebb8-5b05-5130-8b90-92ee4768606b",
+            "e1baa795-9cf5-5718-8fa8-0688d2102c5c"
+          ],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 3,
+          "canonical_result_hash": "fbfdfc07cef20741ba3c884b18db546cb471f3e4e27ac51e1aa2039a8b990249",
+          "kernel_report_hash": "03215197582a6f116ef11b9a5165653c8b109ce8d440e59b1a9c6b2ab7ac1fa0",
+          "normalized_input_hash": "afb87d955e34ffb6d843acdaf31f41a42d082dabcbb920342cd1607d13402026",
+          "field_parity_key": "fbfdfc07cef20741ba3c884b18db546cb471f3e4e27ac51e1aa2039a8b990249",
+          "hash_matches_i1": true
+        }
+      }
+    },
+    {
+      "slot": "P330",
+      "engineering_judgment": "THERMAL_ONLY_NO_JOINT_QUALIFIED",
+      "entries": {
+        "I1_CLI": {
+          "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "THERMAL_ONLY_NO_JOINT_QUALIFIED",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "69e87844ddc77fb83cf3177918bd34d532740d87a210fab1ce1c2fe4971fde33",
+          "kernel_report_hash": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+          "normalized_input_hash": "5fa3e4c769e27022ee95c0d9d2bea49469837a8febc5e617becaa4a4dc934fdf",
+          "field_parity_key": "69e87844ddc77fb83cf3177918bd34d532740d87a210fab1ce1c2fe4971fde33",
+          "hash_matches_i1": true
+        },
+        "I2_SYNC_API": {
+          "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "THERMAL_ONLY_NO_JOINT_QUALIFIED",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "69e87844ddc77fb83cf3177918bd34d532740d87a210fab1ce1c2fe4971fde33",
+          "kernel_report_hash": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+          "normalized_input_hash": "5fa3e4c769e27022ee95c0d9d2bea49469837a8febc5e617becaa4a4dc934fdf",
+          "field_parity_key": "69e87844ddc77fb83cf3177918bd34d532740d87a210fab1ce1c2fe4971fde33",
+          "hash_matches_i1": true
+        },
+        "I3_STREAM_API": {
+          "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "THERMAL_ONLY_NO_JOINT_QUALIFIED",
+          "input_validation_ok": true,
+          "candidate_count": 3,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": 3,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "69e87844ddc77fb83cf3177918bd34d532740d87a210fab1ce1c2fe4971fde33",
+          "kernel_report_hash": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+          "normalized_input_hash": "5fa3e4c769e27022ee95c0d9d2bea49469837a8febc5e617becaa4a4dc934fdf",
+          "field_parity_key": "69e87844ddc77fb83cf3177918bd34d532740d87a210fab1ce1c2fe4971fde33",
+          "hash_matches_i1": true
+        }
+      }
+    },
+    {
+      "slot": "N1",
+      "engineering_judgment": "THERMODYNAMICALLY_INFEASIBLE",
+      "entries": {
+        "I1_CLI": {
+          "engineering_case_id": "V08_06_N1_THERMODYNAMIC_INVALID",
+          "compute_status": "INPUT_BLOCKED",
+          "engineering_feasibility_class": "THERMODYNAMICALLY_INFEASIBLE",
+          "input_validation_ok": false,
+          "candidate_count": 0,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": 0,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "2aa5fe140ba5b348b1c3d5bbc150dc3314fe092fc43b440bdcfbf00b1eceac8e",
+          "kernel_report_hash": null,
+          "normalized_input_hash": null,
+          "field_parity_key": "2aa5fe140ba5b348b1c3d5bbc150dc3314fe092fc43b440bdcfbf00b1eceac8e",
+          "hash_matches_i1": true
+        },
+        "I2_SYNC_API": {
+          "engineering_case_id": "V08_06_N1_THERMODYNAMIC_INVALID",
+          "compute_status": "INPUT_BLOCKED",
+          "engineering_feasibility_class": "THERMODYNAMICALLY_INFEASIBLE",
+          "input_validation_ok": false,
+          "candidate_count": 0,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": 0,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "2aa5fe140ba5b348b1c3d5bbc150dc3314fe092fc43b440bdcfbf00b1eceac8e",
+          "kernel_report_hash": null,
+          "normalized_input_hash": null,
+          "field_parity_key": "2aa5fe140ba5b348b1c3d5bbc150dc3314fe092fc43b440bdcfbf00b1eceac8e",
+          "hash_matches_i1": true
+        },
+        "I3_STREAM_API": {
+          "engineering_case_id": "V08_06_N1_THERMODYNAMIC_INVALID",
+          "compute_status": "INPUT_BLOCKED",
+          "engineering_feasibility_class": "THERMODYNAMICALLY_INFEASIBLE",
+          "input_validation_ok": false,
+          "candidate_count": 0,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": 0,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "2aa5fe140ba5b348b1c3d5bbc150dc3314fe092fc43b440bdcfbf00b1eceac8e",
+          "kernel_report_hash": null,
+          "normalized_input_hash": null,
+          "field_parity_key": "2aa5fe140ba5b348b1c3d5bbc150dc3314fe092fc43b440bdcfbf00b1eceac8e",
+          "hash_matches_i1": true
+        }
+      }
+    },
+    {
+      "slot": "N2",
+      "engineering_judgment": "NO_FEASIBLE_OFFICIAL_CANDIDATE",
+      "entries": {
+        "I1_CLI": {
+          "engineering_case_id": "HXFORGE_INFEASIBLE_TINY_ENVELOPE_PROBE",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "NO_FEASIBLE_OFFICIAL_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 0,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": null,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "176f166fc574081bfe92e9e0a7ab5b9a37c0c8f1f8cc29cc58c3a78b1cac0e93",
+          "kernel_report_hash": null,
+          "normalized_input_hash": "45a305211a27716c5224061cf901a5844653c7a57002dbe06f9e23504554d25a",
+          "field_parity_key": "176f166fc574081bfe92e9e0a7ab5b9a37c0c8f1f8cc29cc58c3a78b1cac0e93",
+          "hash_matches_i1": true
+        },
+        "I2_SYNC_API": {
+          "engineering_case_id": "HXFORGE_INFEASIBLE_TINY_ENVELOPE_PROBE",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "NO_FEASIBLE_OFFICIAL_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 0,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": null,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "176f166fc574081bfe92e9e0a7ab5b9a37c0c8f1f8cc29cc58c3a78b1cac0e93",
+          "kernel_report_hash": null,
+          "normalized_input_hash": "45a305211a27716c5224061cf901a5844653c7a57002dbe06f9e23504554d25a",
+          "field_parity_key": "176f166fc574081bfe92e9e0a7ab5b9a37c0c8f1f8cc29cc58c3a78b1cac0e93",
+          "hash_matches_i1": true
+        },
+        "I3_STREAM_API": {
+          "engineering_case_id": "HXFORGE_INFEASIBLE_TINY_ENVELOPE_PROBE",
+          "compute_status": "COMPUTE_COMPLETE",
+          "engineering_feasibility_class": "NO_FEASIBLE_OFFICIAL_CANDIDATE",
+          "input_validation_ok": true,
+          "candidate_count": 0,
+          "qualified_official_candidate_count": 0,
+          "qualified_official_candidate_ids": [],
+          "thermal_duty_pass_count": null,
+          "successful_e2e_count": 0,
+          "canonical_result_hash": "176f166fc574081bfe92e9e0a7ab5b9a37c0c8f1f8cc29cc58c3a78b1cac0e93",
+          "kernel_report_hash": null,
+          "normalized_input_hash": "45a305211a27716c5224061cf901a5844653c7a57002dbe06f9e23504554d25a",
+          "field_parity_key": "176f166fc574081bfe92e9e0a7ab5b9a37c0c8f1f8cc29cc58c3a78b1cac0e93",
+          "hash_matches_i1": true
+        }
+      }
+    }
+  ]
+}

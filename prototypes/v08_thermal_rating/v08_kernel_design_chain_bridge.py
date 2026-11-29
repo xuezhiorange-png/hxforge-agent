@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from hexagent.canonical_json import canonical_sha256
+from hexagent.engineering_compute.service import run_official_engineering_compute_from_json
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
@@ -29,7 +30,6 @@ from prototypes.v08_thermal_rating.v08_independent_engineering_rating_kernel_v1 
 )
 from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
     KernelCaseEngineeringReport,
-    run_kernel_case_engineering_from_json,
 )
 
 TASK_ID = "V08-03"
@@ -205,11 +205,14 @@ def run_official_v08_rating_compute(
     max_candidates: int = 64,
 ) -> KernelCaseEngineeringReport:
     """Single official CLI/API/web thermal rating entry (kernel v1, not Task173 prescreen)."""
-    return run_kernel_case_engineering_from_json(
+    response = run_official_engineering_compute_from_json(
         case_json_text,
         provider=provider,
         max_candidates=max_candidates,
     )
+    if response.kernel_report is None:
+        raise ValueError("OFFICIAL_COMPUTE_INPUT_BLOCKED")
+    return response.kernel_report
 
 
 __all__ = [

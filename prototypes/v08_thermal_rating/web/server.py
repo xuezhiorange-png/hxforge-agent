@@ -13,11 +13,28 @@ from typing import Any
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from hexagent.engineering_compute.constants import (
+    EXPERIMENTAL_PRESCREEN_ENGINE_KEY,
+    OFFICIAL_RATING_ENGINE_KEY,
+)
+from hexagent.engineering_compute.experimental import run_experimental_prescreen_compute
+from hexagent.engineering_compute.input_protocol import (
+    DEFAULT_MAX_CANDIDATES,
+    MAX_MAX_CANDIDATES,
+    MIN_MAX_CANDIDATES,
+    parse_case_json_for_errors,
+    resolve_case_json,
+    validate_rating_engine,
+)
+from hexagent.engineering_compute.models import OfficialComputeConfig, OfficialComputeRequest
+from hexagent.engineering_compute.service import (
+    official_result_to_legacy_kernel_web_view,
+    run_official_engineering_compute,
+)
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.v08_05_qualified_top_n_engineering_report import (
-    merged_web_api_payload,
     render_v08_05_markdown,
     run_v08_05_qualified_selection,
 )
@@ -25,11 +42,7 @@ from prototypes.v08_thermal_rating.v08_autonomous_design_tool import (
     render_design_report_markdown,
 )
 from prototypes.v08_thermal_rating.v08_kernel_design_chain_bridge import OFFICIAL_RATING_ENGINE
-from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
-    kernel_web_payload,
-    run_kernel_case_engineering_from_json,
-)
-from prototypes.v08_thermal_rating.web.case_builder import form_to_case_json, preset_fields
+from prototypes.v08_thermal_rating.web.case_builder import preset_fields
 from prototypes.v08_thermal_rating.web.svg_diagrams import diagrams_for_report
 
 STATIC = Path(__file__).resolve().parent / "static"
@@ -38,27 +51,112 @@ _PROVIDER = CoolPropProvider()
 
 
 class DesignForm(BaseModel):
+    case_json: str | None = Field(
+        default=None,
+        description=(
+            "Optional authoritative case JSON (hxforge.general-user-design-case.v1). "
+            "When set, bypasses web form serialization for official compute parity."
+        ),
+    )
     engineering_case_id: str = "WEB_USER_CASE"
     tube_fluid: str = "PURE_ORDINARY_WATER"
     shell_fluid: str = "PURE_ORDINARY_WATER"
-    tube_inlet_temperature_k: str
-    shell_inlet_temperature_k: str
+    tube_inlet_temperature_k: str | None = None
+    shell_inlet_temperature_k: str | None = None
     tube_inlet_pressure_pa: str = "101325"
     shell_inlet_pressure_pa: str = "101325"
-    tube_mass_flow_kg_s: str
-    shell_mass_flow_kg_s: str
-    target_duty_kw: str
-    max_tube_side_pressure_drop_pa: str
-    max_shell_side_pressure_drop_pa: str
+    tube_mass_flow_kg_s: str | None = None
+    shell_mass_flow_kg_s: str | None = None
+    target_duty_kw: str | None = None
+    max_tube_side_pressure_drop_pa: str | None = None
+    max_shell_side_pressure_drop_pa: str | None = None
     max_shell_inside_diameter_m: str | None = None
     max_tube_length_m: str | None = None
+    design_envelope_provenance_note: str | None = Field(
+        default=None,
+        description="Optional design_envelope.provenance_note when building case JSON from form.",
+    )
     notes: str = ""
-    max_candidates: int = Field(default=32, ge=4, le=64)
+    max_candidates: int = Field(
+        default=DEFAULT_MAX_CANDIDATES, ge=MIN_MAX_CANDIDATES, le=MAX_MAX_CANDIDATES
+    )
     run_mdot_verification: bool = True
     rating_engine: str = Field(
         default=OFFICIAL_RATING_ENGINE,
-        description="kernel_v1 (official independent rating kernel) or prescreen (legacy ε-NTU)",
+        description=(
+            f"{OFFICIAL_RATING_ENGINE_KEY} (official independent rating kernel) "
+            "or prescreen (legacy experimental ε-NTU)"
+        ),
     )
+
+    @model_validator(mode="after")
+    def _require_form_or_case_json(self) -> DesignForm:
+        if self.case_json and str(self.case_json).strip():
+            return self
+        missing = [
+            name
+            for name in (
+                "tube_inlet_temperature_k",
+                "shell_inlet_temperature_k",
+                "tube_mass_flow_kg_s",
+                "shell_mass_flow_kg_s",
+                "target_duty_kw",
+                "max_tube_side_pressure_drop_pa",
+                "max_shell_side_pressure_drop_pa",
+            )
+            if getattr(self, name) in (None, "")
+        ]
+        if missing:
+            raise ValueError(f"form fields required when case_json absent: {', '.join(missing)}")
+        return self
+
+
+def _prepare_design_request(form: DesignForm) -> tuple[str, str, int]:
+    try:
+        engine = validate_rating_engine(form.rating_engine)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "UNSUPPORTED_RATING_ENGINE",
+                "message": str(exc),
+            },
+        ) from exc
+    if form.case_json and str(form.case_json).strip():
+        issues = parse_case_json_for_errors(str(form.case_json))
+        if issues:
+            raise HTTPException(status_code=422, detail={"issues": issues})
+    payload = form.model_dump()
+    try:
+        case_json = resolve_case_json(
+            case_json=form.case_json,
+            form_fields=payload,
+        )
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={
+                "code": "CASE_JSON_BUILD_FAILED",
+                "message": str(exc),
+            },
+        ) from exc
+    return case_json, engine, form.max_candidates
+
+
+def _official_payload(case_json: str, *, max_candidates: int) -> dict[str, Any]:
+    response = run_official_engineering_compute(
+        OfficialComputeRequest(
+            case_json_text=case_json,
+            config=OfficialComputeConfig(
+                max_candidates=max_candidates,
+                source_label="WEB_OFFICIAL_COMPUTE",
+            ),
+        ),
+        provider=_PROVIDER,
+    )
+    payload = official_result_to_legacy_kernel_web_view(response.result)
+    payload["rating_engine"] = OFFICIAL_RATING_ENGINE_KEY
+    return payload
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:
@@ -75,7 +173,7 @@ def _compute_with_progress(
     t0 = time.time()
     yield _sse("progress", {"stage": "VALIDATE_INPUT", "message": "校验输入与单位…"})
     case_text = case_json
-    if rating_engine == OFFICIAL_RATING_ENGINE:
+    if rating_engine == OFFICIAL_RATING_ENGINE_KEY:
         yield _sse(
             "progress",
             {
@@ -83,12 +181,8 @@ def _compute_with_progress(
                 "message": "独立 Rating 内核 + 四接管/全路径水力…",
             },
         )
-        kernel_rep = run_kernel_case_engineering_from_json(
-            case_text, provider=_PROVIDER, max_candidates=max_candidates
-        )
-        payload = kernel_web_payload(kernel_rep)
+        payload = _official_payload(case_text, max_candidates=max_candidates)
         payload["elapsed_s"] = round(time.time() - t0, 2)
-        payload["rating_engine"] = OFFICIAL_RATING_ENGINE
         yield _sse("result", {"report": payload})
         return
     yield _sse(
@@ -113,12 +207,18 @@ def _compute_with_progress(
             "evaluated": eval_n,
         },
     )
-    payload = merged_web_api_payload(report)
+    payload = run_experimental_prescreen_compute(
+        case_text,
+        provider=_PROVIDER,
+        max_candidates=max_candidates,
+        run_mdot_on_recommendation=run_mdot,
+    )
     payload["markdown_report"] = render_v08_05_markdown(report)
     if mirror:
         payload["legacy_markdown"] = render_design_report_markdown(mirror)
     payload["diagrams"] = diagrams_for_report(payload)
     payload["elapsed_s"] = elapsed
+    payload["rating_engine"] = EXPERIMENTAL_PRESCREEN_ENGINE_KEY
     yield _sse("result", {"report": payload})
 
 
@@ -136,40 +236,31 @@ def get_preset(key: str) -> dict[str, Any]:
 
 @app.post("/api/design/run-stream")
 def run_design_stream(form: DesignForm) -> StreamingResponse:
-    case_json = form_to_case_json(form.model_dump())
+    case_json, engine, max_candidates = _prepare_design_request(form)
     gen = _compute_with_progress(
         case_json,
-        max_candidates=form.max_candidates,
+        max_candidates=max_candidates,
         run_mdot=form.run_mdot_verification,
-        rating_engine=form.rating_engine,
+        rating_engine=engine,
     )
     return StreamingResponse(gen, media_type="text/event-stream")
 
 
 @app.post("/api/design/run")
 def run_design_sync(form: DesignForm) -> dict[str, Any]:
-    case_json = form_to_case_json(form.model_dump())
-    if form.rating_engine == OFFICIAL_RATING_ENGINE:
-        kernel_rep = run_kernel_case_engineering_from_json(
-            case_json,
-            provider=_PROVIDER,
-            max_candidates=form.max_candidates,
-        )
-        payload = kernel_web_payload(kernel_rep)
+    case_json, engine, max_candidates = _prepare_design_request(form)
+    if engine == OFFICIAL_RATING_ENGINE_KEY:
+        payload = _official_payload(case_json, max_candidates=max_candidates)
         payload["case_json_submitted"] = json.loads(case_json)
-        payload["rating_engine"] = OFFICIAL_RATING_ENGINE
         return payload
-    report = run_v08_05_qualified_selection(
+    payload = run_experimental_prescreen_compute(
         case_json,
         provider=_PROVIDER,
-        max_candidates=form.max_candidates,
+        max_candidates=max_candidates,
         run_mdot_on_recommendation=form.run_mdot_verification,
     )
-    payload = merged_web_api_payload(report)
-    payload["markdown_report"] = render_v08_05_markdown(report)
     payload["case_json_submitted"] = json.loads(case_json)
     payload["diagrams"] = diagrams_for_report(payload)
-    payload["rating_engine"] = "prescreen"
     return payload
 
 
