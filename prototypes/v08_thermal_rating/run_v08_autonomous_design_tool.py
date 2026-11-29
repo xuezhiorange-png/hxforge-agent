@@ -8,6 +8,10 @@ import argparse
 import json
 from pathlib import Path
 
+from hexagent.engineering_compute.service import (
+    official_result_to_legacy_kernel_web_view,
+    run_official_engineering_compute_from_json,
+)
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_250, FIXTURE_330
 from prototypes.v08_thermal_rating.v08_05_qualified_top_n_engineering_report import (
@@ -15,11 +19,7 @@ from prototypes.v08_thermal_rating.v08_05_qualified_top_n_engineering_report imp
     render_v08_05_markdown,
     run_v08_05_qualified_selection,
 )
-from prototypes.v08_thermal_rating.v08_kernel_design_chain_bridge import (
-    OFFICIAL_RATING_ENGINE,
-    run_official_v08_rating_compute,
-)
-from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import kernel_web_payload
+from prototypes.v08_thermal_rating.v08_kernel_design_chain_bridge import OFFICIAL_RATING_ENGINE
 
 _REPO = Path(__file__).resolve().parents[2]
 _FIXTURES = {
@@ -58,13 +58,17 @@ def main() -> None:
     if args.case_file is not None:
         text = args.case_file.read_text(encoding="utf-8")
         if args.rating_engine == OFFICIAL_RATING_ENGINE:
-            kernel_rep = run_official_v08_rating_compute(
-                text, provider=provider, max_candidates=args.max_candidates
+            response = run_official_engineering_compute_from_json(
+                text,
+                provider=provider,
+                max_candidates=args.max_candidates,
+                source_label=str(args.case_file),
             )
+            result = response.result
             artifact_dir = args.artifact_dir
             artifact_dir.mkdir(parents=True, exist_ok=True)
             stem = args.case_file.stem
-            payload = kernel_web_payload(kernel_rep)
+            payload = official_result_to_legacy_kernel_web_view(result)
             (artifact_dir / f"v08_official_kernel_{stem}.json").write_text(
                 json.dumps(payload, indent=2), encoding="utf-8"
             )
@@ -72,9 +76,10 @@ def main() -> None:
                 json.dumps(
                     {
                         "rating_engine": OFFICIAL_RATING_ENGINE,
-                        "case": kernel_rep.case_id,
-                        "e2e_count": kernel_rep.successful_e2e_count,
-                        "report_hash": kernel_rep.report_hash,
+                        "case": result.engineering_case_id,
+                        "e2e_count": result.case_aggregates.get("successful_e2e_count"),
+                        "canonical_result_hash": result.canonical_result_hash,
+                        "kernel_report_hash": result.kernel_report_hash,
                     },
                     indent=2,
                 )
@@ -112,10 +117,14 @@ def main() -> None:
     for key in scenarios:
         text = _FIXTURES[key].read_text(encoding="utf-8")
         if args.rating_engine == OFFICIAL_RATING_ENGINE:
-            kernel_rep = run_official_v08_rating_compute(
-                text, provider=provider, max_candidates=args.max_candidates
+            response = run_official_engineering_compute_from_json(
+                text,
+                provider=provider,
+                max_candidates=args.max_candidates,
+                source_label=str(_FIXTURES[key]),
             )
-            payload = kernel_web_payload(kernel_rep)
+            result = response.result
+            payload = official_result_to_legacy_kernel_web_view(result)
             (artifact_dir / f"v08_official_kernel_{key}.json").write_text(
                 json.dumps(payload, indent=2), encoding="utf-8"
             )
@@ -124,7 +133,8 @@ def main() -> None:
                     {
                         "scenario": key,
                         "rating_engine": OFFICIAL_RATING_ENGINE,
-                        "e2e_count": kernel_rep.successful_e2e_count,
+                        "e2e_count": result.case_aggregates.get("successful_e2e_count"),
+                        "canonical_result_hash": result.canonical_result_hash,
                     },
                     indent=2,
                 )

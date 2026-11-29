@@ -1,0 +1,12 @@
+{
+  "completed_count": 0,
+  "completed_tests": [],
+  "diagnostic_only": true,
+  "exitstatus": 4,
+  "last_running_node_id": null,
+  "peak_rss_kb_snapshot": 193080,
+  "schema_version": "hxforge.shard-progress.v1",
+  "session_started_at_unix": 1795692128.1945734,
+  "status": "finished_nonzero",
+  "wall_elapsed_s": 2.259
+}

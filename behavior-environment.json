@@ -1,0 +1,27 @@
+{
+  "canonical_json_sha256": "sha256:ad25264baca0e928dcc5daface0f545866129daee2bb39ca535a4c7ca31b671e",
+  "payload": {
+    "environment": {
+      "HX_COMMIT_SHA": "987280b2ddb7ca261ef74508a38f1a9aa20725dd",
+      "HX_TRACK": "pr-head",
+      "LANG": "en_US.UTF-8",
+      "LC_ALL": "en_US.UTF-8",
+      "PYTEST_VERSION": "9.1.1"
+    },
+    "file_digests": {
+      "pyproject.toml": "sha256:9305d1f2bd1a5db2cbeda30dd6576ad452d820b37453883da1b6fd02d0871338",
+      "uv.lock": "sha256:b1948833cfb9fb6056d3368c50293041102979a108aa4d81befc0b974c65ed38"
+    },
+    "plugin_versions": {
+      "anyio": "4.14.2",
+      "hypothesis": "6.155.7",
+      "pytest-cov": "7.1.0",
+      "pytest-timeout": "2.4.0",
+      "pytest-xdist": "3.8.0"
+    },
+    "pytest_version": "9.1.1",
+    "python_version": "3.12",
+    "working_directory": "/workspace"
+  },
+  "schema_version": "1"
+}

@@ -15,9 +15,18 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from hexagent.engineering_compute.constants import (
+    EXPERIMENTAL_PRESCREEN_ENGINE_KEY,
+    OFFICIAL_RATING_ENGINE_KEY,
+)
+from hexagent.engineering_compute.experimental import run_experimental_prescreen_compute
+from hexagent.engineering_compute.models import OfficialComputeConfig, OfficialComputeRequest
+from hexagent.engineering_compute.service import (
+    official_result_to_legacy_kernel_web_view,
+    run_official_engineering_compute,
+)
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.v08_05_qualified_top_n_engineering_report import (
-    merged_web_api_payload,
     render_v08_05_markdown,
     run_v08_05_qualified_selection,
 )
@@ -25,10 +34,6 @@ from prototypes.v08_thermal_rating.v08_autonomous_design_tool import (
     render_design_report_markdown,
 )
 from prototypes.v08_thermal_rating.v08_kernel_design_chain_bridge import OFFICIAL_RATING_ENGINE
-from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
-    kernel_web_payload,
-    run_kernel_case_engineering_from_json,
-)
 from prototypes.v08_thermal_rating.web.case_builder import form_to_case_json, preset_fields
 from prototypes.v08_thermal_rating.web.svg_diagrams import diagrams_for_report
 
@@ -38,6 +43,13 @@ _PROVIDER = CoolPropProvider()
 
 
 class DesignForm(BaseModel):
+    case_json: str | None = Field(
+        default=None,
+        description=(
+            "Optional authoritative case JSON (hxforge.general-user-design-case.v1). "
+            "When set, bypasses web form serialization for official compute parity."
+        ),
+    )
     engineering_case_id: str = "WEB_USER_CASE"
     tube_fluid: str = "PURE_ORDINARY_WATER"
     shell_fluid: str = "PURE_ORDINARY_WATER"
@@ -57,8 +69,27 @@ class DesignForm(BaseModel):
     run_mdot_verification: bool = True
     rating_engine: str = Field(
         default=OFFICIAL_RATING_ENGINE,
-        description="kernel_v1 (official independent rating kernel) or prescreen (legacy ε-NTU)",
+        description=(
+            f"{OFFICIAL_RATING_ENGINE_KEY} (official independent rating kernel) "
+            "or prescreen (legacy experimental ε-NTU)"
+        ),
     )
+
+
+def _official_payload(case_json: str, *, max_candidates: int) -> dict[str, Any]:
+    response = run_official_engineering_compute(
+        OfficialComputeRequest(
+            case_json_text=case_json,
+            config=OfficialComputeConfig(
+                max_candidates=max_candidates,
+                source_label="WEB_OFFICIAL_COMPUTE",
+            ),
+        ),
+        provider=_PROVIDER,
+    )
+    payload = official_result_to_legacy_kernel_web_view(response.result)
+    payload["rating_engine"] = OFFICIAL_RATING_ENGINE_KEY
+    return payload
 
 
 def _sse(event: str, data: dict[str, Any]) -> str:
@@ -83,12 +114,8 @@ def _compute_with_progress(
                 "message": "独立 Rating 内核 + 四接管/全路径水力…",
             },
         )
-        kernel_rep = run_kernel_case_engineering_from_json(
-            case_text, provider=_PROVIDER, max_candidates=max_candidates
-        )
-        payload = kernel_web_payload(kernel_rep)
+        payload = _official_payload(case_text, max_candidates=max_candidates)
         payload["elapsed_s"] = round(time.time() - t0, 2)
-        payload["rating_engine"] = OFFICIAL_RATING_ENGINE
         yield _sse("result", {"report": payload})
         return
     yield _sse(
@@ -113,12 +140,18 @@ def _compute_with_progress(
             "evaluated": eval_n,
         },
     )
-    payload = merged_web_api_payload(report)
+    payload = run_experimental_prescreen_compute(
+        case_text,
+        provider=_PROVIDER,
+        max_candidates=max_candidates,
+        run_mdot_on_recommendation=run_mdot,
+    )
     payload["markdown_report"] = render_v08_05_markdown(report)
     if mirror:
         payload["legacy_markdown"] = render_design_report_markdown(mirror)
     payload["diagrams"] = diagrams_for_report(payload)
     payload["elapsed_s"] = elapsed
+    payload["rating_engine"] = EXPERIMENTAL_PRESCREEN_ENGINE_KEY
     yield _sse("result", {"report": payload})
 
 
@@ -134,9 +167,15 @@ def get_preset(key: str) -> dict[str, Any]:
     return preset_fields(key)
 
 
+def _case_json_from_form(form: DesignForm) -> str:
+    if form.case_json:
+        return form.case_json
+    return form_to_case_json(form.model_dump())
+
+
 @app.post("/api/design/run-stream")
 def run_design_stream(form: DesignForm) -> StreamingResponse:
-    case_json = form_to_case_json(form.model_dump())
+    case_json = _case_json_from_form(form)
     gen = _compute_with_progress(
         case_json,
         max_candidates=form.max_candidates,
@@ -148,28 +187,19 @@ def run_design_stream(form: DesignForm) -> StreamingResponse:
 
 @app.post("/api/design/run")
 def run_design_sync(form: DesignForm) -> dict[str, Any]:
-    case_json = form_to_case_json(form.model_dump())
+    case_json = _case_json_from_form(form)
     if form.rating_engine == OFFICIAL_RATING_ENGINE:
-        kernel_rep = run_kernel_case_engineering_from_json(
-            case_json,
-            provider=_PROVIDER,
-            max_candidates=form.max_candidates,
-        )
-        payload = kernel_web_payload(kernel_rep)
+        payload = _official_payload(case_json, max_candidates=form.max_candidates)
         payload["case_json_submitted"] = json.loads(case_json)
-        payload["rating_engine"] = OFFICIAL_RATING_ENGINE
         return payload
-    report = run_v08_05_qualified_selection(
+    payload = run_experimental_prescreen_compute(
         case_json,
         provider=_PROVIDER,
         max_candidates=form.max_candidates,
         run_mdot_on_recommendation=form.run_mdot_verification,
     )
-    payload = merged_web_api_payload(report)
-    payload["markdown_report"] = render_v08_05_markdown(report)
     payload["case_json_submitted"] = json.loads(case_json)
     payload["diagrams"] = diagrams_for_report(payload)
-    payload["rating_engine"] = "prescreen"
     return payload
 
 
