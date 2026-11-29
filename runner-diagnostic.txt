@@ -1,8 +1,0 @@
-RUNNER: non-authoritative telemetry, returning 1.
-  failures=['counts_authoritative=false: outcomes_total=1689 != junit_collected=3931']
-  exit=0 exec=completed
-  junit=available outcome=available
-  resource=available
-  collected=3931
-  passed=1689 failed=0
-  cnt_auth=False mismatch=outcomes_total=1689 != junit_collected=3931
