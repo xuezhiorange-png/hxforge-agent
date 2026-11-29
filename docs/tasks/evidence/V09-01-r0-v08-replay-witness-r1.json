@@ -1,0 +1,15 @@
+{
+  "task_id": "V09-01-PR327_FINAL_ACCEPTANCE_CLOSURE",
+  "baseline_tag": "v0.8.0-rc.1",
+  "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
+  "r0_fixture_path": "tests/fixtures/v08_user_case_hxforge_330kw_strict_dp.json",
+  "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+  "max_candidates": 64,
+  "historical_kernel_matrix_report_hash_at_baseline_commit": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "current_kernel_matrix_report_hash": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "byte_stable_engineering_replay": true,
+  "dto_canonical_result_hash_differs_by_design": true,
+  "v080rc1_committed_byte_pin_gap": "No separate R0-V08 kernel matrix hash was recorded in repo artifacts at tag time; witness established by recomputing at baseline commit cdd48e3.",
+  "v08_06_r0_shortlist_status_current": "REGRESSION_PASS",
+  "note": "R0-V08 exact replay applies to underlying kernel matrix report_hash, not V09 DTO canonical_result_hash."
+}

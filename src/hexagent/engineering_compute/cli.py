@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from hexagent.engineering_compute.input_protocol import DEFAULT_MAX_CANDIDATES
 from hexagent.engineering_compute.service import run_official_engineering_compute_from_json
 from hexagent.properties.coolprop_provider import CoolPropProvider
 
@@ -14,7 +15,7 @@ from hexagent.properties.coolprop_provider import CoolPropProvider
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="HXForge official engineering compute (kernel_v1)")
     parser.add_argument("--case-file", type=Path, required=True)
-    parser.add_argument("--max-candidates", type=int, default=32)
+    parser.add_argument("--max-candidates", type=int, default=DEFAULT_MAX_CANDIDATES)
     parser.add_argument(
         "--emit",
         choices=["public", "hash-only"],

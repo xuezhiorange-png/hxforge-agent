@@ -221,6 +221,14 @@ def run_official_engineering_compute(
             config=cfg,
         )
         return OfficialComputeResponse(result=blocked, kernel_report=None)
+    # Stable SI ingress snapshot (e.g. target_duty_w decimal text) for form/case_json parity.
+    canonical_case_text = json.dumps(
+        pipeline.normalized.input_snapshot_dict(),
+        indent=2,
+        ensure_ascii=False,
+    )
+    case = load_general_user_design_case_json(canonical_case_text)
+    pipeline = validate_and_build_solver_handoff(case, provider=active)
     handoff_dict = pipeline.handoff.as_dict()
     try:
         report = _run_kernel_case_engineering_matrix_core(

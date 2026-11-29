@@ -11,6 +11,7 @@ from hexagent.engineering_compute.constants import (
     OFFICIAL_RATING_ENGINE_KEY,
     OFFICIAL_RESULT_SCHEMA,
 )
+from hexagent.engineering_compute.input_protocol import DEFAULT_MAX_CANDIDATES
 from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
     KernelCaseEngineeringReport,
 )
@@ -24,7 +25,7 @@ OfficialResultTier = Literal["OFFICIAL", "EXPERIMENTAL_PRESCREEN"]
 
 @dataclass(frozen=True)
 class OfficialComputeConfig:
-    max_candidates: int = 64
+    max_candidates: int = DEFAULT_MAX_CANDIDATES
     source_label: str = "UNSPECIFIED"
 
 
