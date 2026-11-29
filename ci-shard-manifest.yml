@@ -589,6 +589,12 @@ shards:
   - tests/prototypes/test_v08_06_kernel_version_acceptance.py
   - tests/prototypes/test_v08_07_legacy_supersession_governance.py
   timeout: 5400
+- name: v09-01-official-compute-cross-entry
+  job: shard-v09-01-official-compute-cross-entry
+  python: ["3.11", "3.12"]
+  files:
+  - tests/prototypes/test_v09_01_official_compute_cross_entry.py
+  timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic
   python: ["3.11", "3.12"]

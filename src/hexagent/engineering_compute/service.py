@@ -171,7 +171,9 @@ def _success_result(
     )
 
 
-def _synthetic_blocked(case_json_text: str, message: str, config: dict[str, Any]) -> OfficialEngineeringResultV1:
+def _synthetic_blocked(
+    case_json_text: str, message: str, config: dict[str, Any]
+) -> OfficialEngineeringResultV1:
     from prototypes.v08_general_user_case.errors import V08ValidationCode, V08ValidationIssue
 
     exc = V08UserCaseValidationError(
@@ -287,7 +289,9 @@ def run_official_engineering_compute_from_json(
     )
 
 
-def official_result_to_legacy_kernel_web_view(result: OfficialEngineeringResultV1) -> dict[str, Any]:
+def official_result_to_legacy_kernel_web_view(
+    result: OfficialEngineeringResultV1,
+) -> dict[str, Any]:
     """Backward-compatible kernel web fields without prescreen merge."""
     pub = result.to_public_dict()
     ranked = sorted(

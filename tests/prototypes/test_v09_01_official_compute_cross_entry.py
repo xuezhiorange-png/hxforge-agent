@@ -94,7 +94,9 @@ def _fixture_to_design_form(case_json: str, *, max_candidates: int) -> dict[str,
             "tube_mass_flow_kg_s": str(doc["tube_side"]["mass_flow"]["value"]),
             "shell_mass_flow_kg_s": str(doc["shell_side"]["mass_flow"]["value"]),
             "target_duty_kw": str(doc["target_heat_duty"]["value"]),
-            "max_tube_side_pressure_drop_pa": _kpa_to_pa(doc["max_tube_side_pressure_drop"]["value"]),
+            "max_tube_side_pressure_drop_pa": _kpa_to_pa(
+                doc["max_tube_side_pressure_drop"]["value"]
+            ),
             "max_shell_side_pressure_drop_pa": _kpa_to_pa(
                 doc["max_shell_side_pressure_drop"]["value"]
             ),
@@ -177,7 +179,9 @@ def _engineering_from_entry(entry: dict[str, Any]) -> dict[str, Any]:
 @pytest.mark.parametrize("slot,ref", CASE_MATRIX)
 def test_v09_01_i1_i2_i3_engineering_parity(slot: str, ref: str | Path) -> None:
     text = _fixture_text(slot, ref)
-    i1 = _i1_cli_public(None if ref == "INLINE_N1" else Path(ref), text if ref == "INLINE_N1" else None)
+    i1 = _i1_cli_public(
+        None if ref == "INLINE_N1" else Path(ref), text if ref == "INLINE_N1" else None
+    )
     eng_i1 = _engineering_from_entry(i1)
 
     form = {
@@ -201,7 +205,11 @@ def test_v09_01_i1_i2_i3_engineering_parity(slot: str, ref: str | Path) -> None:
     eng_i2 = _engineering_from_entry(i2)
     eng_i3 = _engineering_from_entry(i3)
 
-    assert eng_i1["canonical_result_hash"] == eng_i2["canonical_result_hash"] == eng_i3["canonical_result_hash"]
+    assert (
+        eng_i1["canonical_result_hash"]
+        == eng_i2["canonical_result_hash"]
+        == eng_i3["canonical_result_hash"]
+    )
     assert eng_i1 == eng_i2 == eng_i3
 
 
@@ -270,12 +278,12 @@ def test_v09_01_full_matrix_hashes() -> None:
             }
             i2 = _i2_sync_api(form)
             i3 = _i3_stream_api(form)
-            row["I2"] = i2.get("canonical_result_hash") or i2.get("official_engineering_result", {}).get(
-                "canonical_result_hash"
-            )
-            row["I3"] = i3.get("canonical_result_hash") or i3.get("official_engineering_result", {}).get(
-                "canonical_result_hash"
-            )
+            row["I2"] = i2.get("canonical_result_hash") or i2.get(
+                "official_engineering_result", {}
+            ).get("canonical_result_hash")
+            row["I3"] = i3.get("canonical_result_hash") or i3.get(
+                "official_engineering_result", {}
+            ).get("canonical_result_hash")
             assert row["I1"] == row["I2"] == row["I3"]
         rows.append(row)
     artifact = Path("/opt/cursor/artifacts/v09_01_cross_entry_acceptance_matrix.json")
