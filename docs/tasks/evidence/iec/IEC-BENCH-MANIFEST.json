@@ -1,0 +1,8 @@
+{
+  "benches": [
+    "IEC-BENCH-001",
+    "IEC-BENCH-002",
+    "IEC-BENCH-003"
+  ],
+  "evidence_class": "IEC"
+}

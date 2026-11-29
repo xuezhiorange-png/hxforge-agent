@@ -1,0 +1,77 @@
+{
+  "manifest_id": "V09-02-IEC-REVIEW-AND-SHA256-MANIFEST-R1",
+  "review_records": [
+    {
+      "artifact_group": "IEC-BENCH-001",
+      "preparer": "cloud_agent_v09_02_benchmark_closure",
+      "owner_independent_review_signed": false,
+      "status": "AWAITING_OWNER_INDEPENDENT_ENGINEER_SIGNOFF"
+    },
+    {
+      "artifact_group": "IEC-BENCH-002",
+      "preparer": "cloud_agent_v09_02_benchmark_closure",
+      "owner_independent_review_signed": false,
+      "status": "AWAITING_OWNER_INDEPENDENT_ENGINEER_SIGNOFF"
+    },
+    {
+      "artifact_group": "IEC-BENCH-003",
+      "preparer": "cloud_agent_v09_02_benchmark_closure",
+      "owner_independent_review_signed": false,
+      "status": "AWAITING_OWNER_INDEPENDENT_ENGINEER_SIGNOFF"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/V09_VERSION_SCOPE_CHARTER_IEC_AMENDMENT_R1.md",
+      "sha256": "a1a9eaa6c4c11cf9bc1f626a163c3f847bf1638821e38671158cde147a12eb17"
+    },
+    {
+      "path": "docs/tasks/V09-02_ENGINEERING_MODEL_AND_ACCURACY_ACCEPTANCE_ANNEX_FINAL_R1.md",
+      "sha256": "4778e163f07234bfd5de377faf2f5067a6b16e5d2ae002b928bcdb9fb0b619a6"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-iec-formula-source-register-r1.json",
+      "sha256": "63081077a85719b324c37f8bca6707cf493a0bab3e8b6e41f8448886d168a121"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r1.json",
+      "sha256": "55b273469e010ab2e039632013b06a3a12605cd3f70d2dd2eedf5c33c982372a"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-accuracy-threshold-register-final-r1.json",
+      "sha256": "8d272f59fa7a9e649420bc4604ea0af50d01ad2b07d3f63cfeba0e1cd2b86bba"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-bench-registry-iec-final-r1.json",
+      "sha256": "bae672068022352ceb498c60a5b00a58f93f5daa075519406ce542db96de8800"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "sha256": "863e1e93ecb13cc0182b6dd63006cc0620e35475c5d1437aea1e5f0d88f16b51"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "sha256": "e17ed72d0f19a150398cca2088db5f7aba7121a86d7c2ccdd88faabc41f43e5b"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "sha256": "c707ccb149375fd8ee08937aca4a1a8beef19ae827edb17c342943e32f17fcdb"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "sha256": "858dd92397a5c28fe1814870ea82aa71db5fc9856019c8e9a17ecd910eb8a32e"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "sha256": "c1596b164805aaa07eaae82f83398458bba7bfa5f95d92b9c50482a9b6b7e05e"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "sha256": "4ecce84fce86ad98877cb0b97352373202f4792a0032a87de4d24719bbd814cb"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/iec_v09_02_bench_calculator.py",
+      "sha256": "25472ec2fa83959091c473d6987c5a28879d5b833b1e16d8ec819d2e7aa646a7"
+    }
+  ]
+}

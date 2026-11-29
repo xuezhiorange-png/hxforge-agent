@@ -1,0 +1,54 @@
+{
+  "bench_id": "BENCH-001",
+  "iec_id": "IEC-BENCH-001",
+  "evidence_class": "IEC",
+  "arrangement": "1_shell_1_tube_pass_counterflow_F1",
+  "fouling_scenario": "CLEAN",
+  "geometry_freeze_id": "IEC-GEOM-FREEZE-001",
+  "geometry": {
+    "shell_id_m": 0.438,
+    "tube_od_m": 0.01905,
+    "tube_id_m": 0.01575,
+    "tube_length_m": 3.048,
+    "pitch_ratio": 1.25,
+    "tube_count": 87,
+    "tube_passes": 1,
+    "baffle_count": 10,
+    "baffle_spacing_m": 0.3048,
+    "layout": "triangular",
+    "pitch_m": 0.0238125,
+    "area_outer_m2": 15.870078245333628
+  },
+  "operating": {
+    "m_shell_kg_s": 8.33,
+    "m_tube_kg_s": 13.88,
+    "t_tube_in_k": 340.15,
+    "t_shell_in_k": 290.15,
+    "hot_side": "tube",
+    "cold_side": "shell"
+  },
+  "thermal_results": {
+    "hi_w_m2_k": 4496.559532984845,
+    "ho_w_m2_k": 1580.105331659645,
+    "u_clean_outer_w_m2_k": 1061.827890191422,
+    "ua_w_per_k": 16851.291700415393,
+    "f_factor": 1.0,
+    "f_status": "UNITY_1S_1P",
+    "p": 0.3480935378627862,
+    "r": 0.6001440922190194,
+    "lmtd_k": 35.9628458985157,
+    "q_w": 606020.4066129753,
+    "t_tube_out_k": 329.70468598560154,
+    "t_shell_out_k": 307.5546768931393,
+    "energy_balance_relative_error": 1.920980227012083e-15
+  },
+  "hydraulic_results": {
+    "dp_tube_internals_pa": 3095.4365375068232,
+    "dp_shell_internals_pa": 316.5253458384227,
+    "dp_tube_full_path_pa": 4211.436537506823,
+    "dp_shell_full_path_pa": 2300.5253458384227,
+    "k_local_tube_source": "IEC-ASSUMED-TEMA-RETURN-HEAD-K4",
+    "k_entrance_shell_source": "IEC-ASSUMED-1.5"
+  },
+  "design_basis_note": "87-tube / rp=1.25 geometry frozen; Costa&Queiroz service direction (hot tube); independent IEC \u2014 not HXForge replay."
+}

@@ -1,0 +1,53 @@
+{
+  "register_id": "V09-02-IEC-FORMULA-SOURCE-REGISTER-R1",
+  "correlations": [
+    {
+      "id": "IEC-TUBE-NU-DB",
+      "formula": "Nu = 0.023 Re^0.8 Pr^0.4",
+      "source": "Dittus-Boelter / Incropera Ch.8 turbulent internal flow",
+      "applicability": "Re>10000, 0.7<Pr<120, heating/cooling default"
+    },
+    {
+      "id": "IEC-SHELL-NU-KERN",
+      "formula": "Nu = 0.36 Re^0.55 Pr^0.33",
+      "source": "Kern crossflow correlation (IEC simplification)",
+      "applicability": "Bell-Delaware partial; full BD in HXForge implementation only"
+    },
+    {
+      "id": "IEC-F-FAKHERI",
+      "formula": "Fakheri 2003 closed form",
+      "doi": "10.1115/1.1571078",
+      "applicability": "1 shell pass, even tube passes"
+    },
+    {
+      "id": "IEC-F-UNITY",
+      "formula": "F=1",
+      "source": "Lienhard AHHT §3 ideal counterflow 1S1P",
+      "applicability": "BENCH-001 only"
+    },
+    {
+      "id": "IEC-TUBE-FF",
+      "formula": "f = 0.316 Re^-0.25",
+      "source": "Blasius turbulent",
+      "applicability": "IEC A4 tube friction segment"
+    },
+    {
+      "id": "IEC-LOCAL-K",
+      "formula": "Δp = K ½ρv²",
+      "source": "Crane TP-410 style",
+      "assumption_flag": true,
+      "k_values_documented_in_each_bench_json": true
+    },
+    {
+      "id": "IEC-U-NETWORK",
+      "formula": "1/U_o = r_i+r_fi,r_wall,o+r_fo+r_o on outer area",
+      "source": "Incropera overall HTC series",
+      "applicability": "outer area basis explicit in JSON"
+    }
+  ],
+  "property_assumption": {
+    "fluid": "water",
+    "method": "constant cp 4180, μ 653 µPa·s, k 0.625 W/mK, rho 992 kg/m³ at ~40°C",
+    "note": "IEC witness — not CoolProp"
+  }
+}

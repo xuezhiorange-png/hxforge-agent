@@ -1,0 +1,48 @@
+{
+  "bench_id": "BENCH-003",
+  "iec_id": "IEC-BENCH-003",
+  "evidence_class": "IEC",
+  "arrangement": "1_shell_4_tube_passes",
+  "fouling_scenario": "CLEAN",
+  "geometry": {
+    "shell_id_m": 0.52,
+    "tube_od_m": 0.01905,
+    "tube_id_m": 0.01575,
+    "tube_length_m": 4.877,
+    "pitch_ratio": 1.25,
+    "tube_count": 445,
+    "tube_passes": 4,
+    "baffle_count": 6,
+    "baffle_spacing_m": 0.6096,
+    "layout": "triangular",
+    "pitch_m": 0.0238125,
+    "area_outer_m2": 129.88458745553513
+  },
+  "operating": {
+    "m_shell_kg_s": 10.0,
+    "m_tube_kg_s": 10.0,
+    "t_shell_in_k": 315.15,
+    "t_tube_in_k": 297.15
+  },
+  "hydraulic_constraints": {
+    "allowable_tube_dp_pa": 32000,
+    "allowable_shell_dp_pa": 28000
+  },
+  "thermal_results": {
+    "hi_w_m2_k": 2846.595732056984,
+    "ho_w_m2_k": 2339.8102044633165,
+    "u_clean_outer_w_m2_k": 1120.823377163084,
+    "f_factor": 9.943477004212252,
+    "f_status": "OK_R_UNITY",
+    "q_w": 731283.1670155709,
+    "t_shell_out_k": 297.65518739197194,
+    "t_tube_out_k": 314.644812608028
+  },
+  "hydraulic_results": {
+    "dp_tube_internals_pa": 1118.728487112564,
+    "dp_shell_internals_pa": 805.8886753965137,
+    "dp_tube_within_allowance": true,
+    "dp_shell_within_allowance": true
+  },
+  "design_basis_note": "Low approach (18 K inlet delta); P6/P7 stress class without HXForge tuning."
+}

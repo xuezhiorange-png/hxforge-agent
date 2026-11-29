@@ -1,0 +1,43 @@
+{
+  "register_id": "V09-02-BENCH-REGISTRY-IEC-FINAL-R1",
+  "domain_envelope": "steady_single_phase_water_water",
+  "primary_evidence_class_for_full_bench": "IEC",
+  "benches": [
+    {
+      "bench_id": "BENCH-001",
+      "iec_id": "IEC-BENCH-001",
+      "evidence_class": "IEC",
+      "arrangement": "1S_1P_F1_CLEAN",
+      "status": "NUMERIC_COMPLETE",
+      "v09_domain_eligible": true,
+      "json": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "workbook": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx"
+    },
+    {
+      "bench_id": "BENCH-002",
+      "iec_id": "IEC-BENCH-002",
+      "evidence_class": "IEC",
+      "arrangement": "1S_2P_FOULING_IMBALANCE",
+      "status": "NUMERIC_COMPLETE",
+      "v09_domain_eligible": true,
+      "json": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "workbook": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx"
+    },
+    {
+      "bench_id": "BENCH-003",
+      "iec_id": "IEC-BENCH-003",
+      "evidence_class": "IEC",
+      "arrangement": "1S_4P_LOW_APPROACH_HYDRAULIC",
+      "status": "NUMERIC_COMPLETE",
+      "v09_domain_eligible": true,
+      "json": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "workbook": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx"
+    }
+  ],
+  "counts": {
+    "BENCH_REGISTERED_COUNT": 3,
+    "IEC_REFERENCE_COUNT": 3,
+    "IEC_NUMERIC_COMPLETE_COUNT": 3,
+    "BENCH_ELIGIBLE_COUNT": 3
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "register_id": "V09-02-ACCURACY-THRESHOLD-REGISTER-FINAL-R1",
+  "owner_approved_frozen": false,
+  "ACCURACY_THRESHOLD_FREEZE_AUTHORIZED": false,
+  "classes": [
+    {
+      "class": "EPS_NUMERICAL_SOLVER",
+      "metrics": ["ΔQ iteration"],
+      "rule": "max(1 W, 1e-6|Q|)",
+      "basis": "V08_KERNEL_RATING_ACCEPTANCE_V1"
+    },
+    {
+      "class": "EPS_FORMULA_IMPLEMENTATION",
+      "metrics": ["F vs Fakheri witness", "ε-NTU A1 toys"],
+      "rule_f": "min(0.02 abs, hypot(0.02,0.01) for chart reads)",
+      "basis": "A2 JSON + charter §4.2"
+    },
+    {
+      "class": "EPS_CORRELATION_ENGINEERING",
+      "metrics": ["hi", "ho", "U vs IEC reference"],
+      "rule_u_relative_default": 0.05,
+      "note": "5% between HXForge correlations and simplified IEC correlations is expected until model parity; 2% applies IEC-vs-IEC replay only",
+      "basis": "Implementation≠IEC correlation tier mismatch documented"
+    },
+    {
+      "class": "EPS_EXPERIMENT_UNCERTAINTY",
+      "metrics": ["ho module vs Energies"],
+      "rule": "per cited ±10.7% HTC",
+      "basis": "SOURCE-002"
+    },
+    {
+      "class": "EPS_DEVICE_PREDICTION",
+      "metrics": ["Bench Q", "T_out", "full path Δp"],
+      "rule_q": "max(1 W, 1%|Q_ref|)",
+      "rule_t_out": "0.1 K",
+      "rule_dp": "max(50 Pa, 5%|Δp_ref|)",
+      "reference_class_for_row": "IEC",
+      "basis": "Charter §4.3–4.4 adapted to IEC primary reference"
+    }
+  ],
+  "post_implementation_change_policy": "Threshold edits require charter amendment or owner freeze re-authorization"
+}

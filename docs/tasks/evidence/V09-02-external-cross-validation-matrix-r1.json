@@ -1,0 +1,39 @@
+{
+  "matrix_id": "V09-02-EXTERNAL-CROSS-VALIDATION-MATRIX-R1",
+  "rows": [
+    {
+      "component": "F_factor",
+      "external_class": "LIT",
+      "source": "Fakheri 2003 + Lienhard AHTT",
+      "iec_bench_rows": ["IEC-BENCH-002", "IEC-BENCH-003"],
+      "witness": "V09-02-a2-f-factor-reference-r3.json"
+    },
+    {
+      "component": "shell_htc_ho",
+      "external_class": "LIT",
+      "source": "10.3390/en19071760",
+      "iec_action": "Compare ho order-of-magnitude band ±10.7% experiment uncertainty",
+      "does_not_replace_full_bench": true
+    },
+    {
+      "component": "shell_dp_segment",
+      "external_class": "LIT",
+      "source": "ANL-83-9 ark:/67531/metadc283578/",
+      "iec_action": "Segment friction methodology sanity check only",
+      "does_not_replace_full_bench": true
+    },
+    {
+      "component": "Costa_service_geometry",
+      "external_class": "LIT",
+      "source": "10.1016/j.applthermaleng.2007.11.009",
+      "iec_action": "BENCH-001 geometry freeze uses rp=1.25 + 87 tubes narrative; numeric row is IEC not paper row mix",
+      "audit": "V09-02-bench-001-source-audit-r3.json"
+    },
+    {
+      "component": "full_device_A3_A4",
+      "external_class": "IEC",
+      "source": "iec/IEC-BENCH-00x-reference.json",
+      "harness_compare_target": true
+    }
+  ]
+}
