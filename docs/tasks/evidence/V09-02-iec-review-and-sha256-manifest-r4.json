@@ -47,19 +47,19 @@
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
-      "sha256": "e80c53440b6a67c485afa936a8ec41f36787a24a933c822894845e6384aeba1f"
+      "sha256": "8aa433a3cb704310a3898060721286ab8d2d7f429d14a611c177cadf017e0dd3"
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
-      "sha256": "77345a2a752e71b049a377f8b613cf5e08a82f78585712f0d7b3eb1734eee475"
+      "sha256": "852b227c957a7474ca0ba64b9676448dc6fbf06b2564e3f3414ba173d55ba7e2"
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
-      "sha256": "3655e8f048c2edbdb8335305d8befe62c82e0491e68e0a5b26d50d5efabbbd49"
+      "sha256": "8b07caa71979adbc3cbe28a3fa529e3b8b21a3f350784c144b9d01d912286195"
     },
     {
       "path": "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json",
-      "sha256": "04abec559756817b13396db8ced981dbbc10108a1a9d596ab9542bb55aba7070"
+      "sha256": "9937c303f5db62f3b0d71888704e5370f7b01fedd68b287a8dd0950312972360"
     }
   ]
 }
