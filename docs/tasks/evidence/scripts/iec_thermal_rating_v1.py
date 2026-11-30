@@ -15,7 +15,9 @@ def p_max_even_multipass(r: float) -> float:
     return 2.0 / (1.0 + r + math.sqrt(1.0 + r * r))
 
 
-def energy_balance_ok(thi: float, tho: float, tci: float, tco: float, m_hot: float, m_cold: float, *, cp: float = CP) -> bool:
+def energy_balance_ok(
+    thi: float, tho: float, tci: float, tco: float, m_hot: float, m_cold: float, *, cp: float = CP
+) -> bool:
     q_h = m_hot * cp * (thi - tho)
     q_c = m_cold * cp * (tco - tci)
     if q_h <= 0 or q_c <= 0:
@@ -27,7 +29,9 @@ def fakheri_f_r1_analytic(p: float, n_shell: int = 1) -> float:
     if not (0.0 < p < 1.0):
         raise ValueError("P out of range for R=1 limit")
     sqrt2 = math.sqrt(2.0)
-    inner = (2 * n_shell * p - 2 * n_shell + sqrt2 * p) / (2 * n_shell * p - 2 * n_shell - sqrt2 * p)
+    inner = (2 * n_shell * p - 2 * n_shell + sqrt2 * p) / (
+        2 * n_shell * p - 2 * n_shell - sqrt2 * p
+    )
     if inner <= 0:
         raise ValueError("R=1 limit log argument non-positive")
     return sqrt2 * p / ((n_shell * p - n_shell) * math.log(inner))
@@ -102,7 +106,9 @@ def solve_q_coupled_f(
         q = (lo + hi) / 2.0
         tho = thi - q / (m_hot * CP)
         tco = tci + q / (m_cold * CP)
-        fst, f, p, r = fakheri_f(thi, tho, tci, tco, n_shell=n_shell, enforce_even_multipass_domain=True)
+        fst, f, p, r = fakheri_f(
+            thi, tho, tci, tco, n_shell=n_shell, enforce_even_multipass_domain=True
+        )
         if f is None:
             hi = q
             continue
@@ -117,7 +123,9 @@ def solve_q_coupled_f(
     q = (lo + hi) / 2.0
     tho = thi - q / (m_hot * CP)
     tco = tci + q / (m_cold * CP)
-    fst, f, p, r = fakheri_f(thi, tho, tci, tco, n_shell=n_shell, enforce_even_multipass_domain=True)
+    fst, f, p, r = fakheri_f(
+        thi, tho, tci, tco, n_shell=n_shell, enforce_even_multipass_domain=True
+    )
     if f is None:
         raise RuntimeError("thermal solve failed")
     lm = lmtd_counterflow(thi, tho, tci, tco)

@@ -57,7 +57,10 @@ def a2_physical_boundary_pass(repo: Path) -> bool:
     a2 = json.loads((repo / "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json").read_text())
     for row in a2["rows"]:
         if row["case_id"] == "A2-P-INFEASIBLE-HIGH":
-            return row["f_status"] == "P_ABOVE_PMAX_EVEN_MULTIPASS" and row["f_fakheri_n_shell_1"] is None
+            return (
+                row["f_status"] == "P_ABOVE_PMAX_EVEN_MULTIPASS"
+                and row["f_fakheri_n_shell_1"] is None
+            )
     return False
 
 
@@ -77,14 +80,23 @@ def run_verify(repo: Path) -> dict:
     iec = repo / "docs/tasks/evidence/iec"
     benches = [json.loads((iec / f"IEC-BENCH-00{i}-reference.json").read_text()) for i in (1, 2, 3)]
     out: dict = {}
-    out["UA_IDENTITY_PASS_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("ua_identity_pass"))
-    out["MATCHED_EPSILON_NTU_PASS_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("epsilon_ntu_arrangement_accept"))
-    out["THERMAL_EQUATION_RESIDUAL_PASS_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("thermal_residual_pass"))
-    out["FOUR_NOZZLE_COMPLETE_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("four_nozzles_complete"))
+    out["UA_IDENTITY_PASS_COUNT"] = sum(
+        1 for b in benches if b["acceptance_checks"].get("ua_identity_pass")
+    )
+    out["MATCHED_EPSILON_NTU_PASS_COUNT"] = sum(
+        1 for b in benches if b["acceptance_checks"].get("epsilon_ntu_arrangement_accept")
+    )
+    out["THERMAL_EQUATION_RESIDUAL_PASS_COUNT"] = sum(
+        1 for b in benches if b["acceptance_checks"].get("thermal_residual_pass")
+    )
+    out["FOUR_NOZZLE_COMPLETE_COUNT"] = sum(
+        1 for b in benches if b["acceptance_checks"].get("four_nozzles_complete")
+    )
     out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] = sum(
         1
         for b in benches
-        if b["acceptance_checks"].get("tube_full_path_sum_pass") and b["acceptance_checks"].get("shell_full_path_sum_pass")
+        if b["acceptance_checks"].get("tube_full_path_sum_pass")
+        and b["acceptance_checks"].get("shell_full_path_sum_pass")
     )
     out["EXCEL_JSON_PARITY_PASS_COUNT"] = sum(
         1 for b in benches if excel_json_parity(b, iec / f"{b['iec_id']}-calculation-book.xlsx")
@@ -100,10 +112,14 @@ def run_verify(repo: Path) -> dict:
     )
     out["A2_FREEZE_ELIGIBLE"] = out["A2_VALID_R_LT_ONE_PASS"] and out["A2_PHYSICAL_BOUNDARY_PASS"]
     out["A1_A2_FREEZE_ELIGIBLE"] = out["A1_FREEZE_ELIGIBLE"] and out["A2_FREEZE_ELIGIBLE"]
-    bell_partial = all(b["acceptance_checks"].get("bell_delaware_verification_status") == "PARTIAL" for b in benches)
+    bell_partial = all(
+        b["acceptance_checks"].get("bell_delaware_verification_status") == "PARTIAL"
+        for b in benches
+    )
     out["A3_A4_REFERENCE_STATUS"] = {
         "A3_bell_delaware": "PARTIAL_INDEPENDENT_VERIFICATION" if bell_partial else "INCOMPLETE",
-        "A4_hydraulics_excel": out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] == 3 and out["EXCEL_JSON_PARITY_PASS_COUNT"] == 3,
+        "A4_hydraulics_excel": out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] == 3
+        and out["EXCEL_JSON_PARITY_PASS_COUNT"] == 3,
     }
     out["F_MODEL_IMPLEMENTATION_ELIGIBLE"] = out["A1_A2_FREEZE_ELIGIBLE"]
     blockers: list[str] = []
@@ -114,16 +130,28 @@ def run_verify(repo: Path) -> dict:
         iid = b["iec_id"]
         q = b["thermal_results"]["q_w"]
         qd = DIAGNOSTIC_Q_W[iid]
-        diag_notes.append(f"{iid}:Q={q:.6f} diagnostic_ref={qd:.6f} delta={q-qd:.6f}")
+        diag_notes.append(f"{iid}:Q={q:.6f} diagnostic_ref={qd:.6f} delta={q - qd:.6f}")
     out["DIAGNOSTIC_Q_ISOLATION"] = diag_notes
     if not out["SHA256_MANIFEST_VERIFIED"]:
         blockers.append("SHA256_MANIFEST")
     out["BLOCKERS"] = blockers
-    out["NEW_HEAD_SHA"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    out["NEW_HEAD_SHA"] = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=repo, text=True
+    ).strip()
     try:
         runs = json.loads(
             subprocess.check_output(
-                ["gh", "run", "list", "--branch", "cursor/v09-02-iec-numeric-correction-1201", "--limit", "1", "--json", "databaseId,status,conclusion"],
+                [
+                    "gh",
+                    "run",
+                    "list",
+                    "--branch",
+                    "cursor/v09-02-iec-numeric-correction-1201",
+                    "--limit",
+                    "1",
+                    "--json",
+                    "databaseId,status,conclusion",
+                ],
                 cwd=repo,
                 text=True,
             )
@@ -170,7 +198,10 @@ def write_manifest_r4(repo: Path) -> None:
         json.dumps(
             {
                 "manifest_id": "V09-02-IEC-REVIEW-AND-SHA256-MANIFEST-R4",
-                "files": [{"path": p, "sha256": hashlib.sha256((repo / p).read_bytes()).hexdigest()} for p in paths],
+                "files": [
+                    {"path": p, "sha256": hashlib.sha256((repo / p).read_bytes()).hexdigest()}
+                    for p in paths
+                ],
             },
             indent=2,
         )
@@ -184,12 +215,19 @@ def main() -> int:
     args = parser.parse_args()
     repo = repo_root()
     if args.regenerate:
-        subprocess.check_call([sys.executable, str(SCRIPTS / "iec_v09_02_bench_calculator.py")], cwd=str(SCRIPTS))
-        subprocess.check_call([sys.executable, str(SCRIPTS / "v09_02_independent_reference_witness.py")], cwd=str(SCRIPTS))
+        subprocess.check_call(
+            [sys.executable, str(SCRIPTS / "iec_v09_02_bench_calculator.py")], cwd=str(SCRIPTS)
+        )
+        subprocess.check_call(
+            [sys.executable, str(SCRIPTS / "v09_02_independent_reference_witness.py")],
+            cwd=str(SCRIPTS),
+        )
         write_manifest_r4(repo)
     out = run_verify(repo)
     if args.regenerate:
-        (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(json.dumps(out, indent=2) + "\n")
+        (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(
+            json.dumps(out, indent=2) + "\n"
+        )
         out["SHA256_MANIFEST_VERIFIED"] = sha256_manifest(
             repo / "docs/tasks/evidence/V09-02-iec-review-and-sha256-manifest-r4.json", repo
         )
@@ -202,7 +240,9 @@ def main() -> int:
             out["SHA256_MANIFEST_VERIFIED"],
         ]
         out["FINAL_GATE"] = all(gates)
-        (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(json.dumps(out, indent=2) + "\n")
+        (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(
+            json.dumps(out, indent=2) + "\n"
+        )
     print(json.dumps(out, indent=2))
     return 0 if out.get("FINAL_GATE") else 1
 

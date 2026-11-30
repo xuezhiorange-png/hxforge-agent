@@ -34,7 +34,9 @@ def eps_1s_even_multipass(ntu: float, cr: float) -> float:
     return 2.0 / (1.0 + cr + s * (1.0 + z) / (1.0 - z))
 
 
-def q_counterflow_epsilon_ntu(ua: float, thi: float, tci: float, m_hot: float, m_cold: float, cp: float = CP) -> float:
+def q_counterflow_epsilon_ntu(
+    ua: float, thi: float, tci: float, m_hot: float, m_cold: float, cp: float = CP
+) -> float:
     ch, cc = m_hot * cp, m_cold * cp
     cmin, cmax = min(ch, cc), max(ch, cc)
     cr = cmin / cmax

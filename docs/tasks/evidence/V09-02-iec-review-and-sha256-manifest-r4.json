@@ -3,31 +3,31 @@
   "files": [
     {
       "path": "docs/tasks/evidence/scripts/iec_v09_02_bench_calculator.py",
-      "sha256": "b834da2c517954156cc2e61465d82dc0c6fa7d3db7bd34304eff74dacf4f57c1"
+      "sha256": "479564939eb23fd137fa1489f540a239a43841d6b87692d3d6b7b78919d3280b"
     },
     {
       "path": "docs/tasks/evidence/scripts/iec_bell_delaware_v1.py",
-      "sha256": "dafc9c4466783e0fc62136aa358969c4f5136a49c96bf3323a9a1a6e9fbcad58"
+      "sha256": "73bacd3b29aa1804f5030fc4aa252a78663ce557cf6a304047a1a077db836de4"
     },
     {
       "path": "docs/tasks/evidence/scripts/iec_epsilon_ntu_v1.py",
-      "sha256": "752fe5fc0baad2efe3ba29a0c45aade6de620c772d63da5b6e29074b7fbb08c1"
+      "sha256": "e3ad42f285e5d22c01fb9b74a7530fd716aa0d3e23331c7e1f5dfaaf7d500083"
     },
     {
       "path": "docs/tasks/evidence/scripts/iec_thermal_rating_v1.py",
-      "sha256": "7874d3cc2d4cabf26b08f58d389ea922dd15166d4006c9573814667211f1458a"
+      "sha256": "0618d61281fc88fc318ad5c415c859320fd24d305941eb860655125e524fea8b"
     },
     {
       "path": "docs/tasks/evidence/scripts/iec_excel_workbook.py",
-      "sha256": "7d716e01fc524c4db0f04924a7d370b0fec4ffbaa258329775f698abb430a27e"
+      "sha256": "6c7613f5bf4895b6054b06a60bd74da8d873d7551ebfb9d30a7d79d4397c1dbe"
     },
     {
       "path": "docs/tasks/evidence/scripts/iec_v09_02_pr328_acceptance.py",
-      "sha256": "1da73a43a576f3d613f65a123adda48303a8d16d0e9f6d1c2578972323de3333"
+      "sha256": "522bc0836258ec658f41fe5878905452406c135e889635a1c4f54caa3d75e151"
     },
     {
       "path": "docs/tasks/evidence/scripts/v09_02_independent_reference_witness.py",
-      "sha256": "1cbbdce02ec8a60ef480c9bc4035dce4cba63853c6c9dcdb35d7dddfa32d29d8"
+      "sha256": "243f5969fe9087f3e30231948729e4f2b5634b9d375dfec0f18a280f71beb7fc"
     },
     {
       "path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
