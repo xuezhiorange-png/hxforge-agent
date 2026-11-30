@@ -23,7 +23,7 @@
     },
     {
       "path": "docs/tasks/evidence/scripts/iec_v09_02_pr328_acceptance.py",
-      "sha256": "15ce6b846432960cf643afad17808ec4ac4dd79ab7276528d7c9c2de1841f95f"
+      "sha256": "bbff95888c0e5578a0382217ebe32d497376def48c8e16b9459dc302ff25503b"
     },
     {
       "path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
@@ -47,19 +47,15 @@
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
-      "sha256": "8aa433a3cb704310a3898060721286ab8d2d7f429d14a611c177cadf017e0dd3"
+      "sha256": "38759c418ce8b78578e9dcb4ded8754b0dd4aa28a46cbf49bf5f51b69e3e7a6e"
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
-      "sha256": "852b227c957a7474ca0ba64b9676448dc6fbf06b2564e3f3414ba173d55ba7e2"
+      "sha256": "5b3ca1305e411ec6cf04eaf685936a61fb2928181a73a2ed71080e48a8096d36"
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
-      "sha256": "8b07caa71979adbc3cbe28a3fa529e3b8b21a3f350784c144b9d01d912286195"
-    },
-    {
-      "path": "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json",
-      "sha256": "9937c303f5db62f3b0d71888704e5370f7b01fedd68b287a8dd0950312972360"
+      "sha256": "a8d3fb1e2731ab776cadf1051f1a2ba0180644ccf126fa5fe7dcb3026c522c39"
     }
   ]
 }

@@ -173,7 +173,6 @@ def write_manifest_r4(repo: Path) -> None:
         "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
         "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
         "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
-        "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json",
     ]
     manifest = repo / "docs/tasks/evidence/V09-02-iec-review-and-sha256-manifest-r4.json"
     manifest.write_text(
