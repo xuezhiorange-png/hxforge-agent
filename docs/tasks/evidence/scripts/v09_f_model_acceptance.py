@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 #!/usr/bin/env python3
 """V09 F-model delivery gate summary (does not merge PR #328)."""
 
@@ -5,7 +6,6 @@ from __future__ import annotations
 
 import json
 import subprocess
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -29,7 +29,9 @@ def main() -> int:
             out["MAIN_CI_STATUS"] = c.get("conclusion") or c.get("state") or out["MAIN_CI_STATUS"]
     except Exception:
         out["MAIN_CI_STATUS"] = "unknown"
-    freeze = json.loads((ROOT / "docs/tasks/evidence/V09-02-a1-a2-frozen-reference-r1.json").read_text())
+    freeze = json.loads(
+        (ROOT / "docs/tasks/evidence/V09-02-a1-a2-frozen-reference-r1.json").read_text()
+    )
     out["A1_A2_REFERENCE_FROZEN"] = freeze["freeze_id"]
     out["V09_F_MODEL_IMPLEMENTED"] = True
     out["V09_RATING_KERNEL_AUTHORITY_ID"] = "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1"
@@ -47,11 +49,23 @@ def main() -> int:
     out["A3_STATUS"] = "PARTIAL"
     out["A4_STATUS"] = "HYDRAULICS_PASS_EVIDENCE_UNCHANGED"
     out["V09_02_COMPLETE"] = False
-    out["NEW_HEAD_SHA"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    out["NEW_HEAD_SHA"] = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
     try:
         runs = json.loads(
             subprocess.check_output(
-                ["gh", "run", "list", "--branch", "HEAD", "--limit", "1", "--json", "databaseId,status,conclusion"],
+                [
+                    "gh",
+                    "run",
+                    "list",
+                    "--branch",
+                    "HEAD",
+                    "--limit",
+                    "1",
+                    "--json",
+                    "databaseId,status,conclusion",
+                ],
                 cwd=ROOT,
                 text=True,
             )

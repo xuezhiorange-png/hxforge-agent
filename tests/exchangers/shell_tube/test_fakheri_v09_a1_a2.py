@@ -62,7 +62,7 @@ def test_r_lt_one_feasible_ht_doc() -> None:
 def test_pmax_domain_blocks_high_p() -> None:
     r = 0.46153846153846156
     pmax = p_max_even_multipass(r)
-    assert 0.928 > pmax
+    assert pmax < 0.928
     res = fakheri_v09_correction_factor(
         t_hot_in_k=100.0,
         t_hot_out_k=70.0,

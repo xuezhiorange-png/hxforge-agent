@@ -75,8 +75,11 @@ def _fakheri_general(p: float, r: float, *, n_shell: int) -> float:
     w = ((1.0 - p * r) / (1.0 - p)) ** (1.0 / n_shell)
     s = math.sqrt(r * r + 1.0) / (r - 1.0)
     k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)
-    if k <= 1e-6 or abs(k - 1.0) < 1e-6:
+    if k <= 0.0:
         raise ValueError("invalid log bracket")
+    if abs(k - 1.0) < 1e-12:
+        # Indeterminate log ratio — use symmetric limit (R→1 branch).
+        return _fakheri_r1(p, n_shell=n_shell)
     return s * math.log(w) / math.log(k)
 
 
@@ -97,6 +100,15 @@ def fakheri_v09_correction_factor(
     if shell_pass_count != 1:
         return FakheriV09Result(
             status="MODEL_BLOCKED_MULTI_SHELL",
+            f_factor=None,
+            p=None,
+            r=None,
+            p_max=None,
+            engineering_hint_low_f=False,
+        )
+    if tube_pass_count <= 0:
+        return FakheriV09Result(
+            status="MODEL_BLOCKED_UNSUPPORTED_ARRANGEMENT",
             f_factor=None,
             p=None,
             r=None,
@@ -141,7 +153,7 @@ def fakheri_v09_correction_factor(
     if p >= pmax - 1e-12:
         return FakheriV09Result("P_ABOVE_PMAX_EVEN_MULTIPASS", None, p, r, pmax, False)
     try:
-        if abs(r - 1.0) < 1e-10:
+        if abs(r - 1.0) < 1e-8:
             ft = _fakheri_r1(p, n_shell=shell_pass_count)
             st: FakheriStatus = "OK_R_UNITY_ANALYTIC"
         else:

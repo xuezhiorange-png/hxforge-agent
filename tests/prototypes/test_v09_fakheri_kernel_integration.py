@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_250
-from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (
-    KERNEL_AUTHORITY_ID as V09_KERNEL_AUTHORITY_ID,
-)
 from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
     run_kernel_case_engineering_matrix,
+)
+from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (
+    KERNEL_AUTHORITY_ID as V09_KERNEL_AUTHORITY_ID,
 )
 
 

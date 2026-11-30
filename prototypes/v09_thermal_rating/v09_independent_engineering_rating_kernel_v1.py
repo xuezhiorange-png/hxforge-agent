@@ -18,6 +18,11 @@ from hexagent.exchangers.shell_tube.bell_delaware.models import (
 from hexagent.exchangers.shell_tube.lmtd_correction.fakheri_v09 import (
     FAKHERI_V09_FORMULA_VERSION,
     fakheri_v09_correction_factor,
+    p_max_even_multipass,
+    pr_from_outlet_temperatures,
+)
+from hexagent.exchangers.shell_tube.lmtd_correction.v09_thermal_outlet_feasibility import (
+    v09_bisection_outlet_infeasible,
 )
 from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.engineering import (
     compute_outer_to_inner_area_ratio,
@@ -37,7 +42,6 @@ from prototypes.v08_thermal_rating.v08_kernel_rating_acceptance_v1 import (
     MAX_ITERATIONS_BUDGET,
     convergence_pass,
     kernel_contract_pass,
-    negative_temperature_cross_blocked,
 )
 from prototypes.v08_thermal_rating.v08_task037_evaluate_binding_v08 import evaluate_binding_task037
 
@@ -176,7 +180,7 @@ def rate_candidate_engineering_kernel_v09(
     mdot_t = float(normalized.tube_side.mass_flow_kg_s)
     mdot_s = float(normalized.shell_side.mass_flow_kg_s)
     target = normalized.target_duty_w
-    notes: list[str] = [FLOW_ARRANGEMENT, "NOT_TASK173_RATING"]
+    notes: tuple[str, ...] = (FLOW_ARRANGEMENT, "NOT_TASK173_RATING")
 
     t166 = raw.task166_result
     t026 = raw.task026_result
@@ -259,7 +263,7 @@ def rate_candidate_engineering_kernel_v09(
             elapsed=time.perf_counter() - t0,
         )
 
-    notes = list(notes) + [FAKHERI_V09_FORMULA_VERSION]
+    notes = notes + (FAKHERI_V09_FORMULA_VERSION,)
     cp_ti = float(_state_t(provider, t_ti, p_t).cp_j_kg_k)
     cp_si = float(_state_t(provider, t_si, p_s).cp_j_kg_k)
     q_lo = 0.0
@@ -277,6 +281,9 @@ def rate_candidate_engineering_kernel_v09(
     lmtd: Decimal | None = None
     f_fac = Decimal(1)
     f_status = "UNITY_COUNTERFLOW_1S1P"
+    p_iter: float | None = None
+    r_iter: float | None = None
+    pmax_iter: float | None = None
 
     for _iterations in range(1, MAX_ITERATIONS_BUDGET + 1):
         iterations = _iterations
@@ -299,20 +306,22 @@ def rate_candidate_engineering_kernel_v09(
             continue
         t_to = float(st_o.temperature_k)
         t_so = float(ss_o.temperature_k)
-        cross = negative_temperature_cross_blocked(
-            t_tube_in=Decimal(str(t_ti)),
-            t_shell_in=Decimal(str(t_si)),
-            t_tube_out=Decimal(str(t_to)),
-            t_shell_out=Decimal(str(t_so)),
+        feas = v09_bisection_outlet_infeasible(
+            t_hot_in_k=t_ti,
+            t_hot_out_k=t_to,
+            t_cold_in_k=t_si,
+            t_cold_out_k=t_so,
+            tube_pass_count=n_pass,
+            shell_pass_count=shell_pass,
         )
-        if cross:
+        if feas.blocked:
             q_hi = q
             if _iterations >= MAX_ITERATIONS_BUDGET - 1:
                 return _blocked(
-                    "TEMPERATURE_CROSS_OR_INVALID_OUTLET",
+                    feas.status,
                     target,
                     normalized,
-                    notes=tuple(notes),
+                    notes=notes + (f"f_block:{feas.f_status or ''}",),
                     elapsed=time.perf_counter() - t0,
                     partial_q=q,
                     t_to=t_to,
@@ -321,6 +330,8 @@ def rate_candidate_engineering_kernel_v09(
                     h_so=h_so,
                 )
             continue
+        p_iter, r_iter = pr_from_outlet_temperatures(t_ti, t_to, t_si, t_so)
+        pmax_iter = p_max_even_multipass(r_iter) if r_iter is not None else None
         f_res = fakheri_v09_correction_factor(
             t_hot_in_k=t_ti,
             t_hot_out_k=t_to,
@@ -360,7 +371,6 @@ def rate_candidate_engineering_kernel_v09(
             energy_mag_w=Decimal(str(max(q, 1.0))),
         ):
             converged = True
-            q = q_model
             break
         if q_model > q:
             q_lo = q
@@ -379,6 +389,7 @@ def rate_candidate_engineering_kernel_v09(
         temperature_cross=False,
         iterations=iterations,
     )
+    thermal_residual = abs(q_model - q) if converged else None
     status: KernelStatus = "RATING_SUCCESS" if contract == "PASS" and duty_ok else "RATING_BLOCKED"
     blocked = (
         None
@@ -429,6 +440,13 @@ def rate_candidate_engineering_kernel_v09(
             "geometry_projection_hash": bindings.geometry_projection_hash,
             "f_model_version": FAKHERI_V09_FORMULA_VERSION,
             "f_status": f_status,
+            "p": "" if p_iter is None else str(p_iter),
+            "r": "" if r_iter is None else str(r_iter),
+            "p_max": "" if pmax_iter is None else str(pmax_iter),
+            "q_model_w": format(Decimal(str(q_model)), "f"),
+            "thermal_coupling_residual_w": (
+                "" if thermal_residual is None else format(Decimal(str(thermal_residual)), "f")
+            ),
         },
     )
 

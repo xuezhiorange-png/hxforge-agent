@@ -13,7 +13,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from iec_thermal_rating_v1 import fakheri_f, p_max_even_multipass
+from iec_thermal_rating_v1 import fakheri_f
 
 OUT = Path(__file__).resolve().parents[1]
 

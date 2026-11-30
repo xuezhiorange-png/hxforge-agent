@@ -190,6 +190,8 @@ shards:
   - tests/exchangers/shell_tube/test_task162_thermal_performance_closure.py
   - tests/exchangers/shell_tube/test_task160_162_v06_thermal_closure_authority.py
   - tests/exchangers/shell_tube/test_task163_thermal_rating_composition.py
+  - tests/exchangers/shell_tube/test_fakheri_v09_a1_a2.py
+  - tests/exchangers/shell_tube/test_fakheri_v09_production_a1_a2_closure.py
   - tests/exchangers/shell_tube/test_task166_bell_delaware.py
   - tests/exchangers/shell_tube/test_task167_engineering_screening.py
   - tests/exchangers/shell_tube/segmented_thermal_state_topology/test_engine.py
@@ -586,6 +588,8 @@ shards:
   files:
   - tests/prototypes/test_v08_independent_engineering_rating_kernel_v1.py
   - tests/prototypes/test_v08_kernel_engineering_integration_v1.py
+  - tests/prototypes/test_v09_fakheri_kernel_integration.py
+  - tests/prototypes/test_v09_fq_coupling_thermal_residual.py
   - tests/prototypes/test_v08_06_kernel_version_acceptance.py
   - tests/prototypes/test_v08_07_legacy_supersession_governance.py
   timeout: 5400
