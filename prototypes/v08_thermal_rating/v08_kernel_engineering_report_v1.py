@@ -46,6 +46,43 @@ FinalQualification = Literal[
     "BINDINGS_BLOCKED",
 ]
 
+# Keys included in R0-V08 byte-stable matrix report_hash (v0.8.0-rc.1 baseline schema).
+_R0_V08_MATRIX_ROW_HASH_KEYS: frozenset[str] = frozenset(
+    {
+        "case_id",
+        "candidate_id",
+        "geometry",
+        "target_q_w",
+        "actual_q_w",
+        "u_clean_outer_w_m2_k",
+        "area_outer_m2",
+        "ua_w_per_k",
+        "tube_outlet_t_k",
+        "shell_outlet_t_k",
+        "energy_balance_residual_w",
+        "energy_balance_pass",
+        "tube_dp_limit_pa",
+        "shell_dp_limit_pa",
+        "k_scenarios",
+        "nozzle_ports",
+        "final_qualification",
+        "joint_class",
+        "failed_constraints",
+        "thermal_authority_id",
+        "hydraulic_authority_id",
+        "legacy_v08_04_blockers",
+    }
+)
+
+
+def _matrix_row_for_report_hash(
+    row: KernelCandidateEngineeringRow, *, rating_engine: str
+) -> dict[str, Any]:
+    payload = asdict(row)
+    if rating_engine == V08_LEGACY_RATING_ENGINE_KEY:
+        return {k: payload[k] for k in _R0_V08_MATRIX_ROW_HASH_KEYS}
+    return payload
+
 
 @dataclass(frozen=True)
 class KernelCandidateEngineeringRow:
@@ -317,7 +354,7 @@ def _run_kernel_case_engineering_matrix_core(
     stable = {
         "case_id": normalized.engineering_case_id,
         "space_hash": space_hash,
-        "rows": [asdict(r) for r in rows],
+        "rows": [_matrix_row_for_report_hash(r, rating_engine=rating_engine) for r in rows],
     }
     return KernelCaseEngineeringReport(
         fixture_path=source_label,
