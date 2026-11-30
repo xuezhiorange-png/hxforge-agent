@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from hexagent.canonical_json import canonical_sha256
+from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from hexagent.engineering_compute.service import run_official_engineering_compute_from_json
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
@@ -34,7 +35,8 @@ from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
 
 TASK_ID = "V08-03"
 EXECUTION_STAGE = "INDEPENDENT_ENGINEERING_RATING_KERNEL"
-OFFICIAL_RATING_ENGINE = "kernel_v1"
+OFFICIAL_RATING_ENGINE = OFFICIAL_RATING_ENGINE_KEY
+V08_LEGACY_RATING_ENGINE = "kernel_v1"
 
 HydraulicPass = Literal["PASS", "FAIL", "ERROR"]
 ThermalPass = Literal["RATING_SUCCESS", "RATING_BLOCKED"]

@@ -70,8 +70,15 @@ class KernelCandidateEngineeringRow:
     failed_constraints: tuple[str, ...]
     thermal_authority_id: str
     hydraulic_authority_id: str
+    f_correction_factor: str | None = None
+    lmtd_k: str | None = None
+    thermal_coupling_residual_w: str | None = None
+    fakheri_p: str | None = None
+    fakheri_r: str | None = None
+    fakheri_p_max: str | None = None
+    thermal_blocked_code: str | None = None
     # legacy path without kernel outlet / four-port — for E2E=0 explanation
-    legacy_v08_04_blockers: tuple[str, ...]
+    legacy_v08_04_blockers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -278,6 +285,13 @@ def _run_kernel_case_engineering_matrix_core(
                 failed_constraints=tuple(dict.fromkeys(fails)),
                 thermal_authority_id=thermal.authority_id,
                 hydraulic_authority_id=joint.authority_id,
+                f_correction_factor=thermal.f_correction_factor,
+                lmtd_k=thermal.lmtd_k,
+                thermal_coupling_residual_w=thermal.provenance.get("thermal_coupling_residual_w"),
+                fakheri_p=thermal.provenance.get("p"),
+                fakheri_r=thermal.provenance.get("r"),
+                fakheri_p_max=thermal.provenance.get("p_max"),
+                thermal_blocked_code=thermal.blocked_code,
                 legacy_v08_04_blockers=legacy_blockers,
             )
         )

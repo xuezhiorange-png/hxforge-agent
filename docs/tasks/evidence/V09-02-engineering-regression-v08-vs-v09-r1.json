@@ -16,8 +16,15 @@
             "actual_q_w": "529839.9202844284",
             "u_ua": {
               "ua_w_per_k": "37423.30226762687224195617329",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "658.5705191115882898390621615"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "14.44699537490001905672058899",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.5857449604792",
             "shell_outlet_t_k": "301.4857765034619",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -26,6 +33,9 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [
+              "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+            ],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -100,8 +110,15 @@
             "actual_q_w": "558262.0750102401",
             "u_ua": {
               "ua_w_per_k": "40752.33225362173425672000674",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "645.4389293018961849529776922"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "13.97851187758341399988717732",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.01902505314183",
             "shell_outlet_t_k": "301.82573858747526",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -110,6 +127,9 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [
+              "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+            ],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -184,8 +204,15 @@
             "actual_q_w": "584073.9505041535",
             "u_ua": {
               "ua_w_per_k": "43979.71482883835431977433197",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "633.2313554579734965777489677"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "13.55158556098399985422874194",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.5043445072256",
             "shell_outlet_t_k": "302.1344921094468",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -194,6 +221,9 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [
+              "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+            ],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -276,8 +306,15 @@
             "actual_q_w": "536531.4792521762",
             "u_ua": {
               "ua_w_per_k": "37423.30226762687224195617329",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "658.5705191115882898390621615"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "14.33682889011626409478488797",
+            "fakheri_p": "0.27894885235964567",
+            "fakheri_r": "1.6673924365046981",
+            "fakheri_p_max": "0.4336828035795961",
+            "thermal_coupling_residual_w": "0.0018618901958689094",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.4523042482888",
             "shell_outlet_t_k": "301.5658236042718",
             "energy_balance_residual_w": "0.00000000023283064365386963",
@@ -286,6 +323,9 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [
+              "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+            ],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -360,8 +400,15 @@
             "actual_q_w": "565071.9802070451",
             "u_ua": {
               "ua_w_per_k": "40752.33225362173425672000674",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "645.4389293018961849529776922"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "13.86600329371491278616651318",
+            "fakheri_p": "0.2937915653764885",
+            "fakheri_r": "1.6673724944864279",
+            "fakheri_p_max": "0.43368628724917396",
+            "thermal_coupling_residual_w": "0.006951761664822698",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.88322056992",
             "shell_outlet_t_k": "301.9072060036592",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -370,6 +417,9 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [
+              "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+            ],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -444,8 +494,15 @@
             "actual_q_w": "590968.3196913482",
             "u_ua": {
               "ua_w_per_k": "43979.71482883835431977433197",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "633.2313554579734965777489677"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "13.43729301450703543012939900",
+            "fakheri_p": "0.3072594186175726",
+            "fakheri_r": "1.6673539940083464",
+            "fakheri_p_max": "0.4336895191417065",
+            "thermal_coupling_residual_w": "0.004841787158511579",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.36686496694006",
             "shell_outlet_t_k": "302.21696662820415",
             "energy_balance_residual_w": "0.00000000023283064365386963",
@@ -454,6 +511,9 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [
+              "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+            ],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -538,8 +598,15 @@
             "actual_q_w": "575920.7137741796",
             "u_ua": {
               "ua_w_per_k": "37423.30226762687224195617329",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "658.5705191115882898390621615"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "15.70347381836413926338956477",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.6671446647959",
             "shell_outlet_t_k": "301.03627125555477",
             "energy_balance_residual_w": "0.00000000023283064365386963",
@@ -548,6 +615,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -622,8 +690,15 @@
             "actual_q_w": "606815.3285624739",
             "u_ua": {
               "ua_w_per_k": "40752.33225362173425672000674",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "645.4389293018961849529776922"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "15.19422864106942775338636315",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.05111193302935",
             "shell_outlet_t_k": "301.40580453074017",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -632,6 +707,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -706,8 +782,15 @@
             "actual_q_w": "634871.7154145867",
             "u_ua": {
               "ua_w_per_k": "43979.71482883835431977433197",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "633.2313554579734965777489677"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "14.73019048924045449008835401",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.4916886829953",
             "shell_outlet_t_k": "301.7413906938499",
             "energy_balance_residual_w": "0.0",
@@ -716,6 +799,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -798,8 +882,15 @@
             "actual_q_w": "583194.3605423188",
             "u_ua": {
               "ua_w_per_k": "37423.30226762687224195617329",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "658.5705191115882898390621615"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "15.58372273932210348532651913",
+            "fakheri_p": "0.2789312220574516",
+            "fakheri_r": "1.6674944360044184",
+            "fakheri_p_max": "0.43366498609074733",
+            "thermal_coupling_residual_w": "0.00598622253164649",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.52209347978214",
             "shell_outlet_t_k": "301.12328055143627",
             "energy_balance_residual_w": "0.00000000034924596548080444",
@@ -808,6 +899,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -882,8 +974,15 @@
             "actual_q_w": "614217.1357383806",
             "u_ua": {
               "ua_w_per_k": "40752.33225362173425672000674",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "645.4389293018961849529776922"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "15.07195033277498011037900720",
+            "fakheri_p": "0.29377377484022416",
+            "fakheri_r": "1.6674716387243544",
+            "fakheri_p_max": "0.433668968252466",
+            "thermal_coupling_residual_w": "0.008067049901001155",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.9035140563233",
             "shell_outlet_t_k": "301.4943443710056",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -892,6 +991,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -966,8 +1066,15 @@
             "actual_q_w": "642365.7657215821",
             "u_ua": {
               "ua_w_per_k": "43979.71482883835431977433197",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "633.2313554579734965777489677"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "14.60595569833363132912922883",
+            "fakheri_p": "0.3072415186782928",
+            "fakheri_r": "1.6674505098029673",
+            "fakheri_p_max": "0.4336726590495708",
+            "thermal_coupling_residual_w": "0.0006937775760889053",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.34224932618105",
             "shell_outlet_t_k": "301.8310379669573",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -976,6 +1083,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1060,8 +1168,15 @@
             "actual_q_w": "451453.8975350645",
             "u_ua": {
               "ua_w_per_k": "35057.77572464574810220253870",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "616.9422835207661516616735723"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "13.14027891991239692890326355",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.3302088784758",
             "shell_outlet_t_k": "301.83294746191683",
             "energy_balance_residual_w": "0.00000000029103830456733704",
@@ -1070,6 +1185,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1144,8 +1260,15 @@
             "actual_q_w": "475732.83428258717",
             "u_ua": {
               "ua_w_per_k": "38201.75995528129326003658849",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "605.0427467447217664902225598"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "12.70733890921630969129053417",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.80208187981685",
             "shell_outlet_t_k": "302.1386494561718",
             "energy_balance_residual_w": "0.0",
@@ -1154,6 +1277,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1228,8 +1352,15 @@
             "actual_q_w": "497773.7253307546",
             "u_ua": {
               "ua_w_per_k": "41252.64697621543354410295511",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "593.9663243075227813763658212"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "12.31275924601337185241616130",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.3226548024063",
             "shell_outlet_t_k": "302.4161689404969",
             "energy_balance_residual_w": "0.0",
@@ -1238,6 +1369,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1320,8 +1452,15 @@
             "actual_q_w": "457127.1483524359",
             "u_ua": {
               "ua_w_per_k": "35057.77572464574810220253870",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "616.9422835207661516616735723"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "13.03925135132626337023263802",
+            "fakheri_p": "0.27401859888817354",
+            "fakheri_r": "1.7279356452384393",
+            "fakheri_p_max": "0.4233366109865786",
+            "thermal_coupling_residual_w": "0.0011396442423574626",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "307.2067834059794",
             "shell_outlet_t_k": "301.9043905766516",
             "energy_balance_residual_w": "0.00000000005820766091346741",
@@ -1330,6 +1469,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1404,8 +1544,15 @@
             "actual_q_w": "481502.29671369574",
             "u_ua": {
               "ua_w_per_k": "38201.75995528129326003658849",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "605.0427467447217664902225598"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "12.60419155551370898182254086",
+            "fakheri_p": "0.28863337256618815",
+            "fakheri_r": "1.7279174861187456",
+            "fakheri_p_max": "0.4233396465324281",
+            "thermal_coupling_residual_w": "0.0035204224986955523",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.67657231777457",
             "shell_outlet_t_k": "302.2113008238899",
             "energy_balance_residual_w": "0.00000000005820766091346741",
@@ -1414,6 +1561,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1488,8 +1636,15 @@
             "actual_q_w": "503611.18310109706",
             "u_ua": {
               "ua_w_per_k": "41252.64697621543354410295511",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "593.9663243075227813763658212"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "12.20797235613858161263334267",
+            "fakheri_p": "0.3018895645844796",
+            "fakheri_r": "1.7279005840735915",
+            "fakheri_p_max": "0.4233424719768121",
+            "thermal_coupling_residual_w": "0.009197915205731988",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "306.19566174560384",
             "shell_outlet_t_k": "302.48968085627405",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -1498,6 +1653,7 @@
             "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
             "joint_class": "FULL_E2E_SUCCESS",
             "failed_constraints": [],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1582,8 +1738,15 @@
             "actual_q_w": "345551.1318421181",
             "u_ua": {
               "ua_w_per_k": "37423.30226762687224195617329",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "658.5705191115882898390621615"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "9.422045041530386500049157804",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "303.11006133309604",
             "shell_outlet_t_k": "299.1315750244878",
             "energy_balance_residual_w": "0.00000000005820766091346741",
@@ -1594,6 +1757,7 @@
             "failed_constraints": [
               "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
             ],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1668,8 +1832,15 @@
             "actual_q_w": "364088.5510288876",
             "u_ua": {
               "ua_w_per_k": "40752.33225362173425672000674",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "645.4389293018961849529776922"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "9.116534395614216476610231705",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "302.7404864262321",
             "shell_outlet_t_k": "299.3532653590627",
             "energy_balance_residual_w": "0.00000000023283064365386963",
@@ -1680,6 +1851,7 @@
             "failed_constraints": [
               "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
             ],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1754,8 +1926,15 @@
             "actual_q_w": "380923.49301233515",
             "u_ua": {
               "ua_w_per_k": "43979.71482883835431977433197",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "633.2313554579734965777489677"
             },
+            "f_correction_factor": "0.98",
+            "lmtd_k": "8.838129641461550713718751162",
+            "fakheri_p": null,
+            "fakheri_r": null,
+            "fakheri_p_max": null,
+            "thermal_coupling_residual_w": null,
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "302.40485539812147",
             "shell_outlet_t_k": "299.5546015922838",
             "energy_balance_residual_w": "0.00000000011641532182693481",
@@ -1766,6 +1945,7 @@
             "failed_constraints": [
               "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
             ],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1848,8 +2028,15 @@
             "actual_q_w": "349915.4649474734",
             "u_ua": {
               "ua_w_per_k": "37423.30226762687224195617329",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "658.5705191115882898390621615"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "9.350202728508822040978156762",
+            "fakheri_p": "0.2789182491832131",
+            "fakheri_r": "1.6676234485170203",
+            "fakheri_p_max": "0.4336424518177917",
+            "thermal_coupling_residual_w": "0.0019748982158489525",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "303.0230408116414",
             "shell_outlet_t_k": "299.1837737377482",
             "energy_balance_residual_w": "0.00000000005820766091346741",
@@ -1860,6 +2047,7 @@
             "failed_constraints": [
               "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
             ],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -1934,8 +2122,15 @@
             "actual_q_w": "368530.08890025085",
             "u_ua": {
               "ua_w_per_k": "40752.33225362173425672000674",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "645.4389293018961849529776922"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "9.043165398780176887622356435",
+            "fakheri_p": "0.29375933691593065",
+            "fakheri_r": "1.6675951063443692",
+            "fakheri_p_max": "0.4336474020873378",
+            "thermal_coupling_residual_w": "0.007944705372210592",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "302.6519255097404",
             "shell_outlet_t_k": "299.40639005373896",
             "energy_balance_residual_w": "0.0",
@@ -1946,6 +2141,7 @@
             "failed_constraints": [
               "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
             ],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",
@@ -2020,8 +2216,15 @@
             "actual_q_w": "385420.2728334596",
             "u_ua": {
               "ua_w_per_k": "43979.71482883835431977433197",
-              "u_note": "u_clean in geometry joint row"
+              "u_clean_outer_w_m2_k": "633.2313554579734965777489677"
             },
+            "f_correction_factor": "1.0",
+            "lmtd_k": "8.763592058018766241985671865",
+            "fakheri_p": "0.3072258017878236",
+            "fakheri_r": "1.6675691204487824",
+            "fakheri_p_max": "0.4336519408976872",
+            "thermal_coupling_residual_w": "0.006754478381481022",
+            "thermal_blocked_code": null,
             "tube_outlet_t_k": "302.3151960990026",
             "shell_outlet_t_k": "299.60838702681735",
             "energy_balance_residual_w": "0.0",
@@ -2032,6 +2235,7 @@
             "failed_constraints": [
               "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
             ],
+            "legacy_v08_04_blockers": [],
             "k_scenarios": [
               {
                 "scenario_key": "mid_band",

@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from hexagent.engineering_compute.input_protocol import DEFAULT_MAX_CANDIDATES
 from hexagent.engineering_compute.service import parity_engineering_subset
 from hexagent.properties.coolprop_provider import CoolPropProvider
@@ -86,7 +87,7 @@ def _fixture_to_design_form(case_json: str, *, max_candidates: int) -> dict[str,
             "notes": n.notes,
             "max_candidates": max_candidates,
             "run_mdot_verification": True,
-            "rating_engine": "kernel_v1",
+            "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
         }
     except V08UserCaseValidationError:
         doc = json.loads(case_json)
@@ -114,7 +115,7 @@ def _fixture_to_design_form(case_json: str, *, max_candidates: int) -> dict[str,
             "notes": doc.get("notes", ""),
             "max_candidates": max_candidates,
             "run_mdot_verification": True,
-            "rating_engine": "kernel_v1",
+            "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
         }
 
 

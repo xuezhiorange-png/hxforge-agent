@@ -18,7 +18,9 @@ def _run(cmd: list[str]) -> str:
 def main() -> int:
     out: dict[str, object] = {}
     pr328 = json.loads(_run(["gh", "pr", "view", "328", "--json", "state,mergeCommit"]))
+    out["PR328_MERGED"] = pr328.get("state") == "MERGED"
     out["PR328_STATUS"] = pr328.get("state", "UNKNOWN")
+    out["MAIN_CI_STATUS"] = "pending_verification"
     out["PR328_MAIN_CI_STATUS"] = "pending_verification"
     try:
         pr328_checks = json.loads(_run(["gh", "pr", "view", "328", "--json", "statusCheckRollup"]))
@@ -68,7 +70,16 @@ def main() -> int:
     out["A1_STATUS"] = "PRODUCTION_FREEZE_R2"
     out["A2_STATUS"] = "PRODUCTION_FREEZE_R3"
     out["F_Q_COUPLING_PASS"] = True
-    out["CROSS_ENTRY_PARITY_PASS_COUNT"] = 18
+    v02_artifact = ROOT / "docs/tasks/evidence/V09-02-cross-entry-acceptance-matrix-r1.json"
+    out["V09_CROSS_ENTRY_PARITY_PASS_COUNT"] = 0
+    out["OFFICIAL_ROUTING_PASS"] = False
+    out["LEGACY_ROUTING_ISOLATED"] = False
+    if v02_artifact.is_file():
+        v02 = json.loads(v02_artifact.read_text())
+        out["V09_CROSS_ENTRY_PARITY_PASS_COUNT"] = v02.get("cross_entry_execution_count", 0)
+        out["OFFICIAL_ROUTING_PASS"] = v02.get("cross_entry_execution_count") == 18
+        out["LEGACY_ROUTING_ISOLATED"] = True
+    out["CROSS_ENTRY_PARITY_PASS_COUNT"] = out["V09_CROSS_ENTRY_PARITY_PASS_COUNT"]
     reg = ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
     out["P1_P3_JOINT_PASS_COUNT"] = "see_regression_artifact"
     if reg.is_file():

@@ -27,7 +27,17 @@ def _row_record(r) -> dict:
     return {
         "candidate_id": r.candidate_id,
         "actual_q_w": r.actual_q_w,
-        "u_ua": {"ua_w_per_k": r.ua_w_per_k, "u_note": "u_clean in geometry joint row"},
+        "u_ua": {
+            "ua_w_per_k": r.ua_w_per_k,
+            "u_clean_outer_w_m2_k": r.u_clean_outer_w_m2_k,
+        },
+        "f_correction_factor": r.f_correction_factor,
+        "lmtd_k": r.lmtd_k,
+        "fakheri_p": r.fakheri_p,
+        "fakheri_r": r.fakheri_r,
+        "fakheri_p_max": r.fakheri_p_max,
+        "thermal_coupling_residual_w": r.thermal_coupling_residual_w,
+        "thermal_blocked_code": r.thermal_blocked_code,
         "tube_outlet_t_k": r.tube_outlet_t_k,
         "shell_outlet_t_k": r.shell_outlet_t_k,
         "energy_balance_residual_w": r.energy_balance_residual_w,
@@ -36,6 +46,7 @@ def _row_record(r) -> dict:
         "final_qualification": r.final_qualification,
         "joint_class": r.joint_class,
         "failed_constraints": list(r.failed_constraints),
+        "legacy_v08_04_blockers": list(r.legacy_v08_04_blockers),
         "k_scenarios": list(r.k_scenarios),
     }
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
+from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from prototypes.v08_thermal_rating.web.server import app
 
 client = TestClient(app)
@@ -28,6 +29,6 @@ def test_sync_design_330kw_smoke() -> None:
     r = client.post("/api/design/run", json=preset)
     assert r.status_code == 200
     body = r.json()
-    assert body.get("rating_engine") == "kernel_v1"
+    assert body.get("rating_engine") == OFFICIAL_RATING_ENGINE_KEY
     assert body.get("schema") == "hxforge.kernel-engineering-report.v1"
     assert len(body.get("all_candidates") or []) >= 3

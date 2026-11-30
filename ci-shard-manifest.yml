@@ -598,6 +598,7 @@ shards:
   python: ["3.11", "3.12"]
   files:
   - tests/prototypes/test_v09_01_official_compute_cross_entry.py
+  - tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

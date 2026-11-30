@@ -5,6 +5,8 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
+from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
+
 POSITIVE_SLOTS = frozenset({"P220", "P250", "P275", "P330"})
 NEGATIVE_SLOTS = frozenset({"N1", "N2"})
 
@@ -69,5 +71,5 @@ def minimal_case_json_form(case_json: str, *, max_candidates: int) -> dict[str, 
     return {
         "case_json": case_json,
         "max_candidates": max_candidates,
-        "rating_engine": "kernel_v1",
+        "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
     }
