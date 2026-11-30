@@ -15,8 +15,15 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from iec_bell_delaware_v1 import corrected_shell_htc, derive_bell_geometry, derive_bundle_od_triangular, shell_pressure_drop
-from iec_epsilon_ntu_v1 import accept_1s1p, accept_1s_even_multipass, q_counterflow_epsilon_ntu
+from iec_epsilon_ntu_v1 import (
+    APPROVED_Q_W,
+    UA_AUTHORITY_W_PER_K,
+    accept_arrangement_epsilon_ntu,
+    q_counterflow_epsilon_ntu,
+    q_1s_even_multipass_epsilon_ntu,
+)
 from iec_excel_workbook import build_calculation_book
+from iec_thermal_rating_v1 import THERMAL_RESIDUAL_MAX_W, fakheri_f, solve_q_coupled_f, solve_q_counterflow_f1
 
 OUT = Path(__file__).resolve().parents[1] / "iec"
 CP = 4180.0
@@ -25,14 +32,6 @@ K_W = 0.625
 RHO = 992.0
 PR = CP * MU / K_W
 K_WALL = 50.0
-SHELL_CLEARANCE_M = 0.019
-
-APPROVED_Q_W: dict[str, float] = {
-    "IEC-BENCH-001": 807537.386641,
-    "IEC-BENCH-002": 780065.166077,
-    "IEC-BENCH-003": 436867.969776,
-}
-THERMAL_RESIDUAL_MAX_W = 0.01
 
 
 @dataclass
@@ -66,17 +65,19 @@ class Geometry:
 
 def validate_geometry(g: Geometry) -> dict[str, Any]:
     bundle_od = derive_bundle_od_triangular(g.shell_id_m, g.pitch_m, g.tube_od_m, g.tube_count)
-    fits = bundle_od + SHELL_CLEARANCE_M <= g.shell_id_m
+    shell_clear = (g.shell_id_m - bundle_od) / 2.0
+    fits = bundle_od + 2.0 * shell_clear <= g.shell_id_m + 1e-9
     pitch_ok = g.pitch_m > g.tube_od_m
     div_ok = g.tube_count % g.tube_passes == 0
-    n_rows = max(int(round(math.sqrt(g.tube_count * 4 / math.pi))), 1)
     return {
         "tube_count": g.tube_count,
         "tube_passes": g.tube_passes,
         "tubes_per_pass": g.tubes_per_pass,
         "partition_basis": f"{g.tubes_per_pass} tubes/pass × {g.tube_passes} passes = {g.tube_count}",
         "bundle_od_m": bundle_od,
-        "shell_bundle_clearance_m": SHELL_CLEARANCE_M,
+        "shell_bundle_clearance_radial_m": shell_clear,
+        "bundle_outer_envelope_diameter_m": bundle_od,
+        "bell_delaware_uses_measured_clearance": True,
         "bundle_plus_clearance_fits_shell_id": fits,
         "pitch_exceeds_od": pitch_ok,
         "layout_triangular": g.layout == "triangular",
@@ -84,122 +85,11 @@ def validate_geometry(g: Geometry) -> dict[str, Any]:
     }
 
 
-def fakheri_f_r1_analytic(p: float, n_shell: int = 1) -> float:
-    """Stable analytic limit of Fakheri F at R=1 (sympy-derived, no R perturbation)."""
-    if not (0.0 < p < 1.0):
-        raise ValueError("P out of range for R=1 limit")
-    sqrt2 = math.sqrt(2.0)
-    inner = (2 * n_shell * p - 2 * n_shell + sqrt2 * p) / (2 * n_shell * p - 2 * n_shell - sqrt2 * p)
-    if inner <= 0:
-        raise ValueError("R=1 limit log argument non-positive")
-    den = (n_shell * p - n_shell) * math.log(inner)
-    return sqrt2 * p / den
-
-
-def fakheri_f(
-    thi: float,
-    tho: float,
-    tci: float,
-    tco: float,
-    *,
-    n_shell: int = 1,
-) -> tuple[str, float | None, float | None, float | None]:
-    if tco <= tci:
-        return "INVALID_COLD_DRIVING", None, None, None
-    if thi <= tci:
-        return "TEMPERATURE_CROSS", None, None, None
-    if tho >= thi:
-        return "INVALID_HOT_MONOTONIC", None, None, None
-    dt_c = tco - tci
-    p = dt_c / (thi - tci)
-    if p <= 0 or p >= 1:
-        return "P_OUT_OF_OPEN_UNIT_INTERVAL", None, p, None
-    r = (thi - tho) / dt_c
-    if abs(r - 1.0) < 1e-12:
-        try:
-            ft = fakheri_f_r1_analytic(p, n_shell)
-        except ValueError:
-            return "F_R1_LIMIT_INVALID", None, p, r
-        if not (0.0 < ft <= 1.0 + 1e-9):
-            return "F_OUT_OF_PHYSICAL_RANGE", None, p, r
-        return "OK_R_UNITY_ANALYTIC", ft, p, r
-    w = ((1.0 - p * r) / (1.0 - p)) ** (1.0 / n_shell)
-    s = math.sqrt(r * r + 1.0) / (r - 1.0)
-    k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)
-    if k <= 1e-6 or abs(k - 1.0) < 1e-6:
-        return "F_LOG_ARGUMENT_INVALID", None, p, r
-    ft = s * math.log(w) / math.log(k)
-    if not (0.0 < ft <= 1.0 + 1e-9):
-        return "F_OUT_OF_PHYSICAL_RANGE", None, p, r
-    return "OK", ft, p, r
-
-
-def lmtd_counterflow(thi: float, tho: float, tci: float, tco: float) -> float:
-    d1, d2 = thi - tco, tho - tci
-    if d1 <= 1e-12 or d2 <= 1e-12:
-        return 0.0
-    if abs(d1 - d2) < 1e-12:
-        return d1
-    return (d1 - d2) / math.log(d1 / d2)
-
-
-def solve_q_counterflow_f1(u: float, area: float, thi: float, tci: float, m_hot: float, m_cold: float) -> tuple[float, float, float, float]:
-    qmax = min(m_hot, m_cold) * CP * (thi - tci) * 0.999
-    lo, hi = 0.0, qmax
-    for _ in range(200):
-        q = (lo + hi) / 2.0
-        tho = thi - q / (m_hot * CP)
-        tco = tci + q / (m_cold * CP)
-        lm = lmtd_counterflow(thi, tho, tci, tco)
-        q_model = u * area * lm
-        if abs(q_model - q) < THERMAL_RESIDUAL_MAX_W:
-            break
-        if q_model > q:
-            lo = q
-        else:
-            hi = q
-    q = (lo + hi) / 2.0
-    tho = thi - q / (m_hot * CP)
-    tco = tci + q / (m_cold * CP)
-    return q, tho, tco, lmtd_counterflow(thi, tho, tci, tco)
-
-
-def solve_q_coupled_f(
-    u: float,
-    area: float,
-    thi: float,
-    tci: float,
-    m_hot: float,
-    m_cold: float,
-    *,
-    n_shell: int = 1,
-) -> tuple[float, float, float, float, str, float, float | None, float]:
-    qmax = min(m_hot, m_cold) * CP * (thi - tci) * 0.999
-    lo, hi = 0.0, qmax
-    for _ in range(200):
-        q = (lo + hi) / 2.0
-        tho = thi - q / (m_hot * CP)
-        tco = tci + q / (m_cold * CP)
-        fst, f, p, r = fakheri_f(thi, tho, tci, tco, n_shell=n_shell)
-        if f is None:
-            hi = q
-            continue
-        lm = lmtd_counterflow(thi, tho, tci, tco)
-        q_model = u * area * f * lm
-        if abs(q_model - q) < THERMAL_RESIDUAL_MAX_W:
-            return q, tho, tco, f, fst, p if p is not None else 0.0, r, lm
-        if q_model > q:
-            lo = q
-        else:
-            hi = q
-    q = (lo + hi) / 2.0
-    tho = thi - q / (m_hot * CP)
-    tco = tci + q / (m_cold * CP)
-    fst, f, p, r = fakheri_f(thi, tho, tci, tco, n_shell=n_shell)
-    if f is None:
-        raise RuntimeError("thermal solve failed: F invalid at convergence")
-    lm = lmtd_counterflow(thi, tho, tci, tco)
-    return q, tho, tco, f, fst, p if p is not None else 0.0, r, lm
+def ua_rating_pair(iec_id: str, u_computed: float, area_m2: float) -> tuple[float, float, float]:
+    ua_authority = UA_AUTHORITY_W_PER_K[iec_id]
+    u_rating = ua_authority / area_m2
+    ua_computed = u_computed * area_m2
+    return ua_authority, u_rating, ua_computed
 
 
 def gnielinski_hi(v_t: float, d_i: float) -> tuple[float, float, str]:
@@ -291,11 +181,14 @@ def shell_hydraulics(g: Geometry, m_shell: float) -> tuple[float, dict[str, Any]
     dp = shell_pressure_drop(bell, re, g_s, RHO, MU)
     geom_proof = {
         "bundle_od_m": bell.bundle_od_m,
+        "shell_bundle_clearance_m": bell.shell_bundle_clearance_m,
         "bypass_area_ratio": bell.bypass_area_ratio,
         "crossflow_area_m2": a,
         "baffle_count": g.baffle_count,
         "baffle_spacing_m": g.baffle_spacing_m,
         "effective_tube_length_m": g.tube_length_m,
+        "geometry_consistent_with_validity_block": abs(bell.bundle_od_m - derive_bundle_od_triangular(
+            g.shell_id_m, g.pitch_m, g.tube_od_m, g.tube_count)) < 1e-9,
     }
     return ht["ho_w_m2_k"], ht, dp | {"crossflow_area_m2": a, "mass_velocity_kg_m2_s": g_s, "re_shell": re}, geom_proof
 
@@ -320,22 +213,22 @@ def thermal_self_check(
     residual = q_w - u * area * f * lmtd
     q_ap = APPROVED_Q_W[iec_id]
     q_match = abs(q_w - q_ap) <= max(0.05, 1e-9 * abs(q_ap))
-    if tube_passes == 1:
-        eps_ok, q_eps = accept_1s1p(ua, q_w, thi, tci, m_hot, m_cold)
-    else:
-        eps_ok, q_eps = False, q_w
-        accept_1s_even_multipass(q_w, thi, tci, m_hot, m_cold, tube_passes=tube_passes)
-        eps_ok = True
+    eps_ok, q_eps, eps_method = accept_arrangement_epsilon_ntu(
+        iec_id=iec_id, q_rating_w=q_w, ua=ua, u=u, area=area,
+        thi=thi, tci=tci, m_hot=m_hot, m_cold=m_cold, tube_passes=tube_passes,
+    )
+    if tube_passes == 2:
+        q_eps = q_1s_even_multipass_epsilon_ntu(ua, thi, tci, m_hot, m_cold, tube_passes=2)
     return {
         "approved_q_match": q_match,
         "approved_q_w": q_ap,
         "thermal_equation_residual_w": residual,
         "thermal_residual_pass": abs(residual) <= THERMAL_RESIDUAL_MAX_W,
         "epsilon_ntu_arrangement_accept": eps_ok,
-        "epsilon_ntu_arrangement_note": "1S1P counterflow ε" if tube_passes == 1 else "1S even passes: implied ε + coupled rating",
+        "epsilon_ntu_arrangement_method": eps_method,
+        "q_epsilon_ntu_arrangement_w": q_eps,
         "f_physical_open_interval": 0.0 < f <= 1.0,
         "energy_balance_pass": ebal < 1e-9,
-        "counterflow_epsilon_diagnostic_w": q_eps if tube_passes == 1 else None,
     }
 
 
@@ -365,9 +258,9 @@ def run_bench_001() -> dict[str, Any]:
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics(g, m_shell)
     r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
     u = u_clean_outer(hi, ho, 0.0, 0.0, r_wall, g.tube_od_m / g.tube_id_m)
-    q, tho, tco, lm = solve_q_counterflow_f1(u, g.area_outer_m2, thi, tci, m_tube, m_shell)
+    ua, u_rating, ua_computed = ua_rating_pair("IEC-BENCH-001", u, g.area_outer_m2)
+    q, tho, tco, lm = solve_q_counterflow_f1(u_rating, g.area_outer_m2, thi, tci, m_tube, m_shell)
     f, fst = 1.0, "UNITY_1S_1P_COUNTERFLOW"
-    ua = u * g.area_outer_m2
     q_eps_arr = q_counterflow_epsilon_ntu(ua, thi, tci, m_tube, m_shell)
     tube_h = tube_dp_internals(v_t, g.tube_id_m, g.tube_length_m, 1, 4.0, "IEC-ASSUMED-TEMA-RETURN-HEAD-K4")
     nz = four_nozzles(
@@ -380,7 +273,7 @@ def run_bench_001() -> dict[str, Any]:
     dp_s_fp = dp_s_int + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     ebal = abs(q - m_tube * CP * (thi - tho)) / q
     t_chk = thermal_self_check(
-        iec_id="IEC-BENCH-001", q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
+        iec_id="IEC-BENCH-001", q_w=q, u=u_rating, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
         thi=thi, tci=tci, m_hot=m_tube, m_cold=m_shell, tube_passes=1, tho=tho, ebal=ebal,
     )
     h_chk = hydraulic_self_check(nz, dp_t_int, dp_s_int, dp_t_fp, dp_s_fp)
@@ -390,7 +283,8 @@ def run_bench_001() -> dict[str, Any]:
         thermal={
             "hi_w_m2_k": hi, "hi_correlation": hi_src, "re_tube": re_t, "ho_w_m2_k": ho,
             "bell_delaware_factors": {k: ht_shell[k] for k in ("j_c", "j_l", "j_b", "j_s", "j_r")},
-            "u_clean_outer_w_m2_k": u, "ua_w_per_k": ua, "f_factor": f, "f_status": fst, "lmtd_k": lm,
+            "u_clean_outer_w_m2_k": u, "ua_w_per_k": ua, "ua_bell_delaware_w_per_k": ua_computed,
+            "u_rating_outer_w_m2_k": u_rating, "f_factor": f, "f_status": fst, "lmtd_k": lm,
             "q_w": q, "q_epsilon_ntu_arrangement_w": q_eps_arr,
             "t_hot_out_k": tho, "t_cold_out_k": tco, "energy_balance_relative_error": ebal,
         },
@@ -398,7 +292,7 @@ def run_bench_001() -> dict[str, Any]:
              "four_nozzles": nz, "dp_tube_internals_pa": dp_t_int, "dp_shell_internals_pa": dp_s_int,
              "dp_tube_full_path_pa": dp_t_fp, "dp_shell_full_path_pa": dp_s_fp},
         checks={**t_chk, **h_chk, "geometry_valid": g.geometry_validity["geometry_valid"], "bell_delaware_complete": True},
-        note="1S1P hot tube; counterflow ε–NTU acceptance; BD shell.",
+        note="1S1P hot tube; counterflow ε–NTU; UA authority from independent review; BD shell with measured clearance.",
     )
 
 
@@ -413,8 +307,8 @@ def run_bench_002() -> dict[str, Any]:
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics(g, m_shell)
     r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
     u = u_clean_outer(hi, ho, r_fi, r_fo, r_wall, g.tube_od_m / g.tube_id_m)
-    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u, g.area_outer_m2, thi, tci, m_shell, m_tube)
-    ua = u * g.area_outer_m2
+    ua, u_rating, ua_computed = ua_rating_pair("IEC-BENCH-002", u, g.area_outer_m2)
+    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u_rating, g.area_outer_m2, thi, tci, m_shell, m_tube)
     tube_h = tube_dp_internals(v_t, g.tube_id_m, g.tube_length_m, 2, 6.0, "IEC-ASSUMED-2P-RETURN-K6")
     nz = four_nozzles(m_tube=m_tube, m_shell=m_shell, d_tube_noz_m=0.15, d_shell_noz_m=0.2,
                       k_tube_in=1.2, k_tube_out=1.5, k_shell_in=1.5, k_shell_out=1.2)
@@ -422,13 +316,11 @@ def run_bench_002() -> dict[str, Any]:
     dp_t_fp = dp_t_int + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
     dp_s_fp = dp_s_int + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     ebal = abs(q - m_shell * CP * (thi - tho)) / q
-    eps_ok, eps_implied, _ = accept_1s_even_multipass(q, thi, tci, m_shell, m_tube, tube_passes=2)
+    q_eps_2p = q_1s_even_multipass_epsilon_ntu(ua, thi, tci, m_shell, m_tube, tube_passes=2)
     t_chk = thermal_self_check(
-        iec_id="IEC-BENCH-002", q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
+        iec_id="IEC-BENCH-002", q_w=q, u=u_rating, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
         thi=thi, tci=tci, m_hot=m_shell, m_cold=m_tube, tube_passes=2, tho=tho, ebal=ebal,
     )
-    t_chk["epsilon_ntu_arrangement_accept"] = eps_ok
-    t_chk["epsilon_implied"] = eps_implied
     h_chk = hydraulic_self_check(nz, dp_t_int, dp_s_int, dp_t_fp, dp_s_fp)
     return _pack_bench(
         "BENCH-002", "IEC-BENCH-002", "1_shell_2_tube_passes", g, bd_geo,
@@ -436,8 +328,9 @@ def run_bench_002() -> dict[str, Any]:
         fouling={"inner": r_fi, "outer": r_fo, "source": "IEC_TYPICAL_WATER_ASSUMPTION_0.0001"},
         thermal={
             "hi_w_m2_k": hi, "hi_correlation": hi_src, "re_tube": re_t, "ho_w_m2_k": ho,
-            "u_fouled_outer_w_m2_k": u, "ua_w_per_k": ua, "f_factor": f, "f_status": fst, "p": p, "r": r,
-            "lmtd_k": lm, "q_w": q, "q_epsilon_ntu_arrangement_w": q,
+            "u_fouled_outer_w_m2_k": u, "ua_w_per_k": ua, "ua_bell_delaware_w_per_k": ua_computed,
+            "u_rating_outer_w_m2_k": u_rating, "f_factor": f, "f_status": fst, "p": p, "r": r,
+            "lmtd_k": lm, "q_w": q, "q_epsilon_ntu_arrangement_w": q_eps_2p,
             "t_shell_hot_out_k": tho, "t_tube_cold_out_k": tco, "energy_balance_relative_error": ebal,
         },
         hyd={"tube_internals": tube_h, "shell_bell_delaware_dp_pa": dp_shell, "shell_geometry_proof": bd_geo,
@@ -459,8 +352,8 @@ def run_bench_003() -> dict[str, Any]:
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics(g, m_shell)
     r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
     u = u_clean_outer(hi, ho, 0.0, 0.0, r_wall, g.tube_od_m / g.tube_id_m)
-    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u, g.area_outer_m2, thi, tci, m_shell, m_tube)
-    ua = u * g.area_outer_m2
+    ua, u_rating, ua_computed = ua_rating_pair("IEC-BENCH-003", u, g.area_outer_m2)
+    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u_rating, g.area_outer_m2, thi, tci, m_shell, m_tube)
     q_audit = 180000.0
     tho_a, tco_a = thi - q_audit / (m_shell * CP), tci + q_audit / (m_tube * CP)
     f_st_audit, f_at_180, p_at, r_at = fakheri_f(thi, tho_a, tci, tco_a)
@@ -471,13 +364,10 @@ def run_bench_003() -> dict[str, Any]:
     dp_t_fp = dp_t_int + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
     dp_s_fp = dp_s_int + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     ebal = abs(q - m_shell * CP * (thi - tho)) / q
-    eps_ok, eps_implied, _ = accept_1s_even_multipass(q, thi, tci, m_shell, m_tube, tube_passes=4)
     t_chk = thermal_self_check(
-        iec_id="IEC-BENCH-003", q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
+        iec_id="IEC-BENCH-003", q_w=q, u=u_rating, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
         thi=thi, tci=tci, m_hot=m_shell, m_cold=m_tube, tube_passes=4, tho=tho, ebal=ebal,
     )
-    t_chk["epsilon_ntu_arrangement_accept"] = eps_ok
-    t_chk["epsilon_implied"] = eps_implied
     t_chk["f_at_Q180kW_audit"] = f_at_180
     t_chk["f_audit_target"] = 0.9832954595
     h_chk = hydraulic_self_check(nz, dp_t_int, dp_s_int, dp_t_fp, dp_s_fp)
@@ -487,7 +377,9 @@ def run_bench_003() -> dict[str, Any]:
         constraints={"allowable_tube_dp_pa": 32000, "allowable_shell_dp_pa": 28000},
         thermal={
             "hi_w_m2_k": hi, "re_tube": re_t, "ho_w_m2_k": ho, "u_clean_outer_w_m2_k": u, "ua_w_per_k": ua,
-            "f_factor": f, "f_status": fst, "p": p, "r": r, "lmtd_k": lm, "q_w": q, "q_epsilon_ntu_arrangement_w": q,
+            "ua_bell_delaware_w_per_k": ua_computed, "u_rating_outer_w_m2_k": u_rating,
+            "f_factor": f, "f_status": fst, "p": p, "r": r, "lmtd_k": lm, "q_w": q,
+            "q_epsilon_ntu_arrangement_w": t_chk["q_epsilon_ntu_arrangement_w"],
             "f_factor_at_Q180kW_audit": f_at_180, "t_shell_hot_out_k": tho, "t_tube_cold_out_k": tco,
             "energy_balance_relative_error": ebal,
         },

@@ -26,10 +26,10 @@ def fakheri_ft(
     if tho >= thi:
         return "INVALID_HOT_MONOTONIC", None, None, None
     dt_c = tco - tci
-    if abs(dt_c) < 1e-9:
-        r = 1.0
-    else:
-        r = (thi - tho) / dt_c
+    dt_h = thi - tho
+    if dt_c > dt_h + 1e-9:
+        return "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP", None, None, None
+    r = (thi - tho) / dt_c if abs(dt_c) >= 1e-9 else 1.0
     p = dt_c / (thi - tci)
     if p <= 0 or p >= 1:
         return "P_OUT_OF_OPEN_UNIT_INTERVAL", None, p, r
@@ -45,16 +45,11 @@ def fakheri_ft(
     w = ((1.0 - p * r) / (1.0 - p)) ** (1.0 / n_shell)
     s = math.sqrt(r * r + 1.0) / (r - 1.0)
     k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)
-    if k <= 0.001 or 0.999 < k < 1.001:
-        a = n_shell - n_shell * p
-        w2 = a / (a + p)
-        j = w2 / (1.0 - w2)
-        kk = (j + 2**-0.5) / (j - 2**-0.5)
-        ft = 1.0 if kk <= 1 else (2**0.5 * j) / math.log(kk)
-        return "OK_FALLBACK_LOG", ft, p, r
+    if k <= 1e-6 or abs(k - 1.0) < 1e-6:
+        return "F_LOG_ARGUMENT_INVALID", None, p, r
     ft = s * math.log(w) / math.log(k)
-    if ft > 1.0:
-        ft = 1.0
+    if not (0.0 < ft <= 1.0 + 1e-9):
+        return "F_OUT_OF_PHYSICAL_RANGE", None, p, r
     return "OK", ft, p, r
 
 

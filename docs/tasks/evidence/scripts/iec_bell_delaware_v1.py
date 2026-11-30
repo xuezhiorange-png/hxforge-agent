@@ -76,18 +76,21 @@ def derive_bell_geometry(
     baffle_count: int,
     baffle_spacing_m: float,
     baffle_cut: float = 0.25,
-    shell_bundle_clearance_m: float = 0.019,
+    shell_bundle_clearance_m: float | None = None,
     shell_baffle_clearance_m: float = 0.0048,
     tube_baffle_clearance_m: float = 0.0004,
 ) -> IecBellGeometry:
     bundle_od = derive_bundle_od_triangular(shell_id_m, pitch_m, tube_od_m, tube_count)
-    if bundle_od + shell_bundle_clearance_m >= shell_id_m:
+    if shell_bundle_clearance_m is None:
+        shell_bundle_clearance_m = max((shell_id_m - bundle_od) / 2.0, tube_od_m * 0.05)
+    if bundle_od + 2.0 * shell_bundle_clearance_m > shell_id_m + 1e-9:
         raise ValueError("bundle exceeds shell — illegal geometry")
     d_ctl = shell_id_m - shell_bundle_clearance_m - tube_od_m
     d_otl = shell_id_m - shell_bundle_clearance_m
     two = 2.0
     theta_ds = two * math.acos(1.0 - two * baffle_cut)
-    theta_ctl = two * math.acos((shell_id_m / d_ctl) * (1.0 - two * baffle_cut))
+    arg_ctl = min(1.0, max(-1.0, (shell_id_m / max(d_ctl, 1e-9)) * (1.0 - two * baffle_cut)))
+    theta_ctl = two * math.acos(arg_ctl)
     lpp = 0.866 * pitch_m
     effective_pitch = pitch_m
     ntcc = shell_id_m / lpp * (1.0 - two * baffle_cut)
