@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 #!/usr/bin/env python3
 """PR328 physics-consistent gate verification."""
 

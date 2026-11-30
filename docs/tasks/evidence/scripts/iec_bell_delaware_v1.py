@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 """
 Independent Bell–Delaware (Gonçalves / Jamil et al. Task-166 public tables).
 Does not import hexagent — float re-implementation for IEC reference only.

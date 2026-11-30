@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 """One-off witness generator for V09-02 frozen references (not production runtime)."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 """Structured IEC calculation workbooks with traceable formulas."""
 
 from __future__ import annotations

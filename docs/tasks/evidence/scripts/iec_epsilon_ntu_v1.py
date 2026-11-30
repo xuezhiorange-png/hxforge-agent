@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 """Arrangement-consistent ε–NTU (IEC V09-02)."""
 
 from __future__ import annotations

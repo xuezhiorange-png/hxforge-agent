@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 """Shared Fakheri F and Q–F–LMTD rating (IEC only, no hexagent)."""
 
 from __future__ import annotations

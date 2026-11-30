@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001, F401
 #!/usr/bin/env python3
 """IEC reference generator for V09-02 PR328 closure."""
 
