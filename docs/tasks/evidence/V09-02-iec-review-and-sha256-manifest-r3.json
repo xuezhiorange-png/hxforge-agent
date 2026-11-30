@@ -1,0 +1,57 @@
+{
+  "manifest_id": "V09-02-IEC-REVIEW-AND-SHA256-MANIFEST-R3",
+  "files": [
+    {
+      "path": "docs/tasks/evidence/scripts/iec_v09_02_bench_calculator.py",
+      "sha256": "0154a76aa07fff8efb86c10673c585827fb8fb99b2cf64a069459264a13e3bd6"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/iec_bell_delaware_v1.py",
+      "sha256": "d2d2036b4ac0ab2f0029b6c3d96edb8173704e7231f4d1bbd3423944e01d1fb7"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/iec_epsilon_ntu_v1.py",
+      "sha256": "3cb87cf1eb27ebdfbda0e8a7c23dd1b98eef941423cf2141c0feab417504be65"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/iec_excel_workbook.py",
+      "sha256": "7d716e01fc524c4db0f04924a7d370b0fec4ffbaa258329775f698abb430a27e"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/iec_v09_02_pr328_acceptance.py",
+      "sha256": "f3d45b776654a8d72328087a5113a19780385310a5cb4a5d38a473081f80b7cd"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "sha256": "f1cb0a85b2a3bc66243950e1e894e62062b584d4dff544b676ea22762a8634cb"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "sha256": "568ce24f82ed219a3f09f4fc88a94b5fd8bf697b576b6905d2082e0fdd91dcf8"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "sha256": "c20c32675f90a6bcbef0d78f34da3f9645ecf62f659085374cb4df7c88f5f6bd"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "sha256": "3a5f1d31148c3a3b486db561efcf43feec5f8443c40786ec43f3c54abfee98f0"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "sha256": "453544987a5d0bd4d97929e874da6a31ff2be50745a5ab5e1b1da4ecad5ec6b4"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "sha256": "e23f2ee1a11155edb6b219713c6d4a334dfd4625b5d8a28fec25e95119c0014a"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r3.json",
+      "sha256": "026e904dd260bb171ae1b9ec15e369c98b8046793c6dcc5dafd47f579e495b1c"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-pr328-acceptance-result.json",
+      "sha256": "94dcfcd5c086d3a70f2013086fd4dfce14d40ece001a41d525f5481b1ec8aa00"
+    }
+  ]
+}
