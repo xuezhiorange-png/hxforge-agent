@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 
 from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
+from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
@@ -14,7 +15,6 @@ from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     load_case_bindings,
 )
 from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_250
-from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
 
 
 @pytest.mark.coolprop
