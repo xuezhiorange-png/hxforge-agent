@@ -15,13 +15,7 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from iec_bell_delaware_v1 import corrected_shell_htc, derive_bell_geometry, derive_bundle_od_triangular, shell_pressure_drop
-from iec_epsilon_ntu_v1 import (
-    APPROVED_Q_W,
-    UA_AUTHORITY_W_PER_K,
-    accept_arrangement_epsilon_ntu,
-    q_counterflow_epsilon_ntu,
-    q_1s_even_multipass_epsilon_ntu,
-)
+from iec_epsilon_ntu_v1 import accept_arrangement_epsilon_ntu, q_counterflow_epsilon_ntu, q_1s_even_multipass_epsilon_ntu
 from iec_excel_workbook import build_calculation_book
 from iec_thermal_rating_v1 import THERMAL_RESIDUAL_MAX_W, fakheri_f, solve_q_coupled_f, solve_q_counterflow_f1
 
@@ -85,11 +79,12 @@ def validate_geometry(g: Geometry) -> dict[str, Any]:
     }
 
 
-def ua_rating_pair(iec_id: str, u_computed: float, area_m2: float) -> tuple[float, float, float]:
-    ua_authority = UA_AUTHORITY_W_PER_K[iec_id]
-    u_rating = ua_authority / area_m2
-    ua_computed = u_computed * area_m2
-    return ua_authority, u_rating, ua_computed
+def bell_acceptance_checks() -> dict[str, Any]:
+    return {
+        "bell_delaware_verification_status": "PARTIAL",
+        "bell_delaware_complete": False,
+        "bell_delaware_partial_note": "IEC Gonçalves/Jamil table float port; no independent vendor benchmark on these three cases",
+    }
 
 
 def gnielinski_hi(v_t: float, d_i: float) -> tuple[float, float, str]:
@@ -195,40 +190,38 @@ def shell_hydraulics(g: Geometry, m_shell: float) -> tuple[float, dict[str, Any]
 
 def thermal_self_check(
     *,
-    iec_id: str,
     q_w: float,
     u: float,
     area: float,
     f: float,
     lmtd: float,
-    ua: float,
     thi: float,
     tci: float,
     m_hot: float,
     m_cold: float,
     tube_passes: int,
     tho: float,
+    tco: float,
     ebal: float,
 ) -> dict[str, Any]:
-    residual = q_w - u * area * f * lmtd
-    q_ap = APPROVED_Q_W[iec_id]
-    q_match = abs(q_w - q_ap) <= max(0.05, 1e-9 * abs(q_ap))
+    ua = u * area
+    residual = q_w - ua * f * lmtd
+    ua_identity_pass = abs(ua - u * area) <= 1e-6 * max(ua, 1.0)
     eps_ok, q_eps, eps_method = accept_arrangement_epsilon_ntu(
-        iec_id=iec_id, q_rating_w=q_w, ua=ua, u=u, area=area,
-        thi=thi, tci=tci, m_hot=m_hot, m_cold=m_cold, tube_passes=tube_passes,
+        q_rating_w=q_w, ua=ua, thi=thi, tci=tci, m_hot=m_hot, m_cold=m_cold, tube_passes=tube_passes,
     )
-    if tube_passes == 2:
-        q_eps = q_1s_even_multipass_epsilon_ntu(ua, thi, tci, m_hot, m_cold, tube_passes=2)
+    from iec_thermal_rating_v1 import energy_balance_ok
+
     return {
-        "approved_q_match": q_match,
-        "approved_q_w": q_ap,
+        "ua_identity_pass": ua_identity_pass,
+        "ua_w_per_k": ua,
         "thermal_equation_residual_w": residual,
         "thermal_residual_pass": abs(residual) <= THERMAL_RESIDUAL_MAX_W,
         "epsilon_ntu_arrangement_accept": eps_ok,
         "epsilon_ntu_arrangement_method": eps_method,
         "q_epsilon_ntu_arrangement_w": q_eps,
         "f_physical_open_interval": 0.0 < f <= 1.0,
-        "energy_balance_pass": ebal < 1e-9,
+        "energy_balance_pass": ebal < 1e-9 and energy_balance_ok(thi, tho, tci, tco, m_hot, m_cold),
     }
 
 
@@ -258,8 +251,8 @@ def run_bench_001() -> dict[str, Any]:
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics(g, m_shell)
     r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
     u = u_clean_outer(hi, ho, 0.0, 0.0, r_wall, g.tube_od_m / g.tube_id_m)
-    ua, u_rating, ua_computed = ua_rating_pair("IEC-BENCH-001", u, g.area_outer_m2)
-    q, tho, tco, lm = solve_q_counterflow_f1(u_rating, g.area_outer_m2, thi, tci, m_tube, m_shell)
+    ua = u * g.area_outer_m2
+    q, tho, tco, lm = solve_q_counterflow_f1(u, g.area_outer_m2, thi, tci, m_tube, m_shell)
     f, fst = 1.0, "UNITY_1S_1P_COUNTERFLOW"
     q_eps_arr = q_counterflow_epsilon_ntu(ua, thi, tci, m_tube, m_shell)
     tube_h = tube_dp_internals(v_t, g.tube_id_m, g.tube_length_m, 1, 4.0, "IEC-ASSUMED-TEMA-RETURN-HEAD-K4")
@@ -273,8 +266,8 @@ def run_bench_001() -> dict[str, Any]:
     dp_s_fp = dp_s_int + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     ebal = abs(q - m_tube * CP * (thi - tho)) / q
     t_chk = thermal_self_check(
-        iec_id="IEC-BENCH-001", q_w=q, u=u_rating, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
-        thi=thi, tci=tci, m_hot=m_tube, m_cold=m_shell, tube_passes=1, tho=tho, ebal=ebal,
+        q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, thi=thi, tci=tci,
+        m_hot=m_tube, m_cold=m_shell, tube_passes=1, tho=tho, tco=tco, ebal=ebal,
     )
     h_chk = hydraulic_self_check(nz, dp_t_int, dp_s_int, dp_t_fp, dp_s_fp)
     return _pack_bench(
@@ -283,16 +276,15 @@ def run_bench_001() -> dict[str, Any]:
         thermal={
             "hi_w_m2_k": hi, "hi_correlation": hi_src, "re_tube": re_t, "ho_w_m2_k": ho,
             "bell_delaware_factors": {k: ht_shell[k] for k in ("j_c", "j_l", "j_b", "j_s", "j_r")},
-            "u_clean_outer_w_m2_k": u, "ua_w_per_k": ua, "ua_bell_delaware_w_per_k": ua_computed,
-            "u_rating_outer_w_m2_k": u_rating, "f_factor": f, "f_status": fst, "lmtd_k": lm,
+            "u_clean_outer_w_m2_k": u, "ua_w_per_k": ua, "f_factor": f, "f_status": fst, "lmtd_k": lm,
             "q_w": q, "q_epsilon_ntu_arrangement_w": q_eps_arr,
             "t_hot_out_k": tho, "t_cold_out_k": tco, "energy_balance_relative_error": ebal,
         },
         hyd={"tube_internals": tube_h, "shell_bell_delaware_dp_pa": dp_shell, "shell_geometry_proof": bd_geo,
              "four_nozzles": nz, "dp_tube_internals_pa": dp_t_int, "dp_shell_internals_pa": dp_s_int,
              "dp_tube_full_path_pa": dp_t_fp, "dp_shell_full_path_pa": dp_s_fp},
-        checks={**t_chk, **h_chk, "geometry_valid": g.geometry_validity["geometry_valid"], "bell_delaware_complete": True},
-        note="1S1P hot tube; counterflow ε–NTU; UA authority from independent review; BD shell with measured clearance.",
+        checks={**t_chk, **h_chk, **bell_acceptance_checks(), "geometry_valid": g.geometry_validity["geometry_valid"]},
+        note="1S1P hot tube; Q from UA=U×A; counterflow ε–NTU cross-check; BD shell measured clearance.",
     )
 
 
@@ -307,8 +299,8 @@ def run_bench_002() -> dict[str, Any]:
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics(g, m_shell)
     r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
     u = u_clean_outer(hi, ho, r_fi, r_fo, r_wall, g.tube_od_m / g.tube_id_m)
-    ua, u_rating, ua_computed = ua_rating_pair("IEC-BENCH-002", u, g.area_outer_m2)
-    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u_rating, g.area_outer_m2, thi, tci, m_shell, m_tube)
+    ua = u * g.area_outer_m2
+    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u, g.area_outer_m2, thi, tci, m_shell, m_tube)
     tube_h = tube_dp_internals(v_t, g.tube_id_m, g.tube_length_m, 2, 6.0, "IEC-ASSUMED-2P-RETURN-K6")
     nz = four_nozzles(m_tube=m_tube, m_shell=m_shell, d_tube_noz_m=0.15, d_shell_noz_m=0.2,
                       k_tube_in=1.2, k_tube_out=1.5, k_shell_in=1.5, k_shell_out=1.2)
@@ -316,10 +308,10 @@ def run_bench_002() -> dict[str, Any]:
     dp_t_fp = dp_t_int + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
     dp_s_fp = dp_s_int + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     ebal = abs(q - m_shell * CP * (thi - tho)) / q
-    q_eps_2p = q_1s_even_multipass_epsilon_ntu(ua, thi, tci, m_shell, m_tube, tube_passes=2)
+    q_eps_2p = q_1s_even_multipass_epsilon_ntu(ua, thi, tci, m_shell, m_tube)
     t_chk = thermal_self_check(
-        iec_id="IEC-BENCH-002", q_w=q, u=u_rating, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
-        thi=thi, tci=tci, m_hot=m_shell, m_cold=m_tube, tube_passes=2, tho=tho, ebal=ebal,
+        q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, thi=thi, tci=tci,
+        m_hot=m_shell, m_cold=m_tube, tube_passes=2, tho=tho, tco=tco, ebal=ebal,
     )
     h_chk = hydraulic_self_check(nz, dp_t_int, dp_s_int, dp_t_fp, dp_s_fp)
     return _pack_bench(
@@ -328,16 +320,15 @@ def run_bench_002() -> dict[str, Any]:
         fouling={"inner": r_fi, "outer": r_fo, "source": "IEC_TYPICAL_WATER_ASSUMPTION_0.0001"},
         thermal={
             "hi_w_m2_k": hi, "hi_correlation": hi_src, "re_tube": re_t, "ho_w_m2_k": ho,
-            "u_fouled_outer_w_m2_k": u, "ua_w_per_k": ua, "ua_bell_delaware_w_per_k": ua_computed,
-            "u_rating_outer_w_m2_k": u_rating, "f_factor": f, "f_status": fst, "p": p, "r": r,
+            "u_fouled_outer_w_m2_k": u, "ua_w_per_k": ua, "f_factor": f, "f_status": fst, "p": p, "r": r,
             "lmtd_k": lm, "q_w": q, "q_epsilon_ntu_arrangement_w": q_eps_2p,
             "t_shell_hot_out_k": tho, "t_tube_cold_out_k": tco, "energy_balance_relative_error": ebal,
         },
         hyd={"tube_internals": tube_h, "shell_bell_delaware_dp_pa": dp_shell, "shell_geometry_proof": bd_geo,
              "four_nozzles": nz, "dp_tube_internals_pa": dp_t_int, "dp_shell_internals_pa": dp_s_int,
              "dp_tube_full_path_pa": dp_t_fp, "dp_shell_full_path_pa": dp_s_fp},
-        checks={**t_chk, **h_chk, "geometry_valid": g.geometry_validity["geometry_valid"], "bell_delaware_complete": True, "correlation_tube_applicable": re_t >= 2300},
-        note="P5-class imbalance; 892 tubes / 2 passes; coupled F–Q rating authority.",
+        checks={**t_chk, **h_chk, **bell_acceptance_checks(), "geometry_valid": g.geometry_validity["geometry_valid"], "correlation_tube_applicable": re_t >= 2300},
+        note="1S2P; Q from U×A coupled F–LMTD; unified even-pass ε–NTU independent reference.",
     )
 
 
@@ -352,8 +343,8 @@ def run_bench_003() -> dict[str, Any]:
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics(g, m_shell)
     r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
     u = u_clean_outer(hi, ho, 0.0, 0.0, r_wall, g.tube_od_m / g.tube_id_m)
-    ua, u_rating, ua_computed = ua_rating_pair("IEC-BENCH-003", u, g.area_outer_m2)
-    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u_rating, g.area_outer_m2, thi, tci, m_shell, m_tube)
+    ua = u * g.area_outer_m2
+    q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u, g.area_outer_m2, thi, tci, m_shell, m_tube)
     q_audit = 180000.0
     tho_a, tco_a = thi - q_audit / (m_shell * CP), tci + q_audit / (m_tube * CP)
     f_st_audit, f_at_180, p_at, r_at = fakheri_f(thi, tho_a, tci, tco_a)
@@ -365,8 +356,8 @@ def run_bench_003() -> dict[str, Any]:
     dp_s_fp = dp_s_int + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     ebal = abs(q - m_shell * CP * (thi - tho)) / q
     t_chk = thermal_self_check(
-        iec_id="IEC-BENCH-003", q_w=q, u=u_rating, area=g.area_outer_m2, f=f, lmtd=lm, ua=ua,
-        thi=thi, tci=tci, m_hot=m_shell, m_cold=m_tube, tube_passes=4, tho=tho, ebal=ebal,
+        q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, thi=thi, tci=tci,
+        m_hot=m_shell, m_cold=m_tube, tube_passes=4, tho=tho, tco=tco, ebal=ebal,
     )
     t_chk["f_at_Q180kW_audit"] = f_at_180
     t_chk["f_audit_target"] = 0.9832954595
@@ -377,7 +368,6 @@ def run_bench_003() -> dict[str, Any]:
         constraints={"allowable_tube_dp_pa": 32000, "allowable_shell_dp_pa": 28000},
         thermal={
             "hi_w_m2_k": hi, "re_tube": re_t, "ho_w_m2_k": ho, "u_clean_outer_w_m2_k": u, "ua_w_per_k": ua,
-            "ua_bell_delaware_w_per_k": ua_computed, "u_rating_outer_w_m2_k": u_rating,
             "f_factor": f, "f_status": fst, "p": p, "r": r, "lmtd_k": lm, "q_w": q,
             "q_epsilon_ntu_arrangement_w": t_chk["q_epsilon_ntu_arrangement_w"],
             "f_factor_at_Q180kW_audit": f_at_180, "t_shell_hot_out_k": tho, "t_tube_cold_out_k": tco,
@@ -386,7 +376,7 @@ def run_bench_003() -> dict[str, Any]:
         hyd={"tube_internals": tube_h, "shell_bell_delaware_dp_pa": dp_shell, "shell_geometry_proof": bd_geo,
              "four_nozzles": nz, "dp_tube_internals_pa": dp_t_int, "dp_shell_internals_pa": dp_s_int,
              "dp_tube_full_path_pa": dp_t_fp, "dp_shell_full_path_pa": dp_s_fp},
-        checks={**t_chk, **h_chk, "geometry_valid": g.geometry_validity["geometry_valid"], "bell_delaware_complete": True,
+        checks={**t_chk, **h_chk, **bell_acceptance_checks(), "geometry_valid": g.geometry_validity["geometry_valid"],
                 "dp_tube_full_within_allowance": dp_t_fp <= 32000, "dp_shell_full_within_allowance": dp_s_fp <= 28000},
         note="400 tubes / 4 passes / low approach; full-path hydraulics with four nozzles.",
     )

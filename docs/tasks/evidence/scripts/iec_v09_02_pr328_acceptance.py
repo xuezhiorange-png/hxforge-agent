@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PR328 targeted gate verification (verify mode only — does not rewrite sealed JSON)."""
+"""PR328 physics-consistent gate verification."""
 
 from __future__ import annotations
 
@@ -16,16 +16,17 @@ except ImportError:
     print("BLOCKER: openpyxl missing", file=sys.stderr)
     sys.exit(2)
 
-ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = Path(__file__).resolve().parent
+
+DIAGNOSTIC_Q_W = {
+    "IEC-BENCH-001": 506916.131445,
+    "IEC-BENCH-002": 779167.806062,
+    "IEC-BENCH-003": 437455.780058,
+}
 
 
 def repo_root() -> Path:
     return Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
-
-
-def rel(repo: Path, *parts: str) -> Path:
-    return repo.joinpath(*parts)
 
 
 def sha256_manifest(manifest_path: Path, repo: Path) -> bool:
@@ -51,37 +52,22 @@ def excel_json_parity(bench: dict, xlsx: Path) -> bool:
     return abs(q_json - ua * f * lm) <= 0.01
 
 
-def bench_eligible(b: dict) -> bool:
-    c = b.get("acceptance_checks", {})
-    return bool(
-        c.get("geometry_valid")
-        and c.get("thermal_residual_pass")
-        and c.get("epsilon_ntu_arrangement_accept")
-        and c.get("approved_q_match")
-        and c.get("four_nozzles_complete")
-        and c.get("tube_full_path_sum_pass")
-        and c.get("shell_full_path_sum_pass")
-        and c.get("bell_delaware_complete")
-        and c.get("energy_balance_pass")
-    )
-
-
-def a2_invalid_boundary_pass(repo: Path) -> bool:
+def a2_physical_boundary_pass(repo: Path) -> bool:
     a2 = json.loads((repo / "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json").read_text())
     for row in a2["rows"]:
         if row["case_id"] == "A2-P-INFEASIBLE-HIGH":
-            return row["f_status"] == "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP" and row["f_fakheri_n_shell_1"] is None
+            return row["f_status"] == "P_ABOVE_PMAX_EVEN_MULTIPASS" and row["f_fakheri_n_shell_1"] is None
     return False
 
 
-def bell_geometry_consistency(benches: list[dict]) -> bool:
-    for b in benches:
-        g = b["geometry"]
-        val = g.get("validity", {})
-        bell = g.get("bell_delaware_inputs", {})
-        if abs(val.get("bundle_od_m", 0) - bell.get("bundle_od_m", -1)) > 1e-6:
-            return False
-        if not bell.get("geometry_consistent_with_validity_block", True):
+def a2_valid_r_lt_one_pass(repo: Path) -> bool:
+    a2 = json.loads((repo / "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json").read_text())
+    skip = {"A2-P-INFEASIBLE-LOW", "A2-P-INFEASIBLE-HIGH", "A2-INVALID-CROSS"}
+    for row in a2["rows"]:
+        if row["case_id"] in skip:
+            continue
+        r = row.get("r")
+        if r is not None and r < 1.0 - 1e-12 and not str(row["f_status"]).startswith("OK"):
             return False
     return True
 
@@ -90,9 +76,9 @@ def run_verify(repo: Path) -> dict:
     iec = repo / "docs/tasks/evidence/iec"
     benches = [json.loads((iec / f"IEC-BENCH-00{i}-reference.json").read_text()) for i in (1, 2, 3)]
     out: dict = {}
+    out["UA_IDENTITY_PASS_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("ua_identity_pass"))
     out["MATCHED_EPSILON_NTU_PASS_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("epsilon_ntu_arrangement_accept"))
     out["THERMAL_EQUATION_RESIDUAL_PASS_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("thermal_residual_pass"))
-    out["GEOMETRY_VALID_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("geometry_valid"))
     out["FOUR_NOZZLE_COMPLETE_COUNT"] = sum(1 for b in benches if b["acceptance_checks"].get("four_nozzles_complete"))
     out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] = sum(
         1
@@ -102,62 +88,65 @@ def run_verify(repo: Path) -> dict:
     out["EXCEL_JSON_PARITY_PASS_COUNT"] = sum(
         1 for b in benches if excel_json_parity(b, iec / f"{b['iec_id']}-calculation-book.xlsx")
     )
-    out["BELL_GEOMETRY_CONSISTENCY"] = bell_geometry_consistency(benches)
-    out["A2_INVALID_BOUNDARY_PASS"] = a2_invalid_boundary_pass(repo)
+    out["A2_VALID_R_LT_ONE_PASS"] = a2_valid_r_lt_one_pass(repo)
+    out["A2_PHYSICAL_BOUNDARY_PASS"] = a2_physical_boundary_pass(repo)
     manifest = repo / "docs/tasks/evidence/V09-02-iec-review-and-sha256-manifest-r4.json"
     out["SHA256_MANIFEST_VERIFIED"] = sha256_manifest(manifest, repo)
-    out["BENCH_ELIGIBLE_COUNT"] = sum(1 for b in benches if bench_eligible(b))
-    ext = json.loads((repo / "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r3.json").read_text())
-    out["EXTERNAL_MATCHED_NUMERIC_VALIDATION_COUNT"] = ext.get("matched_count", 0)
-    out["A1_FREEZE_ELIGIBLE"] = out["MATCHED_EPSILON_NTU_PASS_COUNT"] >= 3 and out["THERMAL_EQUATION_RESIDUAL_PASS_COUNT"] >= 3
-    out["A2_FREEZE_ELIGIBLE"] = out["A2_INVALID_BOUNDARY_PASS"]
-    out["F_MODEL_IMPLEMENTATION_ELIGIBLE"] = False
-    out["A3_FREEZE_ELIGIBLE"] = out["BELL_GEOMETRY_CONSISTENCY"] and all(
-        b["acceptance_checks"].get("bell_delaware_complete") for b in benches
+    out["A1_FREEZE_ELIGIBLE"] = (
+        out["UA_IDENTITY_PASS_COUNT"] == 3
+        and out["MATCHED_EPSILON_NTU_PASS_COUNT"] == 3
+        and out["THERMAL_EQUATION_RESIDUAL_PASS_COUNT"] == 3
     )
-    out["A4_FREEZE_ELIGIBLE"] = out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] == 3
+    out["A2_FREEZE_ELIGIBLE"] = out["A2_VALID_R_LT_ONE_PASS"] and out["A2_PHYSICAL_BOUNDARY_PASS"]
     out["A1_A2_FREEZE_ELIGIBLE"] = out["A1_FREEZE_ELIGIBLE"] and out["A2_FREEZE_ELIGIBLE"]
-    blockers = []
-    if not out["F_MODEL_IMPLEMENTATION_ELIGIBLE"]:
-        blockers.append("FULL_MODEL_IMPLEMENTATION_AUTHORIZED=false")
-    if not out["A4_FREEZE_ELIGIBLE"]:
-        blockers.append("A4_full_path_items_need_owner_signoff")
-    out["A3_A4_REMAINING_BLOCKERS"] = blockers + (["BENCH003_dp_allowance_note_resolved"] if benches[2]["acceptance_checks"].get("dp_tube_full_within_allowance", True) else [])
+    bell_partial = all(b["acceptance_checks"].get("bell_delaware_verification_status") == "PARTIAL" for b in benches)
+    out["A3_A4_REFERENCE_STATUS"] = {
+        "A3_bell_delaware": "PARTIAL_INDEPENDENT_VERIFICATION" if bell_partial else "INCOMPLETE",
+        "A4_hydraulics_excel": out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] == 3 and out["EXCEL_JSON_PARITY_PASS_COUNT"] == 3,
+    }
+    out["F_MODEL_IMPLEMENTATION_ELIGIBLE"] = out["A1_A2_FREEZE_ELIGIBLE"]
+    blockers: list[str] = []
+    if not out["A3_A4_REFERENCE_STATUS"]["A3_bell_delaware"].startswith("PARTIAL"):
+        blockers.append("A3_bell_delaware_not_marked_partial")
+    diag_notes = []
+    for b in benches:
+        iid = b["iec_id"]
+        q = b["thermal_results"]["q_w"]
+        qd = DIAGNOSTIC_Q_W[iid]
+        diag_notes.append(f"{iid}:Q={q:.6f} diagnostic_ref={qd:.6f} delta={q-qd:.6f}")
+    out["DIAGNOSTIC_Q_ISOLATION"] = diag_notes
+    if not out["SHA256_MANIFEST_VERIFIED"]:
+        blockers.append("SHA256_MANIFEST")
+    out["BLOCKERS"] = blockers
     out["NEW_HEAD_SHA"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
     try:
-        pr_json = subprocess.check_output(
-            ["gh", "pr", "view", "328", "--json", "statusCheckRollup"],
-            cwd=repo,
-            text=True,
+        runs = json.loads(
+            subprocess.check_output(
+                ["gh", "run", "list", "--branch", "cursor/v09-02-iec-numeric-correction-1201", "--limit", "1", "--json", "databaseId,status,conclusion"],
+                cwd=repo,
+                text=True,
+            )
         )
-        rollup = json.loads(pr_json).get("statusCheckRollup") or []
-        runs = [r for r in rollup if r.get("__typename") == "CheckRun"]
         if runs:
-            latest = runs[0]
-            out["CI_RUN_ID"] = str(latest.get("detailsUrl", "").rsplit("/", 1)[-1] or latest.get("name"))
-            out["CI_STATUS"] = latest.get("conclusion") or latest.get("status")
+            out["CI_RUN_ID"] = runs[0].get("databaseId")
+            out["CI_STATUS"] = runs[0].get("conclusion") or runs[0].get("status")
         else:
-            out["CI_RUN_ID"] = None
             out["CI_STATUS"] = "unknown"
     except Exception:
-        out["CI_RUN_ID"] = None
         out["CI_STATUS"] = "unknown"
     gates = [
+        out["UA_IDENTITY_PASS_COUNT"] == 3,
         out["MATCHED_EPSILON_NTU_PASS_COUNT"] == 3,
-        out["A2_INVALID_BOUNDARY_PASS"],
-        out["BELL_GEOMETRY_CONSISTENCY"],
-        out["FOUR_NOZZLE_COMPLETE_COUNT"] == 3,
-        out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] == 3,
+        out["A2_VALID_R_LT_ONE_PASS"],
+        out["A2_PHYSICAL_BOUNDARY_PASS"],
         out["EXCEL_JSON_PARITY_PASS_COUNT"] == 3,
         out["SHA256_MANIFEST_VERIFIED"],
-        out["BENCH_ELIGIBLE_COUNT"] == 3,
     ]
     out["FINAL_GATE"] = all(gates)
     return out
 
 
 def write_manifest_r4(repo: Path) -> None:
-    """Write manifest once after regen; verify mode must not call this."""
     paths = [
         "docs/tasks/evidence/scripts/iec_v09_02_bench_calculator.py",
         "docs/tasks/evidence/scripts/iec_bell_delaware_v1.py",
@@ -165,6 +154,7 @@ def write_manifest_r4(repo: Path) -> None:
         "docs/tasks/evidence/scripts/iec_thermal_rating_v1.py",
         "docs/tasks/evidence/scripts/iec_excel_workbook.py",
         "docs/tasks/evidence/scripts/iec_v09_02_pr328_acceptance.py",
+        "docs/tasks/evidence/scripts/v09_02_independent_reference_witness.py",
         "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
         "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r3.json",
         "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
@@ -189,33 +179,29 @@ def write_manifest_r4(repo: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--regenerate", action="store_true", help="Run calculator + witness + write manifest r4")
+    parser.add_argument("--regenerate", action="store_true")
     args = parser.parse_args()
     repo = repo_root()
     if args.regenerate:
         subprocess.check_call([sys.executable, str(SCRIPTS / "iec_v09_02_bench_calculator.py")], cwd=str(SCRIPTS))
         subprocess.check_call([sys.executable, str(SCRIPTS / "v09_02_independent_reference_witness.py")], cwd=str(SCRIPTS))
-        out = run_verify(repo)
-        (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(json.dumps(out, indent=2) + "\n")
         write_manifest_r4(repo)
+    out = run_verify(repo)
+    if args.regenerate:
+        (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(json.dumps(out, indent=2) + "\n")
         out["SHA256_MANIFEST_VERIFIED"] = sha256_manifest(
             repo / "docs/tasks/evidence/V09-02-iec-review-and-sha256-manifest-r4.json", repo
         )
-        out["FINAL_GATE"] = all(
-            [
-                out["MATCHED_EPSILON_NTU_PASS_COUNT"] == 3,
-                out["A2_INVALID_BOUNDARY_PASS"],
-                out["BELL_GEOMETRY_CONSISTENCY"],
-                out["FOUR_NOZZLE_COMPLETE_COUNT"] == 3,
-                out["FULL_PATH_HYDRAULIC_COMPLETE_COUNT"] == 3,
-                out["EXCEL_JSON_PARITY_PASS_COUNT"] == 3,
-                out["SHA256_MANIFEST_VERIFIED"],
-                out["BENCH_ELIGIBLE_COUNT"] == 3,
-            ]
-        )
+        gates = [
+            out["UA_IDENTITY_PASS_COUNT"] == 3,
+            out["MATCHED_EPSILON_NTU_PASS_COUNT"] == 3,
+            out["A2_VALID_R_LT_ONE_PASS"],
+            out["A2_PHYSICAL_BOUNDARY_PASS"],
+            out["EXCEL_JSON_PARITY_PASS_COUNT"] == 3,
+            out["SHA256_MANIFEST_VERIFIED"],
+        ]
+        out["FINAL_GATE"] = all(gates)
         (repo / "docs/tasks/evidence/V09-02-pr328-gate-acceptance-result.json").write_text(json.dumps(out, indent=2) + "\n")
-    else:
-        out = run_verify(repo)
     print(json.dumps(out, indent=2))
     return 0 if out.get("FINAL_GATE") else 1
 

@@ -6,7 +6,9 @@
     "numeric_feasibility": "finite real F from Fakheri or documented R=1 limit branch",
     "engineering_guidance_only": "F below typical textbook design bands may warrant WARNING only \u2014 not a hard block unless owner authorizes",
     "f_min_hard_block": "unset \u2014 F_MIN=0.75 NOT authorized",
-    "q_iteration_feasible_region": "Intersect enthalpy-solvable Q with P in (0,1) and f_status in OK*, no temperature cross"
+    "even_multipass_p_domain": "R>0 and 0<P<Pmax with Pmax=2/(1+R+sqrt(1+R\u00b2))",
+    "energy_basis": "enthalpy balance via m\u00b7cp\u00b7\u0394T \u2014 R<1 is normal for unequal flows",
+    "q_iteration_feasible_region": "P in (0,Pmax) for even tube passes; Fakheri OK*; no temperature cross"
   },
   "cross_checks": [
     "Bowman_1S_even_tube_analytic",
@@ -27,12 +29,12 @@
         "tube_cold_in": 15.0,
         "tube_cold_out": 85.0
       },
-      "p": null,
-      "r": null,
-      "f_fakheri_n_shell_1": null,
-      "f_status": "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP",
+      "p": 0.6086956521739131,
+      "r": 0.2857142857142857,
+      "f_fakheri_n_shell_1": 0.9438358829645933,
+      "f_status": "OK",
       "f_bowman_1s_even_tube": 0.9438358829645931,
-      "f_agreement_abs": null
+      "f_agreement_abs": 2.220446049250313e-16
     },
     {
       "case_id": "A2-BOWMAN-WEB",
@@ -91,12 +93,12 @@
         "tube_cold_in": 20.0,
         "tube_cold_out": 39.99
       },
-      "p": null,
-      "r": null,
-      "f_fakheri_n_shell_1": null,
-      "f_status": "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP",
+      "p": 0.249875,
+      "r": 0.998499249624812,
+      "f_fakheri_n_shell_1": 0.9812624178280123,
+      "f_status": "OK",
       "f_bowman_1s_even_tube": 0.9812624178282886,
-      "f_agreement_abs": null
+      "f_agreement_abs": 2.7633451082920146e-13
     },
     {
       "case_id": "A2-HIGH-P-FEASIBLE",
@@ -107,12 +109,12 @@
         "tube_cold_in": 30.0,
         "tube_cold_out": 120.0
       },
-      "p": null,
-      "r": null,
-      "f_fakheri_n_shell_1": null,
-      "f_status": "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP",
+      "p": 0.5294117647058824,
+      "r": 0.5555555555555556,
+      "f_fakheri_n_shell_1": 0.9167294135864943,
+      "f_status": "OK",
       "f_bowman_1s_even_tube": 0.9167294135864942,
-      "f_agreement_abs": null
+      "f_agreement_abs": 1.1102230246251565e-16
     },
     {
       "case_id": "A2-P-NEAR-UNITY",
@@ -123,12 +125,12 @@
         "tube_cold_in": 25.0,
         "tube_cold_out": 94.0
       },
-      "p": null,
-      "r": null,
-      "f_fakheri_n_shell_1": null,
-      "f_status": "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP",
+      "p": 0.7263157894736842,
+      "r": 0.43478260869565216,
+      "f_fakheri_n_shell_1": 0.7503307145784781,
+      "f_status": "OK",
       "f_bowman_1s_even_tube": 0.750330714578478,
-      "f_agreement_abs": null
+      "f_agreement_abs": 1.1102230246251565e-16
     },
     {
       "case_id": "A2-P-INFEASIBLE-LOW",
@@ -155,10 +157,10 @@
         "tube_cold_in": 30.0,
         "tube_cold_out": 95.0
       },
-      "p": null,
-      "r": null,
+      "p": 0.9285714285714286,
+      "r": 0.46153846153846156,
       "f_fakheri_n_shell_1": null,
-      "f_status": "ENTHALPY_INFEASIBLE_COLD_RISE_EXCEEDS_HOT_DROP",
+      "f_status": "P_ABOVE_PMAX_EVEN_MULTIPASS",
       "f_bowman_1s_even_tube": null,
       "f_agreement_abs": null
     },

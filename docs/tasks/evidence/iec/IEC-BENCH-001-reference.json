@@ -62,17 +62,15 @@
       "j_r": 1.0
     },
     "u_clean_outer_w_m2_k": 834.4544824276285,
-    "ua_w_per_k": 25869.88246762234,
-    "ua_bell_delaware_w_per_k": 13242.85792829584,
-    "u_rating_outer_w_m2_k": 1630.1042797460066,
+    "ua_w_per_k": 13242.85792829584,
     "f_factor": 1.0,
     "f_status": "UNITY_1S_1P_COUNTERFLOW",
-    "lmtd_k": 31.215348161775868,
-    "q_w": 807537.3842124538,
-    "q_epsilon_ntu_arrangement_w": 807537.3866409485,
-    "t_hot_out_k": 326.23135722094275,
-    "t_cold_out_k": 313.3421682801097,
-    "energy_balance_relative_error": 2.883218142042258e-16
+    "lmtd_k": 38.27845420645401,
+    "q_w": 506916.13362752635,
+    "q_epsilon_ntu_arrangement_w": 506916.1314447524,
+    "t_hot_out_k": 331.4128384507755,
+    "t_cold_out_k": 304.7084396522492,
+    "energy_balance_relative_error": 1.3779240482309236e-15
   },
   "hydraulic_results": {
     "tube_internals": {
@@ -158,13 +156,13 @@
     "dp_shell_full_path_pa": 1583.5919705889974
   },
   "acceptance_checks": {
-    "approved_q_match": true,
-    "approved_q_w": 807537.386641,
-    "thermal_equation_residual_w": -0.003918598988093436,
+    "ua_identity_pass": true,
+    "ua_w_per_k": 13242.85792829584,
+    "thermal_equation_residual_w": 0.002856677630916238,
     "thermal_residual_pass": true,
     "epsilon_ntu_arrangement_accept": true,
-    "epsilon_ntu_arrangement_method": "1S1P_COUNTERFLOW_CLOSED",
-    "q_epsilon_ntu_arrangement_w": 807537.3866409485,
+    "epsilon_ntu_arrangement_method": "1S1P_COUNTERFLOW_EPSILON_NTU",
+    "q_epsilon_ntu_arrangement_w": 506916.1314447524,
     "f_physical_open_interval": true,
     "energy_balance_pass": true,
     "tube_full_path_sum_pa": 5456.723453866226,
@@ -174,8 +172,10 @@
     "shell_full_path_authoritative_pa": 1583.5919705889974,
     "shell_full_path_sum_pass": true,
     "four_nozzles_complete": true,
-    "geometry_valid": true,
-    "bell_delaware_complete": true
+    "bell_delaware_verification_status": "PARTIAL",
+    "bell_delaware_complete": false,
+    "bell_delaware_partial_note": "IEC Gon\u00e7alves/Jamil table float port; no independent vendor benchmark on these three cases",
+    "geometry_valid": true
   },
-  "design_basis_note": "1S1P hot tube; counterflow \u03b5\u2013NTU; UA authority from independent review; BD shell with measured clearance."
+  "design_basis_note": "1S1P hot tube; Q from UA=U\u00d7A; counterflow \u03b5\u2013NTU cross-check; BD shell measured clearance."
 }
