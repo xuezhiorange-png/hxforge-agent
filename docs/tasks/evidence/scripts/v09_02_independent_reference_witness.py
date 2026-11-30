@@ -33,16 +33,17 @@ def fakheri_ft(
     p = dt_c / (thi - tci)
     if p <= 0 or p >= 1:
         return "P_OUT_OF_OPEN_UNIT_INTERVAL", None, p, r
-    if 0.999 < r < 1.001:
-        a = n_shell - n_shell * p
-        w = a / (a + p) if abs(a + p) > 1e-30 else 1.0
-        if 0.999 < w < 1.001:
-            ft = 1.0
-        else:
-            j = w / (1.0 - w)
-            k = (j + 2**-0.5) / (j - 2**-0.5)
-            ft = 1.0 if k <= 1 else (2**0.5 * j) / math.log(k)
-        return "OK_R_UNITY_LIMIT", ft, p, r
+    r_eval = r
+    if abs(r - 1.0) < 1e-8:
+        r_eval = 1.0 - 1e-10 if r <= 1.0 else 1.0 + 1e-10
+    if abs(r - 1.0) < 1e-8:
+        w = ((1.0 - p * r_eval) / (1.0 - p)) ** (1.0 / n_shell)
+        s = math.sqrt(r_eval * r_eval + 1.0) / (r_eval - 1.0)
+        k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)
+        if k <= 1e-6 or abs(k - 1.0) < 1e-6:
+            return "F_LOG_ARGUMENT_INVALID", None, p, r
+        ft = s * math.log(w) / math.log(k)
+        return "OK_R_UNITY_LIMIT", min(max(ft, 0.0), 1.0), p, r
     w = ((1.0 - p * r) / (1.0 - p)) ** (1.0 / n_shell)
     s = math.sqrt(r * r + 1.0) / (r - 1.0)
     k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)

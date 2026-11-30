@@ -17,38 +17,106 @@
     "baffle_spacing_m": 0.3048,
     "layout": "triangular",
     "pitch_m": 0.0238125,
-    "area_outer_m2": 15.870078245333628
+    "area_outer_m2": 15.870078245333628,
+    "validity": {
+      "tube_count_divisible_by_passes": true,
+      "tubes_per_pass": 87,
+      "unused_tubes_after_partition": 0,
+      "pitch_exceeds_od": true,
+      "bundle_fits_shell_heuristic": true,
+      "all_pass": true
+    }
   },
   "operating": {
     "m_shell_kg_s": 8.33,
     "m_tube_kg_s": 13.88,
-    "t_tube_in_k": 340.15,
-    "t_shell_in_k": 290.15,
+    "t_hot_in_k": 340.15,
+    "t_cold_in_k": 290.15,
     "hot_side": "tube",
     "cold_side": "shell"
   },
   "thermal_results": {
-    "hi_w_m2_k": 4496.559532984845,
-    "ho_w_m2_k": 1580.105331659645,
-    "u_clean_outer_w_m2_k": 1061.827890191422,
-    "ua_w_per_k": 16851.291700415393,
+    "hi_w_m2_k": 4809.301249696135,
+    "hi_correlation": "Gnielinski-Petukhov-2300-1e6",
+    "re_tube": 19750.886474225797,
+    "ho_w_m2_k": 3070.0960653308944,
+    "bell_delaware_factors": {
+      "j_c": 1.0256188737907168,
+      "j_l": 0.7963631478347417,
+      "j_b": 0.7531832566864294,
+      "j_s": 1.0,
+      "j_r": 1.0,
+      "parameter_row": "LAYOUT_30_DEG:100000"
+    },
+    "r_wall_outer_basis_m2_k_w": 3.623819326535346e-05,
+    "u_clean_outer_w_m2_k": 1630.1042797460066,
+    "ua_w_per_k": 25869.88246762234,
     "f_factor": 1.0,
-    "f_status": "UNITY_1S_1P",
-    "p": 0.3480935378627862,
-    "r": 0.6001440922190194,
-    "lmtd_k": 35.9628458985157,
-    "q_w": 606020.4066129753,
-    "t_tube_out_k": 329.70468598560154,
-    "t_shell_out_k": 307.5546768931393,
-    "energy_balance_relative_error": 1.920980227012083e-15
+    "f_status": "UNITY_1S_1P_COUNTERFLOW",
+    "p": 0.4638433669971039,
+    "r": 0.600144092219021,
+    "lmtd_k": 31.21534810417591,
+    "q_w": 807537.3866409485,
+    "q_epsilon_ntu_counterflow_diagnostic_w": 807537.3866409485,
+    "t_hot_out_k": 326.2313571790854,
+    "t_cold_out_k": 313.34216834985517,
+    "energy_balance_relative_error": 7.208045333429002e-16
   },
   "hydraulic_results": {
-    "dp_tube_internals_pa": 3095.4365375068232,
-    "dp_shell_internals_pa": 316.5253458384227,
-    "dp_tube_full_path_pa": 4211.436537506823,
-    "dp_shell_full_path_pa": 2300.5253458384227,
-    "k_local_tube_source": "IEC-ASSUMED-TEMA-RETURN-HEAD-K4",
-    "k_entrance_shell_source": "IEC-ASSUMED-1.5"
+    "tube": {
+      "re_tube": 19750.886474225797,
+      "length_serpentine_m": 3.048,
+      "length_per_pass_m": 3.048,
+      "dp_friction_pa": 1743.4985997730996,
+      "dp_local_pa": 1351.9379377337236,
+      "dp_internals_pa": 3095.4365375068232,
+      "k_local_source": "IEC-ASSUMED-TEMA-RETURN-HEAD-K4"
+    },
+    "shell_bell_delaware_dp_pa": {
+      "dp_ideal_crossflow_pa": 337.7824597620577,
+      "dp_crossflow_pa": 637.150895557226,
+      "dp_window_pa": 1187.9665073388815,
+      "dp_end_zone_pa": 388.42632745371213,
+      "dp_entrance_zone_pa": 194.21316372685607,
+      "dp_exit_zone_pa": 194.21316372685607,
+      "dp_total_internals_pa": 2213.5437303498197,
+      "r_l": 0.48499442854653974,
+      "r_b": 0.4321414699659986,
+      "r_s": 2.0,
+      "crossflow_area_m2": 0.023219663999999994,
+      "mass_velocity_kg_m2_s": 358.7476545741576,
+      "re_shell": 10465.762357791275
+    },
+    "nozzles_tube": [
+      {
+        "d_m": 0.1,
+        "v_m_s": 1.781508556544764,
+        "k": 0.5,
+        "dp_pa": 787.0956387864676,
+        "k_source": "IEC-ASSUMED-TEMA-INLET"
+      }
+    ],
+    "nozzles_shell": [
+      {
+        "d_m": 0.125,
+        "v_m_s": 0.6842635746867036,
+        "k": 1.0,
+        "dp_pa": 232.2354532629409,
+        "k_source": "IEC-ASSUMED-1.0"
+      }
+    ],
+    "dp_tube_full_path_pa": 3882.532176293291,
+    "dp_shell_full_path_pa": 2445.779183612761
   },
-  "design_basis_note": "87-tube / rp=1.25 geometry frozen; Costa&Queiroz service direction (hot tube); independent IEC \u2014 not HXForge replay."
+  "acceptance_self_check": {
+    "geometry_valid": true,
+    "f_physical_0_lt_F_le_1": true,
+    "f_q_coupled": true,
+    "epsilon_ntu_cf_vs_q_relative": 0.0,
+    "energy_balance_relative_error": 7.208045333429002e-16,
+    "correlation_tube_applicable": true,
+    "bell_delaware_shell": true,
+    "full_path_hydraulic_sum": true
+  },
+  "design_basis_note": "Hot tube; F=1 1S1P; BD shell independent; Gnielinski tube."
 }

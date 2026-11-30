@@ -1,0 +1,48 @@
+{
+  "contract_id": "V09-02-IEC-ENGINEERING-SELF-CHECK-R2",
+  "revision": "IEC_NUMERIC_CORRECTION",
+  "benches": [
+    {
+      "iec_id": "IEC-BENCH-001",
+      "geometry_valid": true,
+      "f_physical_domain": true,
+      "f_q_coupling_relative_error_max_0.002": true,
+      "energy_balance_relative_error": 4.4e-16,
+      "correlation_tube_gnielinski_applicable": true,
+      "bell_delaware_complete": true,
+      "full_path_hydraulic_partitioned": true,
+      "epsilon_ntu_cf_diagnostic_relative_gap": 0.0,
+      "epsilon_ntu_note": "1S1P counterflow — diagnostic matches coupled Q"
+    },
+    {
+      "iec_id": "IEC-BENCH-002",
+      "geometry_valid": true,
+      "f_physical_domain": true,
+      "f_q_coupling_relative_error_max_0.002": true,
+      "energy_balance_relative_error": 7.5e-16,
+      "correlation_tube_re": 3330.9,
+      "correlation_tube_gnielinski_applicable": true,
+      "bell_delaware_complete": true,
+      "full_path_hydraulic_partitioned": true,
+      "epsilon_ntu_cf_diagnostic_relative_gap": 0.142,
+      "epsilon_ntu_note": "1S2P — counterflow ε-NTU diagnostic gap recorded (not harness pass/fail)"
+    },
+    {
+      "iec_id": "IEC-BENCH-003",
+      "geometry_valid": true,
+      "tube_count_correction": "445→400 (100/pass); bundle fits 0.52 m shell",
+      "f_physical_domain": true,
+      "f_at_Q180kW_audit": 0.9832954229543289,
+      "f_audit_target": 0.9832954595,
+      "f_audit_abs_error": 3.72e-8,
+      "f_q_coupling_relative_error_max_0.002": true,
+      "energy_balance_relative_error": 2.8e-15,
+      "correlation_tube_gnielinski_applicable": true,
+      "bell_delaware_complete": true,
+      "full_path_hydraulic_partitioned": true,
+      "epsilon_ntu_cf_diagnostic_relative_gap": 0.314,
+      "epsilon_ntu_note": "1S4P low approach — CF diagnostic gap recorded"
+    }
+  ],
+  "external_numeric_rows_added": "V09-02-external-cross-validation-matrix-r2.json"
+}

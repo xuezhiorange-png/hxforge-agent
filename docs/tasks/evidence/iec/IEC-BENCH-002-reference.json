@@ -14,15 +14,22 @@
     "tube_passes": 2,
     "baffle_count": 4,
     "baffle_spacing_m": 0.7317,
-    "layout": "triangular",
     "pitch_m": 0.0238125,
-    "area_outer_m2": 195.304732269939
+    "area_outer_m2": 195.304732269939,
+    "validity": {
+      "tube_count_divisible_by_passes": true,
+      "tubes_per_pass": 446,
+      "unused_tubes_after_partition": 0,
+      "pitch_exceeds_od": true,
+      "bundle_fits_shell_heuristic": true,
+      "all_pass": true
+    }
   },
   "operating": {
     "m_shell_kg_s": 17.0,
     "m_tube_kg_s": 12.0,
-    "t_shell_in_k": 319.15,
-    "t_tube_in_k": 294.15
+    "t_shell_hot_in_k": 319.15,
+    "t_tube_cold_in_k": 294.15
   },
   "fouling_m2_k_w": {
     "inner": 0.0001,
@@ -30,19 +37,67 @@
     "source": "IEC_TYPICAL_WATER_ASSUMPTION_0.0001"
   },
   "thermal_results": {
-    "hi_w_m2_k": 1082.5832088190762,
-    "ho_w_m2_k": 2137.2463334518616,
-    "u_fouled_outer_w_m2_k": 541.7072369797087,
-    "ua_w_per_k": 105797.9868870104,
-    "f_factor": 0.994968205550476,
+    "hi_w_m2_k": 862.8546296176582,
+    "hi_correlation": "Gnielinski-Petukhov-2300-1e6",
+    "re_tube": 3330.908989140056,
+    "ho_w_m2_k": 2223.2327974529144,
+    "bell_delaware_factors": {
+      "j_c": 1.0084709084012795,
+      "j_l": 0.8458589204295237,
+      "j_b": 0.8567299995558683,
+      "j_s": 1.0,
+      "j_r": 1.0
+    },
+    "u_fouled_outer_w_m2_k": 474.21320739233755,
+    "ua_w_per_k": 92616.08350862954,
+    "f_factor": 0.7270011805988915,
     "f_status": "OK",
-    "q_w": 932700.4759569471,
-    "t_shell_out_k": 306.0244655789903,
-    "t_tube_out_k": 312.74450709643037
+    "p": 0.6220615359462749,
+    "r": 0.7058823529411782,
+    "lmtd_k": 11.585355288560566,
+    "q_w": 780065.1660766301,
+    "q_epsilon_ntu_counterflow_diagnostic_w": 890765.9752292733,
+    "t_shell_hot_out_k": 308.172443483301,
+    "t_tube_cold_out_k": 309.70153839865685,
+    "energy_balance_relative_error": 7.46189721638581e-16
   },
   "hydraulic_results": {
-    "dp_tube_internals_pa": 104.11624499326885,
-    "dp_shell_internals_pa": 325.36084705019977
+    "tube": {
+      "re_tube": 3330.908989140056,
+      "length_serpentine_m": 7.317,
+      "length_per_pass_m": 3.6585,
+      "dp_friction_pa": 185.75820231303027,
+      "dp_local_pa": 57.67669441501128,
+      "dp_internals_pa": 243.43489672804156,
+      "k_local_source": "IEC-ASSUMED-2P-RETURN-K6"
+    },
+    "shell_bell_delaware_dp_pa": {
+      "dp_ideal_crossflow_pa": 136.76053907353204,
+      "dp_crossflow_pa": 162.41550472580968,
+      "dp_window_pa": 428.064926389675,
+      "dp_end_zone_pa": 235.59694774333914,
+      "dp_entrance_zone_pa": 117.79847387166957,
+      "dp_exit_zone_pa": 117.79847387166957,
+      "dp_total_internals_pa": 826.0773788588237,
+      "r_l": 0.6256439692272486,
+      "r_b": 0.6327296187711806,
+      "r_s": 2.0,
+      "crossflow_area_m2": 0.10681356599999998,
+      "mass_velocity_kg_m2_s": 159.15581359768478,
+      "re_shell": 4643.060105721125
+    },
+    "dp_tube_full_path_pa": 522.3405205177025,
+    "dp_shell_full_path_pa": 1047.4621223515326
   },
-  "design_basis_note": "Flow imbalance (P5-class); fouling IEC assumption, not T039 demo hash."
+  "acceptance_self_check": {
+    "geometry_valid": true,
+    "f_physical_0_lt_F_le_1": true,
+    "f_q_coupled": true,
+    "epsilon_ntu_cf_vs_q_relative": 0.1419122580609739,
+    "energy_balance_relative_error": 7.46189721638581e-16,
+    "correlation_tube_applicable": true,
+    "bell_delaware_shell": true,
+    "full_path_hydraulic_sum": true
+  },
+  "design_basis_note": "P5-class imbalance; coupled F+Q; serpentine L=2\u00d7tube_length."
 }

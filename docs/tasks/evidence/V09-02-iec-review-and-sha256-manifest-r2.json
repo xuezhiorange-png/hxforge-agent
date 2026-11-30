@@ -1,0 +1,71 @@
+{
+  "manifest_id": "V09-02-IEC-REVIEW-AND-SHA256-MANIFEST-R2",
+  "revision": "IEC_NUMERIC_CORRECTION",
+  "review_records": [
+    {
+      "artifact_group": "IEC-BENCH-001",
+      "owner_independent_review_signed": false,
+      "status": "READY_FOR_INDEPENDENT_REVIEW"
+    },
+    {
+      "artifact_group": "IEC-BENCH-002",
+      "owner_independent_review_signed": false,
+      "status": "READY_FOR_INDEPENDENT_REVIEW"
+    },
+    {
+      "artifact_group": "IEC-BENCH-003",
+      "owner_independent_review_signed": false,
+      "status": "READY_FOR_INDEPENDENT_REVIEW"
+    }
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/evidence/scripts/iec_v09_02_bench_calculator.py",
+      "sha256": "7930cc9fec29ba3d7c9108d6f93416c6f9fb378ae9bbe7a36bcd84b60b42fe45"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/iec_bell_delaware_v1.py",
+      "sha256": "d2d2036b4ac0ab2f0029b6c3d96edb8173704e7231f4d1bbd3423944e01d1fb7"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "sha256": "63f12418b9f5babe47c78b03c685effbffc1d153f607ece3547ff891c8f2c5f4"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "sha256": "e8073b7bfb94649a8fa0f6a54c2b347705b8cdd1afda7bb03e0977dff135bb47"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "sha256": "20a9603bb701da65279747ebd9f073e022752b76945b2745d8719dc8b60ddaa1"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "sha256": "858dd92397a5c28fe1814870ea82aa71db5fc9856019c8e9a17ecd910eb8a32e"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "sha256": "c1596b164805aaa07eaae82f83398458bba7bfa5f95d92b9c50482a9b6b7e05e"
+    },
+    {
+      "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "sha256": "4ecce84fce86ad98877cb0b97352373202f4792a0032a87de4d24719bbd814cb"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-iec-formula-source-register-r2.json",
+      "sha256": "a5a0772d5549e9c554ae8e603c0bc0a973eb59ace5f9f8380e4945fdadfc7f01"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r2.json",
+      "sha256": "4dd0b392bf5eaa02e484e0080921d3f224634d001fed97ebb77201daaa05888e"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-iec-engineering-self-check-r2.json",
+      "sha256": "fe5ea7c0c79b58fd8a962d9b469a4ba6d243e7db12815e51619ee9196b1189c7"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
+      "sha256": "8bc2468d1bfdf4a685c9db4d06d74294205e784f2c1d02ceddbb75c32a6fb68e"
+    }
+  ]
+}
