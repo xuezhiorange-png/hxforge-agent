@@ -8,6 +8,7 @@ from typing import Any
 from hexagent.engineering_compute.constants import (
     EXPERIMENTAL_PRESCREEN_ENGINE_KEY,
     OFFICIAL_RATING_ENGINE_KEY,
+    V08_LEGACY_RATING_ENGINE_KEY,
 )
 
 # Shared across CLI, sync API, and stream API (historical web default: 32).
@@ -18,15 +19,19 @@ MAX_MAX_CANDIDATES = 64
 ALLOWED_RATING_ENGINES: frozenset[str] = frozenset(
     {
         OFFICIAL_RATING_ENGINE_KEY,
+        V08_LEGACY_RATING_ENGINE_KEY,
         EXPERIMENTAL_PRESCREEN_ENGINE_KEY,
-        "kernel_v1",  # alias for OFFICIAL_RATING_ENGINE bridge constant
-        "prescreen",  # alias for experimental prescreen
+        "kernel_v09_fakheri",
+        "kernel_v1",
+        "prescreen",
     }
 )
 
 OFFICIAL_RATING_ENGINE_ALIASES: frozenset[str] = frozenset(
-    {OFFICIAL_RATING_ENGINE_KEY, "kernel_v1"}
+    {OFFICIAL_RATING_ENGINE_KEY, "kernel_v09_fakheri"}
 )
+
+V08_RATING_ENGINE_ALIASES: frozenset[str] = frozenset({V08_LEGACY_RATING_ENGINE_KEY, "kernel_v1"})
 
 
 def normalize_max_candidates(value: int | None) -> int:
@@ -56,6 +61,8 @@ def validate_rating_engine(rating_engine: str) -> str:
         )
     if key in OFFICIAL_RATING_ENGINE_ALIASES:
         return OFFICIAL_RATING_ENGINE_KEY
+    if key in V08_RATING_ENGINE_ALIASES:
+        return V08_LEGACY_RATING_ENGINE_KEY
     return EXPERIMENTAL_PRESCREEN_ENGINE_KEY
 
 

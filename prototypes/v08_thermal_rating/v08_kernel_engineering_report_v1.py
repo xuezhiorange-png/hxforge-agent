@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from hexagent.canonical_json import canonical_sha256
+from hexagent.engineering_compute.constants import V08_LEGACY_RATING_ENGINE_KEY
+from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
@@ -21,7 +23,6 @@ from prototypes.v08_thermal_rating.v08_04_hydraulic_feasibility_gate import (
 )
 from prototypes.v08_thermal_rating.v08_independent_engineering_rating_kernel_v1 import (
     KERNEL_AUTHORITY_ID,
-    rate_candidate_engineering_kernel_v1,
 )
 from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     HYDRAULIC_AUTHORITY_ID,
@@ -158,6 +159,7 @@ def run_kernel_case_engineering_matrix(
     *,
     provider: CoolPropProvider | None = None,
     max_candidates: int = 64,
+    rating_engine: str = V08_LEGACY_RATING_ENGINE_KEY,
 ) -> KernelCaseEngineeringReport:
     active = provider or CoolPropProvider()
     normalized, handoff, _ = load_case_bindings(fixture, provider=active)
@@ -167,6 +169,7 @@ def run_kernel_case_engineering_matrix(
         source_label=str(fixture),
         provider=active,
         max_candidates=max_candidates,
+        rating_engine=rating_engine,
     )
 
 
@@ -177,6 +180,7 @@ def _run_kernel_case_engineering_matrix_core(
     source_label: str,
     provider: CoolPropProvider,
     max_candidates: int,
+    rating_engine: str = V08_LEGACY_RATING_ENGINE_KEY,
 ) -> KernelCaseEngineeringReport:
     space_hash, t168_digest, bundles, geom_hashes = enumerate_structural_bundles(
         normalized, handoff, max_valid=max_candidates
@@ -223,7 +227,10 @@ def _run_kernel_case_engineering_matrix_core(
                 )
             )
             continue
-        thermal = rate_candidate_engineering_kernel_v1(bindings, normalized, provider=provider)
+
+        thermal = rate_candidate_for_official_engine(
+            bindings, normalized, provider=provider, rating_engine=rating_engine
+        )
         joint = evaluate_kernel_joint_hydraulics(bindings, thermal, provider=provider)
         legacy = evaluate_v08_04_candidate_hydraulics(bindings, provider=provider)
         legacy_blockers = tuple(legacy.hard_gate.blockers or ())

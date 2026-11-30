@@ -1,0 +1,114 @@
+{
+  "engines": [
+    "kernel_v1",
+    "kernel_v09_fakheri"
+  ],
+  "cases": {
+    "P1_250kW": {
+      "kernel_v1": {
+        "case_id": "v08-example-mid-duty-no-geometry-task174-admissible",
+        "candidate_count": 3,
+        "e2e_count": 3,
+        "thermal_duty_pass": 3,
+        "sample": {
+          "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+          "actual_q_w": "529839.9202844284",
+          "ua_w_per_k": "37423.30226762687224195617329",
+          "tube_outlet_t_k": "307.5857449604792",
+          "shell_outlet_t_k": "301.4857765034619",
+          "thermal_authority_id": "V08-INDEPENDENT-ENGINEERING-RATING-KERNEL-V1"
+        }
+      },
+      "kernel_v09_fakheri": {
+        "case_id": "v08-example-mid-duty-no-geometry-task174-admissible",
+        "candidate_count": 3,
+        "e2e_count": 3,
+        "thermal_duty_pass": 3,
+        "sample": {
+          "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+          "actual_q_w": "536531.4811140664",
+          "ua_w_per_k": "37423.30226762687224195617329",
+          "tube_outlet_t_k": "307.4523042482888",
+          "shell_outlet_t_k": "301.5658236042718",
+          "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1"
+        }
+      }
+    },
+    "P2": {
+      "kernel_v1": {
+        "case_id": "v08-example-alt-water-water-task174-admissible",
+        "candidate_count": 3,
+        "e2e_count": 3,
+        "thermal_duty_pass": 3,
+        "sample": {
+          "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+          "actual_q_w": "575920.7137741796",
+          "ua_w_per_k": "37423.30226762687224195617329",
+          "tube_outlet_t_k": "307.6671446647959",
+          "shell_outlet_t_k": "301.03627125555477",
+          "thermal_authority_id": "V08-INDEPENDENT-ENGINEERING-RATING-KERNEL-V1"
+        }
+      },
+      "kernel_v09_fakheri": {
+        "case_id": "v08-example-alt-water-water-task174-admissible",
+        "candidate_count": 3,
+        "e2e_count": 3,
+        "thermal_duty_pass": 3,
+        "sample": {
+          "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+          "actual_q_w": "583194.3665285413",
+          "ua_w_per_k": "37423.30226762687224195617329",
+          "tube_outlet_t_k": "307.52209347978214",
+          "shell_outlet_t_k": "301.12328055143627",
+          "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1"
+        }
+      }
+    },
+    "P3": {
+      "kernel_v1": {
+        "case_id": "V08_06_P3_KERNEL_ACCEPTANCE_V1",
+        "candidate_count": 3,
+        "e2e_count": 3,
+        "thermal_duty_pass": 3,
+        "sample": {
+          "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+          "actual_q_w": "451453.8975350645",
+          "ua_w_per_k": "35057.77572464574810220253870",
+          "tube_outlet_t_k": "307.3302088784758",
+          "shell_outlet_t_k": "301.83294746191683",
+          "thermal_authority_id": "V08-INDEPENDENT-ENGINEERING-RATING-KERNEL-V1"
+        }
+      },
+      "kernel_v09_fakheri": {
+        "case_id": "V08_06_P3_KERNEL_ACCEPTANCE_V1",
+        "candidate_count": 3,
+        "e2e_count": 3,
+        "thermal_duty_pass": 3,
+        "sample": {
+          "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+          "actual_q_w": "457127.14949208015",
+          "ua_w_per_k": "35057.77572464574810220253870",
+          "tube_outlet_t_k": "307.2067834059794",
+          "shell_outlet_t_k": "301.9043905766516",
+          "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1"
+        }
+      }
+    },
+    "R0_V09_330kW": {
+      "kernel_v1": {
+        "case_id": "HXFORGE_330KW_STRICT_DP",
+        "candidate_count": 3,
+        "e2e_count": 0,
+        "thermal_duty_pass": 3,
+        "sample": null
+      },
+      "kernel_v09_fakheri": {
+        "case_id": "HXFORGE_330KW_STRICT_DP",
+        "candidate_count": 3,
+        "e2e_count": 0,
+        "thermal_duty_pass": 3,
+        "sample": null
+      }
+    }
+  }
+}

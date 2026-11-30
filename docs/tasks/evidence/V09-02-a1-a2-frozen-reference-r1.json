@@ -1,0 +1,15 @@
+{
+  "freeze_id": "V09-02-A1-A2-REFERENCE-FROZEN-R1",
+  "reference_pr": 328,
+  "expected_pr_head_sha": "630c89b647766bdf33db285b1db85baaef5dee6b",
+  "a1_reference_path": "docs/tasks/evidence/V09-02-a1-analytic-epsilon-ntu-reference-r2.json",
+  "a2_reference_path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
+  "production_f_module": "hexagent.exchangers.shell_tube.lmtd_correction.fakheri_v09",
+  "formula_version": "V09-FAKHERI-2003-N1-EVEN-TUBE-V1",
+  "a2_acceptance_absolute_f_tolerance": 0.02,
+  "a2_acceptance_relative_none": "IEC witness JSON is expected values only — runtime uses production module",
+  "epsilon_acceptance_w": 0.01,
+  "thermal_residual_w": 0.01,
+  "a3_a4_status": "PARTIAL_INDEPENDENT_VERIFICATION",
+  "iec_full_acceptance_authorized": false
+}

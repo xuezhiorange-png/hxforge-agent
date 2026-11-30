@@ -1,0 +1,25 @@
+{
+  "correlation_id": "lmtd_correction.fakheri.shell_single_pass_even_tube",
+  "formula_version": "V09-FAKHERI-2003-N1-EVEN-TUBE-V1",
+  "kernel_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
+  "source": {
+    "title": "A New Correction Factor for Log Mean Temperature Difference (LMTD)",
+    "authors": ["Fakheri"],
+    "year": 2003,
+    "verification_status": "secondary_source"
+  },
+  "validity_envelope": {
+    "shell_pass_count": 1,
+    "tube_pass_count": "even_integer_gte_2",
+    "r_strict_gt": 0,
+    "p_open_interval": "(0, 2/(1+R+sqrt(1+R^2)))"
+  },
+  "unsupported_blocked": [
+    "odd_tube_passes",
+    "multi_shell",
+    "p_above_pmax",
+    "r_non_positive"
+  ],
+  "engineering_hint_f_below": 0.75,
+  "hard_block_f_below": null
+}

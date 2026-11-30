@@ -1,6 +1,6 @@
 """Sole import boundary for legacy ``prototypes`` (V08 runtime). Official service must use this module only."""
 
-# ruff: noqa: E501
+# ruff: noqa: E501, I001
 
 from __future__ import annotations
 
@@ -17,17 +17,44 @@ from hexagent.properties.coolprop_provider import CoolPropProvider
 
 # Authority IDs re-exported for provenance on the official side (values sourced from V08 kernel).
 KERNEL_AUTHORITY_ID: str
+V09_KERNEL_AUTHORITY_ID: str
+V08_KERNEL_AUTHORITY_ID: str
 HYDRAULIC_AUTHORITY_ID: str
 
+from hexagent.engineering_compute.constants import (  # noqa: E402
+    OFFICIAL_RATING_ENGINE_KEY,
+    V08_LEGACY_RATING_ENGINE_KEY,
+)
 from prototypes.v08_thermal_rating.v08_independent_engineering_rating_kernel_v1 import (  # noqa: E402
-    KERNEL_AUTHORITY_ID as _KERNEL_AUTHORITY_ID,
+    KERNEL_AUTHORITY_ID as _V08_KERNEL_AUTHORITY_ID,
+    rate_candidate_engineering_kernel_v1 as _rate_v08,
 )
 from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (  # noqa: E402
     HYDRAULIC_AUTHORITY_ID as _HYDRAULIC_AUTHORITY_ID,
 )
+from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (  # noqa: E402
+    KERNEL_AUTHORITY_ID as _V09_KERNEL_AUTHORITY_ID,
+    rate_candidate_engineering_kernel_v09 as _rate_v09,
+)
 
-KERNEL_AUTHORITY_ID = _KERNEL_AUTHORITY_ID
+V08_KERNEL_AUTHORITY_ID = _V08_KERNEL_AUTHORITY_ID
+V09_KERNEL_AUTHORITY_ID = _V09_KERNEL_AUTHORITY_ID
+KERNEL_AUTHORITY_ID = _V09_KERNEL_AUTHORITY_ID
 HYDRAULIC_AUTHORITY_ID = _HYDRAULIC_AUTHORITY_ID
+
+
+def rate_candidate_for_official_engine(
+    bindings: Any,
+    normalized: Any,
+    *,
+    provider: CoolPropProvider,
+    rating_engine: str,
+):
+    """Single thermal rating entry — shared by CLI, API, and SSE."""
+    key = rating_engine if rating_engine in (OFFICIAL_RATING_ENGINE_KEY, V08_LEGACY_RATING_ENGINE_KEY) else OFFICIAL_RATING_ENGINE_KEY
+    if key == V08_LEGACY_RATING_ENGINE_KEY:
+        return _rate_v08(bindings, normalized, provider=provider)
+    return _rate_v09(bindings, normalized, provider=provider)
 
 
 def form_fields_to_case_json(form_fields: dict[str, Any]) -> str:
@@ -68,6 +95,7 @@ def run_kernel_matrix_for_pipeline(
     source_label: str,
     provider: CoolPropProvider,
     max_candidates: int,
+    rating_engine: str = OFFICIAL_RATING_ENGINE_KEY,
 ) -> KernelMatrixReportView:
     from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
         _run_kernel_case_engineering_matrix_core,
@@ -79,6 +107,7 @@ def run_kernel_matrix_for_pipeline(
         source_label=source_label,
         provider=provider,
         max_candidates=max_candidates,
+        rating_engine=rating_engine,
     )
     rows = tuple(asdict(r) for r in report.rows)
     return KernelMatrixReportView(
