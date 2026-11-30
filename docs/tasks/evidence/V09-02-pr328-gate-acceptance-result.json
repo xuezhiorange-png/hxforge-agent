@@ -20,6 +20,8 @@
     "FULL_MODEL_IMPLEMENTATION_AUTHORIZED=false",
     "BENCH003_dp_allowance_note_resolved"
   ],
-  "NEW_HEAD_SHA": "09afe8542f83668679191d7ec5af9c98f11d5f44",
+  "NEW_HEAD_SHA": "1f611933d3ebc6b04bf9ba3ac3aef1d6bcc72533",
+  "CI_RUN_ID": "141613085420",
+  "CI_STATUS": "QUEUED",
   "FINAL_GATE": true
 }
