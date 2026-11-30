@@ -104,9 +104,7 @@ def test_v09_02_prescreen_routes_experimental_only() -> None:
 @pytest.mark.slow
 @pytest.mark.parametrize("entry", ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API"))
 @pytest.mark.parametrize("slot,ref", CASE_MATRIX)
-def test_v09_02_official_cross_entry_execution(
-    slot: str, ref: str | Path, entry: str
-) -> None:
+def test_v09_02_official_cross_entry_execution(slot: str, ref: str | Path, entry: str) -> None:
     text = _fixture_text(slot, ref)
     form = minimal_case_json_form(text, max_candidates=MAX_CANDIDATES)
     if entry == "I1_CLI":

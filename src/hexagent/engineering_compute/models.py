@@ -139,9 +139,7 @@ def build_official_result(
         candidate_space_hash=candidate_space_hash,
         canonical_result_hash=result_hash,
         result_tier="OFFICIAL",
-        rating_engine=str(
-            compute_config.get("rating_engine", OFFICIAL_RATING_ENGINE_KEY)
-        ),
+        rating_engine=str(compute_config.get("rating_engine", OFFICIAL_RATING_ENGINE_KEY)),
         compute_status=compute_status,
         engineering_feasibility_class=engineering_feasibility_class,
         input_validation_ok=input_validation_ok,

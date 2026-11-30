@@ -148,9 +148,7 @@ def _is_official_rating_engine(engine: str) -> bool:
     return engine in (OFFICIAL_RATING_ENGINE_KEY, V08_LEGACY_RATING_ENGINE_KEY)
 
 
-def _official_payload(
-    case_json: str, *, max_candidates: int, rating_engine: str
-) -> dict[str, Any]:
+def _official_payload(case_json: str, *, max_candidates: int, rating_engine: str) -> dict[str, Any]:
     response = run_official_engineering_compute(
         OfficialComputeRequest(
             case_json_text=case_json,
@@ -165,7 +163,9 @@ def _official_payload(
     payload = official_result_to_legacy_kernel_web_view(response.result)
     payload["rating_engine"] = response.result.rating_engine
     payload["thermal_authority_id"] = (
-        response.result.provenance.get("thermal_authority_id") if response.result.provenance else None
+        response.result.provenance.get("thermal_authority_id")
+        if response.result.provenance
+        else None
     )
     return payload
 
@@ -263,9 +263,7 @@ def run_design_stream(form: DesignForm) -> StreamingResponse:
 def run_design_sync(form: DesignForm) -> dict[str, Any]:
     case_json, engine, max_candidates = _prepare_design_request(form)
     if _is_official_rating_engine(engine):
-        payload = _official_payload(
-            case_json, max_candidates=max_candidates, rating_engine=engine
-        )
+        payload = _official_payload(case_json, max_candidates=max_candidates, rating_engine=engine)
         payload["case_json_submitted"] = json.loads(case_json)
         return payload
     payload = run_experimental_prescreen_compute(

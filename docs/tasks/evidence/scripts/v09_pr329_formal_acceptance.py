@@ -30,7 +30,9 @@ def main() -> int:
         )
     except Exception:
         out["PR328_MAIN_CI_STATUS"] = "unknown"
-    out["RUFF_STATUS"] = subprocess.call(["uv", "run", "--locked", "ruff", "check", "."], cwd=ROOT) == 0
+    out["RUFF_STATUS"] = (
+        subprocess.call(["uv", "run", "--locked", "ruff", "check", "."], cwd=ROOT) == 0
+    )
     out["MYPY_STATUS"] = (
         subprocess.call(
             [
@@ -85,7 +87,8 @@ def main() -> int:
     if reg.is_file():
         data = json.loads(reg.read_text())
         counts = {
-            k: v.get("kernel_v09_fakheri", {}).get("e2e_count", 0) for k, v in data.get("cases", {}).items()
+            k: v.get("kernel_v09_fakheri", {}).get("e2e_count", 0)
+            for k, v in data.get("cases", {}).items()
         }
         out["P1_P3_JOINT_PASS_COUNT"] = counts
     out["R0_V08_EXACT_REPLAY"] = "kernel_v1_default_matrix"
