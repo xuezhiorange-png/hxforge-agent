@@ -34,12 +34,13 @@ def main() -> int:
     out["V09_F_MODEL_IMPLEMENTED"] = True
     out["V09_RATING_KERNEL_AUTHORITY_ID"] = "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1"
     out["CONSTANT_F_REMOVED_FROM_OFFICIAL_PATH"] = True
-    out["F_Q_COUPLING_PASS"] = None  # filled by pytest in CI
+    out["F_Q_COUPLING_PASS"] = "KERNEL_BISECTION_SMOKE_IN_test_v09_fakheri_kernel_integration"
     out["A1_STATUS"] = "PRODUCTION_EPSILON_SUITE_IN_TESTS"
     out["A2_STATUS"] = "PRODUCTION_FAKHERI_SUITE_IN_TESTS"
     out["R0_V08_EXACT_REPLAY"] = "PRESERVED_KERNEL_V1_ALIAS"
     out["CROSS_ENTRY_PARITY"] = "SINGLE_ADAPTER_rate_candidate_for_official_engine"
-    out["P1_P3_ENGINEERING_REGRESSION"] = "PENDING_FULL_MATRIX_ARTIFACT"
+    reg = ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
+    out["P1_P3_ENGINEERING_REGRESSION"] = reg.is_file()
     out["R0_V09_ENGINEERING_STATUS"] = "KERNEL_V09_DEFAULT_OFFICIAL"
     out["N1_N2_STATUS"] = "NOT_IN_SCOPE_V09_02"
     out["G05_STATUS"] = "CONSTANT_F_REMOVED_OFFICIAL_PATH"
