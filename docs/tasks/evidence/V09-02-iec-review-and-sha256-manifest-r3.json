@@ -35,15 +35,15 @@
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
-      "sha256": "3a5f1d31148c3a3b486db561efcf43feec5f8443c40786ec43f3c54abfee98f0"
+      "sha256": "2326176f64bec4e9429e4432435085569c5b1a675e0f7d07c7892834a130dcf9"
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
-      "sha256": "453544987a5d0bd4d97929e874da6a31ff2be50745a5ab5e1b1da4ecad5ec6b4"
+      "sha256": "436ccae782303c522fbbd6df90350bf01023a88e2ddf0d8204ebb43d442d270c"
     },
     {
       "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
-      "sha256": "e23f2ee1a11155edb6b219713c6d4a334dfd4625b5d8a28fec25e95119c0014a"
+      "sha256": "a7451bd66eecc8108c5bc898086292b4607bf6994a08f0ebd5b8d5631ada258b"
     },
     {
       "path": "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r3.json",
@@ -51,7 +51,7 @@
     },
     {
       "path": "docs/tasks/evidence/V09-02-pr328-acceptance-result.json",
-      "sha256": "94dcfcd5c086d3a70f2013086fd4dfce14d40ece001a41d525f5481b1ec8aa00"
+      "sha256": "acf0600f2af2199ea9553a872a0560b47a9c37af62e2e2dde24208a7ef77d70a"
     }
   ]
 }
