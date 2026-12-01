@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, model_validator
 from hexagent.engineering_compute.constants import (
     EXPERIMENTAL_PRESCREEN_ENGINE_KEY,
     OFFICIAL_RATING_ENGINE_KEY,
+    V08_LEGACY_RATING_ENGINE_KEY,
 )
 from hexagent.engineering_compute.experimental import run_experimental_prescreen_compute
 from hexagent.engineering_compute.input_protocol import (
@@ -143,19 +144,29 @@ def _prepare_design_request(form: DesignForm) -> tuple[str, str, int]:
     return case_json, engine, form.max_candidates
 
 
-def _official_payload(case_json: str, *, max_candidates: int) -> dict[str, Any]:
+def _is_official_rating_engine(engine: str) -> bool:
+    return engine in (OFFICIAL_RATING_ENGINE_KEY, V08_LEGACY_RATING_ENGINE_KEY)
+
+
+def _official_payload(case_json: str, *, max_candidates: int, rating_engine: str) -> dict[str, Any]:
     response = run_official_engineering_compute(
         OfficialComputeRequest(
             case_json_text=case_json,
             config=OfficialComputeConfig(
                 max_candidates=max_candidates,
                 source_label="WEB_OFFICIAL_COMPUTE",
+                rating_engine=rating_engine,
             ),
         ),
         provider=_PROVIDER,
     )
     payload = official_result_to_legacy_kernel_web_view(response.result)
-    payload["rating_engine"] = OFFICIAL_RATING_ENGINE_KEY
+    payload["rating_engine"] = response.result.rating_engine
+    payload["thermal_authority_id"] = (
+        response.result.provenance.get("thermal_authority_id")
+        if response.result.provenance
+        else None
+    )
     return payload
 
 
@@ -173,7 +184,7 @@ def _compute_with_progress(
     t0 = time.time()
     yield _sse("progress", {"stage": "VALIDATE_INPUT", "message": "校验输入与单位…"})
     case_text = case_json
-    if rating_engine == OFFICIAL_RATING_ENGINE_KEY:
+    if _is_official_rating_engine(rating_engine):
         yield _sse(
             "progress",
             {
@@ -181,7 +192,9 @@ def _compute_with_progress(
                 "message": "独立 Rating 内核 + 四接管/全路径水力…",
             },
         )
-        payload = _official_payload(case_text, max_candidates=max_candidates)
+        payload = _official_payload(
+            case_text, max_candidates=max_candidates, rating_engine=rating_engine
+        )
         payload["elapsed_s"] = round(time.time() - t0, 2)
         yield _sse("result", {"report": payload})
         return
@@ -249,8 +262,8 @@ def run_design_stream(form: DesignForm) -> StreamingResponse:
 @app.post("/api/design/run")
 def run_design_sync(form: DesignForm) -> dict[str, Any]:
     case_json, engine, max_candidates = _prepare_design_request(form)
-    if engine == OFFICIAL_RATING_ENGINE_KEY:
-        payload = _official_payload(case_json, max_candidates=max_candidates)
+    if _is_official_rating_engine(engine):
+        payload = _official_payload(case_json, max_candidates=max_candidates, rating_engine=engine)
         payload["case_json_submitted"] = json.loads(case_json)
         return payload
     payload = run_experimental_prescreen_compute(

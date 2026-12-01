@@ -4,5 +4,6 @@
     "IEC-BENCH-002",
     "IEC-BENCH-003"
   ],
-  "evidence_class": "IEC"
+  "revision": "V09-02-PR328-CLOSURE",
+  "excel_formula_cells_total": 9
 }

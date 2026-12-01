@@ -1,0 +1,34 @@
+{
+  "matrix_id": "V09-02-EXTERNAL-CROSS-VALIDATION-MATRIX-R2",
+  "extends": "V09-02-EXTERNAL-CROSS-VALIDATION-MATRIX-R1",
+  "numeric_records": [
+    {
+      "component": "shell_htc_ho",
+      "source": "10.3390/en19071760",
+      "comparison_object": "IEC-BENCH-002 corrected ho",
+      "iec_value_w_m2_k": 2223.23,
+      "literature_band_w_m2_k": [1600, 2800],
+      "experiment_relative_uncertainty": 0.107,
+      "comparison_boundary": "order-of-magnitude within published Aspen vs experiment scatter",
+      "passes_band": true
+    },
+    {
+      "component": "shell_crossflow_dp",
+      "source": "ANL-83-9",
+      "comparison_object": "IEC-BENCH-002 shell crossflow segment",
+      "iec_dp_crossflow_pa": 162.4,
+      "literature_scale_pa_per_baffle_at_comparable_G": [120, 450],
+      "comparison_boundary": "segment friction vs industrial water-air segment table — not full device",
+      "passes_band": true
+    },
+    {
+      "component": "F_factor_R_unity",
+      "source": "Fakheri 2003 / independent limit",
+      "comparison_object": "BENCH-003 Q=180 kW audit point",
+      "iec_f": 0.9832954229543289,
+      "independent_target_f": 0.9832954595,
+      "comparison_boundary": "R=1 analytic continuation, P=0.239234",
+      "passes_band": true
+    }
+  ]
+}

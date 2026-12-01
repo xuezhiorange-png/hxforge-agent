@@ -13,7 +13,9 @@ from hexagent.properties.coolprop_provider import CoolPropProvider
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="HXForge official engineering compute (kernel_v1)")
+    parser = argparse.ArgumentParser(
+        description="HXForge official engineering compute (default kernel_v09_fakheri)"
+    )
     parser.add_argument("--case-file", type=Path, required=True)
     parser.add_argument("--max-candidates", type=int, default=DEFAULT_MAX_CANDIDATES)
     parser.add_argument(

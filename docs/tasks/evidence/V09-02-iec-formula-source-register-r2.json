@@ -1,0 +1,46 @@
+{
+  "register_id": "V09-02-IEC-FORMULA-SOURCE-REGISTER-R2",
+  "replaces": "V09-02-IEC-FORMULA-SOURCE-REGISTER-R1",
+  "correlations": [
+    {
+      "id": "IEC-TUBE-NU-GNIELINSKI",
+      "formula": "Nu=(f/8)(Re-1000)Pr / (1+12.7√(f/8)(Pr^(2/3)-1)); f=(0.79 ln Re - 1.64)^-2",
+      "source": "Gnielinski (Petukhov-Kirillov), VDI Heat Atlas / Incropera",
+      "applicability": "2300 < Re < 1e6, 0.5 < Pr < 2000"
+    },
+    {
+      "id": "IEC-SHELL-HT-BELL-DELAWARE",
+      "formula": "Jamil et al. Table A.1 Ji + Jc Jl Jb Js Jr corrections",
+      "source": "Gonçalves et al. Bell-Delaware reformulation (public tables)",
+      "implementation": "docs/tasks/evidence/scripts/iec_bell_delaware_v1.py",
+      "applicability": "30° triangular, segment Δp per Eqs 55–73"
+    },
+    {
+      "id": "IEC-F-FAKHERI",
+      "formula": "Fakheri 2003; R=1 via analytic continuation of general branch",
+      "doi": "10.1115/1.1571078",
+      "applicability": "1 shell pass, even tube passes; coupled Q–F iteration"
+    },
+    {
+      "id": "IEC-WALL-R",
+      "formula": "R_wall,o = Do ln(Do/Di) / (2 k_wall)",
+      "source": "cylindrical wall conduction, outer area basis"
+    },
+    {
+      "id": "IEC-TUBE-LENGTH-SERPENTINE",
+      "formula": "Δp friction uses L_total = n_passes × L_physical per pass",
+      "note": "corrected from erroneous L/n_passes"
+    },
+    {
+      "id": "IEC-LOCAL-K",
+      "formula": "Δp = K ½ρv²",
+      "assumption_flag": true,
+      "k_values_documented_in_each_bench_json": true
+    }
+  ],
+  "property_assumption": {
+    "fluid": "water",
+    "method": "constant cp 4180, μ 653 µPa·s, k 0.625 W/mK, rho 992 kg/m³ at ~40°C",
+    "note": "IEC witness — not CoolProp"
+  }
+}

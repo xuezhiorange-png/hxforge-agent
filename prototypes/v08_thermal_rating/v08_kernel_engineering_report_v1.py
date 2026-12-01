@@ -10,6 +10,8 @@ from pathlib import Path
 from typing import Any, Literal
 
 from hexagent.canonical_json import canonical_sha256
+from hexagent.engineering_compute.constants import V08_LEGACY_RATING_ENGINE_KEY
+from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
@@ -21,7 +23,6 @@ from prototypes.v08_thermal_rating.v08_04_hydraulic_feasibility_gate import (
 )
 from prototypes.v08_thermal_rating.v08_independent_engineering_rating_kernel_v1 import (
     KERNEL_AUTHORITY_ID,
-    rate_candidate_engineering_kernel_v1,
 )
 from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     HYDRAULIC_AUTHORITY_ID,
@@ -44,6 +45,43 @@ FinalQualification = Literal[
     "THERMAL_BLOCKED",
     "BINDINGS_BLOCKED",
 ]
+
+# Keys included in R0-V08 byte-stable matrix report_hash (v0.8.0-rc.1 baseline schema).
+_R0_V08_MATRIX_ROW_HASH_KEYS: frozenset[str] = frozenset(
+    {
+        "case_id",
+        "candidate_id",
+        "geometry",
+        "target_q_w",
+        "actual_q_w",
+        "u_clean_outer_w_m2_k",
+        "area_outer_m2",
+        "ua_w_per_k",
+        "tube_outlet_t_k",
+        "shell_outlet_t_k",
+        "energy_balance_residual_w",
+        "energy_balance_pass",
+        "tube_dp_limit_pa",
+        "shell_dp_limit_pa",
+        "k_scenarios",
+        "nozzle_ports",
+        "final_qualification",
+        "joint_class",
+        "failed_constraints",
+        "thermal_authority_id",
+        "hydraulic_authority_id",
+        "legacy_v08_04_blockers",
+    }
+)
+
+
+def _matrix_row_for_report_hash(
+    row: KernelCandidateEngineeringRow, *, rating_engine: str
+) -> dict[str, Any]:
+    payload = asdict(row)
+    if rating_engine == V08_LEGACY_RATING_ENGINE_KEY:
+        return {k: payload[k] for k in _R0_V08_MATRIX_ROW_HASH_KEYS}
+    return payload
 
 
 @dataclass(frozen=True)
@@ -69,8 +107,15 @@ class KernelCandidateEngineeringRow:
     failed_constraints: tuple[str, ...]
     thermal_authority_id: str
     hydraulic_authority_id: str
+    f_correction_factor: str | None = None
+    lmtd_k: str | None = None
+    thermal_coupling_residual_w: str | None = None
+    fakheri_p: str | None = None
+    fakheri_r: str | None = None
+    fakheri_p_max: str | None = None
+    thermal_blocked_code: str | None = None
     # legacy path without kernel outlet / four-port — for E2E=0 explanation
-    legacy_v08_04_blockers: tuple[str, ...]
+    legacy_v08_04_blockers: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -158,6 +203,7 @@ def run_kernel_case_engineering_matrix(
     *,
     provider: CoolPropProvider | None = None,
     max_candidates: int = 64,
+    rating_engine: str = V08_LEGACY_RATING_ENGINE_KEY,
 ) -> KernelCaseEngineeringReport:
     active = provider or CoolPropProvider()
     normalized, handoff, _ = load_case_bindings(fixture, provider=active)
@@ -167,6 +213,7 @@ def run_kernel_case_engineering_matrix(
         source_label=str(fixture),
         provider=active,
         max_candidates=max_candidates,
+        rating_engine=rating_engine,
     )
 
 
@@ -177,6 +224,7 @@ def _run_kernel_case_engineering_matrix_core(
     source_label: str,
     provider: CoolPropProvider,
     max_candidates: int,
+    rating_engine: str = V08_LEGACY_RATING_ENGINE_KEY,
 ) -> KernelCaseEngineeringReport:
     space_hash, t168_digest, bundles, geom_hashes = enumerate_structural_bundles(
         normalized, handoff, max_valid=max_candidates
@@ -223,7 +271,10 @@ def _run_kernel_case_engineering_matrix_core(
                 )
             )
             continue
-        thermal = rate_candidate_engineering_kernel_v1(bindings, normalized, provider=provider)
+
+        thermal = rate_candidate_for_official_engine(
+            bindings, normalized, provider=provider, rating_engine=rating_engine
+        )
         joint = evaluate_kernel_joint_hydraulics(bindings, thermal, provider=provider)
         legacy = evaluate_v08_04_candidate_hydraulics(bindings, provider=provider)
         legacy_blockers = tuple(legacy.hard_gate.blockers or ())
@@ -271,6 +322,13 @@ def _run_kernel_case_engineering_matrix_core(
                 failed_constraints=tuple(dict.fromkeys(fails)),
                 thermal_authority_id=thermal.authority_id,
                 hydraulic_authority_id=joint.authority_id,
+                f_correction_factor=thermal.f_correction_factor,
+                lmtd_k=thermal.lmtd_k,
+                thermal_coupling_residual_w=thermal.provenance.get("thermal_coupling_residual_w"),
+                fakheri_p=thermal.provenance.get("p"),
+                fakheri_r=thermal.provenance.get("r"),
+                fakheri_p_max=thermal.provenance.get("p_max"),
+                thermal_blocked_code=thermal.blocked_code,
                 legacy_v08_04_blockers=legacy_blockers,
             )
         )
@@ -296,7 +354,7 @@ def _run_kernel_case_engineering_matrix_core(
     stable = {
         "case_id": normalized.engineering_case_id,
         "space_hash": space_hash,
-        "rows": [asdict(r) for r in rows],
+        "rows": [_matrix_row_for_report_hash(r, rating_engine=rating_engine) for r in rows],
     }
     return KernelCaseEngineeringReport(
         fixture_path=source_label,

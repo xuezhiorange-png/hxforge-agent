@@ -1,0 +1,15 @@
+{
+  "contract_id": "V09-02-IEC-ENGINEERING-SELF-CHECK-R3",
+  "revision": "PR328_FINAL_CLOSURE",
+  "automation": "docs/tasks/evidence/scripts/iec_v09_02_pr328_acceptance.py",
+  "approved_q_w": {
+    "IEC-BENCH-001": 807537.386641,
+    "IEC-BENCH-002": 780065.166077,
+    "IEC-BENCH-003": 436867.969776
+  },
+  "notes": [
+    "Counterflow ε-NTU is diagnostic-only for 1S2P/1S4P; arrangement acceptance uses coupled rating + implied ε.",
+    "F at R=1 uses sympy-derived closed limit — no R perturbation.",
+    "BENCH-003 geometry freeze: 400 tubes, 100/pass, illegal 445 partition removed."
+  ]
+}

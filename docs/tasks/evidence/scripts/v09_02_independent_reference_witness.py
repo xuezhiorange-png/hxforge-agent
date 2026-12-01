@@ -1,62 +1,21 @@
+# ruff: noqa: E501, E402, I001, F401
 """One-off witness generator for V09-02 frozen references (not production runtime)."""
 
 from __future__ import annotations
 
 import json
 import math
+import sys
 from pathlib import Path
 from typing import Any
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from iec_thermal_rating_v1 import fakheri_f
+
 OUT = Path(__file__).resolve().parents[1]
-
-
-def fakheri_ft(
-    thi: float,
-    tho: float,
-    tci: float,
-    tco: float,
-    *,
-    n_shell: int = 1,
-) -> tuple[str, float | None, float | None, float | None]:
-    """Fakheri 2003 / ht.hx F_LMTD_Fakheri (hot=shell-side T, cold=tube-side t)."""
-    if tco <= tci:
-        return "INVALID_COLD_DRIVING", None, None, None
-    if thi <= tci:
-        return "TEMPERATURE_CROSS", None, None, None
-    if tho >= thi:
-        return "INVALID_HOT_MONOTONIC", None, None, None
-    dt_c = tco - tci
-    if abs(dt_c) < 1e-9:
-        r = 1.0
-    else:
-        r = (thi - tho) / dt_c
-    p = dt_c / (thi - tci)
-    if p <= 0 or p >= 1:
-        return "P_OUT_OF_OPEN_UNIT_INTERVAL", None, p, r
-    if 0.999 < r < 1.001:
-        a = n_shell - n_shell * p
-        w = a / (a + p) if abs(a + p) > 1e-30 else 1.0
-        if 0.999 < w < 1.001:
-            ft = 1.0
-        else:
-            j = w / (1.0 - w)
-            k = (j + 2**-0.5) / (j - 2**-0.5)
-            ft = 1.0 if k <= 1 else (2**0.5 * j) / math.log(k)
-        return "OK_R_UNITY_LIMIT", ft, p, r
-    w = ((1.0 - p * r) / (1.0 - p)) ** (1.0 / n_shell)
-    s = math.sqrt(r * r + 1.0) / (r - 1.0)
-    k = (1.0 + w - s + s * w) / (1.0 + w + s - s * w)
-    if k <= 0.001 or 0.999 < k < 1.001:
-        a = n_shell - n_shell * p
-        w2 = a / (a + p)
-        j = w2 / (1.0 - w2)
-        kk = (j + 2**-0.5) / (j - 2**-0.5)
-        ft = 1.0 if kk <= 1 else (2**0.5 * j) / math.log(kk)
-        return "OK_FALLBACK_LOG", ft, p, r
-    ft = s * math.log(w) / math.log(k)
-    if ft > 1.0:
-        ft = 1.0
-    return "OK", ft, p, r
 
 
 def bowman_1s_2p(thi: float, tho: float, tci: float, tco: float) -> float | None:
@@ -101,7 +60,7 @@ def row(
     tci: float,
     tco: float,
 ) -> dict[str, Any]:
-    status, ft, p, r = fakheri_ft(thi, tho, tci, tco, n_shell=1)
+    status, ft, p, r = fakheri_f(thi, tho, tci, tco, n_shell=1, enforce_even_multipass_domain=True)
     bow = bowman_1s_2p(thi, tho, tci, tco)
     return {
         "case_id": cid,
@@ -192,7 +151,9 @@ def main() -> None:
             "numeric_feasibility": "finite real F from Fakheri or documented R=1 limit branch",
             "engineering_guidance_only": "F below typical textbook design bands may warrant WARNING only — not a hard block unless owner authorizes",
             "f_min_hard_block": "unset — F_MIN=0.75 NOT authorized",
-            "q_iteration_feasible_region": "Intersect enthalpy-solvable Q with P in (0,1) and f_status in OK*, no temperature cross",
+            "even_multipass_p_domain": "R>0 and 0<P<Pmax with Pmax=2/(1+R+sqrt(1+R²))",
+            "energy_basis": "enthalpy balance via m·cp·ΔT — R<1 is normal for unequal flows",
+            "q_iteration_feasible_region": "P in (0,Pmax) for even tube passes; Fakheri OK*; no temperature cross",
         },
         "cross_checks": [
             "Bowman_1S_even_tube_analytic",

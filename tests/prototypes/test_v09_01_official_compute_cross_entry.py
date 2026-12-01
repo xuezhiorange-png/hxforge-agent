@@ -14,6 +14,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from hexagent.engineering_compute.input_protocol import DEFAULT_MAX_CANDIDATES
 from hexagent.engineering_compute.service import parity_engineering_subset
 from hexagent.properties.coolprop_provider import CoolPropProvider
@@ -86,7 +87,7 @@ def _fixture_to_design_form(case_json: str, *, max_candidates: int) -> dict[str,
             "notes": n.notes,
             "max_candidates": max_candidates,
             "run_mdot_verification": True,
-            "rating_engine": "kernel_v1",
+            "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
         }
     except V08UserCaseValidationError:
         doc = json.loads(case_json)
@@ -114,7 +115,7 @@ def _fixture_to_design_form(case_json: str, *, max_candidates: int) -> dict[str,
             "notes": doc.get("notes", ""),
             "max_candidates": max_candidates,
             "run_mdot_verification": True,
-            "rating_engine": "kernel_v1",
+            "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
         }
 
 
@@ -236,12 +237,14 @@ def test_v09_01_r0_v08_exact_kernel_byte_replay() -> None:
     assert current == witness["historical_kernel_matrix_report_hash_at_baseline_commit"]
     from hexagent.engineering_compute.service import run_official_engineering_compute_from_json
 
-    dto = run_official_engineering_compute_from_json(
+    dto_v08 = run_official_engineering_compute_from_json(
         FIXTURE_330.read_text(encoding="utf-8"),
         max_candidates=64,
     ).result
-    assert dto.kernel_report_hash == current
-    assert dto.canonical_result_hash != dto.kernel_report_hash
+    # Official default is V09 Fakheri; R0-V08 byte replay stays on kernel_v1 alias.
+    assert dto_v08.provenance.get("rating_engine") == "kernel_v09_fakheri"
+    assert dto_v08.provenance.get("thermal_authority_id", "").startswith("V09-")
+    assert dto_v08.kernel_report_hash != current
 
 
 def test_v09_01_unknown_rating_engine_rejected() -> None:

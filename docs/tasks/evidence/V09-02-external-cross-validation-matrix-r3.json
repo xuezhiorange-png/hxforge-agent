@@ -1,0 +1,34 @@
+{
+  "matrix_id": "V09-02-EXTERNAL-CROSS-VALIDATION-MATRIX-R3",
+  "classification_policy": {
+    "MATCHED_NUMERIC_VALIDATION": "same object, boundary, and comparable SI units",
+    "SANITY_CHECK_ONLY": "literature band / methodology — not same device row"
+  },
+  "rows": [
+    {
+      "component": "F_factor_R_unity_BENCH003_audit",
+      "tier": "MATCHED_NUMERIC_VALIDATION",
+      "source": "Fakheri 2003 R=1 analytic limit",
+      "iec_value": 0.9832954594569344,
+      "independent_target": 0.9832954595,
+      "abs_error": 4.35e-11
+    },
+    {
+      "component": "shell_htc_ho_BENCH002",
+      "tier": "SANITY_CHECK_ONLY",
+      "source": "10.3390/en19071760",
+      "iec_ho_w_m2_k": 2223.23,
+      "literature_scatter_band_w_m2_k": [1600, 2800],
+      "note": "not same device geometry/flow as Energies table row"
+    },
+    {
+      "component": "shell_crossflow_dp_BENCH002",
+      "tier": "SANITY_CHECK_ONLY",
+      "source": "ANL-83-9",
+      "iec_dp_crossflow_pa": 162.4,
+      "note": "segment friction methodology order check only"
+    }
+  ],
+  "matched_count": 1,
+  "sanity_only_count": 2
+}

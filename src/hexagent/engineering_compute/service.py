@@ -17,6 +17,7 @@ from hexagent.engineering_compute.boundary_types import (
 from hexagent.engineering_compute.constants import (
     OFFICIAL_RATING_ENGINE_KEY,
     OFFICIAL_RESULT_SCHEMA,
+    V08_LEGACY_RATING_ENGINE_KEY,
 )
 from hexagent.engineering_compute.models import (
     OfficialComputeRequest,
@@ -27,6 +28,7 @@ from hexagent.engineering_compute.models import (
 from hexagent.engineering_compute.prototype_adapter import (
     HYDRAULIC_AUTHORITY_ID,
     KERNEL_AUTHORITY_ID,
+    V08_KERNEL_AUTHORITY_ID,
     build_solver_handoff_pipeline,
     load_parsed_user_design_case,
     run_kernel_matrix_for_pipeline,
@@ -129,6 +131,14 @@ def _success_result(
     config: dict[str, Any],
 ) -> OfficialEngineeringResultV1:
     qualified = _qualified_ids(report)
+    rating_engine = str(config.get("rating_engine", OFFICIAL_RATING_ENGINE_KEY))
+    thermal_auth = KERNEL_AUTHORITY_ID
+    if rating_engine == V08_LEGACY_RATING_ENGINE_KEY:
+        thermal_auth = V08_KERNEL_AUTHORITY_ID
+    elif report.structural_candidate_rows:
+        tid = report.structural_candidate_rows[0].get("thermal_authority_id")
+        if isinstance(tid, str) and tid:
+            thermal_auth = tid
     property_identity = handoff_dict.get("property_provider_identity")
     if isinstance(property_identity, dict):
         prop_id: dict[str, Any] | None = property_identity
@@ -159,9 +169,9 @@ def _success_result(
         provenance={
             "service_task_id": SERVICE_TASK_ID,
             "service_builder": SERVICE_BUILDER,
-            "thermal_authority_id": KERNEL_AUTHORITY_ID,
+            "thermal_authority_id": thermal_auth,
             "hydraulic_authority_id": HYDRAULIC_AUTHORITY_ID,
-            "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
+            "rating_engine": rating_engine,
         },
         kernel_report_hash=report.report_hash,
     )
@@ -196,6 +206,7 @@ def run_official_engineering_compute(
     cfg = {
         "max_candidates": request.config.max_candidates,
         "schema_version": OFFICIAL_RESULT_SCHEMA,
+        "rating_engine": request.config.rating_engine,
     }
     case_id = _parse_case_id(request.case_json_text)
     try:
@@ -228,6 +239,7 @@ def run_official_engineering_compute(
             source_label=request.config.source_label,
             provider=active,
             max_candidates=request.config.max_candidates,
+            rating_engine=request.config.rating_engine,
         )
     except ValueError as exc:
         matrix_blocker = (
@@ -258,7 +270,7 @@ def run_official_engineering_compute(
                 "service_builder": SERVICE_BUILDER,
                 "thermal_authority_id": KERNEL_AUTHORITY_ID,
                 "hydraulic_authority_id": HYDRAULIC_AUTHORITY_ID,
-                "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
+                "rating_engine": str(cfg.get("rating_engine", OFFICIAL_RATING_ENGINE_KEY)),
             },
             kernel_report_hash=None,
         )
@@ -273,6 +285,7 @@ def run_official_engineering_compute_from_json(
     provider: CoolPropProvider | None = None,
     max_candidates: int = 64,
     source_label: str = "INLINE_CASE_JSON",
+    rating_engine: str | None = None,
 ) -> OfficialComputeResponse:
     from hexagent.engineering_compute.models import OfficialComputeConfig
 
@@ -282,6 +295,7 @@ def run_official_engineering_compute_from_json(
             config=OfficialComputeConfig(
                 max_candidates=max_candidates,
                 source_label=source_label,
+                rating_engine=rating_engine or OFFICIAL_RATING_ENGINE_KEY,
             ),
         ),
         provider=provider,
