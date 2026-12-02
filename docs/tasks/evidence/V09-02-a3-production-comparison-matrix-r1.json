@@ -56,15 +56,15 @@
       "rating_engine": "kernel_v09_fakheri",
       "thermal_authority": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
       "thermal_status": "RATING_SUCCESS",
-      "physical_tube_count": 223,
+      "physical_tube_count": 87,
       "iec_reference_tube_count": 87,
-      "tube_count_match": false,
-      "area_inner_m2": "33.6318112150",
-      "area_outer_m2": "40.6784764219523969675291500",
+      "tube_count_match": true,
+      "area_inner_m2": "13.1209308328",
+      "area_outer_m2": "15.8700782453866729147289680",
       "g06_audit": {
         "kernel_fouling_scenario_fixed": "CLEAN",
         "fixed_rating_calls_task168": "false",
-        "production_q_w": "872151.9561538806",
+        "production_q_w": "235866.62284051982",
         "converged": true,
         "energy_balance_pass": true,
         "resistance_present": true
@@ -76,9 +76,9 @@
           "UNIT": "W",
           "REFERENCE_VALUE": 506916.13362752635,
           "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
-          "ACTUAL_VALUE": 872151.9561538806,
-          "ABS_ERROR": 365235.8225263542,
-          "REL_ERROR": 0.7205054215037542,
+          "ACTUAL_VALUE": 235866.62284051982,
+          "ABS_ERROR": -271049.5107870065,
+          "REL_ERROR": -0.5347028685935833,
           "TOLERANCE": "PROPOSED \u2014 not frozen",
           "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
           "APPLICABILITY": "DEVICE",
@@ -118,7 +118,24 @@
           "ROOT_CAUSE": "TASK166_PRODUCER"
         }
       ],
-      "fixed_full_rating_blockers": []
+      "fixed_full_rating_blockers": [],
+      "production_q_w": "235866.62284051982",
+      "fixed_geometry_identity": "43b659ef9e8f991fefd5f549cd8bccdc3f460887b01e3392fa0bc349d5d356f2",
+      "binding_detail": {
+        "accuracy_artifact": "/workspace/docs/tasks/evidence/V09-02-iec-bench-001-accuracy-root-cause-r1.json",
+        "gates": {
+          "rating_computation_valid": true,
+          "geometry_identity_pass": true,
+          "thermal_solve_success": true,
+          "hydraulic_full_path_pass": false,
+          "pressure_property_domain_pass": false,
+          "clean_fouled_verification_pass": true,
+          "duty_target_met": false,
+          "design_constraints_pass": false,
+          "full_rating_success": false
+        },
+        "synthetic_candidate_bindings_used": "false"
+      }
     },
     {
       "iec_id": "IEC-BENCH-002",

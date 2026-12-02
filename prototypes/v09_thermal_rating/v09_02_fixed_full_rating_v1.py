@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
+from math import pi
 from pathlib import Path
 from typing import Literal
 
@@ -24,9 +26,17 @@ from prototypes.v08_thermal_rating.v08_task037_experimental_authority_v08 import
     FoulingScenario,
     build_v08_experimental_task037_request,
 )
+from prototypes.v09_thermal_rating.v09_02_bench_accuracy_root_cause_v1 import (
+    build_bench_001_accuracy_comparison,
+    write_bench_accuracy_artifact,
+)
 from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
     bind_v09_02_fixed_geometry_direct,
     load_iec_fixed_geometry_spec,
+)
+from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
+from prototypes.v09_thermal_rating.v09_02_fixed_hydraulic_verification_v1 import (
+    verify_fixed_path_hydraulics,
 )
 from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
     execute_fixed_geometry_producers,
@@ -45,19 +55,21 @@ _PINNED = {
 
 @dataclass(frozen=True)
 class RatingGateReport:
-    thermal_solve_success: bool
+    rating_computation_valid: bool
     geometry_identity_pass: bool
-    clean_fouled_verification_pass: bool
+    thermal_solve_success: bool
     hydraulic_full_path_pass: bool
     pressure_property_domain_pass: bool
+    clean_fouled_verification_pass: bool
     duty_target_met: bool
+    design_constraints_pass: bool
     full_rating_success: bool
 
 
 @dataclass(frozen=True)
 class FullRatingOutcome:
     iec_id: str
-    status: Literal["FULL_RATING_SUCCESS", "BLOCKED"]
+    status: Literal["RATING_COMPUTATION_VALID", "BLOCKED"]
     fouling_scenarios: tuple[str, ...]
     kernel_clean: KernelThermalRatingResult | None
     kernel_fouled: KernelThermalRatingResult | None
@@ -69,6 +81,30 @@ class FullRatingOutcome:
     blockers: tuple[str, ...]
     provenance: dict[str, str]
     gates: RatingGateReport | None = None
+    accuracy_artifact_path: str | None = None
+
+
+def _geometry_identity_pass(
+    *,
+    iec_id: str,
+    spec_tube_count: int,
+    layout_count: int | None,
+    spec_outer_area_m2: Decimal,
+    kernel_area_outer: str | None,
+    tube_passes: int,
+    spec_tube_passes: int,
+) -> bool:
+    if layout_count is None or layout_count != spec_tube_count:
+        return False
+    if tube_passes != spec_tube_passes:
+        return False
+    if kernel_area_outer is None:
+        return False
+    try:
+        area_tol = abs(float(kernel_area_outer) - float(spec_outer_area_m2)) / float(spec_outer_area_m2)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return False
+    return area_tol <= 1e-6
 
 
 def run_bench_full_rating(
@@ -76,13 +112,16 @@ def run_bench_full_rating(
     *,
     case_json_path: Path | None = None,
     provider: PropertyProvider | None = None,
+    emit_accuracy_artifact: bool = True,
 ) -> FullRatingOutcome:
     active = provider or CoolPropProvider()
+    provider_name = type(active).__name__
     case_path = case_json_path or _PINNED.get(iec_id)
     if case_path is None or not case_path.is_file():
         raise FileNotFoundError(case_path)
     binding = bind_v09_02_fixed_geometry_direct(iec_id, case_json_path=case_path, provider=active)
     spec = load_iec_fixed_geometry_spec(iec_id)
+    supplement = load_geometry_supplement(iec_id)
     case = load_general_user_design_case_json(case_path.read_text(encoding="utf-8"))
     pipeline = validate_and_build_solver_handoff(case, provider=active)
     produced = execute_fixed_geometry_producers(
@@ -114,7 +153,6 @@ def run_bench_full_rating(
     t025 = bundle.task025_result
     t026 = bundle.task026_result
     t166 = bundle.task166_result
-    t029 = bundle.task029_result
     if not isinstance(t025, Task025ValidResult) or not isinstance(t026, TubeSideThermalResult):
         blockers.append("TASK025_OR_TASK026_BLOCKED")
         return FullRatingOutcome(
@@ -143,7 +181,7 @@ def run_bench_full_rating(
             shell_dp_pa=None,
             physical_tube_count=produced.physical_tube_count,
             area_inner_m2=produced.area_inner_m2,
-            area_outer_m2=produced.area_outer_m2,
+            area_outer_m2=None,
             blockers=tuple(blockers),
             provenance={},
         )
@@ -180,60 +218,103 @@ def run_bench_full_rating(
             fouling_scenario=fouling,
         )
         fouling_list.append(scenario)
-    tube_dp = None
-    shell_dp = None
-    if isinstance(t029, Task029SuccessResult):
-        tube_dp = str(t029.modeled_total_tube_side_pressure_drop_pa)
-    shell_dp = str(t166.total_shell_pressure_drop)
-    expected_tubes = produced.physical_tube_count
-    geometry_identity_pass = expected_tubes == 87 if iec_id == "IEC-BENCH-001" else expected_tubes is not None
-    thermal_solve = all(
-        k is not None and k.converged and k.energy_balance_pass for k in kernels.values()
+
+    kernel_clean = kernels.get("CLEAN")
+    kernel_fouled = kernels.get("FOULED")
+    hyd = verify_fixed_path_hydraulics(
+        bundle=bundle,
+        candidate=struct.candidate,
+        normalized=pipeline.normalized,
+        provider=active,
+        kernel_tube_outlet_t_k=kernel_clean.tube_outlet_t_k if kernel_clean else None,
+        kernel_shell_outlet_t_k=kernel_clean.shell_outlet_t_k if kernel_clean else None,
     )
-    duty_target_met = all(
-        k is not None and k.duty_meets_target and k.status == "RATING_SUCCESS"
-        for k in kernels.values()
+
+    area_outer = kernel_clean.resistance.area_outer_m2 if kernel_clean and kernel_clean.resistance else None
+    geometry_pass = _geometry_identity_pass(
+        iec_id=iec_id,
+        spec_tube_count=spec.tube_count,
+        layout_count=produced.physical_tube_count,
+        spec_outer_area_m2=spec.area_outer_m2,
+        kernel_area_outer=area_outer,
+        tube_passes=struct.candidate.tube_pass_count,
+        spec_tube_passes=spec.tube_passes,
     )
-    hydraulic_full_path_pass = tube_dp is not None and shell_dp is not None
-    pressure_property_domain_pass = hydraulic_full_path_pass
-    clean_fouled = "CLEAN" in kernels and "FOULED" in kernels
-    full_rating_success = (
-        geometry_identity_pass
-        and thermal_solve
-        and clean_fouled
-        and hydraulic_full_path_pass
-        and pressure_property_domain_pass
-        and duty_target_met
-    )
+
+    def _computation_valid(k: KernelThermalRatingResult | None) -> bool:
+        return (
+            k is not None
+            and k.converged
+            and k.energy_balance_pass
+            and k.provenance.get("rating_computation_valid") == "true"
+        )
+
+    thermal_solve = _computation_valid(kernel_clean) and _computation_valid(kernel_fouled)
+    clean_fouled = "CLEAN" in kernels and "FOULED" in kernels and thermal_solve
+    duty_target_met = bool(kernel_clean and kernel_clean.duty_meets_target)
+    design_constraints_pass = duty_target_met
+    rating_computation_valid = clean_fouled and geometry_pass and thermal_solve
+
     gates = RatingGateReport(
+        rating_computation_valid=rating_computation_valid,
+        geometry_identity_pass=geometry_pass,
         thermal_solve_success=thermal_solve,
-        geometry_identity_pass=geometry_identity_pass,
+        hydraulic_full_path_pass=hyd.hydraulic_full_path_pass,
+        pressure_property_domain_pass=hyd.pressure_property_domain_pass,
         clean_fouled_verification_pass=clean_fouled,
-        hydraulic_full_path_pass=hydraulic_full_path_pass,
-        pressure_property_domain_pass=pressure_property_domain_pass,
         duty_target_met=duty_target_met,
-        full_rating_success=full_rating_success,
+        design_constraints_pass=design_constraints_pass,
+        full_rating_success=(
+            rating_computation_valid
+            and hyd.hydraulic_full_path_pass
+            and hyd.pressure_property_domain_pass
+            and design_constraints_pass
+        ),
     )
+
+    artifact_path: str | None = None
+    if emit_accuracy_artifact and kernel_clean and iec_id == "IEC-BENCH-001":
+        doc = build_bench_001_accuracy_comparison(
+            iec_id=iec_id,
+            normalized_mass_flow_tube=pipeline.normalized.tube_side.mass_flow_kg_s,
+            normalized_mass_flow_shell=pipeline.normalized.shell_side.mass_flow_kg_s,
+            layout_tube_count=int(layout.physical_tube_count),
+            t025=t025,
+            t026=t026,
+            t166=t166,
+            kernel_clean=kernel_clean,
+            provider_name=provider_name,
+            supplement_bundle_od_m=str(supplement.get("geometry_scalars", {}).get("bundle_od_m")),
+        )
+        artifact_path = str(write_bench_accuracy_artifact(iec_id, doc))
+
     return FullRatingOutcome(
         iec_id=iec_id,
-        status="FULL_RATING_SUCCESS" if full_rating_success else "BLOCKED",
+        status="RATING_COMPUTATION_VALID" if rating_computation_valid else "BLOCKED",
         fouling_scenarios=tuple(fouling_list),
-        kernel_clean=kernels.get("CLEAN"),
-        kernel_fouled=kernels.get("FOULED"),
-        tube_dp_pa=tube_dp,
-        shell_dp_pa=shell_dp,
+        kernel_clean=kernel_clean,
+        kernel_fouled=kernel_fouled,
+        tube_dp_pa=hyd.tube_modeled_dp_pa,
+        shell_dp_pa=hyd.shell_total_dp_pa,
         physical_tube_count=produced.physical_tube_count,
         area_inner_m2=produced.area_inner_m2,
-        area_outer_m2=produced.area_outer_m2,
+        area_outer_m2=area_outer,
         blockers=tuple(blockers),
         provenance={
             "fixed_rating_calls_task168": "false",
             "fixed_rating_regenerates_layout": "false",
             "fixed_layout_import_implemented": "true",
+            "synthetic_candidate_bindings_used": "false",
+            "shared_thermal_core_implemented": "true",
             "geometry_identity_hash": ghash,
             "task168_request_digest": produced.task168_digest or "",
+            "task174_status": hyd.task174_status,
+            "property_provider": provider_name,
+            "expected_outer_area_m2": str(spec.area_outer_m2),
+            "pi_closure_area_m2": str(pi * float(spec.tube_od_m) * float(spec.tube_length_m) * spec.tube_count),
         },
         gates=gates,
+        accuracy_artifact_path=artifact_path,
     )
 
 

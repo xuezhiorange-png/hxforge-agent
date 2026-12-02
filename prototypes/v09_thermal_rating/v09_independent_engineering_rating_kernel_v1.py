@@ -142,20 +142,21 @@ def _lmtd_k(t_hi: Decimal, t_ho: Decimal, t_ci: Decimal, t_co: Decimal) -> Decim
     return (d1 - d2) / Decimal(str(math.log(float(d1 / d2))))
 
 
-def _resistance_network(
-    bindings: CandidateRatingBindings,
+def _compute_resistance_network(
+    *,
+    t025: Task025ValidResult,
+    tube_outer_diameter_m: Decimal,
     t037: Task037SuccessResult,
     t166: Task166Result,
     t026: TubeSideThermalResult,
-    *,
     fouling_scenario: FoulingScenario,
 ) -> tuple[Decimal, Decimal, Decimal, ThermalResistanceBreakdown]:
     h_o = t166.corrected_shell_side_heat_transfer_coefficient
     h_i = t026.tube_side_heat_transfer_coefficient_w_m2_k
-    a_i = Decimal(bindings.bundle.bundle.task025_result.internal_heat_transfer_surface_area_m2)
+    a_i = Decimal(t025.internal_heat_transfer_surface_area_m2)
     ratio = compute_outer_to_inner_area_ratio(
-        Decimal(bindings.bundle.bundle.task025_result.hydraulic_diameter_m),
-        Decimal(bindings.bundle.candidate.tube_outer_diameter_m),
+        Decimal(t025.hydraulic_diameter_m),
+        tube_outer_diameter_m,
     )
     a_o = a_i * ratio
     r_wall_o = t037.wall_resistance_outer_surface_m2_k_w
@@ -186,6 +187,40 @@ def _resistance_network(
         area_inner_m2=format(a_i, "f"),
     )
     return u_actual, a_o, u_actual * a_o, br
+
+
+def _resistance_network(
+    bindings: CandidateRatingBindings,
+    t037: Task037SuccessResult,
+    t166: Task166Result,
+    t026: TubeSideThermalResult,
+    *,
+    fouling_scenario: FoulingScenario,
+) -> tuple[Decimal, Decimal, Decimal, ThermalResistanceBreakdown]:
+    return _compute_resistance_network(
+        t025=bindings.bundle.bundle.task025_result,
+        tube_outer_diameter_m=Decimal(bindings.bundle.candidate.tube_outer_diameter_m),
+        t037=t037,
+        t166=t166,
+        t026=t026,
+        fouling_scenario=fouling_scenario,
+    )
+
+
+@dataclass(frozen=True)
+class EngineeringThermalRatingInputs:
+    """Shared V09 thermal kernel inputs (fixed layout or candidate bundle)."""
+
+    normalized: NormalizedUserDesignCase
+    t025: Task025ValidResult
+    t026: TubeSideThermalResult
+    t166: Task166Result
+    t037: Task037SuccessResult
+    tube_outer_diameter_m: Decimal
+    tube_pass_count: int
+    shell_pass_count: int
+    geometry_identity: str
+    fouling_scenario: FoulingScenario
 
 
 @dataclass(frozen=True)
@@ -202,52 +237,6 @@ class FixedGeometryThermalBindings:
     geometry_identity: str
 
 
-def _resistance_network_fixed(
-    bindings: FixedGeometryThermalBindings,
-    t037: Task037SuccessResult,
-    t166: Task166Result,
-    t026: TubeSideThermalResult,
-    *,
-    fouling_scenario: FoulingScenario,
-) -> tuple[Decimal, Decimal, Decimal, ThermalResistanceBreakdown]:
-    h_o = t166.corrected_shell_side_heat_transfer_coefficient
-    h_i = t026.tube_side_heat_transfer_coefficient_w_m2_k
-    a_i = Decimal(bindings.task025.internal_heat_transfer_surface_area_m2)
-    ratio = compute_outer_to_inner_area_ratio(
-        Decimal(bindings.task025.hydraulic_diameter_m),
-        bindings.tube_outer_diameter_m,
-    )
-    a_o = a_i * ratio
-    r_wall_o = t037.wall_resistance_outer_surface_m2_k_w
-    r_fi = t037.inside_fouling_authority.fouling_resistance_m2_k_w * ratio
-    r_fo = t037.outside_fouling_authority.fouling_resistance_m2_k_w
-    r_i = ratio / h_i
-    r_o = Decimal(1) / h_o
-    r_clean = r_i + r_wall_o + r_o
-    r_fouled = r_clean + r_fi + r_fo
-    u_clean = Decimal(0) if r_clean <= 0 else Decimal(1) / r_clean
-    u_fouled = Decimal(0) if r_fouled <= 0 else Decimal(1) / r_fouled
-    u_actual = u_clean if fouling_scenario == "CLEAN" else u_fouled
-    ua_clean = u_clean * a_o
-    ua_fouled = u_fouled * a_o
-    br = ThermalResistanceBreakdown(
-        r_tube_convection_m2_k_w=format(r_i, "f"),
-        r_shell_convection_m2_k_w=format(r_o, "f"),
-        r_wall_m2_k_w=format(r_wall_o, "f"),
-        r_fouling_inside_m2_k_w=format(r_fi, "f"),
-        r_fouling_outside_m2_k_w=format(r_fo, "f"),
-        u_clean_outer_w_m2_k=format(u_clean, "f"),
-        u_fouled_outer_w_m2_k=format(u_fouled, "f"),
-        ua_clean_w_per_k=format(ua_clean, "f"),
-        ua_fouled_w_per_k=format(ua_fouled, "f"),
-        fouling_scenario=fouling_scenario,
-        fouling_authority=t037.result_hash,
-        area_outer_m2=format(a_o, "f"),
-        area_inner_m2=format(a_i, "f"),
-    )
-    return u_actual, a_o, u_actual * a_o, br
-
-
 def rate_fixed_geometry_engineering_kernel_v09(
     bindings: FixedGeometryThermalBindings,
     normalized: NormalizedUserDesignCase,
@@ -255,80 +244,43 @@ def rate_fixed_geometry_engineering_kernel_v09(
     provider: PropertyProvider,
     fouling_scenario: FoulingScenario = "CLEAN",
 ) -> KernelThermalRatingResult:
-    """V09 kernel on fixed producer outputs without CandidateRatingBindings / Task174."""
-    pseudo = CandidateRatingBindings(
-        bundle=type("B", (), {"candidate": type("C", (), {"tube_pass_count": bindings.tube_pass_count, "tube_outer_diameter_m": bindings.tube_outer_diameter_m})(), "bundle": type("D", (), {"task025_result": bindings.task025, "task026_result": bindings.task026, "task166_result": bindings.task166, "task021_layout": bindings.layout})()})(),  # type: ignore[arg-type]
-        space_hash="0" * 64,
+    """V09 kernel on fixed producer outputs using the shared thermal core."""
+    shell_pass = int(
+        getattr(normalized, "shell_pass_count", 1) or 1  # type: ignore[attr-defined]
+    )
+    inputs = EngineeringThermalRatingInputs(
         normalized=normalized,
-        handoff=type("H", (), {})(),  # type: ignore[arg-type]
-        rating_request=type("R", (), {"candidate_id": bindings.geometry_identity})(),  # type: ignore[arg-type]
-        engineering_case_id=normalized.engineering_case_id,
-        target_duty_w=normalized.target_duty_w,
-        geometry_projection_hash=bindings.geometry_identity,
-    )
-    t166 = bindings.task166
-    t026 = bindings.task026
-    t037 = bindings.task037
-    t0 = time.perf_counter()
-    if t166.applicability is None or t166.applicability.status != ApplicabilityStatus.APPLICABLE:
-        return _blocked(
-            "CORRELATION_NOT_APPLICABLE",
-            normalized.target_duty_w,
-            normalized,
-            notes=(f"task166:{t166.applicability}",),
-            elapsed=time.perf_counter() - t0,
-        )
-    _, _, ua0, resistance = _resistance_network_fixed(
-        bindings, t037, t166, t026, fouling_scenario=fouling_scenario
-    )
-    if ua0 <= 0:
-        return _blocked(
-            "UA_NON_POSITIVE",
-            normalized.target_duty_w,
-            normalized,
-            notes=(FLOW_ARRANGEMENT,),
-            elapsed=time.perf_counter() - t0,
-        )
-  # Reuse shooting loop from candidate path — delegate after synthetic bindings built
-    base = rate_candidate_engineering_kernel_v09(
-        pseudo,
-        normalized,
-        provider=provider,
+        t025=bindings.task025,
+        t026=bindings.task026,
+        t166=bindings.task166,
+        t037=bindings.task037,
+        tube_outer_diameter_m=bindings.tube_outer_diameter_m,
+        tube_pass_count=bindings.tube_pass_count,
+        shell_pass_count=shell_pass,
+        geometry_identity=bindings.geometry_identity,
         fouling_scenario=fouling_scenario,
     )
-    prov = dict(base.provenance)
+    result = _rate_engineering_thermal_core(inputs, provider=provider)
+    prov = dict(result.provenance)
     prov["fixed_geometry_identity"] = bindings.geometry_identity
-    prov["rating_binding_mode"] = "FIXED_GEOMETRY_THERMAL_BINDINGS"
-    return KernelThermalRatingResult(**{**base.__dict__, "provenance": prov})
+    prov["rating_binding_mode"] = "ENGINEERING_THERMAL_RATING_INPUTS"
+    return KernelThermalRatingResult(**{**result.__dict__, "provenance": prov})
 
 
-def rate_candidate_engineering_kernel_v09(
-    bindings: CandidateRatingBindings,
-    normalized: NormalizedUserDesignCase,
+def _rate_engineering_thermal_core(
+    inputs: EngineeringThermalRatingInputs,
     *,
     provider: PropertyProvider,
-    fouling_scenario: FoulingScenario = "CLEAN",
 ) -> KernelThermalRatingResult:
-    """Scalar-Q LMTD–F loop with independent enthalpy energy audit."""
+    """Scalar-Q LMTD–F loop shared by fixed-geometry and candidate bindings."""
     t0 = time.perf_counter()
-    raw = bindings.bundle.bundle
-    p_t = float(normalized.tube_side.inlet_pressure_pa)
-    p_s = float(normalized.shell_side.inlet_pressure_pa)
-    mdot_t = float(normalized.tube_side.mass_flow_kg_s)
-    mdot_s = float(normalized.shell_side.mass_flow_kg_s)
+    normalized = inputs.normalized
     target = normalized.target_duty_w
+    t166 = inputs.t166
+    t026 = inputs.t026
+    t037 = inputs.t037
     notes: tuple[str, ...] = (FLOW_ARRANGEMENT, "NOT_TASK173_RATING")
 
-    t166 = raw.task166_result
-    t026 = raw.task026_result
-    if isinstance(t166, Task166BlockedResult) or not isinstance(t166, Task166Result):
-        return _blocked(
-            "CORRELATION_NOT_APPLICABLE",
-            target,
-            normalized,
-            notes=("task166_blocked",),
-            elapsed=time.perf_counter() - t0,
-        )
     if t166.applicability is None or t166.applicability.status != ApplicabilityStatus.APPLICABLE:
         return _blocked(
             "CORRELATION_NOT_APPLICABLE",
@@ -337,7 +289,7 @@ def rate_candidate_engineering_kernel_v09(
             notes=(f"task166:{t166.applicability}",),
             elapsed=time.perf_counter() - t0,
         )
-    if isinstance(t026, TubeSideBlockedResult) or not isinstance(t026, TubeSideThermalResult):
+    if isinstance(t026, TubeSideBlockedResult):
         return _blocked(
             "CORRELATION_NOT_APPLICABLE",
             target,
@@ -345,19 +297,14 @@ def rate_candidate_engineering_kernel_v09(
             notes=("task026_blocked",),
             elapsed=time.perf_counter() - t0,
         )
-    t037_eval = evaluate_binding_task037(bindings, fouling_scenario=fouling_scenario)
-    if t037_eval.status != "SUCCESS" or t037_eval.raw is None:
-        return _blocked(
-            "CORRELATION_NOT_APPLICABLE",
-            target,
-            normalized,
-            notes=("task037_blocked",),
-            elapsed=time.perf_counter() - t0,
-        )
-    t037 = t037_eval.raw
 
-    u_o, a_o, ua0, resistance = _resistance_network(
-        bindings, t037, t166, t026, fouling_scenario=fouling_scenario
+    _, _, ua0, resistance = _compute_resistance_network(
+        t025=inputs.t025,
+        tube_outer_diameter_m=inputs.tube_outer_diameter_m,
+        t037=t037,
+        t166=t166,
+        t026=t026,
+        fouling_scenario=inputs.fouling_scenario,
     )
     if ua0 <= 0:
         return _blocked(
@@ -367,6 +314,11 @@ def rate_candidate_engineering_kernel_v09(
             notes=notes,
             elapsed=time.perf_counter() - t0,
         )
+
+    p_t = float(normalized.tube_side.inlet_pressure_pa)
+    p_s = float(normalized.shell_side.inlet_pressure_pa)
+    mdot_t = float(normalized.tube_side.mass_flow_kg_s)
+    mdot_s = float(normalized.shell_side.mass_flow_kg_s)
 
     st_in = _state_t(provider, float(normalized.tube_side.inlet_temperature_k), p_t)
     ss_in = _state_t(provider, float(normalized.shell_side.inlet_temperature_k), p_s)
@@ -384,8 +336,8 @@ def rate_candidate_engineering_kernel_v09(
         )
     tube_is_hot = t_ti > t_si
 
-    n_pass = int(bindings.bundle.candidate.tube_pass_count)
-    shell_pass = int(getattr(bindings.bundle.candidate, "shell_pass_count", 1) or 1)
+    n_pass = inputs.tube_pass_count
+    shell_pass = inputs.shell_pass_count
     if shell_pass != 1:
         return _blocked(
             "MODEL_BLOCKED_MULTI_SHELL",
@@ -544,12 +496,15 @@ def rate_candidate_engineering_kernel_v09(
         iterations=iterations,
     )
     thermal_residual = abs(q_model - q) if converged else None
-    status: KernelStatus = "RATING_SUCCESS" if contract == "PASS" and duty_ok else "RATING_BLOCKED"
-    blocked = (
-        None
-        if status == "RATING_SUCCESS"
-        else ("ITERATION_OR_ENERGY_OR_DUTY" if contract == "BLOCKED" else "DUTY_BELOW_TARGET")
-    )
+    computation_valid = contract == "PASS"
+    status: KernelStatus = "RATING_SUCCESS" if computation_valid else "RATING_BLOCKED"
+    blocked: str | None
+    if not computation_valid:
+        blocked = "ITERATION_OR_ENERGY"
+    elif not duty_ok:
+        blocked = "DUTY_BELOW_TARGET"
+    else:
+        blocked = None
     elapsed = time.perf_counter() - t0
     return KernelThermalRatingResult(
         authority_id=KERNEL_AUTHORITY_ID,
@@ -590,9 +545,9 @@ def rate_candidate_engineering_kernel_v09(
             "task166_hash": t166.result_hash,
             "task026_hash": t026.result_hash,
             "task037_hash": t037.result_hash,
-            "candidate_id": bindings.rating_request.candidate_id,
-            "geometry_projection_hash": bindings.geometry_projection_hash,
-            "fouling_scenario": fouling_scenario,
+            "candidate_id": inputs.geometry_identity,
+            "geometry_projection_hash": inputs.geometry_identity,
+            "fouling_scenario": inputs.fouling_scenario,
             "hot_fluid_channel": "tube" if tube_is_hot else "shell",
             "f_model_version": FAKHERI_V09_FORMULA_VERSION,
             "f_status": f_status,
@@ -603,8 +558,87 @@ def rate_candidate_engineering_kernel_v09(
             "thermal_coupling_residual_w": (
                 "" if thermal_residual is None else format(Decimal(str(thermal_residual)), "f")
             ),
+            "rating_computation_valid": "true" if computation_valid else "false",
         },
     )
+
+
+def rate_candidate_engineering_kernel_v09(
+    bindings: CandidateRatingBindings,
+    normalized: NormalizedUserDesignCase,
+    *,
+    provider: PropertyProvider,
+    fouling_scenario: FoulingScenario = "CLEAN",
+) -> KernelThermalRatingResult:
+    """Scalar-Q LMTD–F loop with independent enthalpy energy audit."""
+    t0 = time.perf_counter()
+    raw = bindings.bundle.bundle
+    target = normalized.target_duty_w
+
+    t166 = raw.task166_result
+    t026 = raw.task026_result
+    if isinstance(t166, Task166BlockedResult) or not isinstance(t166, Task166Result):
+        return _blocked(
+            "CORRELATION_NOT_APPLICABLE",
+            target,
+            normalized,
+            notes=("task166_blocked",),
+            elapsed=time.perf_counter() - t0,
+        )
+    if t166.applicability is None or t166.applicability.status != ApplicabilityStatus.APPLICABLE:
+        return _blocked(
+            "CORRELATION_NOT_APPLICABLE",
+            target,
+            normalized,
+            notes=(f"task166:{t166.applicability}",),
+            elapsed=time.perf_counter() - t0,
+        )
+    if isinstance(t026, TubeSideBlockedResult) or not isinstance(t026, TubeSideThermalResult):
+        return _blocked(
+            "CORRELATION_NOT_APPLICABLE",
+            target,
+            normalized,
+            notes=("task026_blocked",),
+            elapsed=time.perf_counter() - t0,
+        )
+    t037_eval = evaluate_binding_task037(bindings, fouling_scenario=fouling_scenario)
+    if t037_eval.status != "SUCCESS" or t037_eval.raw is None:
+        return _blocked(
+            "CORRELATION_NOT_APPLICABLE",
+            target,
+            normalized,
+            notes=("task037_blocked",),
+            elapsed=time.perf_counter() - t0,
+        )
+    t037 = t037_eval.raw
+    t025 = raw.task025_result
+    if not isinstance(t025, Task025ValidResult):
+        return _blocked(
+            "CORRELATION_NOT_APPLICABLE",
+            target,
+            normalized,
+            notes=("task025_blocked",),
+            elapsed=time.perf_counter() - t0,
+        )
+    shell_pass = int(getattr(bindings.bundle.candidate, "shell_pass_count", 1) or 1)
+    inputs = EngineeringThermalRatingInputs(
+        normalized=normalized,
+        t025=t025,
+        t026=t026,
+        t166=t166,
+        t037=t037,
+        tube_outer_diameter_m=Decimal(bindings.bundle.candidate.tube_outer_diameter_m),
+        tube_pass_count=int(bindings.bundle.candidate.tube_pass_count),
+        shell_pass_count=shell_pass,
+        geometry_identity=bindings.geometry_projection_hash,
+        fouling_scenario=fouling_scenario,
+    )
+    core = _rate_engineering_thermal_core(inputs, provider=provider)
+    prov = dict(core.provenance)
+    prov["rating_binding_mode"] = "CANDIDATE_RATING_BINDINGS"
+    prov["candidate_id"] = bindings.rating_request.candidate_id
+    prov["geometry_projection_hash"] = bindings.geometry_projection_hash
+    return KernelThermalRatingResult(**{**core.__dict__, "provenance": prov})
 
 
 def _blocked(
@@ -657,6 +691,7 @@ def _blocked(
 
 __all__ = [
     "KERNEL_AUTHORITY_ID",
+    "EngineeringThermalRatingInputs",
     "FixedGeometryThermalBindings",
     "KernelThermalRatingResult",
     "rate_candidate_engineering_kernel_v09",

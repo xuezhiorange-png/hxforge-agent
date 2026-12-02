@@ -139,8 +139,11 @@ def _patch_task024_axial_end_zones(
     sequence.extend(format(central_spacing_m, "f") for _ in range(central_count))
     sequence.append(format(outlet_spacing_m, "f"))
     drift = tube_length_m - sum(Decimal(item) for item in sequence)
-    if drift != 0:
-        sequence[-1] = format(Decimal(sequence[-1]) + drift, "f")
+    tolerance = Decimal("1e-9")
+    if abs(drift) > tolerance:
+        raise ValueError(
+            "axial spacing sequence does not close tube_length_m without silent end-segment adjustment"
+        )
     design = raw.design_authority
     design_refs = tuple(design.evidence_refs)
     if V09_02_PHYSICAL_BAFFLE_SPACING_ORDER_R1 not in design_refs:

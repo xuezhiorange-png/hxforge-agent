@@ -65,6 +65,33 @@ def expected_import_tube_count() -> int | None:
     return _expected_tube_count.get()
 
 
+def validate_pass_partition(
+    positions: tuple[ImportedTubePosition, ...],
+    *,
+    tube_pass_count: int,
+    expected_per_pass: tuple[int, ...] | None = None,
+) -> None:
+    """Verify pass_index histogram matches declared multi-pass design."""
+    if tube_pass_count < 1:
+        raise ValueError("tube_pass_count must be positive")
+    if any(item.pass_index is None for item in positions):
+        if tube_pass_count > 1:
+            raise ValueError("pass_index required for multi-pass fixed import")
+        return
+    counts = [0] * tube_pass_count
+    for item in positions:
+        if item.pass_index is None or item.pass_index < 0 or item.pass_index >= tube_pass_count:
+            raise ValueError("pass_index out of range for tube_pass_count")
+        counts[item.pass_index] += 1
+    if expected_per_pass is not None:
+        if len(expected_per_pass) != tube_pass_count:
+            raise ValueError("expected_per_pass length must match tube_pass_count")
+        if tuple(counts) != tuple(expected_per_pass):
+            raise ValueError(
+                f"pass partition mismatch: expected={expected_per_pass} actual={tuple(counts)}"
+            )
+
+
 def import_validated_fixed_layout(
     payload: object,
     positions: tuple[ImportedTubePosition, ...],
@@ -73,6 +100,8 @@ def import_validated_fixed_layout(
     software_version: str,
     git_commit: str,
     import_evidence_refs: tuple[str, ...] = (FIXED_LAYOUT_IMPORT_EVIDENCE_REF,),
+    tube_pass_count: int | None = None,
+    expected_per_pass: tuple[int, ...] | None = None,
 ) -> TubeLayoutValidationResult:
     """Validate and import fixed coordinates into a production :class:`TubeLayout`."""
     if expected_physical_tube_count < 1:
@@ -87,6 +116,12 @@ def import_validated_fixed_layout(
     coord_keys = {(item.x_m, item.y_m) for item in positions}
     if len(coord_keys) != len(positions):
         raise ValueError("imported tube coordinates must be unique")
+    if tube_pass_count is not None:
+        validate_pass_partition(
+            positions,
+            tube_pass_count=tube_pass_count,
+            expected_per_pass=expected_per_pass,
+        )
 
     merged_refs: list[str] = []
     if isinstance(payload, dict):
@@ -150,5 +185,6 @@ __all__ = (
     "expected_import_tube_count",
     "import_positions_token",
     "import_validated_fixed_layout",
+    "validate_pass_partition",
     "load_positions_from_iec_evidence",
 )

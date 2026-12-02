@@ -83,6 +83,14 @@ def import_tube_layout_for_fixed_rating(
     if int(document.get("physical_tube_count", expected_tube_count)) != expected_tube_count:
         raise ValueError("layout evidence physical_tube_count does not match expected import")
     positions = load_positions_from_iec_evidence(document)
+    tube_passes = int(document.get("tube_passes") or configuration.tube_pass_count)
+    per_pass = document.get("tubes_per_pass")
+    expected_per_pass: tuple[int, ...] | None = None
+    partition = document.get("pass_partition")
+    if isinstance(partition, list) and partition:
+        expected_per_pass = tuple(int(x) for x in partition)
+    elif isinstance(per_pass, int) and tube_passes == 1:
+        expected_per_pass = (per_pass,)
     outcome = import_validated_fixed_layout(
         payload,
         positions,
@@ -93,6 +101,8 @@ def import_tube_layout_for_fixed_rating(
             str(document.get("authority_id", "iec-layout-evidence")),
             "V09_02_VALIDATED_FIXED_LAYOUT_IMPORT_R1",
         ),
+        tube_pass_count=tube_passes,
+        expected_per_pass=expected_per_pass,
     )
     if outcome.status is not ValidationStatus.VALID or outcome.layout is None:
         blockers = ", ".join(entry.code for entry in outcome.blockers)

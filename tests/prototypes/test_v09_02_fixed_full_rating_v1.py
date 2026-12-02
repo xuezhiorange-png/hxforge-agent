@@ -21,6 +21,11 @@ def test_bench_001_full_rating_executes_without_task168_chain() -> None:
     assert out.gates is not None
     assert out.gates.geometry_identity_pass
     assert out.gates.thermal_solve_success
-    assert out.gates.hydraulic_full_path_pass
+    assert out.kernel_clean.status == "RATING_SUCCESS"
+    assert out.kernel_clean.converged
+    assert not out.gates.duty_target_met
+    assert out.gates.design_constraints_pass is False
+    assert out.provenance.get("synthetic_candidate_bindings_used") == "false"
     assert out.kernel_clean.resistance.area_outer_m2 is not None
     assert abs(float(out.kernel_clean.resistance.area_outer_m2) - 15.8700782453) < 1e-6
+    assert out.accuracy_artifact_path is not None

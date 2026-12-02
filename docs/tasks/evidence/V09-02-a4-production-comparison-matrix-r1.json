@@ -133,7 +133,11 @@
           "ROOT_CAUSE": "TASK166_PRODUCER"
         }
       ],
-      "fixed_full_rating_blockers": []
+      "fixed_full_rating_blockers": [],
+      "fixed_geometry_identity": null,
+      "binding_detail": {
+        "status": "PENDING_002_003_LAYOUT_IMPORT"
+      }
     },
     {
       "iec_id": "IEC-BENCH-002",
