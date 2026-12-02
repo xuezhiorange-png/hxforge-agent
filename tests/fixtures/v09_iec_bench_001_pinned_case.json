@@ -1,0 +1,31 @@
+{
+  "schema_version": "hxforge.general-user-design-case.v1",
+  "engineering_case_id": "V09-02-IEC-BENCH-001-PINNED",
+  "exchanger_type": "SHELL_AND_TUBE_FIXED_TUBESHEET_SINGLE_PHASE",
+  "tube_side": {
+    "fluid": "PURE_ORDINARY_WATER",
+    "inlet_temperature_k": "340.15",
+    "inlet_pressure_pa": "101325",
+    "mass_flow_kg_s": "13.88"
+  },
+  "shell_side": {
+    "fluid": "PURE_ORDINARY_WATER",
+    "inlet_temperature_k": "290.15",
+    "inlet_pressure_pa": "101325",
+    "mass_flow_kg_s": "8.33"
+  },
+  "target_duty_w": "450000",
+  "max_tube_side_pressure_drop_pa": "50000",
+  "max_shell_side_pressure_drop_pa": "50000",
+  "design_envelope": {
+    "min_shell_inside_diameter_m": "0.45",
+    "max_shell_inside_diameter_m": "0.58",
+    "provenance_note": "V09-02 IEC-BENCH-001: prefer shell 0.45 m (IEC 0.438 m); expand upper bound to admit V08 discrete candidates that pass Task174 at IEC temperatures."
+  },
+  "solver_budget": {
+    "total_budget_s": 600,
+    "max_candidates_to_rate": 1,
+    "enable_full_task173_rating": false
+  },
+  "notes": "Pinned IEC-BENCH-001 for V09-02 official kernel production path (tube-hot)."
+}

@@ -1,0 +1,336 @@
+{
+  "matrix_id": "V09-02-A3-PRODUCTION-COMPARISON-MATRIX-R1",
+  "threshold_frozen": false,
+  "rows": [
+    {
+      "BENCH_ID": "IEC-BENCH-001",
+      "QUANTITY": "Q",
+      "UNIT": "W",
+      "REFERENCE_VALUE": 506916.13362752635,
+      "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
+      "ACTUAL_VALUE": 998043.6436729798,
+      "ABS_ERROR": 491127.51004545344,
+      "REL_ERROR": 0.968853578462598,
+      "TOLERANCE": "PROPOSED: max(1 W, 1% ref) \u2014 EPS_BENCH_THERMAL",
+      "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
+      "APPLICABILITY": "DEVICE",
+      "STATUS": "NOT_COMPARED",
+      "ROOT_CAUSE": "GEOMETRY_MAPPING_DELTA"
+    },
+    {
+      "BENCH_ID": "IEC-BENCH-001",
+      "QUANTITY": "U_outer",
+      "UNIT": "W/m2/K",
+      "REFERENCE_VALUE": 834.4544824276285,
+      "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
+      "ACTUAL_VALUE": 658.5705191115883,
+      "ABS_ERROR": -175.8839633160402,
+      "REL_ERROR": 0.21077718080481936,
+      "TOLERANCE": "PROPOSED: 2% rel EPS_MODEL_THERMAL",
+      "TOLERANCE_SOURCE": "Charter R2 \u00a74.3",
+      "APPLICABILITY": "DEVICE",
+      "STATUS": "NOT_COMPARED",
+      "ROOT_CAUSE": "DTO_SEMANTIC_DEFECT"
+    },
+    {
+      "BENCH_ID": "IEC-BENCH-001",
+      "QUANTITY": "h_tube",
+      "UNIT": "W/m2/K",
+      "REFERENCE_VALUE": 4809.301249696135,
+      "REFERENCE_SOURCE": "independent IEC reference",
+      "ACTUAL_VALUE": 1404.050811,
+      "ABS_ERROR": -3405.2504386961346,
+      "REL_ERROR": 0.7080551335625499,
+      "TOLERANCE": "PROPOSED: per-source band",
+      "TOLERANCE_SOURCE": "threshold register",
+      "APPLICABILITY": "DEVICE",
+      "STATUS": "NOT_COMPARED",
+      "ROOT_CAUSE": "CORRELATION_DIFFERENCE"
+    },
+    {
+      "BENCH_ID": "IEC-BENCH-001",
+      "QUANTITY": "h_shell",
+      "UNIT": "W/m2/K",
+      "REFERENCE_VALUE": 1098.1134321621375,
+      "REFERENCE_SOURCE": "independent IEC reference",
+      "ACTUAL_VALUE": 1895.5005350486276,
+      "ABS_ERROR": 797.3871028864901,
+      "REL_ERROR": 0.7261427458513731,
+      "TOLERANCE": "PROPOSED: per-source band",
+      "TOLERANCE_SOURCE": "threshold register",
+      "APPLICABILITY": "DEVICE",
+      "STATUS": "NOT_COMPARED",
+      "ROOT_CAUSE": "BELL_DELAWARE_APPLICABILITY"
+    },
+    {
+      "BENCH_ID": "IEC-BENCH-002",
+      "QUANTITY": "Q",
+      "UNIT": "W",
+      "REFERENCE_VALUE": 779167.8042022437,
+      "REFERENCE_SOURCE": "IEC-BENCH-002-reference.json",
+      "ACTUAL_VALUE": null,
+      "ABS_ERROR": null,
+      "REL_ERROR": null,
+      "TOLERANCE": "PROPOSED \u2014 not frozen",
+      "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
+      "APPLICABILITY": "DEVICE",
+      "STATUS": "BLOCKED",
+      "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+    },
+    {
+      "BENCH_ID": "IEC-BENCH-003",
+      "QUANTITY": "Q",
+      "UNIT": "W",
+      "REFERENCE_VALUE": 437455.77998471266,
+      "REFERENCE_SOURCE": "IEC-BENCH-003-reference.json",
+      "ACTUAL_VALUE": null,
+      "ABS_ERROR": null,
+      "REL_ERROR": null,
+      "TOLERANCE": "PROPOSED \u2014 not frozen",
+      "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
+      "APPLICABILITY": "DEVICE",
+      "STATUS": "BLOCKED",
+      "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+    }
+  ],
+  "bench_summaries": [
+    {
+      "iec_id": "IEC-BENCH-001",
+      "production_executed": true,
+      "production_mode": "HYDRAULIC_BINDING_PROXY_IEC_NATIVE_THERMAL",
+      "iec_native_inlet_temperature_k": {
+        "tube": "340.15",
+        "shell": "290.15"
+      },
+      "thermal_binding_outside_v08_envelope": true,
+      "handoff_warnings": [
+        "Inlet state validated but outside current Task173 experimental thermal-binding envelope; V08-02+ must not silently clamp to frozen 330 kW reference conditions."
+      ],
+      "rating_engine": "kernel_v09_fakheri",
+      "thermal_authority": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
+      "thermal_status": "RATING_SUCCESS",
+      "geometry_snapshot": {
+        "candidate_id": "e1baa795-9cf5-5718-8fa8-0688d2102c5c",
+        "geometry_projection_hash": "a98e73756a24cc181f89ccc4f97df42d2afac717056b2e5d570e83d6da472973",
+        "shell_inside_diameter_m": "0.45",
+        "tube_outer_diameter_m": "0.01905",
+        "tube_length_m": "4.50",
+        "tube_pass_count": "1",
+        "physical_tube_count": "211",
+        "heat_transfer_area_m2": "46.9813400372"
+      },
+      "iec_reference_tube_count": 87,
+      "tube_count_match": false,
+      "g06_audit": {
+        "kernel_fouling_scenario_fixed": "CLEAN",
+        "task037_clean_status": "SUCCESS",
+        "task037_foul_status": "SUCCESS",
+        "resistance_field_u_clean_outer_semantic": "INCLUDES_FOULING_TERMS_FROM_SELECTED_TASK037_SCENARIO",
+        "production_u_reported": 658.5705191115883,
+        "outer_area_baseline_audit_clean": {
+          "R_clean_outer_m2_k_w": "0.001518440274777088983666701085",
+          "R_fouled_outer_m2_k_w": "0.001518440274777088983666701085",
+          "U_clean_outer_w_m2_k": "658.5705191116605648136727099",
+          "U_fouled_outer_w_m2_k": "658.5705191116605648136727099",
+          "UA_clean_w_per_k": "37423.30226763097927095723508",
+          "UA_fouled_w_per_k": "37423.30226763097927095723508",
+          "area_outer_m2": "56.8250493783276414196857320"
+        },
+        "outer_area_baseline_audit_demo_fouling": {
+          "R_clean_outer_m2_k_w": "0.001518440274777088983666701085",
+          "R_fouled_outer_m2_k_w": "0.001839392655729469983666701085",
+          "U_clean_outer_w_m2_k": "658.5705191116605648136727099",
+          "U_fouled_outer_w_m2_k": "543.6577105411014152230082947",
+          "UA_clean_w_per_k": "37423.30226763097927095723508",
+          "UA_fouled_w_per_k": "30893.37624640664380265790844",
+          "area_outer_m2": "56.8250493783276414196857320"
+        },
+        "u_fouled_lt_u_clean": true
+      },
+      "a3_rows": [
+        {
+          "BENCH_ID": "IEC-BENCH-001",
+          "QUANTITY": "Q",
+          "UNIT": "W",
+          "REFERENCE_VALUE": 506916.13362752635,
+          "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
+          "ACTUAL_VALUE": 998043.6436729798,
+          "ABS_ERROR": 491127.51004545344,
+          "REL_ERROR": 0.968853578462598,
+          "TOLERANCE": "PROPOSED: max(1 W, 1% ref) \u2014 EPS_BENCH_THERMAL",
+          "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "NOT_COMPARED",
+          "ROOT_CAUSE": "GEOMETRY_MAPPING_DELTA"
+        },
+        {
+          "BENCH_ID": "IEC-BENCH-001",
+          "QUANTITY": "U_outer",
+          "UNIT": "W/m2/K",
+          "REFERENCE_VALUE": 834.4544824276285,
+          "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
+          "ACTUAL_VALUE": 658.5705191115883,
+          "ABS_ERROR": -175.8839633160402,
+          "REL_ERROR": 0.21077718080481936,
+          "TOLERANCE": "PROPOSED: 2% rel EPS_MODEL_THERMAL",
+          "TOLERANCE_SOURCE": "Charter R2 \u00a74.3",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "NOT_COMPARED",
+          "ROOT_CAUSE": "DTO_SEMANTIC_DEFECT"
+        },
+        {
+          "BENCH_ID": "IEC-BENCH-001",
+          "QUANTITY": "h_tube",
+          "UNIT": "W/m2/K",
+          "REFERENCE_VALUE": 4809.301249696135,
+          "REFERENCE_SOURCE": "independent IEC reference",
+          "ACTUAL_VALUE": 1404.050811,
+          "ABS_ERROR": -3405.2504386961346,
+          "REL_ERROR": 0.7080551335625499,
+          "TOLERANCE": "PROPOSED: per-source band",
+          "TOLERANCE_SOURCE": "threshold register",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "NOT_COMPARED",
+          "ROOT_CAUSE": "CORRELATION_DIFFERENCE"
+        },
+        {
+          "BENCH_ID": "IEC-BENCH-001",
+          "QUANTITY": "h_shell",
+          "UNIT": "W/m2/K",
+          "REFERENCE_VALUE": 1098.1134321621375,
+          "REFERENCE_SOURCE": "independent IEC reference",
+          "ACTUAL_VALUE": 1895.5005350486276,
+          "ABS_ERROR": 797.3871028864901,
+          "REL_ERROR": 0.7261427458513731,
+          "TOLERANCE": "PROPOSED: per-source band",
+          "TOLERANCE_SOURCE": "threshold register",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "NOT_COMPARED",
+          "ROOT_CAUSE": "BELL_DELAWARE_APPLICABILITY"
+        }
+      ],
+      "a4_rows": [
+        {
+          "BENCH_ID": "IEC-BENCH-001",
+          "QUANTITY": "tube_internals_dp",
+          "UNIT": "Pa",
+          "REFERENCE_VALUE": 3095.4365375068232,
+          "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
+          "ACTUAL_VALUE": null,
+          "ABS_ERROR": null,
+          "REL_ERROR": null,
+          "TOLERANCE": "PROPOSED: max(50 Pa, 5% ref)",
+          "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "BLOCKED",
+          "ROOT_CAUSE": "PATH_DEFINITION_DELTA"
+        },
+        {
+          "BENCH_ID": "IEC-BENCH-001",
+          "QUANTITY": "shell_internals_dp",
+          "UNIT": "Pa",
+          "REFERENCE_VALUE": 1119.1210640631157,
+          "REFERENCE_SOURCE": "IEC-BENCH-001-reference.json",
+          "ACTUAL_VALUE": null,
+          "ABS_ERROR": null,
+          "REL_ERROR": null,
+          "TOLERANCE": "PROPOSED: max(50 Pa, 5% ref)",
+          "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "BLOCKED",
+          "ROOT_CAUSE": "BELL_DELAWARE_APPLICABILITY"
+        }
+      ],
+      "joint_hydraulic_blocker": "1 validation error for GeneralEngineeringCaseV2\n  Value error, shell_side mass_flow_kg_s must stay within 16.000000\u201324.000000 kg/s when experimental_live_variable_shell_mass_flow is enabled [type=value_error, input_value={'engineering_case_id': '...draulics (R27C reuse).'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+      "v08_v09_q_delta_w": 10586.577572909766
+    },
+    {
+      "iec_id": "IEC-BENCH-002",
+      "production_executed": false,
+      "blocker": "V09_OFFICIAL_PATH_TUBE_HOT_SHELL_COLD_ONLY",
+      "binding_detail": "GeneralUserDesignCaseV1 and rate_candidate_engineering_kernel_v09 require tube_side inlet hotter than shell_side; IEC bench preserves shell-hot boundary.",
+      "a3_rows": [
+        {
+          "BENCH_ID": "IEC-BENCH-002",
+          "QUANTITY": "Q",
+          "UNIT": "W",
+          "REFERENCE_VALUE": 779167.8042022437,
+          "REFERENCE_SOURCE": "IEC-BENCH-002-reference.json",
+          "ACTUAL_VALUE": null,
+          "ABS_ERROR": null,
+          "REL_ERROR": null,
+          "TOLERANCE": "PROPOSED \u2014 not frozen",
+          "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "BLOCKED",
+          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+        }
+      ],
+      "a4_rows": [
+        {
+          "BENCH_ID": "IEC-BENCH-002",
+          "QUANTITY": "tube_internals_dp",
+          "UNIT": "Pa",
+          "REFERENCE_VALUE": 243.43489672804156,
+          "REFERENCE_SOURCE": "IEC-BENCH-002-reference.json",
+          "ACTUAL_VALUE": null,
+          "ABS_ERROR": null,
+          "REL_ERROR": null,
+          "TOLERANCE": "PROPOSED \u2014 not frozen",
+          "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "BLOCKED",
+          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+        }
+      ],
+      "g06_audit": {
+        "skipped": true,
+        "reason": "NO_PRODUCTION_BINDINGS"
+      }
+    },
+    {
+      "iec_id": "IEC-BENCH-003",
+      "production_executed": false,
+      "blocker": "V09_OFFICIAL_PATH_TUBE_HOT_SHELL_COLD_ONLY",
+      "binding_detail": "GeneralUserDesignCaseV1 and rate_candidate_engineering_kernel_v09 require tube_side inlet hotter than shell_side; IEC bench preserves shell-hot boundary.",
+      "a3_rows": [
+        {
+          "BENCH_ID": "IEC-BENCH-003",
+          "QUANTITY": "Q",
+          "UNIT": "W",
+          "REFERENCE_VALUE": 437455.77998471266,
+          "REFERENCE_SOURCE": "IEC-BENCH-003-reference.json",
+          "ACTUAL_VALUE": null,
+          "ABS_ERROR": null,
+          "REL_ERROR": null,
+          "TOLERANCE": "PROPOSED \u2014 not frozen",
+          "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "BLOCKED",
+          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+        }
+      ],
+      "a4_rows": [
+        {
+          "BENCH_ID": "IEC-BENCH-003",
+          "QUANTITY": "tube_internals_dp",
+          "UNIT": "Pa",
+          "REFERENCE_VALUE": 5989.456179923696,
+          "REFERENCE_SOURCE": "IEC-BENCH-003-reference.json",
+          "ACTUAL_VALUE": null,
+          "ABS_ERROR": null,
+          "REL_ERROR": null,
+          "TOLERANCE": "PROPOSED \u2014 not frozen",
+          "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
+          "APPLICABILITY": "DEVICE",
+          "STATUS": "BLOCKED",
+          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+        }
+      ],
+      "g06_audit": {
+        "skipped": true,
+        "reason": "NO_PRODUCTION_BINDINGS"
+      }
+    }
+  ]
+}
