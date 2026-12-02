@@ -3911,26 +3911,47 @@ def _task025_payload(
             field_path + ".hydraulic_participation_authority",
         )
 
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
+        V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1,
+    )
+    from hexagent.exchangers.shell_tube.tube_side.v09_multipass_contract import (
+        expected_length_binding,
+    )
+
+    template_evidence = tuple(payload.get("evidence_refs") or ())
+
+    multipass_active = candidate.tube_pass_count > 1 and (
+        V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 in template_evidence
+        or V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1 in template_evidence
+    )
+    flow_length_m = candidate.tube_length_m
+    heat_length_m = candidate.tube_length_m
+    if multipass_active:
+        flow_length_m, heat_length_m = expected_length_binding(
+            single_tube_length_m=candidate.tube_length_m,
+            tube_pass_count=candidate.tube_pass_count,
+        )
     flow_length_hash = internal_flow_authority_length_hash(
-        candidate.tube_length_m,
+        flow_length_m,
         internal.start_plane,
         internal.end_plane,
         internal.authority_mode,
     )
     heat_length_hash = heat_transfer_authority_length_hash(
-        candidate.tube_length_m,
+        heat_length_m,
         heat_transfer.start_plane,
         heat_transfer.end_plane,
         heat_transfer.authority_mode,
     )
     candidate_internal = replace(
         internal,
-        length_m=candidate.tube_length_m,
+        length_m=flow_length_m,
         length_hash=flow_length_hash,
     )
     candidate_heat_transfer = replace(
         heat_transfer,
-        length_m=candidate.tube_length_m,
+        length_m=heat_length_m,
         length_hash=heat_length_hash,
     )
     position_ids = tuple(position.position_id for position in getattr(layout, "positions", ()))
@@ -3958,6 +3979,17 @@ def _task025_payload(
             participation_evidence_refs=participation.evidence_refs,
         ),
     )
+    evidence_refs = source_field("evidence_refs")
+    if type(evidence_refs) is not tuple:
+        evidence_refs = template_evidence
+    evidence_list = list(evidence_refs)
+    if multipass_active and V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 not in evidence_list:
+        evidence_list.append(V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1)
+    if (
+        multipass_active
+        and V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1 not in evidence_list
+    ):
+        evidence_list.append(V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1)
     payload.update(
         {
             "task020_configuration": configuration,
@@ -3967,7 +3999,7 @@ def _task025_payload(
             "hydraulic_participation_authority": candidate_participation,
             "flow_path_mode": source_field("flow_path_mode"),
             "hydraulic_authority_mode": source_field("hydraulic_authority_mode"),
-            "evidence_refs": source_field("evidence_refs"),
+            "evidence_refs": tuple(evidence_list),
         }
     )
     if type(payload["evidence_refs"]) is not tuple:

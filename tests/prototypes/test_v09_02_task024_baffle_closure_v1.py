@@ -8,6 +8,9 @@ from pathlib import Path
 from hexagent.exchangers.shell_tube.baffle_geometry import validate_request as validate_task024
 from hexagent.exchangers.shell_tube.baffle_geometry.models import ValidationStatus
 from hexagent.exchangers.shell_tube.manufacturable_candidates import service as mc_svc
+from hexagent.exchangers.shell_tube.producer_orchestration.fixed_candidate import (
+    import_tube_layout_for_fixed_rating,
+)
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
 from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
@@ -27,9 +30,6 @@ from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import
     build_v08_task168_request,
 )
 from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
-from hexagent.exchangers.shell_tube.producer_orchestration.fixed_candidate import (
-    import_tube_layout_for_fixed_rating,
-)
 
 
 def _task024_orchestration_payload(iec_id: str) -> dict[str, object]:
@@ -54,7 +54,9 @@ def _task024_orchestration_payload(iec_id: str) -> dict[str, object]:
         t168,
         baffle_count=spec.baffle_count,
         tube_length_m=spec.tube_length_m,
-        central_spacing_m=Decimal(str(axial.get("central_baffle_spacing_m", spec.baffle_spacing_m))),
+        central_spacing_m=Decimal(
+            str(axial.get("central_baffle_spacing_m", spec.baffle_spacing_m))
+        ),
         inlet_spacing_m=Decimal(str(axial.get("inlet_end_zone_m", spec.baffle_spacing_m))),
         outlet_spacing_m=Decimal(str(axial.get("outlet_end_zone_m", spec.baffle_spacing_m))),
     )
@@ -112,6 +114,17 @@ def _task024_orchestration_payload(iec_id: str) -> dict[str, object]:
         geom022.geometry,
         preserve_template_orientation_sequence=True,
     )
+
+
+def test_bench_001_task024_independent_cut_passes() -> None:
+    payload = _task024_orchestration_payload("IEC-BENCH-001")
+    design = payload["design_authority"]
+    assert design["baffle_cut_fraction"] == "0.2395290858723456040024757386"
+    assert design["shell_to_baffle_diametral_clearance_m"] == "0.0048"
+    assert design["tube_to_baffle_hole_diametral_clearance_m"] == "0.0004"
+    outcome = validate_task024(payload)
+    assert outcome.status == ValidationStatus.VALID
+    assert outcome.geometry is not None
 
 
 def test_bench_002_task024_independent_cut_and_alternating_orientation_passes() -> None:

@@ -8,8 +8,8 @@
   "dominant_deltas": [
     "bundle_od_m production vs IEC reference delta_pct=16.9485%",
     "bypass_area_ratio production vs IEC reference delta_pct=63.0442%",
-    "ho_w_m2_k production vs IEC reference delta_pct=-64.3211%",
-    "ua_w_per_k production vs IEC reference delta_pct=-60.0414%"
+    "ho_w_m2_k production vs IEC reference delta_pct=-66.6680%",
+    "ua_w_per_k production vs IEC reference delta_pct=-62.3004%"
   ],
   "quantity_rows": [
     {
@@ -87,25 +87,25 @@
     {
       "key": "shell.ho_w_m2_k",
       "reference": "1098.1134321621375",
-      "production": "391.7945929545171",
-      "delta": "-706.319",
-      "delta_pct": "-64.3211",
+      "production": "366.0233403877868",
+      "delta": "-732.09",
+      "delta_pct": "-66.6680",
       "notes": ""
     },
     {
       "key": "thermal.u_clean_outer_w_m2_k",
       "reference": "834.4544824276285",
-      "production": "333.4360505950341655307492899",
-      "delta": "-501.018",
-      "delta_pct": "-60.0414",
+      "production": "314.5856833172986081108275255",
+      "delta": "-519.869",
+      "delta_pct": "-62.3004",
       "notes": ""
     },
     {
       "key": "thermal.ua_w_per_k",
       "reference": "13242.85792829584",
-      "production": "5291.656212775901704980570690",
-      "delta": "-7951.2",
-      "delta_pct": "-60.0414",
+      "production": "4992.499409123961835848728397",
+      "delta": "-8250.36",
+      "delta_pct": "-62.3004",
       "notes": ""
     },
     {
@@ -119,33 +119,33 @@
     {
       "key": "thermal.q_w",
       "reference": "506916.13362752635",
-      "production": "235866.62284051982",
-      "delta": "-271050",
-      "delta_pct": "-53.4703",
+      "production": "223909.8345897821",
+      "delta": "-283006",
+      "delta_pct": "-55.8290",
       "notes": ""
     },
     {
       "key": "thermal.lmtd_k",
       "reference": "38.27845420645401",
-      "production": "44.57330748663813971760941244",
-      "delta": "6.29485",
-      "delta_pct": "16.4449",
+      "production": "44.84924489278122102631044169",
+      "delta": "6.57079",
+      "delta_pct": "17.1658",
       "notes": "at solved Q not IEC Q"
     },
     {
       "key": "thermal.u_implied_from_Q_FLMTD",
       "reference": "834.4544824276285",
-      "production": "333.43605533770653",
-      "delta": "-501.018",
-      "delta_pct": "-60.0414",
+      "production": "314.5856916949925",
+      "delta": "-519.869",
+      "delta_pct": "-62.3004",
       "notes": "production Q/F/LMTD closure check"
     },
     {
       "key": "hydraulic.shell_dp_total_internals_pa",
       "reference": "1119.1210640631157",
-      "production": "736.6857618473861",
-      "delta": "-382.435",
-      "delta_pct": "-34.1728",
+      "production": "537.8865212839764",
+      "delta": "-581.235",
+      "delta_pct": "-51.9367",
       "notes": ""
     }
   ],

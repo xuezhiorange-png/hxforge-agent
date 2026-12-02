@@ -661,5 +661,12 @@
       "active": true,
       "pass_index": 0
     }
-  ]
+  ],
+  "reference_geometry_amendment_candidate": {
+    "baffle_cut_fraction": "0.2395290858723456040024757386",
+    "independent_baffle_cut_fraction": "0.2395290858723456040024757386",
+    "retains_frozen_reference_baffle_cut_fraction": "0.25",
+    "independent_geometry_basis": "D_s=0.438 m, delta_sb=4.8 mm, tube-center envelope 0.257175 m; cut from Task024 chord/hole-disk clearance audit under V09-02 physical baffle template (not formal design approval).",
+    "basis": "Unapproved independent geometry candidate: relieves BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY at frozen 0.25 reference cut after Stage-14 chord-disk audit correction."
+  }
 }
