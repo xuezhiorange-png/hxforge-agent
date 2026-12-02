@@ -23,10 +23,10 @@ from prototypes.v08_general_user_case.loader import load_general_user_design_cas
 from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
 from prototypes.v08_general_user_case.user_design_case import NormalizedUserDesignCase
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import CandidateRatingBindings
-from prototypes.v09_thermal_rating.v09_02_fixed_geometry_physics_path_v1 import (
-    execute_fixed_geometry_production_chain,
-    load_geometry_supplement,
+from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
+    execute_fixed_geometry_producers,
 )
+from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
 
 _REPO = Path(__file__).resolve().parents[2]
 _IEC_EVIDENCE = _REPO / "docs/tasks/evidence/iec"
@@ -226,10 +226,14 @@ def build_task166_request_from_fixed_spec(
     geom = supplement.get("geometry_scalars", {})
     shell_baffle_clear = Decimal(str(geom.get("shell_baffle_clearance_m", "0.0048")))
     tube_baffle_clear = Decimal(str(geom.get("tube_baffle_clearance_m", "0.0004")))
-    # Producer Task-166 field is named diametral; IEC independent reference documents radial gap.
+    # Task166/Bell geometry subtracts this field once from shell ID (radial gap semantics).
     diametral_clear = spec.shell_bundle_clearance_m
     if geom.get("shell_bundle_clearance_radial_m"):
         diametral_clear = Decimal(str(geom["shell_bundle_clearance_radial_m"]))
+    elif geom.get("shell_to_bundle_diametral_clearance_m"):
+        diametral_clear = Decimal(str(geom["shell_to_bundle_diametral_clearance_m"])) / Decimal(
+            "2"
+        )
     ident = _identity(
         {
             "iec_id": spec.iec_id,
@@ -513,44 +517,33 @@ def bind_v09_02_fixed_geometry_direct(
                 detail="Loaded unapproved independent geometry supplement (pending review).",
             )
         )
-        chain = execute_fixed_geometry_production_chain(
+        produced = execute_fixed_geometry_producers(
             iec_id, spec, normalized=normalized, handoff=pipeline.handoff, provider=active
         )
-        bindings = chain.bindings
-        chain_physical_tubes = chain.physical_tube_count
-        chain_a_i = Decimal(chain.area_inner_m2) if chain.area_inner_m2 else None
-        chain_a_o = Decimal(chain.area_outer_m2) if chain.area_outer_m2 else None
-        if chain.stage_failure_code:
+        bindings = None  # kernel uses FixedGeometryThermalBindings in full-rating script
+        chain_physical_tubes = produced.physical_tube_count
+        chain_a_i = Decimal(produced.area_inner_m2) if produced.area_inner_m2 else None
+        chain_a_o = Decimal(produced.area_outer_m2) if produced.area_outer_m2 else None
+        if produced.producer.failure is not None:
+            fail = produced.producer.failure
             stages.append(
                 ProducerStageOutcome(
                     stage="RATING_BINDINGS",
-                    function="task168._execute_candidate_chain",
+                    function="execute_shell_tube_producer_chain_for_fixed_candidate",
                     status="BLOCKED",
                     required_value="VALID producer chain",
-                    actual_value=chain.stage_failure_code,
-                    detail=f"{chain.stage_failure_field}: {chain.disclosure}",
+                    actual_value=fail.code,
+                    detail=f"{fail.field_path or ''}: {fail.message}",
                 )
             )
-            blockers.append(f"PRODUCTION_CHAIN_BLOCKED:{chain.stage_failure_code}")
-        elif bindings is None:
-            stages.append(
-                ProducerStageOutcome(
-                    stage="TASK174_HYDRAULIC",
-                    function="build_candidate_rating_bindings",
-                    status="BLOCKED",
-                    required_value="Task174SuccessResult",
-                    actual_value=chain.task174_blocker or "BINDINGS_NONE",
-                    detail="Production hydraulics or rating bridge blocked.",
-                )
-            )
-            blockers.append(chain.task174_blocker or "RATING_BINDINGS_BLOCKED")
-        else:
-            for label, fn, _ in (
+            blockers.append(f"PRODUCTION_CHAIN_BLOCKED:{fail.code}")
+        elif produced.structural is not None:
+            for label, fn in (
                 ("TASK025_TUBE_GEOMETRY", "evaluate_task025"),
                 ("TASK026_TUBE_THERMAL", "compute_tube_side_heat_transfer_coefficient"),
                 ("TASK037_RESISTANCE", "evaluate_task037"),
-                ("TASK174_HYDRAULIC", "validate_task174"),
-                ("RATING_BINDINGS", "build_candidate_rating_bindings"),
+                ("TASK174_HYDRAULIC", "task029+task166_hydraulics"),
+                ("RATING_BINDINGS", "fixed_geometry_producer_bundle"),
             ):
                 stages.append(
                     ProducerStageOutcome(

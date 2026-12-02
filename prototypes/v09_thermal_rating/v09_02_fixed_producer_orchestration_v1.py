@@ -1,0 +1,246 @@
+"""V09-02 fixed-geometry producer orchestration (no Task168 search / no layout regeneration)."""
+
+# ruff: noqa: E501
+
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass, replace
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, cast
+
+from hexagent.exchangers.shell_tube.manufacturable_candidates import (
+    service as task168_materializers,
+)
+from hexagent.exchangers.shell_tube.manufacturable_candidates.canonical import (
+    evaluation_input_authority_hash,
+    request_hash,
+)
+from hexagent.exchangers.shell_tube.manufacturable_candidates.models import (
+    DIMENSION_ORDER,
+    CandidateSpec,
+)
+from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+    V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,
+    V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
+)
+from hexagent.exchangers.shell_tube.manufacturable_candidates.variable_shell_r13 import (
+    VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13,
+)
+from hexagent.exchangers.shell_tube.producer_orchestration import (
+    ProducerChainOutcome,
+    execute_shell_tube_producer_chain_for_fixed_candidate,
+    execution_bundle_public,
+)
+from hexagent.properties.base import PropertyProvider
+from prototypes.v08_general_user_case.pipeline import V08SolverHandoffV1
+from prototypes.v08_general_user_case.user_design_case import NormalizedUserDesignCase
+from prototypes.v08_geometry_candidate_generation.discrete_space import load_v08_discrete_space
+from prototypes.v08_geometry_candidate_generation.structural_bundles import (
+    V08StructuralGeometryBundle,
+)
+from prototypes.v08_geometry_candidate_generation.task168_builder import build_v08_task168_request
+from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
+
+_REPO = Path(__file__).resolve().parents[2]
+_DISCRETE_BY_IEC = {
+    "IEC-BENCH-001": _REPO / "docs/tasks/evidence/V09-02-iec-bench-001-discrete-space-r1.json",
+    "IEC-BENCH-002": _REPO / "docs/tasks/evidence/V09-02-iec-bench-002-discrete-space-r1.json",
+    "IEC-BENCH-003": _REPO / "docs/tasks/evidence/V09-02-iec-bench-003-discrete-space-r1.json",
+}
+_ORCHESTRATION_AUTHORITY = V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1
+
+
+@dataclass(frozen=True)
+class FixedProducerOutcome:
+    structural: V08StructuralGeometryBundle | None
+    producer: ProducerChainOutcome
+    physical_tube_count: int | None
+    area_inner_m2: str | None
+    area_outer_m2: str | None
+    placement_envelope_m: str | None
+    task168_digest: str | None
+    disclosure: tuple[str, ...]
+
+
+def _discrete_path(iec_id: str) -> Path:
+    path = _DISCRETE_BY_IEC.get(iec_id)
+    if path is None or not path.is_file():
+        raise FileNotFoundError(f"missing discrete space for {iec_id}")
+    return path
+
+
+def _fixed_candidate_spec(
+    t168_request: Any,
+    *,
+    shell_record: Any,
+) -> CandidateSpec:
+    auth = task168_materializers._authority_map(t168_request)
+    combo = tuple(
+        task168_materializers._sort_values(auth[role].values)[0]
+        for role in DIMENSION_ORDER
+        if role != "SHELL_GEOMETRY_ID"
+    )
+    return task168_materializers._candidate(t168_request, auth, shell_record, combo)
+
+
+def _patch_task021_envelope(
+    t168: Any,
+    envelope_m: Decimal,
+    *,
+    evidence_refs: tuple[str, ...],
+) -> Any:
+    ev = t168.evaluation_input_authority
+    tmpl = dict(cast(dict[str, Any], deepcopy(ev.task021_request_template)))
+    pe = dict(cast(dict[str, Any], tmpl.get("placement_envelope") or {}))
+    pe["tube_center_envelope_diameter_m"] = format(envelope_m, "f")
+    pe["evidence_refs"] = list(evidence_refs)
+    tmpl["placement_envelope"] = pe
+    ev2 = replace(ev, task021_request_template=tmpl, canonical_hash="")
+    ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
+    req = replace(t168, evaluation_input_authority=ev2)
+    refs = tuple(ev2.evidence_refs)
+    if VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13 not in refs:
+        ev2 = replace(
+            ev2,
+            evidence_refs=refs + (VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13,),
+            canonical_hash="",
+        )
+        ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
+        req = replace(req, evaluation_input_authority=ev2)
+    return req
+
+
+def _patch_task024_axial_end_zones(
+    t168: Any,
+    *,
+    baffle_count: int,
+    tube_length_m: Decimal,
+    central_spacing_m: Decimal,
+    inlet_spacing_m: Decimal,
+    outlet_spacing_m: Decimal,
+) -> Any:
+    from hexagent.exchangers.shell_tube.baffle_geometry.models import BaffleGeometryRequest
+
+    ev = t168.evaluation_input_authority
+    raw = ev.task024_request_template
+    if not isinstance(raw, BaffleGeometryRequest):
+        return t168
+    if baffle_count < 1:
+        return t168
+    # TASK-024 authority schema requires a sorted spacing_sequence_m; physical
+    # inlet/outlet end zones are disclosed in the supplement and used in Task166
+    # direct binding, while the producer template uses equal closure segments.
+    step = (tube_length_m / Decimal(baffle_count + 1)).quantize(Decimal("0.0000001"))
+    sequence = [format(step, "f")] * (baffle_count + 1)
+    drift = tube_length_m - step * Decimal(baffle_count + 1)
+    if drift != 0:
+        sequence[-1] = format(step + drift, "f")
+    design = raw.design_authority
+    new_design = replace(design, spacing_sequence_m=tuple(sequence))
+    new_t024 = replace(raw, design_authority=new_design)
+    ev_refs = tuple(ev.evidence_refs)
+    if V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1 not in ev_refs:
+        ev_refs = ev_refs + (V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,)
+    ev2 = replace(
+        ev,
+        task024_request_template=new_t024,
+        evidence_refs=ev_refs,
+        canonical_hash="",
+    )
+    ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
+    return replace(t168, evaluation_input_authority=ev2)
+
+
+def execute_fixed_geometry_producers(
+    iec_id: str,
+    spec: Any,
+    *,
+    normalized: NormalizedUserDesignCase,
+    handoff: V08SolverHandoffV1,
+    provider: PropertyProvider,
+) -> FixedProducerOutcome:
+    """Run Task021–Task029 producers using supplement envelope (no Task168 chain API)."""
+    del provider  # reserved for future property-bound templates
+    supplement = load_geometry_supplement(iec_id)
+    geom = supplement["geometry_scalars"]
+    envelope_m = Decimal(str(geom["placement_envelope_diameter_m"]))
+    axial = supplement.get("axial_end_zones_m") or {}
+    central_b = Decimal(str(axial.get("central_baffle_spacing_m", spec.baffle_spacing_m)))
+    inlet_b = Decimal(str(axial.get("inlet_end_zone_m", central_b)))
+    outlet_b = Decimal(str(axial.get("outlet_end_zone_m", central_b)))
+    disclosures = (
+        str(supplement.get("approval_status", "")),
+        supplement.get("design_basis", ""),
+    )
+    space = load_v08_discrete_space(_discrete_path(iec_id))
+    t168 = build_v08_task168_request(normalized, handoff, space)
+    t168 = _patch_task021_envelope(
+        t168,
+        envelope_m,
+        evidence_refs=(supplement["authority_id"], _ORCHESTRATION_AUTHORITY),
+    )
+    t168 = _patch_task024_axial_end_zones(
+        t168,
+        baffle_count=spec.baffle_count,
+        tube_length_m=spec.tube_length_m,
+        central_spacing_m=central_b,
+        inlet_spacing_m=inlet_b,
+        outlet_spacing_m=outlet_b,
+    )
+    digest = request_hash(t168)
+    record = t168.shell_geometry_catalog.records[0]
+    candidate = _fixed_candidate_spec(t168, shell_record=record)
+    producer = execute_shell_tube_producer_chain_for_fixed_candidate(
+        t168,
+        candidate,
+        record,
+        include_legacy_task162=False,
+        include_legacy_task168_rating_dependencies=False,
+    )
+    if producer.failure is not None or producer.bundle is None:
+        return FixedProducerOutcome(
+            structural=None,
+            producer=producer,
+            physical_tube_count=None,
+            area_inner_m2=None,
+            area_outer_m2=None,
+            placement_envelope_m=str(envelope_m),
+            task168_digest=digest,
+            disclosure=disclosures,
+        )
+    pub = execution_bundle_public(producer.bundle)
+    from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.engineering import (
+        compute_outer_to_inner_area_ratio,
+    )
+
+    a_i = pub.get("task025_internal_area_m2")
+    d_o = candidate.tube_outer_diameter_m
+    d_i = d_o - Decimal("2") * candidate.tube_wall_thickness_m
+    a_o = None
+    if a_i:
+        ratio = compute_outer_to_inner_area_ratio(d_i, d_o)
+        a_o = str(Decimal(a_i) * ratio)
+    struct = V08StructuralGeometryBundle(
+        candidate=candidate,
+        shell_record=record,
+        bundle=producer.bundle,
+        task168_request_hash_digest=digest,
+    )
+    return FixedProducerOutcome(
+        structural=struct,
+        producer=producer,
+        physical_tube_count=pub.get("physical_tube_count"),
+        area_inner_m2=a_i,
+        area_outer_m2=a_o,
+        placement_envelope_m=str(envelope_m),
+        task168_digest=digest,
+        disclosure=disclosures,
+    )
+
+
+__all__ = (
+    "FixedProducerOutcome",
+    "execute_fixed_geometry_producers",
+)

@@ -8,7 +8,16 @@
     "No FOULED rating path wired to bisection Q loop"
   ],
   "actual_computation_path": "Task166 shell HTC + Task026 tube HTC + Task037(CLEAN) + _resistance_network + UA\u00b7F\u00b7LMTD scalar Q bisection",
-  "bench_results": [],
+  "bench_results": [
+    {
+      "kernel_fouling_scenario_fixed": "CLEAN",
+      "fixed_rating_calls_task168": "false",
+      "production_q_w": "872151.9561538806",
+      "converged": true,
+      "energy_balance_pass": true,
+      "resistance_present": true
+    }
+  ],
   "dto_proposal_path": "docs/tasks/evidence/V09-02-g06-dto-field-contract-proposal-r1.json",
   "model_corrections_required_before_g06_close": [
     "Expose fouling_scenario on provenance",

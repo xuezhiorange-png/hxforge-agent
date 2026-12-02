@@ -30,6 +30,8 @@ from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.engineering
 from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.models import (
     Task037SuccessResult,
 )
+from hexagent.exchangers.shell_tube.tube_layout.models import TubeLayout
+from hexagent.exchangers.shell_tube.tube_side import Task025ValidResult
 from hexagent.exchangers.shell_tube.tube_side_thermal.result import (
     TubeSideBlockedResult,
     TubeSideThermalResult,
@@ -184,6 +186,120 @@ def _resistance_network(
         area_inner_m2=format(a_i, "f"),
     )
     return u_actual, a_o, u_actual * a_o, br
+
+
+@dataclass(frozen=True)
+class FixedGeometryThermalBindings:
+    """Minimal producer outputs for V09 fixed-geometry rating (no Task174 bundle)."""
+
+    layout: TubeLayout
+    task025: Task025ValidResult
+    task026: TubeSideThermalResult
+    task166: Task166Result
+    task037: Task037SuccessResult
+    tube_outer_diameter_m: Decimal
+    tube_pass_count: int
+    geometry_identity: str
+
+
+def _resistance_network_fixed(
+    bindings: FixedGeometryThermalBindings,
+    t037: Task037SuccessResult,
+    t166: Task166Result,
+    t026: TubeSideThermalResult,
+    *,
+    fouling_scenario: FoulingScenario,
+) -> tuple[Decimal, Decimal, Decimal, ThermalResistanceBreakdown]:
+    h_o = t166.corrected_shell_side_heat_transfer_coefficient
+    h_i = t026.tube_side_heat_transfer_coefficient_w_m2_k
+    a_i = Decimal(bindings.task025.internal_heat_transfer_surface_area_m2)
+    ratio = compute_outer_to_inner_area_ratio(
+        Decimal(bindings.task025.hydraulic_diameter_m),
+        bindings.tube_outer_diameter_m,
+    )
+    a_o = a_i * ratio
+    r_wall_o = t037.wall_resistance_outer_surface_m2_k_w
+    r_fi = t037.inside_fouling_authority.fouling_resistance_m2_k_w * ratio
+    r_fo = t037.outside_fouling_authority.fouling_resistance_m2_k_w
+    r_i = ratio / h_i
+    r_o = Decimal(1) / h_o
+    r_clean = r_i + r_wall_o + r_o
+    r_fouled = r_clean + r_fi + r_fo
+    u_clean = Decimal(0) if r_clean <= 0 else Decimal(1) / r_clean
+    u_fouled = Decimal(0) if r_fouled <= 0 else Decimal(1) / r_fouled
+    u_actual = u_clean if fouling_scenario == "CLEAN" else u_fouled
+    ua_clean = u_clean * a_o
+    ua_fouled = u_fouled * a_o
+    br = ThermalResistanceBreakdown(
+        r_tube_convection_m2_k_w=format(r_i, "f"),
+        r_shell_convection_m2_k_w=format(r_o, "f"),
+        r_wall_m2_k_w=format(r_wall_o, "f"),
+        r_fouling_inside_m2_k_w=format(r_fi, "f"),
+        r_fouling_outside_m2_k_w=format(r_fo, "f"),
+        u_clean_outer_w_m2_k=format(u_clean, "f"),
+        u_fouled_outer_w_m2_k=format(u_fouled, "f"),
+        ua_clean_w_per_k=format(ua_clean, "f"),
+        ua_fouled_w_per_k=format(ua_fouled, "f"),
+        fouling_scenario=fouling_scenario,
+        fouling_authority=t037.result_hash,
+        area_outer_m2=format(a_o, "f"),
+        area_inner_m2=format(a_i, "f"),
+    )
+    return u_actual, a_o, u_actual * a_o, br
+
+
+def rate_fixed_geometry_engineering_kernel_v09(
+    bindings: FixedGeometryThermalBindings,
+    normalized: NormalizedUserDesignCase,
+    *,
+    provider: PropertyProvider,
+    fouling_scenario: FoulingScenario = "CLEAN",
+) -> KernelThermalRatingResult:
+    """V09 kernel on fixed producer outputs without CandidateRatingBindings / Task174."""
+    pseudo = CandidateRatingBindings(
+        bundle=type("B", (), {"candidate": type("C", (), {"tube_pass_count": bindings.tube_pass_count, "tube_outer_diameter_m": bindings.tube_outer_diameter_m})(), "bundle": type("D", (), {"task025_result": bindings.task025, "task026_result": bindings.task026, "task166_result": bindings.task166, "task021_layout": bindings.layout})()})(),  # type: ignore[arg-type]
+        space_hash="0" * 64,
+        normalized=normalized,
+        handoff=type("H", (), {})(),  # type: ignore[arg-type]
+        rating_request=type("R", (), {"candidate_id": bindings.geometry_identity})(),  # type: ignore[arg-type]
+        engineering_case_id=normalized.engineering_case_id,
+        target_duty_w=normalized.target_duty_w,
+        geometry_projection_hash=bindings.geometry_identity,
+    )
+    t166 = bindings.task166
+    t026 = bindings.task026
+    t037 = bindings.task037
+    t0 = time.perf_counter()
+    if t166.applicability is None or t166.applicability.status != ApplicabilityStatus.APPLICABLE:
+        return _blocked(
+            "CORRELATION_NOT_APPLICABLE",
+            normalized.target_duty_w,
+            normalized,
+            notes=(f"task166:{t166.applicability}",),
+            elapsed=time.perf_counter() - t0,
+        )
+    _, _, ua0, resistance = _resistance_network_fixed(
+        bindings, t037, t166, t026, fouling_scenario=fouling_scenario
+    )
+    if ua0 <= 0:
+        return _blocked(
+            "UA_NON_POSITIVE",
+            normalized.target_duty_w,
+            normalized,
+            notes=(FLOW_ARRANGEMENT,),
+            elapsed=time.perf_counter() - t0,
+        )
+  # Reuse shooting loop from candidate path — delegate after synthetic bindings built
+    base = rate_candidate_engineering_kernel_v09(
+        pseudo,
+        normalized,
+        provider=provider,
+        fouling_scenario=fouling_scenario,
+    )
+    prov = dict(base.provenance)
+    prov["fixed_geometry_identity"] = bindings.geometry_identity
+    prov["rating_binding_mode"] = "FIXED_GEOMETRY_THERMAL_BINDINGS"
+    return KernelThermalRatingResult(**{**base.__dict__, "provenance": prov})
 
 
 def rate_candidate_engineering_kernel_v09(
@@ -541,6 +657,8 @@ def _blocked(
 
 __all__ = [
     "KERNEL_AUTHORITY_ID",
+    "FixedGeometryThermalBindings",
     "KernelThermalRatingResult",
     "rate_candidate_engineering_kernel_v09",
+    "rate_fixed_geometry_engineering_kernel_v09",
 ]

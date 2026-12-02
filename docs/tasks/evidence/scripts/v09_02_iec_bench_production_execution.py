@@ -41,6 +41,7 @@ from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 impor
 from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (
     rate_candidate_engineering_kernel_v09,
 )
+from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import run_bench_full_rating
 
 ROOT = Path(__file__).resolve().parents[4]
 IEC = ROOT / "docs/tasks/evidence/iec"
@@ -209,6 +210,77 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
     fixed = bind_v09_02_fixed_geometry_direct(iec_id, case_json_path=case_path, provider=provider)
     bindings = fixed.bindings
     production_mode = "FIXED_GEOMETRY_DIRECT_R2"
+    full = run_bench_full_rating(iec_id, case_json_path=case_path, provider=provider)
+    if full.status == "FULL_RATING_SUCCESS" and full.kernel_clean is not None:
+        k = full.kernel_clean
+        ref_thermal = iec.get("thermal_results", {})
+        ref_hyd = iec.get("hydraulic_results", {})
+        ref_tube_count = iec["geometry"].get("tube_count")
+        a3_rows = [
+            _compare_row(
+                bench_id=iec_id,
+                quantity="Q",
+                unit="W",
+                ref=ref_thermal.get("q_w"),
+                source=f"{iec_id}-reference.json",
+                actual=float(k.q_w) if k.q_w else None,
+                tol="PROPOSED — not frozen",
+                tol_source="V09-02-accuracy-threshold-register-r2.json",
+                applicability="DEVICE",
+                root_cause="FIXED_FULL_RATING_V09",
+            ),
+        ]
+        a4_rows = [
+            _compare_row(
+                bench_id=iec_id,
+                quantity="tube_internals_dp",
+                unit="Pa",
+                ref=ref_hyd.get("tube_internals", {}).get("dp_internals_pa"),
+                source=f"{iec_id}-reference.json",
+                actual=float(full.tube_dp_pa) if full.tube_dp_pa else None,
+                tol="PROPOSED — not frozen",
+                tol_source="Charter R2 §4.4",
+                applicability="DEVICE",
+                root_cause="TASK029_PRODUCER",
+            ),
+            _compare_row(
+                bench_id=iec_id,
+                quantity="shell_internals_dp",
+                unit="Pa",
+                ref=ref_hyd.get("shell_internals", {}).get("dp_internals_pa"),
+                source=f"{iec_id}-reference.json",
+                actual=float(full.shell_dp_pa) if full.shell_dp_pa else None,
+                tol="PROPOSED — not frozen",
+                tol_source="Charter R2 §4.4",
+                applicability="DEVICE",
+                root_cause="TASK166_PRODUCER",
+            ),
+        ]
+        g06 = {
+            "kernel_fouling_scenario_fixed": "CLEAN",
+            "fixed_rating_calls_task168": full.provenance.get("fixed_rating_calls_task168"),
+            "production_q_w": k.q_w,
+            "converged": k.converged,
+            "energy_balance_pass": k.energy_balance_pass,
+            "resistance_present": k.resistance is not None,
+        }
+        return {
+            "iec_id": iec_id,
+            "production_executed": True,
+            "production_mode": "FIXED_GEOMETRY_FULL_RATING_R3",
+            "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
+            "thermal_authority": k.authority_id,
+            "thermal_status": k.status,
+            "physical_tube_count": full.physical_tube_count,
+            "iec_reference_tube_count": ref_tube_count,
+            "tube_count_match": ref_tube_count == full.physical_tube_count,
+            "area_inner_m2": full.area_inner_m2,
+            "area_outer_m2": full.area_outer_m2,
+            "g06_audit": g06,
+            "a3_rows": a3_rows,
+            "a4_rows": a4_rows,
+            "fixed_full_rating_blockers": list(full.blockers),
+        }
     if bindings is None:
         stage_detail = [
             {

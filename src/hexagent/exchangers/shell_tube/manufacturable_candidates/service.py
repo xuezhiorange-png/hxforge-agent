@@ -2221,14 +2221,46 @@ def _task024_payload(
             BlockerCode.EVALUATION_AUTHORITY_REQUIRED,
             "task024_request_template.axial_span.axial_start_coordinate_m",
         ) from exc
-    expected_span = candidate.baffle_spacing_m * Decimal(candidate.baffle_count + 1)
-    if expected_span != candidate.tube_length_m:
-        raise _StageFailure(
-            CandidateStage.BAFFLE_GEOMETRY,
-            BlockerCode.CANDIDATE_GEOMETRY_INVALID,
-            "tube_length_m",
-            "tube length must exactly close the selected uniform baffle spacing",
-        )
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,
+    )
+
+    v09_spacing: tuple[str, ...] | None = None
+    template024 = authority.task024_request_template
+    template_design = getattr(template024, "design_authority", None)
+    v09_opt_in = V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1 in authority.evidence_refs
+    if template_design is not None and v09_opt_in:
+        tseq = getattr(template_design, "spacing_sequence_m", None)
+        if type(tseq) is tuple and len(tseq) == candidate.baffle_count + 1:
+            v09_spacing = tseq
+    if v09_spacing is not None:
+        try:
+            total_span = sum(Decimal(str(item)) for item in v09_spacing)
+        except (TypeError, ValueError, InvalidOperation) as exc:
+            raise _StageFailure(
+                CandidateStage.BAFFLE_GEOMETRY,
+                BlockerCode.CANDIDATE_GEOMETRY_INVALID,
+                "spacing_sequence_m",
+                "v09 fixed axial spacing sequence is not numeric",
+            ) from exc
+        if abs(total_span - candidate.tube_length_m) > Decimal("1e-9"):
+            raise _StageFailure(
+                CandidateStage.BAFFLE_GEOMETRY,
+                BlockerCode.CANDIDATE_GEOMETRY_INVALID,
+                "tube_length_m",
+                "v09 fixed axial spacing sequence must close tube_length_m",
+            )
+        spacing = tuple(str(item) for item in v09_spacing)
+    else:
+        expected_span = candidate.baffle_spacing_m * Decimal(candidate.baffle_count + 1)
+        if expected_span != candidate.tube_length_m:
+            raise _StageFailure(
+                CandidateStage.BAFFLE_GEOMETRY,
+                BlockerCode.CANDIDATE_GEOMETRY_INVALID,
+                "tube_length_m",
+                "tube length must exactly close the selected uniform baffle spacing",
+            )
+        spacing = tuple(str(candidate.baffle_spacing_m) for _ in range(candidate.baffle_count + 1))
     axial_map["axial_end_coordinate_m"] = str(start + candidate.tube_length_m)
     axial_map["authority_hash"] = _task024_axial_hash(axial_map)
     try:
@@ -2242,7 +2274,6 @@ def _task024_payload(
         ) from exc
     design_map["baffle_count"] = candidate.baffle_count
     design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
-    spacing = tuple(str(candidate.baffle_spacing_m) for _ in range(candidate.baffle_count + 1))
     orientations = design_map.get("orientation_sequence")
     if type(orientations) is not list:
         raise _StageFailure(

@@ -1,4 +1,4 @@
-"""V09-02 fixed geometry production producer chain (single candidate, no catalog search)."""
+"""DEPRECATED — do not use in production fixed-geometry rating (called Task168 chain)."""
 
 # ruff: noqa: E501
 

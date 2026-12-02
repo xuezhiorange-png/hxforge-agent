@@ -19,9 +19,10 @@
     "bundle_od_m": 0.495308126213702,
     "shell_bundle_clearance_radial_m": 0.012345936893149001,
     "shell_to_bundle_diametral_clearance_m": 0.024691873786298002,
+    "task166_clearance_field_semantics": "Bell producer subtracts shell_to_bundle_diametral_clearance_m once from shell ID; store radial gap (m) in Task166 request despite field name.",
     "shell_baffle_clearance_m": 0.0048,
     "tube_baffle_clearance_m": 0.0004,
-    "placement_envelope_diameter_m": 0.495308126213702,
+    "placement_envelope_diameter_m": 0.5096,
     "area_outer_m2": 116.75019097126753,
     "area_inner_m2": 96.52574844081175,
     "crossflow_area_m2": 0.05724803137398726,
@@ -35,11 +36,20 @@
     "task168_axial_closure_satisfied": false,
     "disclosure": "TASK-024 requires tube_length_m == baffle_spacing_m * (baffle_count + 1). IEC reference reports physical baffles with effective heat-transfer length; full Task168 chain may require an approved amendment before formal geometry match."
   },
+  "axial_end_zones_m": {
+    "inlet_end_zone_m": 0.9145,
+    "outlet_end_zone_m": 0.9145,
+    "central_baffle_spacing_m": 0.6096,
+    "physical_length_model": "L = L_in + (N_b - 1) * B + L_out (unapproved supplement)"
+  },
   "task021_placement_hint": {
-    "tube_center_envelope_diameter_m": 0.495308126213702,
+    "tube_center_envelope_diameter_m": 0.5096,
     "evidence_refs": [
       "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1"
     ]
   },
-  "tube_positions_preview_count": 194
+  "tube_positions_preview_count": 0,
+  "tube_positions_target_count": 400,
+  "position_lattice_complete": false,
+  "positions": []
 }

@@ -27,6 +27,11 @@ SHELL_BAFFLE_CLEARANCE_M = 0.0048
 TUBE_BAFFLE_CLEARANCE_M = 0.0004
 AUTHORITY = "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1"
 APPROVAL = "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW"
+AXIAL_END_ZONE_M = {
+    "IEC-BENCH-001": 0.1524,
+    "IEC-BENCH-002": 0.7317,
+    "IEC-BENCH-003": 0.9145,
+}
 
 
 @dataclass(frozen=True)
@@ -62,40 +67,115 @@ def _load_reference(iec_id: str) -> BenchScalars:
     )
 
 
-def _triangular_positions(
+def _triangular_lattice_points(
+    *,
+    pitch_m: float,
+    tube_od_m: float,
+    envelope_diameter_m: float,
+) -> list[tuple[float, float]]:
+    """Full symmetric 30° triangular lattice inside a circular envelope."""
+    r_limit = envelope_diameter_m / 2.0 - tube_od_m / 2.0
+    if r_limit <= 0:
+        return []
+    dy = pitch_m * (math.sqrt(3) / 2.0)
+    positions: list[tuple[float, float]] = []
+    row = 0
+    y = 0.0
+    while y <= r_limit + 1e-9:
+        for sign in (1, -1):
+            if sign == -1 and y == 0.0:
+                continue
+            y_row = sign * y
+            offset = (pitch_m / 2.0) if row % 2 else 0.0
+            x = -r_limit + offset
+            while x <= r_limit + 1e-9:
+                if math.hypot(x, y_row) <= r_limit + 1e-9:
+                    positions.append((x, y_row))
+                x += pitch_m
+        row += 1
+        y = row * dy
+    # Stable ordering: center-out-ish by radius then angle
+    positions.sort(key=lambda pt: (math.hypot(pt[0], pt[1]), pt[1], pt[0]))
+    return positions
+
+
+def _pass_index_for_position(x_m: float, tube_passes: int, shell_id_m: float) -> int:
+    if tube_passes <= 1:
+        return 0
+    width = shell_id_m / tube_passes
+    idx = int((x_m + shell_id_m / 2.0) / width)
+    return max(0, min(tube_passes - 1, idx))
+
+
+def _positions_for_target_count(
     *,
     tube_count: int,
     tube_passes: int,
     pitch_m: float,
     tube_od_m: float,
+    shell_id_m: float,
     envelope_diameter_m: float,
 ) -> list[dict[str, Any]]:
-    """Center-out triangular lattice until tube_count tubes fit inside envelope radius."""
-    r_max = envelope_diameter_m / 2.0
-    positions: list[tuple[float, float]] = []
-    row = 0
-    y = 0.0
-    while len(positions) < tube_count and y <= r_max + pitch_m:
-        offset = (pitch_m / 2.0) if row % 2 else 0.0
-        x = -r_max + tube_od_m / 2.0 + offset
-        while x <= r_max - tube_od_m / 2.0 and len(positions) < tube_count:
-            if math.hypot(x, y) <= r_max - tube_od_m / 2.0:
-                positions.append((x, y))
-            x += pitch_m
-        row += 1
-        y = row * (math.sqrt(3) / 2.0) * pitch_m
+    raw = _triangular_lattice_points(
+        pitch_m=pitch_m, tube_od_m=tube_od_m, envelope_diameter_m=envelope_diameter_m
+    )
+    if len(raw) < tube_count:
+        return []
+    chosen = raw[:tube_count]
     out: list[dict[str, Any]] = []
-    for i, (x, y) in enumerate(positions):
+    for i, (x, y) in enumerate(chosen):
         out.append(
             {
                 "position_id": f"tube-{i+1:04d}",
                 "x_m": round(x, 6),
                 "y_m": round(y, 6),
                 "active": True,
-                "pass_index": i % max(1, tube_passes),
+                "pass_index": _pass_index_for_position(x, tube_passes, shell_id_m),
             }
         )
     return out
+
+
+def _solve_envelope_diameter(
+    *,
+    tube_count: int,
+    tube_passes: int,
+    pitch_m: float,
+    tube_od_m: float,
+    shell_id_m: float,
+    bundle_od_m: float,
+) -> tuple[float, list[dict[str, Any]]]:
+    lo = max(tube_od_m, bundle_od_m * 0.5)
+    hi = min(shell_id_m * 0.98, bundle_od_m + 6.0 * pitch_m)
+    best_env: float | None = None
+    best_positions: list[dict[str, Any]] = []
+    for _ in range(56):
+        mid = (lo + hi) / 2.0
+        pos = _positions_for_target_count(
+            tube_count=tube_count,
+            tube_passes=tube_passes,
+            pitch_m=pitch_m,
+            tube_od_m=tube_od_m,
+            shell_id_m=shell_id_m,
+            envelope_diameter_m=mid,
+        )
+        if len(pos) == tube_count:
+            best_env = mid
+            best_positions = pos
+            hi = mid
+        else:
+            lo = mid
+    if best_env is None:
+        pos = _positions_for_target_count(
+            tube_count=tube_count,
+            tube_passes=tube_passes,
+            pitch_m=pitch_m,
+            tube_od_m=tube_od_m,
+            shell_id_m=shell_id_m,
+            envelope_diameter_m=hi,
+        )
+        return hi, pos
+    return best_env, best_positions
 
 
 def _axial_closure_analysis(s: BenchScalars) -> dict[str, Any]:
@@ -131,14 +211,15 @@ def design_bench(iec_id: str) -> dict[str, Any]:
         shell_baffle_clearance_m=SHELL_BAFFLE_CLEARANCE_M,
         tube_baffle_clearance_m=TUBE_BAFFLE_CLEARANCE_M,
     )
-    envelope_d = min(s.shell_id_m - 2.0 * max(radial_clear, s.tube_od_m * 0.05), bundle_od + s.tube_od_m)
-    positions = _triangular_positions(
+    envelope_d, positions = _solve_envelope_diameter(
         tube_count=s.tube_count,
         tube_passes=s.tube_passes,
         pitch_m=s.pitch_m,
         tube_od_m=s.tube_od_m,
-        envelope_diameter_m=envelope_d,
+        shell_id_m=s.shell_id_m,
+        bundle_od_m=bundle_od,
     )
+    end_zone = AXIAL_END_ZONE_M.get(s.iec_id, s.baffle_spacing_m)
     area_outer = math.pi * s.tube_od_m * s.tube_length_m * s.tube_count
     area_inner = math.pi * s.tube_id_m * s.tube_length_m * s.tube_count
     return {
@@ -166,7 +247,8 @@ def design_bench(iec_id: str) -> dict[str, Any]:
             "shell_bundle_clearance_radial_m": radial_clear,
             "shell_to_bundle_diametral_clearance_m": 2.0 * radial_clear,
             "task166_clearance_field_semantics": (
-                "RADIAL_GAP_STORED_IN_DIAMETRAL_NAMED_FIELD_PER_LEGACY_PRODUCER_CONTRACT"
+                "Bell producer subtracts shell_to_bundle_diametral_clearance_m once from shell ID; "
+                "store radial gap (m) in Task166 request despite field name."
             ),
             "shell_baffle_clearance_m": SHELL_BAFFLE_CLEARANCE_M,
             "tube_baffle_clearance_m": TUBE_BAFFLE_CLEARANCE_M,
@@ -177,6 +259,12 @@ def design_bench(iec_id: str) -> dict[str, Any]:
             "bypass_area_ratio": bell.bypass_area_ratio,
         },
         "axial_semantics": _axial_closure_analysis(s),
+        "axial_end_zones_m": {
+            "inlet_end_zone_m": end_zone,
+            "outlet_end_zone_m": end_zone,
+            "central_baffle_spacing_m": s.baffle_spacing_m,
+            "physical_length_model": "L = L_in + (N_b - 1) * B + L_out (unapproved supplement)",
+        },
         "task021_placement_hint": {
             "tube_center_envelope_diameter_m": envelope_d,
             "evidence_refs": [AUTHORITY],
@@ -184,6 +272,7 @@ def design_bench(iec_id: str) -> dict[str, Any]:
         "tube_positions_preview_count": len(positions),
         "tube_positions_target_count": s.tube_count,
         "position_lattice_complete": len(positions) == s.tube_count,
+        "positions": positions,
     }
 
 
@@ -191,11 +280,12 @@ def write_outputs(iec_id: str) -> None:
     supplement = design_bench(iec_id)
     s = _load_reference(iec_id)
     envelope_d = float(supplement["geometry_scalars"]["placement_envelope_diameter_m"])
-    positions = _triangular_positions(
+    positions = supplement.get("positions") or _positions_for_target_count(
         tube_count=s.tube_count,
         tube_passes=s.tube_passes,
         pitch_m=s.pitch_m,
         tube_od_m=s.tube_od_m,
+        shell_id_m=s.shell_id_m,
         envelope_diameter_m=envelope_d,
     )
     layout = {
