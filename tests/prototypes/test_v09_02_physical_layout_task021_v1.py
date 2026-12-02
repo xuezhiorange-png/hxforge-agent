@@ -44,7 +44,9 @@ def _import_layout(iec_id: str) -> int:
         t168,
         baffle_count=spec.baffle_count,
         tube_length_m=spec.tube_length_m,
-        central_spacing_m=Decimal(str(axial.get("central_baffle_spacing_m", spec.baffle_spacing_m))),
+        central_spacing_m=Decimal(
+            str(axial.get("central_baffle_spacing_m", spec.baffle_spacing_m))
+        ),
         inlet_spacing_m=Decimal(str(axial.get("inlet_end_zone_m", spec.baffle_spacing_m))),
         outlet_spacing_m=Decimal(str(axial.get("outlet_end_zone_m", spec.baffle_spacing_m))),
     )
