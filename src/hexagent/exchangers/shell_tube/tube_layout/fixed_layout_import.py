@@ -154,7 +154,11 @@ def import_validated_fixed_layout(
 
     if result.layout is not None:
         if result.layout.physical_tube_count != expected_physical_tube_count:
-            raise AssertionError("imported layout physical_tube_count mismatch")
+            raise AssertionError(
+                "imported layout physical_tube_count mismatch: "
+                f"expected={expected_physical_tube_count} "
+                f"actual={result.layout.physical_tube_count}"
+            )
     return result
 
 

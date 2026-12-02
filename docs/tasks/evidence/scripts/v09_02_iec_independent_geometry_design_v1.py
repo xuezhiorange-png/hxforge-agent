@@ -99,12 +99,32 @@ def _triangular_lattice_points(
     return positions
 
 
-def _pass_index_for_position(x_m: float, tube_passes: int, shell_id_m: float) -> int:
+def _balanced_pass_targets(tube_count: int, tube_passes: int) -> tuple[int, ...]:
+    base = tube_count // tube_passes
+    rem = tube_count % tube_passes
+    return tuple(base + (1 if i < rem else 0) for i in range(tube_passes))
+
+
+def _assign_balanced_pass_indices(
+    raw_positions: list[tuple[float, float]],
+    *,
+    tube_passes: int,
+    tube_count: int,
+) -> list[int]:
+    """Assign pass_index stripes so each pass gets an equal tube count when possible."""
     if tube_passes <= 1:
-        return 0
-    width = shell_id_m / tube_passes
-    idx = int((x_m + shell_id_m / 2.0) / width)
-    return max(0, min(tube_passes - 1, idx))
+        return [0] * len(raw_positions)
+    targets = _balanced_pass_targets(tube_count, tube_passes)
+    order = sorted(range(len(raw_positions)), key=lambda i: raw_positions[i][0])
+    out = [0] * len(raw_positions)
+    cursor = 0
+    for pass_index, target in enumerate(targets):
+        for _ in range(target):
+            if cursor >= len(order):
+                break
+            out[order[cursor]] = pass_index
+            cursor += 1
+    return out
 
 
 def _positions_for_target_count(
@@ -122,6 +142,9 @@ def _positions_for_target_count(
     if len(raw) < tube_count:
         return []
     chosen = raw[:tube_count]
+    pass_indices = _assign_balanced_pass_indices(
+        chosen, tube_passes=tube_passes, tube_count=tube_count
+    )
     out: list[dict[str, Any]] = []
     for i, (x, y) in enumerate(chosen):
         out.append(
@@ -130,7 +153,7 @@ def _positions_for_target_count(
                 "x_m": round(x, 6),
                 "y_m": round(y, 6),
                 "active": True,
-                "pass_index": _pass_index_for_position(x, tube_passes, shell_id_m),
+                "pass_index": pass_indices[i],
             }
         )
     return out
@@ -146,7 +169,10 @@ def _solve_envelope_diameter(
     bundle_od_m: float,
 ) -> tuple[float, list[dict[str, Any]]]:
     lo = max(tube_od_m, bundle_od_m * 0.5)
-    hi = min(shell_id_m * 0.98, bundle_od_m + 6.0 * pitch_m)
+    # placement envelope diameter is a tube-center limit; outer tube OD must stay within shell ID.
+    hi = min(shell_id_m, bundle_od_m + 6.0 * pitch_m)
+    if hi <= lo:
+        hi = shell_id_m
     best_env: float | None = None
     best_positions: list[dict[str, Any]] = []
     for _ in range(56):
@@ -288,6 +314,7 @@ def write_outputs(iec_id: str) -> None:
         shell_id_m=s.shell_id_m,
         envelope_diameter_m=envelope_d,
     )
+    pass_partition = list(_balanced_pass_targets(s.tube_count, s.tube_passes))
     layout = {
         "schema_version": "hxforge.v09-iec-layout-evidence.v1",
         "authority_id": AUTHORITY,
@@ -296,6 +323,8 @@ def write_outputs(iec_id: str) -> None:
         "layout_angle": "LAYOUT_30_DEG",
         "physical_tube_count": s.tube_count,
         "tube_passes": s.tube_passes,
+        "pass_partition": pass_partition,
+        "tubes_per_pass": s.tube_count // s.tube_passes,
         "positions": positions,
         "position_lattice_complete": len(positions) == s.tube_count,
         "task021_runtime_envelope_m": supplement["geometry_scalars"]["placement_envelope_diameter_m"],
@@ -308,7 +337,8 @@ def write_outputs(iec_id: str) -> None:
 
 
 def main() -> int:
-    for bid in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
+    # BENCH-001 retains audited 87-tube coordinate import; never regenerate from lattice.
+    for bid in ("IEC-BENCH-002", "IEC-BENCH-003"):
         write_outputs(bid)
         print("wrote", bid)
     return 0

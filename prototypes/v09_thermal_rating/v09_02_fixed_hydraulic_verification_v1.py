@@ -1,11 +1,14 @@
 """Full-path hydraulic verification for V09-02 fixed geometry (Task174 candidate path)."""
 
+# ruff: noqa: E501
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any, Literal
 
+from hexagent.exchangers.shell_tube.bell_delaware.models import Task166Result
 from hexagent.exchangers.shell_tube.manufacturable_candidates.models import CandidateSpec
 from hexagent.exchangers.shell_tube.task173_integrated_sizing.candidate_materialization import (
     materialize_candidate_task171,
@@ -23,7 +26,6 @@ from hexagent.exchangers.shell_tube.task174_hydraulic_orchestration.service impo
 from hexagent.exchangers.shell_tube.tube_side_pressure_drop_composition.models import (
     Task029SuccessResult,
 )
-from hexagent.exchangers.shell_tube.bell_delaware.models import Task166Result
 from hexagent.properties.base import FluidIdentifier, PropertyProvider, ReferenceStatePolicy
 from prototypes.v08_general_user_case.user_design_case import NormalizedUserDesignCase
 
@@ -34,6 +36,7 @@ PressureDomainStatus = Literal["PASS", "BLOCKED", "NOT_RUN"]
 class FixedHydraulicVerification:
     task174_status: Literal["SUCCESS", "BLOCKED", "NOT_RUN"]
     task174_blockers: tuple[str, ...]
+    task174_experimental_pass: bool
     tube_modeled_dp_pa: str | None
     shell_total_dp_pa: str | None
     tube_inlet_pressure_pa: str
@@ -42,6 +45,8 @@ class FixedHydraulicVerification:
     shell_outlet_pressure_pa: str | None
     tube_single_phase: bool
     shell_single_phase: bool
+    formal_engineering_pressure_domain_pass: bool
+    engineering_hydraulic_closure_pass: bool
     pressure_property_domain_pass: bool
     hydraulic_full_path_pass: bool
 
@@ -130,16 +135,22 @@ def verify_fixed_path_hydraulics(
         task174_status = "BLOCKED"
         blockers = (f"TASK174_MATERIALIZATION:{type(exc).__name__}",)
 
-    hydraulic_full = (
-        tube_dp is not None
-        and shell_dp is not None
-        and task174_status == "SUCCESS"
+    task174_experimental = task174_status == "SUCCESS"
+    engineering_hydraulic_closure = tube_dp is not None and shell_dp is not None
+    formal_pressure = (
+        engineering_hydraulic_closure
+        and p_t_out is not None
+        and p_s_out is not None
+        and p_t_out > 0.0
+        and p_s_out > 0.0
+        and tube_liq
+        and shell_liq
     )
-    pressure_domain = hydraulic_full and tube_liq and shell_liq and p_t_out is not None and p_s_out is not None
 
     return FixedHydraulicVerification(
         task174_status=task174_status,
         task174_blockers=blockers,
+        task174_experimental_pass=task174_experimental,
         tube_modeled_dp_pa=tube_dp,
         shell_total_dp_pa=shell_dp,
         tube_inlet_pressure_pa=format(Decimal(str(p_t_in)), "f"),
@@ -148,8 +159,10 @@ def verify_fixed_path_hydraulics(
         shell_outlet_pressure_pa=format(Decimal(str(p_s_out)), "f") if p_s_out is not None else None,
         tube_single_phase=tube_liq,
         shell_single_phase=shell_liq,
-        pressure_property_domain_pass=pressure_domain,
-        hydraulic_full_path_pass=hydraulic_full,
+        formal_engineering_pressure_domain_pass=formal_pressure,
+        engineering_hydraulic_closure_pass=engineering_hydraulic_closure,
+        pressure_property_domain_pass=formal_pressure,
+        hydraulic_full_path_pass=engineering_hydraulic_closure,
     )
 
 

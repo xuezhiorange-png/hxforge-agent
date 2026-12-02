@@ -601,6 +601,9 @@ shards:
   - tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py
   - tests/prototypes/test_v09_02_iec_bench_production_execution.py
   - tests/prototypes/test_v09_02_fixed_geometry_direct_binding_v1.py
+  - tests/exchangers/shell_tube/test_fixed_layout_import_v09_02.py
+  - tests/prototypes/test_v09_02_fixed_full_rating_v1.py
+  - tests/prototypes/test_v09_02_shared_thermal_kernel_v1.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

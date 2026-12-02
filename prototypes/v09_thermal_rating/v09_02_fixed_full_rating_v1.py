@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from decimal import Decimal
 from math import pi
@@ -14,9 +15,6 @@ from hexagent.canonical_json import canonical_sha256
 from hexagent.exchangers.shell_tube.bell_delaware.models import Task166Result
 from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance import evaluate_task037
 from hexagent.exchangers.shell_tube.tube_side import Task025ValidResult
-from hexagent.exchangers.shell_tube.tube_side_pressure_drop_composition.models import (
-    Task029SuccessResult,
-)
 from hexagent.exchangers.shell_tube.tube_side_thermal.result import TubeSideThermalResult
 from hexagent.properties.base import PropertyProvider
 from hexagent.properties.coolprop_provider import CoolPropProvider
@@ -26,6 +24,14 @@ from prototypes.v08_thermal_rating.v08_task037_experimental_authority_v08 import
     FoulingScenario,
     build_v08_experimental_task037_request,
 )
+from prototypes.v09_thermal_rating.v09_02_bench_001_geometry_audit_v1 import (
+    build_bench_001_geometry_audit,
+    write_geometry_audit_artifact,
+)
+from prototypes.v09_thermal_rating.v09_02_bench_001_shell_htc_decomposition_v1 import (
+    build_bench_001_shell_htc_decomposition,
+    write_shell_htc_decomposition_artifact,
+)
 from prototypes.v09_thermal_rating.v09_02_bench_accuracy_root_cause_v1 import (
     build_bench_001_accuracy_comparison,
     write_bench_accuracy_artifact,
@@ -34,13 +40,13 @@ from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 impor
     bind_v09_02_fixed_geometry_direct,
     load_iec_fixed_geometry_spec,
 )
-from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
 from prototypes.v09_thermal_rating.v09_02_fixed_hydraulic_verification_v1 import (
     verify_fixed_path_hydraulics,
 )
 from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
     execute_fixed_geometry_producers,
 )
+from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
 from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (
     FixedGeometryThermalBindings,
     KernelThermalRatingResult,
@@ -50,6 +56,8 @@ from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 
 _REPO = Path(__file__).resolve().parents[2]
 _PINNED = {
     "IEC-BENCH-001": _REPO / "tests/fixtures/v09_iec_bench_001_pinned_case.json",
+    "IEC-BENCH-002": _REPO / "tests/fixtures/v09_iec_bench_002_pinned_case.json",
+    "IEC-BENCH-003": _REPO / "tests/fixtures/v09_iec_bench_003_pinned_case.json",
 }
 
 
@@ -273,7 +281,44 @@ def run_bench_full_rating(
     )
 
     artifact_path: str | None = None
+    geometry_audit_path: str | None = None
+    shell_decomp_path: str | None = None
     if emit_accuracy_artifact and kernel_clean and iec_id == "IEC-BENCH-001":
+        geo_doc = build_bench_001_geometry_audit(
+            shell_id_m=float(spec.shell_id_m),
+            task022_geometry=bundle.task022_geometry,
+            tube_od_m=float(spec.tube_od_m),
+            supplement_bundle_od_m=str(supplement.get("geometry_scalars", {}).get("bundle_od_m")),
+        )
+        geometry_audit_path = write_geometry_audit_artifact(geo_doc)
+        bare_od = float(geo_doc["bundle_od_estimates_m"]["coordinate_bare_tube_envelope"])
+        outer_od = float(
+            geo_doc["bundle_od_estimates_m"]["coordinate_with_default_allowance_5mm_radius"]
+        )
+        ref_shell = json.loads(
+            (_REPO / "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json").read_text(
+                encoding="utf-8"
+            )
+        ).get("thermal_results", {})
+        sm = float(bell.central_crossflow_flow_area_m2) if (bell := t166.bell_geometry) else 0.0
+        g_s = (
+            float(pipeline.normalized.shell_side.mass_flow_kg_s) / sm if sm > 0 else None
+        )
+        shell_props = {
+            "re_shell": ref_shell.get("re_shell"),
+            "pr_shell": ref_shell.get("pr_shell"),
+            "g_s": g_s,
+            "cp_j_kg_k": 4180.0,
+            "t_eval_k": float(pipeline.normalized.shell_side.inlet_temperature_k),
+            "p_eval_pa": float(pipeline.normalized.shell_side.inlet_pressure_pa),
+        }
+        decomp = build_bench_001_shell_htc_decomposition(
+            t166=t166,
+            t026_shell_props=shell_props,
+            bare_bundle_od_m=bare_od,
+            coordinate_outer_bundle_od_m=outer_od,
+        )
+        shell_decomp_path = write_shell_htc_decomposition_artifact(decomp)
         doc = build_bench_001_accuracy_comparison(
             iec_id=iec_id,
             normalized_mass_flow_tube=pipeline.normalized.tube_side.mass_flow_kg_s,
@@ -309,6 +354,19 @@ def run_bench_full_rating(
             "geometry_identity_hash": ghash,
             "task168_request_digest": produced.task168_digest or "",
             "task174_status": hyd.task174_status,
+            "task174_experimental_pass": str(hyd.task174_experimental_pass).lower(),
+            "formal_engineering_pressure_domain_pass": str(
+                hyd.formal_engineering_pressure_domain_pass
+            ).lower(),
+            "engineering_hydraulic_closure_pass": str(hyd.engineering_hydraulic_closure_pass).lower(),
+            **(
+                {
+                    "matched_geometry_reference_artifact": geometry_audit_path,
+                    "shell_htc_decomposition_artifact": shell_decomp_path,
+                }
+                if geometry_audit_path
+                else {}
+            ),
             "property_provider": provider_name,
             "expected_outer_area_m2": str(spec.area_outer_m2),
             "pi_closure_area_m2": str(pi * float(spec.tube_od_m) * float(spec.tube_length_m) * spec.tube_count),

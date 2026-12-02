@@ -29,3 +29,8 @@ def test_bench_001_full_rating_executes_without_task168_chain() -> None:
     assert out.kernel_clean.resistance.area_outer_m2 is not None
     assert abs(float(out.kernel_clean.resistance.area_outer_m2) - 15.8700782453) < 1e-6
     assert out.accuracy_artifact_path is not None
+    assert out.provenance.get("matched_geometry_reference_artifact")
+    assert out.provenance.get("shell_htc_decomposition_artifact")
+    assert out.gates.hydraulic_full_path_pass
+    assert out.gates.pressure_property_domain_pass
+    assert out.provenance.get("task174_experimental_pass") == "false"

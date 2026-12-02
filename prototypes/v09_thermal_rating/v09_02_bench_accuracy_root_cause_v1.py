@@ -1,5 +1,7 @@
 """BENCH-001 quantity-by-quantity IEC reference vs production root-cause extract."""
 
+# ruff: noqa: E501
+
 from __future__ import annotations
 
 import json

@@ -11,9 +11,9 @@ import pytest
 
 from hexagent.exchangers.shell_tube.manufacturable_candidates import service as task168_svc
 from hexagent.exchangers.shell_tube.producer_orchestration.fixed_candidate import (
-    execute_shell_tube_producer_chain_for_fixed_candidate,
     import_tube_layout_for_fixed_rating,
 )
+from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
 from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
 from prototypes.v08_geometry_candidate_generation.discrete_space import load_v08_discrete_space
@@ -21,7 +21,6 @@ from prototypes.v08_geometry_candidate_generation.task168_builder import build_v
 from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
     load_iec_fixed_geometry_spec,
 )
-from hexagent.properties.coolprop_provider import CoolPropProvider
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -60,7 +59,9 @@ def test_bench_001_imported_layout_has_87_tubes(
     assert layout.layout_hash and layout.layout_id
 
 
-def test_bench_001_outer_area_closure(bench_001_chain_inputs: tuple[object, object, object]) -> None:
+def test_bench_001_outer_area_closure(
+    bench_001_chain_inputs: tuple[object, object, object],
+) -> None:
     _t168, candidate, _record = bench_001_chain_inputs
     d_o = candidate.tube_outer_diameter_m
     length = candidate.tube_length_m

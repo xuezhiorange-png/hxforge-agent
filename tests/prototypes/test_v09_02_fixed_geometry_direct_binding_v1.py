@@ -54,7 +54,6 @@ def test_fixed_geometry_production_chain_attempted(iec_id: str, fixture: str) ->
     stages = {s.stage: s for s in outcome.producer_stages}
     assert stages["TASK166_SHELL"].status == "PASS"
     assert stages["TASK021_LAYOUT"].status == "PASS"
-    blockers = " ".join(outcome.identity.blockers)
     assert "task168._execute_candidate_chain" not in " ".join(
         s.function for s in outcome.producer_stages
     )
