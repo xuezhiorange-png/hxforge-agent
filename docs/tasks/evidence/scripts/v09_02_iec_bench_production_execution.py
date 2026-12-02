@@ -189,7 +189,7 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
     iec_path = IEC / f"{iec_id}-reference.json"
     iec = json.loads(iec_path.read_text(encoding="utf-8"))
     iec_geo = iec["geometry"]
-    hot_side = _iec_hot_side(iec)
+    _ = _iec_hot_side(iec)
 
     case_path = BENCH_CASE[iec_id]
     try:

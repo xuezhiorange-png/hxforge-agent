@@ -75,7 +75,6 @@ def _triangular_positions(
     positions: list[tuple[float, float]] = []
     row = 0
     y = 0.0
-    cols_odd = max(1, int((2 * r_max) / pitch_m))
     while len(positions) < tube_count and y <= r_max + pitch_m:
         offset = (pitch_m / 2.0) if row % 2 else 0.0
         x = -r_max + tube_od_m / 2.0 + offset

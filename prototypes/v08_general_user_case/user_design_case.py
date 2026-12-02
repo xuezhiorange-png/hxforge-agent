@@ -7,8 +7,6 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Literal, Self
 
-InletThermalRole = Literal["LEGACY_TUBE_MUST_BE_HOTTER", "PHYSICAL_SIDE_CHANNELS"]
-
 from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validator, model_validator
 
 from hexagent.domain.quantities import (
@@ -30,6 +28,8 @@ from prototypes.v08_general_user_case.envelope import (
     V08_INLET_TEMPERATURE_MAX_K,
     V08_INLET_TEMPERATURE_MIN_K,
 )
+
+InletThermalRole = Literal["LEGACY_TUBE_MUST_BE_HOTTER", "PHYSICAL_SIDE_CHANNELS"]
 
 GENERAL_USER_DESIGN_CASE_SCHEMA_V1 = "hxforge.general-user-design-case.v1"
 

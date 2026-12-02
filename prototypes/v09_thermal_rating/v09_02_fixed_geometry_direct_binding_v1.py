@@ -545,12 +545,12 @@ def bind_v09_02_fixed_geometry_direct(
             )
             blockers.append(chain.task174_blocker or "RATING_BINDINGS_BLOCKED")
         else:
-            for label, fn, ok in (
-                ("TASK025_TUBE_GEOMETRY", "evaluate_task025", True),
-                ("TASK026_TUBE_THERMAL", "compute_tube_side_heat_transfer_coefficient", True),
-                ("TASK037_RESISTANCE", "evaluate_task037", True),
-                ("TASK174_HYDRAULIC", "validate_task174", True),
-                ("RATING_BINDINGS", "build_candidate_rating_bindings", True),
+            for label, fn, _ in (
+                ("TASK025_TUBE_GEOMETRY", "evaluate_task025"),
+                ("TASK026_TUBE_THERMAL", "compute_tube_side_heat_transfer_coefficient"),
+                ("TASK037_RESISTANCE", "evaluate_task037"),
+                ("TASK174_HYDRAULIC", "validate_task174"),
+                ("RATING_BINDINGS", "build_candidate_rating_bindings"),
             ):
                 stages.append(
                     ProducerStageOutcome(

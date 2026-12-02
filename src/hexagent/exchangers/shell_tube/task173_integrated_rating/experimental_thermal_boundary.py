@@ -182,10 +182,12 @@ def build_experimental_thermal_boundary_v1(
             V08_INLET_TEMPERATURE_MIN_K,
         )
 
-        for label, t_k in (("tube", tube_inlet_temperature_k), ("shell", shell_inlet_temperature_k)):
+        inlet_pairs = (("tube", tube_inlet_temperature_k), ("shell", shell_inlet_temperature_k))
+        for label, t_k in inlet_pairs:
             if t_k < V08_INLET_TEMPERATURE_MIN_K or t_k > V08_INLET_TEMPERATURE_MAX_K:
                 raise ValueError(
-                    f"experimental thermal boundary: {label} inlet temperature out of V08 inlet envelope"
+                    f"experimental thermal boundary: {label} inlet temperature "
+                    "out of V08 inlet envelope"
                 )
         if tube_inlet_temperature_k == shell_inlet_temperature_k:
             raise ValueError("experimental thermal boundary: equal inlet temperatures")

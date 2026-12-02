@@ -297,13 +297,11 @@ def _thermal_binding_ready(case: NormalizedUserDesignCase) -> bool:
         ):
             return False
     if case.inlet_thermal_role == "PHYSICAL_SIDE_CHANNELS":
-        if (
+        return not (
             case.tube_side.inlet_temperature_k == case.shell_side.inlet_temperature_k
             or case.tube_side.inlet_temperature_k < V08_INLET_TEMPERATURE_MIN_K
             or case.shell_side.inlet_temperature_k < V08_INLET_TEMPERATURE_MIN_K
             or case.tube_side.inlet_temperature_k > V08_INLET_TEMPERATURE_MAX_K
             or case.shell_side.inlet_temperature_k > V08_INLET_TEMPERATURE_MAX_K
-        ):
-            return False
-        return True
+        )
     return case.tube_side.inlet_temperature_k > case.shell_side.inlet_temperature_k

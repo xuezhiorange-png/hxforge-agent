@@ -15,7 +15,7 @@
       "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
       "APPLICABILITY": "DEVICE",
       "STATUS": "BLOCKED",
-      "ROOT_CAUSE": "TASK021_LAYOUT_EVIDENCE_MISSING"
+      "ROOT_CAUSE": "CANDIDATE_RATING_BINDINGS_BLOCKED"
     },
     {
       "BENCH_ID": "IEC-BENCH-002",
@@ -30,7 +30,7 @@
       "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
       "APPLICABILITY": "DEVICE",
       "STATUS": "BLOCKED",
-      "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+      "ROOT_CAUSE": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_STAGE_FAILED"
     },
     {
       "BENCH_ID": "IEC-BENCH-003",
@@ -45,14 +45,14 @@
       "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
       "APPLICABILITY": "DEVICE",
       "STATUS": "BLOCKED",
-      "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+      "ROOT_CAUSE": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_GEOMETRY_INVALID"
     }
   ],
   "bench_summaries": [
     {
       "iec_id": "IEC-BENCH-001",
       "production_executed": false,
-      "blocker": "TASK021_LAYOUT_EVIDENCE_MISSING",
+      "blocker": "CANDIDATE_RATING_BINDINGS_BLOCKED",
       "binding_detail": [
         {
           "stage": "SPEC_LOAD",
@@ -76,63 +76,31 @@
           "status": "PASS",
           "detail": "Shell Bell\u2013Delaware from IEC scalars (baffle_count as in reference).",
           "required": "Task166Result APPLICABLE",
-          "actual": "1197.2942769879187335217896801574274756364391322195"
+          "actual": "1116.7131660767757261863364724980214749799261603426"
         },
         {
           "stage": "TASK021_LAYOUT",
-          "function": "(missing)",
-          "status": "BLOCKED",
-          "detail": "No licensed TASK-021 layout snapshot for this IEC bench. Task-021 tube coordinates cannot be invented; ingest 'IEC-BENCH-001-layout-evidence-r1.json' or an approved amendment before full rating.",
-          "required": "/workspace/docs/tasks/evidence/iec/IEC-BENCH-001-layout-evidence-r1.json",
-          "actual": "MISSING"
-        },
-        {
-          "stage": "TASK025_TUBE_GEOMETRY",
-          "function": "(skipped)",
-          "status": "SKIPPED",
-          "detail": "Blocked pending TASK-021 layout evidence.",
-          "required": "upstream layout",
-          "actual": null
-        },
-        {
-          "stage": "TASK026_TUBE_THERMAL",
-          "function": "(skipped)",
-          "status": "SKIPPED",
-          "detail": "Blocked pending TASK-021 layout evidence.",
-          "required": "upstream layout",
-          "actual": null
-        },
-        {
-          "stage": "TASK037_RESISTANCE",
-          "function": "(skipped)",
-          "status": "SKIPPED",
-          "detail": "Blocked pending TASK-021 layout evidence.",
-          "required": "upstream layout",
-          "actual": null
+          "function": "load_geometry_supplement",
+          "status": "PASS",
+          "detail": "Loaded unapproved independent geometry supplement (pending review).",
+          "required": "IEC-BENCH-001",
+          "actual": "IEC-BENCH-001-layout-evidence-r1.json"
         },
         {
           "stage": "TASK174_HYDRAULIC",
-          "function": "(skipped)",
-          "status": "SKIPPED",
-          "detail": "Blocked pending TASK-021 layout evidence.",
-          "required": "upstream layout",
-          "actual": null
-        },
-        {
-          "stage": "RATING_BINDINGS",
-          "function": "(skipped)",
-          "status": "SKIPPED",
-          "detail": "Blocked pending TASK-021 layout evidence.",
-          "required": "upstream layout",
-          "actual": null
+          "function": "build_candidate_rating_bindings",
+          "status": "BLOCKED",
+          "detail": "Production hydraulics or rating bridge blocked.",
+          "required": "Task174SuccessResult",
+          "actual": "CANDIDATE_RATING_BINDINGS_BLOCKED"
         }
       ],
       "fixed_geometry_identity": {
         "iec_id": "IEC-BENCH-001",
-        "geometry_match": true,
+        "geometry_match": false,
         "operating_condition_match": true,
         "flow_path_match": true,
-        "area_basis_match": true,
+        "area_basis_match": false,
         "property_basis_disclosed": true,
         "correlation_applicability": "TASK166_APPLICABLE",
         "fields": {
@@ -142,13 +110,13 @@
           "baffle_count_ref": 10,
           "shell_id_m_ref": "0.438",
           "structural_generation": "FORBIDDEN",
-          "task166_ho_w_m2_k": "1197.2942769879187335217896801574274756364391322195"
+          "task166_ho_w_m2_k": "1116.7131660767757261863364724980214749799261603426"
         },
         "blockers": [
-          "TASK021_LAYOUT_EVIDENCE_MISSING"
+          "CANDIDATE_RATING_BINDINGS_BLOCKED"
         ]
       },
-      "task166_ho_w_m2_k": 1197.2942769879187,
+      "task166_ho_w_m2_k": 1116.7131660767757,
       "structural_generation": "FORBIDDEN",
       "a3_rows": [
         {
@@ -164,7 +132,7 @@
           "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
           "APPLICABILITY": "DEVICE",
           "STATUS": "BLOCKED",
-          "ROOT_CAUSE": "TASK021_LAYOUT_EVIDENCE_MISSING"
+          "ROOT_CAUSE": "CANDIDATE_RATING_BINDINGS_BLOCKED"
         }
       ],
       "a4_rows": [
@@ -181,7 +149,7 @@
           "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
           "APPLICABILITY": "DEVICE",
           "STATUS": "BLOCKED",
-          "ROOT_CAUSE": "TASK021_LAYOUT_EVIDENCE_MISSING"
+          "ROOT_CAUSE": "CANDIDATE_RATING_BINDINGS_BLOCKED"
         }
       ],
       "g06_audit": {
@@ -192,8 +160,72 @@
     {
       "iec_id": "IEC-BENCH-002",
       "production_executed": false,
-      "blocker": "V09_OFFICIAL_PATH_TUBE_HOT_SHELL_COLD_ONLY",
-      "binding_detail": "GeneralUserDesignCaseV1 and rate_candidate_engineering_kernel_v09 require tube_side inlet hotter than shell_side; IEC bench preserves shell-hot boundary.",
+      "blocker": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_STAGE_FAILED",
+      "binding_detail": [
+        {
+          "stage": "SPEC_LOAD",
+          "function": "load_iec_fixed_geometry_spec",
+          "status": "PASS",
+          "detail": "Loaded frozen IEC reference geometry scalars.",
+          "required": "IEC-BENCH-002",
+          "actual": "IEC-BENCH-002"
+        },
+        {
+          "stage": "OPERATING_GATE",
+          "function": "validate_and_build_solver_handoff",
+          "status": "PASS",
+          "detail": "Compared pinned case against IEC operating section.",
+          "required": "IEC operating inlet T and mdot",
+          "actual": "V09-02-IEC-BENCH-002-PINNED"
+        },
+        {
+          "stage": "TASK166_SHELL",
+          "function": "hexagent.exchangers.shell_tube.bell_delaware.validate_request",
+          "status": "PASS",
+          "detail": "Shell Bell\u2013Delaware from IEC scalars (baffle_count as in reference).",
+          "required": "Task166Result APPLICABLE",
+          "actual": "2084.3294908453010389730432467265172612214805742775"
+        },
+        {
+          "stage": "TASK021_LAYOUT",
+          "function": "load_geometry_supplement",
+          "status": "PASS",
+          "detail": "Loaded unapproved independent geometry supplement (pending review).",
+          "required": "IEC-BENCH-002",
+          "actual": "IEC-BENCH-002-layout-evidence-r1.json"
+        },
+        {
+          "stage": "RATING_BINDINGS",
+          "function": "task168._execute_candidate_chain",
+          "status": "BLOCKED",
+          "detail": "task024.status: ('UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW', 'TASK-024 requires tube_length_m == baffle_spacing_m * (baffle_count + 1). IEC reference reports physical baffles with effective heat-transfer length; full Task168 chain may require an approved amendment before formal geometry match.')",
+          "required": "VALID producer chain",
+          "actual": "CANDIDATE_STAGE_FAILED"
+        }
+      ],
+      "fixed_geometry_identity": {
+        "iec_id": "IEC-BENCH-002",
+        "geometry_match": false,
+        "operating_condition_match": true,
+        "flow_path_match": true,
+        "area_basis_match": false,
+        "property_basis_disclosed": true,
+        "correlation_applicability": "TASK166_APPLICABLE",
+        "fields": {
+          "binding_authority": "V09-02-FIXED-GEOMETRY-DIRECT-RATING-BINDING-R1",
+          "tube_count_ref": 892,
+          "tube_passes_ref": 2,
+          "baffle_count_ref": 4,
+          "shell_id_m_ref": "0.787",
+          "structural_generation": "FORBIDDEN",
+          "task166_ho_w_m2_k": "2084.3294908453010389730432467265172612214805742775"
+        },
+        "blockers": [
+          "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_STAGE_FAILED"
+        ]
+      },
+      "task166_ho_w_m2_k": 2084.329490845301,
+      "structural_generation": "FORBIDDEN",
       "a3_rows": [
         {
           "BENCH_ID": "IEC-BENCH-002",
@@ -208,7 +240,7 @@
           "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
           "APPLICABILITY": "DEVICE",
           "STATUS": "BLOCKED",
-          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+          "ROOT_CAUSE": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_STAGE_FAILED"
         }
       ],
       "a4_rows": [
@@ -225,19 +257,83 @@
           "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
           "APPLICABILITY": "DEVICE",
           "STATUS": "BLOCKED",
-          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+          "ROOT_CAUSE": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_STAGE_FAILED"
         }
       ],
       "g06_audit": {
         "skipped": true,
-        "reason": "NO_PRODUCTION_BINDINGS"
+        "reason": "NO_FULL_RATING_BINDINGS"
       }
     },
     {
       "iec_id": "IEC-BENCH-003",
       "production_executed": false,
-      "blocker": "V09_OFFICIAL_PATH_TUBE_HOT_SHELL_COLD_ONLY",
-      "binding_detail": "GeneralUserDesignCaseV1 and rate_candidate_engineering_kernel_v09 require tube_side inlet hotter than shell_side; IEC bench preserves shell-hot boundary.",
+      "blocker": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_GEOMETRY_INVALID",
+      "binding_detail": [
+        {
+          "stage": "SPEC_LOAD",
+          "function": "load_iec_fixed_geometry_spec",
+          "status": "PASS",
+          "detail": "Loaded frozen IEC reference geometry scalars.",
+          "required": "IEC-BENCH-003",
+          "actual": "IEC-BENCH-003"
+        },
+        {
+          "stage": "OPERATING_GATE",
+          "function": "validate_and_build_solver_handoff",
+          "status": "PASS",
+          "detail": "Compared pinned case against IEC operating section.",
+          "required": "IEC operating inlet T and mdot",
+          "actual": "V09-02-IEC-BENCH-003-PINNED"
+        },
+        {
+          "stage": "TASK166_SHELL",
+          "function": "hexagent.exchangers.shell_tube.bell_delaware.validate_request",
+          "status": "PASS",
+          "detail": "Shell Bell\u2013Delaware from IEC scalars (baffle_count as in reference).",
+          "required": "Task166Result APPLICABLE",
+          "actual": "2260.9185195338959463680675583924029944761245923243"
+        },
+        {
+          "stage": "TASK021_LAYOUT",
+          "function": "load_geometry_supplement",
+          "status": "PASS",
+          "detail": "Loaded unapproved independent geometry supplement (pending review).",
+          "required": "IEC-BENCH-003",
+          "actual": "IEC-BENCH-003-layout-evidence-r1.json"
+        },
+        {
+          "stage": "RATING_BINDINGS",
+          "function": "task168._execute_candidate_chain",
+          "status": "BLOCKED",
+          "detail": "tube_length_m: ('UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW', 'TASK-024 requires tube_length_m == baffle_spacing_m * (baffle_count + 1). IEC reference reports physical baffles with effective heat-transfer length; full Task168 chain may require an approved amendment before formal geometry match.')",
+          "required": "VALID producer chain",
+          "actual": "CANDIDATE_GEOMETRY_INVALID"
+        }
+      ],
+      "fixed_geometry_identity": {
+        "iec_id": "IEC-BENCH-003",
+        "geometry_match": false,
+        "operating_condition_match": true,
+        "flow_path_match": true,
+        "area_basis_match": false,
+        "property_basis_disclosed": true,
+        "correlation_applicability": "TASK166_APPLICABLE",
+        "fields": {
+          "binding_authority": "V09-02-FIXED-GEOMETRY-DIRECT-RATING-BINDING-R1",
+          "tube_count_ref": 400,
+          "tube_passes_ref": 4,
+          "baffle_count_ref": 6,
+          "shell_id_m_ref": "0.52",
+          "structural_generation": "FORBIDDEN",
+          "task166_ho_w_m2_k": "2260.9185195338959463680675583924029944761245923243"
+        },
+        "blockers": [
+          "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_GEOMETRY_INVALID"
+        ]
+      },
+      "task166_ho_w_m2_k": 2260.918519533896,
+      "structural_generation": "FORBIDDEN",
       "a3_rows": [
         {
           "BENCH_ID": "IEC-BENCH-003",
@@ -252,7 +348,7 @@
           "TOLERANCE_SOURCE": "V09-02-accuracy-threshold-register-r2.json",
           "APPLICABILITY": "DEVICE",
           "STATUS": "BLOCKED",
-          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+          "ROOT_CAUSE": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_GEOMETRY_INVALID"
         }
       ],
       "a4_rows": [
@@ -269,12 +365,12 @@
           "TOLERANCE_SOURCE": "Charter R2 \u00a74.4",
           "APPLICABILITY": "DEVICE",
           "STATUS": "BLOCKED",
-          "ROOT_CAUSE": "INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP"
+          "ROOT_CAUSE": "PRODUCTION_CHAIN_BLOCKED:CANDIDATE_GEOMETRY_INVALID"
         }
       ],
       "g06_audit": {
         "skipped": true,
-        "reason": "NO_PRODUCTION_BINDINGS"
+        "reason": "NO_FULL_RATING_BINDINGS"
       }
     }
   ]
