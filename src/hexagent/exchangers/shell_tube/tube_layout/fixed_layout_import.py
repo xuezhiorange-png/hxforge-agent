@@ -19,7 +19,7 @@ from .validation import validate_request
 
 FIXED_LAYOUT_IMPORT_EVIDENCE_REF = "V09_02_VALIDATED_FIXED_LAYOUT_IMPORT_R1"
 
-_import_positions: ContextVar[tuple["ImportedTubePosition", ...] | None] = ContextVar(
+_import_positions: ContextVar[tuple[ImportedTubePosition, ...] | None] = ContextVar(
     "_v09_fixed_layout_import_positions",
     default=None,
 )
@@ -152,13 +152,15 @@ def import_validated_fixed_layout(
         if pos_token is not None:
             _import_positions.reset(pos_token)
 
-    if result.layout is not None:
-        if result.layout.physical_tube_count != expected_physical_tube_count:
-            raise AssertionError(
-                "imported layout physical_tube_count mismatch: "
-                f"expected={expected_physical_tube_count} "
-                f"actual={result.layout.physical_tube_count}"
-            )
+    if (
+        result.layout is not None
+        and result.layout.physical_tube_count != expected_physical_tube_count
+    ):
+        raise AssertionError(
+            "imported layout physical_tube_count mismatch: "
+            f"expected={expected_physical_tube_count} "
+            f"actual={result.layout.physical_tube_count}"
+        )
     return result
 
 
@@ -177,7 +179,11 @@ def load_positions_from_iec_evidence(document: dict[str, Any]) -> tuple[Imported
         x_m = str(row.get("x_m", ""))
         y_m = str(row.get("y_m", ""))
         pass_index = row.get("pass_index")
-        pi = int(pass_index) if isinstance(pass_index, int) and not isinstance(pass_index, bool) else None
+        pi = (
+            int(pass_index)
+            if isinstance(pass_index, int) and not isinstance(pass_index, bool)
+            else None
+        )
         out.append(ImportedTubePosition(position_id=pid, x_m=x_m, y_m=y_m, pass_index=pi))
     return tuple(out)
 

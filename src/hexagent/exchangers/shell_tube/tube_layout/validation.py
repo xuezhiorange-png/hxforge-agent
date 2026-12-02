@@ -63,7 +63,6 @@ from .canonical import (
     sort_messages,
 )
 from .enumeration import (
-    Candidate,
     EnumerationFailure,
     enumerate_candidates,
     verify_envelope_shape_and_radius,

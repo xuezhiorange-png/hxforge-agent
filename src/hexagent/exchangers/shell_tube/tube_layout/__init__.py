@@ -25,6 +25,12 @@ from .enumeration import (
     build_plan,
     enumerate_candidates,
 )
+from .fixed_layout_import import (
+    FIXED_LAYOUT_IMPORT_EVIDENCE_REF,
+    ImportedTubePosition,
+    import_validated_fixed_layout,
+    load_positions_from_iec_evidence,
+)
 from .geometry import (
     AcceptedCoordinate,
     GeometryFailure,
@@ -41,12 +47,6 @@ from .pairing import (
     validate_pairing_plan,
 )
 from .schema import SchemaFailure, parse_request
-from .fixed_layout_import import (
-    FIXED_LAYOUT_IMPORT_EVIDENCE_REF,
-    ImportedTubePosition,
-    import_validated_fixed_layout,
-    load_positions_from_iec_evidence,
-)
 from .validation import validate_request
 
 __all__ = [

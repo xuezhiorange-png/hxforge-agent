@@ -15,8 +15,8 @@ from hexagent.exchangers.shell_tube.manufacturable_candidates.models import (
 from hexagent.exchangers.shell_tube.manufacturable_candidates.service import (
     TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
     _ExecutionBundle,
-    _StageFailure,
     _materialize_candidate_configuration,
+    _StageFailure,
     _task021_payload,
     execute_producer_stages_from_validated_layout,
 )
