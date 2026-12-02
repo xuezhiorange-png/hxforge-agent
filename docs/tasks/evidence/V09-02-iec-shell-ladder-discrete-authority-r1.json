@@ -1,0 +1,52 @@
+{
+  "schema_version": "hxforge.v09-iec-shell-ladder-discrete-authority.v1",
+  "authority_id": "V09-02-IEC-SHELL-LADDER-DISCRETE-AUTHORITY-R1",
+  "authority_version": "R1",
+  "authorization_class": "V09_02_IEC_EXACT_BENCH_BINDING_ONLY",
+  "approval_status": "APPROVED_FOR_V09_02_IEC_EXACT_BENCH_BINDING",
+  "disclosure": "Discrete shells and tube-baffle ladders traced to IEC-BENCH reference geometry. Not a substitute for V08-02 general search.",
+  "evidence_refs": [
+    "docs/tasks/V09_VERSION_SCOPE_AND_ACCEPTANCE_CHARTER_R2.md",
+    "docs/tasks/evidence/iec/IEC-BENCH-MANIFEST.json"
+  ],
+  "shell_inside_diameters_m": [
+    {"value_m": "0.438", "source_id": "IEC-BENCH-001", "source_type": "IEC_INDEPENDENT_REFERENCE"},
+    {"value_m": "0.787", "source_id": "IEC-BENCH-002", "source_type": "IEC_INDEPENDENT_REFERENCE"},
+    {"value_m": "0.52", "source_id": "IEC-BENCH-003", "source_type": "IEC_INDEPENDENT_REFERENCE"}
+  ],
+  "tube_baffle_ladder_rule_id": "V09-02-IEC-TBAFFLE-LADDER-EXPLICIT-R1",
+  "tube_baffle_ladder_rule": {
+    "description": "Exact IEC bench ladder tuples; no V08 5x spacing synthesis.",
+    "enforce_length_spacing_ratio": false,
+    "task168_closure_rule": "tube_length_m == baffle_spacing_m * (baffle_plate_count + 1)",
+    "iec_reference_baffle_count_semantics": "IEC independent references often report crossflow interval count; Task-168 requires physical baffle plate count.",
+    "allowed_steps": [
+      {
+        "tube_length_m": "3.048",
+        "baffle_spacing_m": "0.3048",
+        "baffle_count": 9,
+        "iec_reference_baffle_count": 10
+      },
+      {
+        "tube_length_m": "3.6585",
+        "baffle_spacing_m": "0.7317",
+        "baffle_count": 4,
+        "iec_reference_baffle_count": 4
+      },
+      {
+        "tube_length_m": "4.877",
+        "baffle_spacing_m": "0.609625",
+        "baffle_count": 7,
+        "iec_reference_baffle_count": 6,
+        "iec_reference_baffle_spacing_m": "0.6096"
+      }
+    ]
+  },
+  "baffle_segmental": {
+    "baffle_type": "SINGLE_SEGMENTAL",
+    "baffle_cut": "0.25"
+  },
+  "construction_family": {
+    "value": "FIXED_TUBESHEET"
+  }
+}

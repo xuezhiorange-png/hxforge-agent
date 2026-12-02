@@ -179,12 +179,21 @@ def assess_physical_feasibility(
                 f"unsupported exchanger_type {case.exchanger_type!r}",
             )
         )
-    if case.tube_side.inlet_temperature_k <= case.shell_side.inlet_temperature_k:
+    if case.inlet_thermal_role == "LEGACY_TUBE_MUST_BE_HOTTER":
+        if case.tube_side.inlet_temperature_k <= case.shell_side.inlet_temperature_k:
+            issues.append(
+                _issue(
+                    V08ValidationCode.THERMODYNAMICALLY_INFEASIBLE,
+                    "tube_side.inlet_temperature_k",
+                    "hot tube inlet must exceed cold shell inlet",
+                )
+            )
+    elif case.tube_side.inlet_temperature_k == case.shell_side.inlet_temperature_k:
         issues.append(
             _issue(
                 V08ValidationCode.THERMODYNAMICALLY_INFEASIBLE,
-                "tube_side.inlet_temperature_k",
-                "hot tube inlet must exceed cold shell inlet",
+                "inlet_temperature_k",
+                "equal inlet temperatures — no heat-transfer driving force",
             )
         )
     for label, side in (("tube_side", case.tube_side), ("shell_side", case.shell_side)):
@@ -205,12 +214,18 @@ def assess_physical_feasibility(
     thermo_max: Decimal | None = None
     if tube_evidence is not None and shell_evidence is not None and not issues:
         try:
+            tube_t = tube_evidence.temperature_k
+            shell_t = shell_evidence.temperature_k
+            if case.inlet_thermal_role == "PHYSICAL_SIDE_CHANNELS" and shell_t > tube_t:
+                hot_ev, cold_ev = shell_evidence, tube_evidence
+            else:
+                hot_ev, cold_ev = tube_evidence, shell_evidence
             h_hot_out = Decimal(
                 str(
                     provider.state_tp(
                         FluidIdentifier(name="Water"),
-                        temperature_k=float(shell_evidence.temperature_k),
-                        pressure_pa=float(tube_evidence.pressure_pa),
+                        temperature_k=float(cold_ev.temperature_k),
+                        pressure_pa=float(hot_ev.pressure_pa),
                     ).enthalpy_j_kg
                 )
             )
@@ -218,8 +233,8 @@ def assess_physical_feasibility(
                 str(
                     provider.state_tp(
                         FluidIdentifier(name="Water"),
-                        temperature_k=float(tube_evidence.temperature_k),
-                        pressure_pa=float(shell_evidence.pressure_pa),
+                        temperature_k=float(hot_ev.temperature_k),
+                        pressure_pa=float(cold_ev.pressure_pa),
                     ).enthalpy_j_kg
                 )
             )
@@ -232,8 +247,12 @@ def assess_physical_feasibility(
                 )
             )
         else:
-            q_hot = case.tube_side.mass_flow_kg_s * (tube_evidence.enthalpy_j_kg - h_hot_out)
-            q_cold = case.shell_side.mass_flow_kg_s * (h_cold_out - shell_evidence.enthalpy_j_kg)
+            if case.inlet_thermal_role == "PHYSICAL_SIDE_CHANNELS" and shell_t > tube_t:
+                q_hot = case.shell_side.mass_flow_kg_s * (shell_evidence.enthalpy_j_kg - h_hot_out)
+                q_cold = case.tube_side.mass_flow_kg_s * (h_cold_out - tube_evidence.enthalpy_j_kg)
+            else:
+                q_hot = case.tube_side.mass_flow_kg_s * (tube_evidence.enthalpy_j_kg - h_hot_out)
+                q_cold = case.shell_side.mass_flow_kg_s * (h_cold_out - shell_evidence.enthalpy_j_kg)
             thermo_max = min(q_hot, q_cold)
             if thermo_max <= 0:
                 issues.append(
@@ -277,4 +296,14 @@ def _thermal_binding_ready(case: NormalizedUserDesignCase) -> bool:
             or side.inlet_pressure_pa > V08_THERMAL_BINDING_PRESSURE_MAX_PA
         ):
             return False
+    if case.inlet_thermal_role == "PHYSICAL_SIDE_CHANNELS":
+        if (
+            case.tube_side.inlet_temperature_k == case.shell_side.inlet_temperature_k
+            or case.tube_side.inlet_temperature_k < V08_INLET_TEMPERATURE_MIN_K
+            or case.shell_side.inlet_temperature_k < V08_INLET_TEMPERATURE_MIN_K
+            or case.tube_side.inlet_temperature_k > V08_INLET_TEMPERATURE_MAX_K
+            or case.shell_side.inlet_temperature_k > V08_INLET_TEMPERATURE_MAX_K
+        ):
+            return False
+        return True
     return case.tube_side.inlet_temperature_k > case.shell_side.inlet_temperature_k

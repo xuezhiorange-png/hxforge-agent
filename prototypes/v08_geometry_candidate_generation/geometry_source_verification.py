@@ -31,9 +31,16 @@ def _match_decimal(left: Decimal, right: Decimal) -> bool:
     return left.quantize(Decimal("0.0000001")) == right.quantize(Decimal("0.0000001"))
 
 
+def _is_v09_02_iec_exact_binding(payload: dict[str, Any]) -> bool:
+    approval = str(payload.get("approval_status", ""))
+    authority_id = str(payload.get("authority_id", ""))
+    return "V09_02_IEC" in approval or authority_id.startswith("V09-02-IEC-BENCH-")
+
+
 def verify_discrete_space_payload(payload: dict[str, Any]) -> None:
     """Fail closed unless dimensions trace to approved evidence and structural rules hold."""
     approval = str(payload.get("approval_status", ""))
+    iec_exact = _is_v09_02_iec_exact_binding(payload)
     if not approval.startswith("APPROVED"):
         raise ValueError(f"discrete space approval_status not authorized: {approval!r}")
     if payload.get("source_class") != "AUTHORIZED_PROJECT_DEFINED_DISCRETE_SET":
@@ -74,9 +81,13 @@ def verify_discrete_space_payload(payload: dict[str, Any]) -> None:
     if not _match_decimal(wall, Decimal(str(record["wall_thickness_m"]))):
         raise ValueError("tube_wall_thickness_m does not match TASK-172 catalog record")
 
-    expected_pitch = (od * Decimal(4) / Decimal(3)).quantize(Decimal("0.0000001"))
+    pitch_rule_id = str(tube_binding.get("tube_pitch_rule_id", ""))
+    if pitch_rule_id == "IEC-PITCH-125-OD-R1":
+        expected_pitch = (od * Decimal("1.25")).quantize(Decimal("0.0000001"))
+    else:
+        expected_pitch = (od * Decimal(4) / Decimal(3)).quantize(Decimal("0.0000001"))
     if not _match_decimal(pitch, expected_pitch):
-        raise ValueError("tube_pitch_m fails V08 triangular 4/3*OD binding rule")
+        raise ValueError("tube_pitch_m fails declared pitch binding rule")
 
     shell_path = _resolve_repo_path(str(payload["shell_and_ladder_authority_path"]))
     shell_auth = _load_json(shell_path)
@@ -85,12 +96,13 @@ def verify_discrete_space_payload(payload: dict[str, Any]) -> None:
         raise ValueError("shell/ladder authority is not approved for V08-02")
     auth_shells = [Decimal(str(row["value_m"])) for row in shell_auth["shell_inside_diameters_m"]]
     payload_shells = [Decimal(str(value)) for value in payload["shell_inside_diameters_m"]]
-    if auth_shells != payload_shells:
+    if iec_exact:
+        if not payload_shells or any(s not in auth_shells for s in payload_shells):
+            raise ValueError("shell_inside_diameters_m not in V09-02 IEC ladder authority")
+    elif auth_shells != payload_shells:
         raise ValueError("shell_inside_diameters_m inconsistent with shell/ladder authority")
 
     rule = shell_auth["tube_baffle_ladder_rule"]
-    ratio = Decimal(str(rule["length_to_spacing_ratio"]))
-    fixed_count = int(rule["baffle_count_fixed"])
     allowed_steps = {
         (
             str(step["tube_length_m"]),
@@ -106,6 +118,16 @@ def verify_discrete_space_payload(payload: dict[str, Any]) -> None:
         key = (str(row["tube_length_m"]), str(row["baffle_spacing_m"]), count)
         if key not in allowed_steps:
             raise ValueError(f"tube_baffle_ladder step not authorized: {key}")
+        if iec_exact:
+            expected_span = spacing * Decimal(count + 1)
+            if not _match_decimal(length, expected_span):
+                raise ValueError(
+                    "IEC exact discrete step must satisfy Task-168 axial closure "
+                    f"(length={length}, spacing*(count+1)={expected_span})"
+                )
+            continue
+        ratio = Decimal(str(rule["length_to_spacing_ratio"]))
+        fixed_count = int(rule["baffle_count_fixed"])
         if count != fixed_count:
             raise ValueError("baffle_count inconsistent with ladder rule")
         if not _match_decimal(length, spacing * ratio):

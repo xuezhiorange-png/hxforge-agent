@@ -1,0 +1,42 @@
+{
+  "schema_version": "hxforge.v09-iec-geometry-discrete-space.v1",
+  "authority_id": "V09-02-IEC-BENCH-001-DISCRETE-SPACE-R1",
+  "authority_version": "R1",
+  "source_class": "AUTHORIZED_PROJECT_DEFINED_DISCRETE_SET",
+  "approval_status": "APPROVED_FOR_V09_02_IEC_EXACT_BENCH_BINDING",
+  "authorization_disclosure": "V09-02 exact IEC-BENCH-001 geometry binding for accuracy acceptance only.",
+  "evidence_refs": [
+    "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+    "docs/tasks/evidence/V09-02-iec-shell-ladder-discrete-authority-r1.json"
+  ],
+  "tube_geometry_catalog_binding": {
+    "catalog_path": "docs/tasks/evidence/TASK-172-r117-approved-tube-geometry-catalog-r1.json",
+    "record_geometry_id": "tube/v07-t172-engineering-reference/od01905-id01575/r1",
+    "tube_layout": "LAYOUT_30_DEG",
+    "tube_pass_counts": [1],
+    "tube_pitch_rule_id": "IEC-PITCH-125-OD-R1",
+    "tube_pitch_m": "0.0238125",
+    "tube_pitch_rule": "tube_pitch_m equals 1.25 * tube_outer_diameter_m per IEC reference"
+  },
+  "shell_and_ladder_authority_path": "docs/tasks/evidence/V09-02-iec-shell-ladder-discrete-authority-r1.json",
+  "tube_geometry": {
+    "tube_outer_diameter_m": "0.01905",
+    "tube_wall_thickness_m": "0.00165",
+    "tube_pitch_m": "0.0238125",
+    "tube_layout": "LAYOUT_30_DEG",
+    "tube_pass_counts": [1]
+  },
+  "shell_inside_diameters_m": ["0.438"],
+  "tube_baffle_ladder": [
+    {
+      "tube_length_m": "3.048",
+      "baffle_spacing_m": "0.3048",
+      "baffle_count": 9,
+      "iec_reference_baffle_count": 10,
+      "task168_baffle_closure_note": "Physical plate count 9 closes 3.048 m at 0.3048 m spacing; IEC reference reports 10 crossflow intervals."
+    }
+  ],
+  "baffle_type": "SINGLE_SEGMENTAL",
+  "baffle_cut": "0.25",
+  "construction_family": "FIXED_TUBESHEET"
+}
