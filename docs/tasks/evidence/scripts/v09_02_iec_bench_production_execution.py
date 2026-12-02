@@ -35,6 +35,9 @@ from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     evaluate_kernel_joint_hydraulics,
 )
 from prototypes.v08_thermal_rating.v08_task037_evaluate_binding_v08 import evaluate_binding_task037
+from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
+    bind_v09_02_fixed_geometry_direct,
+)
 from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (
     rate_candidate_engineering_kernel_v09,
 )
@@ -243,92 +246,69 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
         }
     thermal_binding_outside_envelope = handoff.thermal_binding is None
     handoff_warnings = tuple(handoff.warnings) if thermal_binding_outside_envelope else ()
-    shell_ref = float(iec_geo.get("shell_id_m", 0))
-    shell_map = Decimal(V08_SHELL_MAP.get(shell_ref, V08_SHELL_MAP[0.438]))
-    space_hash, t168_digest, bundles, geom_hashes = enumerate_structural_bundles_for_space(
-        normalized,
-        handoff,
-        discrete_space_path=DEFAULT_V08_DISCRETE_SPACE_PATH,
-        max_valid=32,
-    )
-    if not bundles:
+    fixed = bind_v09_02_fixed_geometry_direct(iec_id, case_json_path=case_path, provider=provider)
+    bindings = fixed.bindings
+    production_mode = "FIXED_GEOMETRY_DIRECT_R2"
+    if bindings is None:
+        stage_detail = [
+            {
+                "stage": s.stage,
+                "function": s.function,
+                "status": s.status,
+                "detail": s.detail,
+                "required": s.required_value,
+                "actual": s.actual_value,
+            }
+            for s in fixed.producer_stages
+        ]
         return {
             "iec_id": iec_id,
             "production_executed": False,
-            "blocker": "NO_STRUCTURAL_CANDIDATE",
+            "blocker": ",".join(fixed.identity.blockers) or "FIXED_GEOMETRY_BINDING_INCOMPLETE",
+            "binding_detail": stage_detail,
+            "fixed_geometry_identity": dataclasses.asdict(fixed.identity),
+            "task166_ho_w_m2_k": (
+                float(fixed.task166_result.corrected_shell_side_heat_transfer_coefficient)
+                if fixed.task166_result is not None
+                else None
+            ),
+            "structural_generation": "FORBIDDEN",
+            "a3_rows": [
+                _compare_row(
+                    bench_id=iec_id,
+                    quantity="Q",
+                    unit="W",
+                    ref=iec.get("thermal_results", {}).get("q_w"),
+                    source=f"{iec_id}-reference.json",
+                    actual=None,
+                    tol="PROPOSED — not frozen",
+                    tol_source="V09-02-accuracy-threshold-register-r2.json",
+                    applicability="DEVICE",
+                    root_cause=fixed.identity.blockers[0]
+                    if fixed.identity.blockers
+                    else "FIXED_GEOMETRY_BINDING_INCOMPLETE",
+                )
+            ],
+            "a4_rows": [
+                _compare_row(
+                    bench_id=iec_id,
+                    quantity="tube_internals_dp",
+                    unit="Pa",
+                    ref=iec.get("hydraulic_results", {})
+                    .get("tube_internals", {})
+                    .get("dp_internals_pa"),
+                    source=f"{iec_id}-reference.json",
+                    actual=None,
+                    tol="PROPOSED — not frozen",
+                    tol_source="Charter R2 §4.4",
+                    applicability="DEVICE",
+                    root_cause=fixed.identity.blockers[0]
+                    if fixed.identity.blockers
+                    else "FIXED_GEOMETRY_BINDING_INCOMPLETE",
+                )
+            ],
+            "g06_audit": {"skipped": True, "reason": "NO_FULL_RATING_BINDINGS"},
         }
-    bundle = _select_bundle(bundles, iec_geo=iec_geo, shell_envelope_m=shell_map)
-    assert bundle is not None
-    ghash = geom_hashes.get(bundle.candidate.candidate_id, "")
-    bindings = build_candidate_rating_bindings(
-        bundle,
-        space_hash=space_hash,
-        t168_digest=t168_digest,
-        normalized=normalized,
-        handoff=handoff,
-        provider=provider,
-        geometry_projection_hash=ghash,
-    )
-    iec_native_normalized = normalized
-    production_mode = "IEC_NATIVE_OPERATING"
-    if bindings is None:
-        tube_t = case.tube_side.inlet_temperature_k
-        assert tube_t is not None
-        tube_for_handoff = (
-            tube_t if tube_t <= V08_THERMAL_BINDING_TUBE_K else V08_THERMAL_BINDING_TUBE_K
-        )
-        case_proxy = case.model_copy(
-            deep=True,
-            update={
-                "tube_side": case.tube_side.model_copy(
-                    update={
-                        "inlet_temperature_k": tube_for_handoff,
-                        "mass_flow_kg_s": HYDRAULIC_PROXY_TUBE_FLOW_KG_S,
-                    }
-                ),
-                "shell_side": case.shell_side.model_copy(
-                    update={"mass_flow_kg_s": HYDRAULIC_PROXY_SHELL_FLOW_KG_S}
-                ),
-                "target_duty_w": Decimal("330000"),
-            },
-        )
-        pipe_proxy = validate_and_build_solver_handoff(case_proxy, provider=provider)
-        sh2, dh2, bundles2, gh2 = enumerate_structural_bundles_for_space(
-            pipe_proxy.normalized,
-            pipe_proxy.handoff,
-            discrete_space_path=DEFAULT_V08_DISCRETE_SPACE_PATH,
-            max_valid=64,
-        )
-        bundle = _select_bundle(bundles2, iec_geo=iec_geo, shell_envelope_m=shell_map)
-        if bundle is None:
-            return {
-                "iec_id": iec_id,
-                "production_executed": False,
-                "blocker": "BINDINGS_BLOCKED",
-            }
-        bindings_proxy = build_candidate_rating_bindings(
-            bundle,
-            space_hash=sh2,
-            t168_digest=dh2,
-            normalized=pipe_proxy.normalized,
-            handoff=pipe_proxy.handoff,
-            provider=provider,
-            geometry_projection_hash=gh2.get(bundle.candidate.candidate_id, ""),
-        )
-        if bindings_proxy is None:
-            return {
-                "iec_id": iec_id,
-                "production_executed": False,
-                "blocker": "BINDINGS_BLOCKED",
-            }
-        bindings = dataclasses.replace(
-            bindings_proxy,
-            normalized=iec_native_normalized,
-            target_duty_w=iec_native_normalized.target_duty_w,
-            engineering_case_id=iec_native_normalized.engineering_case_id,
-        )
-        normalized = iec_native_normalized
-        production_mode = "HYDRAULIC_BINDING_PROXY_IEC_NATIVE_THERMAL"
     geom_snap = candidate_geometry_snapshot(bindings)
     thermal_v09 = rate_candidate_engineering_kernel_v09(bindings, normalized, provider=provider)
     thermal_v08 = rate_candidate_engineering_kernel_v1(bindings, normalized, provider=provider)

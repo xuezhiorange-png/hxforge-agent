@@ -28,10 +28,8 @@
   "tube_baffle_ladder": [
     {
       "tube_length_m": "4.877",
-      "baffle_spacing_m": "0.609625",
-      "baffle_count": 7,
-      "iec_reference_baffle_count": 6,
-      "task168_baffle_closure_note": "Physical plate count 7 closes 4.877 m at 0.6096 m spacing; IEC ho path may retain reference interval count 6 — disclosed at rating correlation applicability."
+      "baffle_spacing_m": "0.6096",
+      "baffle_count": 6
     }
   ],
   "baffle_type": "SINGLE_SEGMENTAL",

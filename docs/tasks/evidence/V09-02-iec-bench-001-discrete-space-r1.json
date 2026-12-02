@@ -31,9 +31,7 @@
     {
       "tube_length_m": "3.048",
       "baffle_spacing_m": "0.3048",
-      "baffle_count": 9,
-      "iec_reference_baffle_count": 10,
-      "task168_baffle_closure_note": "Physical plate count 9 closes 3.048 m at 0.3048 m spacing; IEC reference reports 10 crossflow intervals."
+      "baffle_count": 10
     }
   ],
   "baffle_type": "SINGLE_SEGMENTAL",

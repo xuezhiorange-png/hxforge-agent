@@ -8,34 +8,7 @@
     "No FOULED rating path wired to bisection Q loop"
   ],
   "actual_computation_path": "Task166 shell HTC + Task026 tube HTC + Task037(CLEAN) + _resistance_network + UA\u00b7F\u00b7LMTD scalar Q bisection",
-  "bench_results": [
-    {
-      "kernel_fouling_scenario_fixed": "CLEAN",
-      "task037_clean_status": "SUCCESS",
-      "task037_foul_status": "SUCCESS",
-      "resistance_field_u_clean_outer_semantic": "INCLUDES_FOULING_TERMS_FROM_SELECTED_TASK037_SCENARIO",
-      "production_u_reported": 658.5705191115883,
-      "outer_area_baseline_audit_clean": {
-        "R_clean_outer_m2_k_w": "0.001518440274777088983666701085",
-        "R_fouled_outer_m2_k_w": "0.001518440274777088983666701085",
-        "U_clean_outer_w_m2_k": "658.5705191116605648136727099",
-        "U_fouled_outer_w_m2_k": "658.5705191116605648136727099",
-        "UA_clean_w_per_k": "37423.30226763097927095723508",
-        "UA_fouled_w_per_k": "37423.30226763097927095723508",
-        "area_outer_m2": "56.8250493783276414196857320"
-      },
-      "outer_area_baseline_audit_demo_fouling": {
-        "R_clean_outer_m2_k_w": "0.001518440274777088983666701085",
-        "R_fouled_outer_m2_k_w": "0.001839392655729469983666701085",
-        "U_clean_outer_w_m2_k": "658.5705191116605648136727099",
-        "U_fouled_outer_w_m2_k": "543.6577105411014152230082947",
-        "UA_clean_w_per_k": "37423.30226763097927095723508",
-        "UA_fouled_w_per_k": "30893.37624640664380265790844",
-        "area_outer_m2": "56.8250493783276414196857320"
-      },
-      "u_fouled_lt_u_clean": true
-    }
-  ],
+  "bench_results": [],
   "dto_proposal_path": "docs/tasks/evidence/V09-02-g06-dto-field-contract-proposal-r1.json",
   "model_corrections_required_before_g06_close": [
     "Expose fouling_scenario on provenance",

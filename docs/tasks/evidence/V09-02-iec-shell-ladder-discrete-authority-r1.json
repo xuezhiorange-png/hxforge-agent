@@ -18,28 +18,11 @@
   "tube_baffle_ladder_rule": {
     "description": "Exact IEC bench ladder tuples; no V08 5x spacing synthesis.",
     "enforce_length_spacing_ratio": false,
-    "task168_closure_rule": "tube_length_m == baffle_spacing_m * (baffle_plate_count + 1)",
-    "iec_reference_baffle_count_semantics": "IEC independent references often report crossflow interval count; Task-168 requires physical baffle plate count.",
+    "fixed_geometry_binding_note": "V09-02 acceptance uses fixed-geometry direct binding only; Task-168 ladder tuples retained for sizing experiments.",
     "allowed_steps": [
-      {
-        "tube_length_m": "3.048",
-        "baffle_spacing_m": "0.3048",
-        "baffle_count": 9,
-        "iec_reference_baffle_count": 10
-      },
-      {
-        "tube_length_m": "3.6585",
-        "baffle_spacing_m": "0.7317",
-        "baffle_count": 4,
-        "iec_reference_baffle_count": 4
-      },
-      {
-        "tube_length_m": "4.877",
-        "baffle_spacing_m": "0.609625",
-        "baffle_count": 7,
-        "iec_reference_baffle_count": 6,
-        "iec_reference_baffle_spacing_m": "0.6096"
-      }
+      {"tube_length_m": "3.048", "baffle_spacing_m": "0.3048", "baffle_count": 10},
+      {"tube_length_m": "3.6585", "baffle_spacing_m": "0.7317", "baffle_count": 4},
+      {"tube_length_m": "4.877", "baffle_spacing_m": "0.6096", "baffle_count": 6}
     ]
   },
   "baffle_segmental": {

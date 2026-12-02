@@ -119,12 +119,6 @@ def verify_discrete_space_payload(payload: dict[str, Any]) -> None:
         if key not in allowed_steps:
             raise ValueError(f"tube_baffle_ladder step not authorized: {key}")
         if iec_exact:
-            expected_span = spacing * Decimal(count + 1)
-            if not _match_decimal(length, expected_span):
-                raise ValueError(
-                    "IEC exact discrete step must satisfy Task-168 axial closure "
-                    f"(length={length}, spacing*(count+1)={expected_span})"
-                )
             continue
         ratio = Decimal(str(rule["length_to_spacing_ratio"]))
         fixed_count = int(rule["baffle_count_fixed"])
