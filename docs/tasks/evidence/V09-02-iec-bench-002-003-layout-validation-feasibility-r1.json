@@ -2,23 +2,24 @@
   "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
   "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
   "retains_frozen_reference": true,
-  "rows": [
-    {
-      "iec_id": "IEC-BENCH-002",
-      "layout_evidence_physical_tube_count": 892,
-      "pass_partition_target": [446, 446],
-      "task021_validated_physical_tube_count": 761,
-      "import_blocker": "imported layout physical_tube_count mismatch",
-      "disclosure": "Independent lattice/coordinate evidence does not yet close Task021 multi-zone exclusion; revision must materialize validated coordinates before RATING_COMPUTATION_VALID."
+  "task021_physical_layout_validated": {
+    "IEC-BENCH-002": {
+      "evidence_tube_count": 892,
+      "pass_partition": [446, 446],
+      "task021_validated_physical_tube_count": 892,
+      "root_cause_fixed": "Removed VARIABLE_SHELL 0.9×shell envelope override on fixed import; explicit placement envelope from supplement is honored."
     },
-    {
-      "iec_id": "IEC-BENCH-003",
-      "layout_evidence_physical_tube_count": 400,
-      "pass_partition_target": [100, 100, 100, 100],
-      "task021_validated_physical_tube_count": 324,
-      "import_blocker": "imported layout physical_tube_count mismatch",
-      "placement_feasibility": "400-tube triangular lattice requires center envelope ~0.519 m; tight against 0.52 m shell ID.",
-      "disclosure": "003 layout evidence populated; Task021 validation still rejects a subset of positions."
+    "IEC-BENCH-003": {
+      "evidence_tube_count": 400,
+      "pass_partition": [100, 100, 100, 100],
+      "task021_validated_physical_tube_count": 400,
+      "amendment_shell_id_m": 0.554,
+      "retains_frozen_shell_id_m": 0.52
     }
-  ]
+  },
+  "task024_baffle_hole_blocker": {
+    "code": "BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+    "status": "OPEN",
+    "disclosure": "Fixed coordinate import satisfies Task021; Task024 baffle hole vs cut boundary still blocks full producer chain. Remediation requires amendment layout placing tubes outside cut interference or approved baffle-hole authority amendment (not executed in this closure)."
+  }
 }

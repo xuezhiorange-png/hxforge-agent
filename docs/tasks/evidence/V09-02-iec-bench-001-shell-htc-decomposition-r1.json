@@ -8,8 +8,8 @@
     "Ssb_m2": "0.00045867252742410981281554593395880742109278673230876",
     "Stb_m2": "0.0026083494266277682465580830405579567688374788188263",
     "bypass_area_ratio": "2.0387338486764158209607443542655341393062078302260",
-    "re_shell": null,
-    "pr_shell": null,
+    "re_shell": 5754.228851817169,
+    "pr_shell": 7.628656595894652,
     "mass_velocity_kg_m2_s": 326.16536967966726,
     "ideal_crossflow_h_w_m2_k": "4510.2343699206667608639448608316797715135367288927",
     "j_c": "1.2358609626117699003660570589948920776710215158424",
@@ -26,7 +26,7 @@
     "ho_w_m2_k": 1098.1134321621375,
     "bypass_area_ratio": "1.25041822294",
     "central_crossflow_flow_area_m2": "0.0179909697848",
-    "independent_bell_ho_w_m2_k": "1567.17376994"
+    "independent_bell_ho_w_m2_k": "744.342356987"
   },
   "amendment_candidate_independent_recalc": {
     "coordinate_bare_bundle_od_m_basis": {

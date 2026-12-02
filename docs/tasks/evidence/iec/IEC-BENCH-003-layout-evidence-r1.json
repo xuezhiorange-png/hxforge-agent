@@ -2816,6 +2816,6 @@
     }
   ],
   "position_lattice_complete": true,
-  "task021_runtime_envelope_m": 0.5184321416587756,
+  "task021_runtime_envelope_m": 0.5185321416587756,
   "provenance": "Independent engineering supplement derived from IEC calculation-book scalars; triangular bundle OD estimate; IEC shell-side Bell geometry cross-check."
 }

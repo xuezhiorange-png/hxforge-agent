@@ -2061,9 +2061,19 @@ def _task021_payload(
     if VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13 in authority.evidence_refs:
         envelope = payload.get("placement_envelope")
         if type(envelope) is dict:
-            shell_m = candidate.shell_inside_diameter_m
-            env_d = (shell_m * Decimal("0.9")).quantize(Decimal("0.0000000001"))
-            cast(dict[str, object], envelope)["tube_center_envelope_diameter_m"] = str(env_d)
+            template_env = authority.task021_request_template
+            template_pe = None
+            if isinstance(template_env, dict):
+                template_pe = template_env.get("placement_envelope")
+            elif hasattr(template_env, "placement_envelope"):
+                template_pe = getattr(template_env, "placement_envelope", None)
+            explicit_diameter = None
+            if isinstance(template_pe, dict):
+                explicit_diameter = template_pe.get("tube_center_envelope_diameter_m")
+            if not explicit_diameter:
+                shell_m = candidate.shell_inside_diameter_m
+                env_d = (shell_m * Decimal("0.9")).quantize(Decimal("0.0000000001"))
+                cast(dict[str, object], envelope)["tube_center_envelope_diameter_m"] = str(env_d)
     return payload
 
 

@@ -120,7 +120,9 @@ def build_bench_001_shell_htc_decomposition(
     gs = _float_or_none(t026_shell_props.get("g_s")) or 1.0
     cp = _float_or_none(t026_shell_props.get("cp_j_kg_k")) or 4180.0
 
-    ref_htc = corrected_shell_htc(ref_bell, re, pr, gs, cp)
+    if re is None or pr is None or gs is None:
+        raise ValueError("production shell Re/Pr/mass velocity required for decomposition")
+    ref_htc = corrected_shell_htc(ref_bell, float(re), float(pr), float(gs), cp)
     amend_bare = _independent_amendment_bell(
         shell_id_m=shell_id,
         tube_od_m=float(g["tube_od_m"]),

@@ -71,9 +71,10 @@ def build_bench_001_geometry_audit(
         ref_geo.get("bundle_od_m", 0)
     )
 
-    # Bell--Delaware D_otl/D_ctl use radial shell-bundle gap (m), not diametral field.
-    dotl = shell_id_m - radial
-    dctl = shell_id_m - radial - tube_od_m
+    # Task166 derive_geometry: D_otl/D_ctl subtract shell_to_bundle_diametral_clearance_m once (Bell
+    # Gonçalves eq. notation). D_otl equals bundle_outer_envelope diameter in production closure.
+    dotl = shell_id_m - diametral
+    dctl = shell_id_m - diametral - tube_od_m
 
     return {
         "iec_id": "IEC-BENCH-001",

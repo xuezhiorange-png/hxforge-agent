@@ -23,6 +23,9 @@ from hexagent.exchangers.shell_tube.task174_hydraulic_orchestration import (
 from hexagent.exchangers.shell_tube.task174_hydraulic_orchestration.service import (
     validate_candidate_request as validate_task174_candidate,
 )
+from hexagent.exchangers.shell_tube.tube_side_pressure_drop_composition.enums import (
+    CompletenessStatus,
+)
 from hexagent.exchangers.shell_tube.tube_side_pressure_drop_composition.models import (
     Task029SuccessResult,
 )
@@ -136,7 +139,34 @@ def verify_fixed_path_hydraulics(
         blockers = (f"TASK174_MATERIALIZATION:{type(exc).__name__}",)
 
     task174_experimental = task174_status == "SUCCESS"
-    engineering_hydraulic_closure = tube_dp is not None and shell_dp is not None
+
+    def _tube_hydraulic_modeled(t029_in: Any) -> bool:
+        if not isinstance(t029_in, Task029SuccessResult):
+            return False
+        ledger = t029_in.completeness_ledger
+        return (
+            ledger.completeness_status
+            == CompletenessStatus.COMPLETE_WITHIN_EXPLICIT_MODELED_BOUNDARY
+            and bool(t029_in.task028_result_hash)
+            and len(ledger.ordered_member_evidence) >= ledger.expected_member_count
+        )
+
+    def _shell_hydraulic_decomposed(t166_in: Any) -> bool:
+        if not isinstance(t166_in, Task166Result):
+            return False
+        try:
+            parts = (
+                float(t166_in.central_crossflow_contribution),
+                float(t166_in.window_contribution),
+                float(t166_in.entrance_zone_contribution),
+                float(t166_in.exit_zone_contribution),
+                float(t166_in.total_shell_pressure_drop),
+            )
+        except (TypeError, ValueError):
+            return False
+        return all(p > 0 for p in parts)
+
+    engineering_hydraulic_closure = _tube_hydraulic_modeled(t029) and _shell_hydraulic_decomposed(t166)
     formal_pressure = (
         engineering_hydraulic_closure
         and p_t_out is not None

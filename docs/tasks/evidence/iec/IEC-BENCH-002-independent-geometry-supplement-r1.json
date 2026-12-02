@@ -22,7 +22,7 @@
     "task166_clearance_field_semantics": "Bell producer subtracts shell_to_bundle_diametral_clearance_m once from shell ID; store radial gap (m) in Task166 request despite field name.",
     "shell_baffle_clearance_m": 0.0048,
     "tube_baffle_clearance_m": 0.0004,
-    "placement_envelope_diameter_m": 0.7655201073327033,
+    "placement_envelope_diameter_m": 0.7656201073327032,
     "area_outer_m2": 195.304732269939,
     "area_inner_m2": 161.4724164436504,
     "crossflow_area_m2": 0.1063015365043614,
@@ -6296,5 +6296,11 @@
       "active": true,
       "pass_index": 1
     }
-  ]
+  ],
+  "task021_runtime_envelope_m": 0.7656201073327032,
+  "reference_geometry_amendment_candidate": {
+    "baffle_cut_fraction": "0.35",
+    "retains_frozen_reference_baffle_cut_fraction": "0.25",
+    "basis": "Unapproved amendment: 35% segmental cut clears Task024 hole/cut boundary for 892-tube fixed import (25% fails BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY)."
+  }
 }

@@ -22,8 +22,8 @@
   "bell_delaware_geometry_contract": {
     "shell_id_m": "0.438",
     "task166_bundle_outer_diameter_m_semantics": "Task022 bundle_outer_envelope_diameter_m",
-    "dotl_m": "0.35258724541",
-    "dctl_m": "0.33353724541",
+    "dotl_m": "0.267174490819",
+    "dctl_m": "0.248124490819",
     "shell_to_bundle_radial_clearance_m": "0.0854127545903",
     "shell_to_bundle_diametral_clearance_m": "0.170825509181",
     "clearance_field_notes": "Task022 exposes both radial gap (m) and diametral gap (m); Task166 request uses diametral clearance in shell_to_bundle_diametral_clearance_m."

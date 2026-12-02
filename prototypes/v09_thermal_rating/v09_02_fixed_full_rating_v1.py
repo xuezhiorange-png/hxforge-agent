@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
 from decimal import Decimal
 from math import pi
@@ -295,18 +294,22 @@ def run_bench_full_rating(
         outer_od = float(
             geo_doc["bundle_od_estimates_m"]["coordinate_with_default_allowance_5mm_radius"]
         )
-        ref_shell = json.loads(
-            (_REPO / "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json").read_text(
-                encoding="utf-8"
-            )
-        ).get("thermal_results", {})
         sm = float(bell.central_crossflow_flow_area_m2) if (bell := t166.bell_geometry) else 0.0
         g_s = (
             float(pipeline.normalized.shell_side.mass_flow_kg_s) / sm if sm > 0 else None
         )
+        from CoolProp.CoolProp import PropsSI
+
+        t_shell = float(pipeline.normalized.shell_side.inlet_temperature_k)
+        p_shell = float(pipeline.normalized.shell_side.inlet_pressure_pa)
+        mu_s = PropsSI("V", "T", t_shell, "P", p_shell, "Water")
+        cp_s = PropsSI("C", "T", t_shell, "P", p_shell, "Water")
+        k_s = PropsSI("L", "T", t_shell, "P", p_shell, "Water")
+        pr_prod = cp_s * mu_s / k_s if k_s else None
+        re_prod = (g_s * float(spec.tube_od_m) / mu_s) if g_s and mu_s else None
         shell_props = {
-            "re_shell": ref_shell.get("re_shell"),
-            "pr_shell": ref_shell.get("pr_shell"),
+            "re_shell": re_prod,
+            "pr_shell": pr_prod,
             "g_s": g_s,
             "cp_j_kg_k": 4180.0,
             "t_eval_k": float(pipeline.normalized.shell_side.inlet_temperature_k),

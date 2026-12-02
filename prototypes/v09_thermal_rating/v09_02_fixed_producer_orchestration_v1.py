@@ -25,9 +25,6 @@ from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry
     V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,
     V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
 )
-from hexagent.exchangers.shell_tube.manufacturable_candidates.variable_shell_r13 import (
-    VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13,
-)
 from hexagent.exchangers.shell_tube.producer_orchestration import (
     ProducerChainOutcome,
     execute_shell_tube_producer_chain_for_fixed_candidate,
@@ -99,17 +96,33 @@ def _patch_task021_envelope(
     tmpl["placement_envelope"] = pe
     ev2 = replace(ev, task021_request_template=tmpl, canonical_hash="")
     ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
-    req = replace(t168, evaluation_input_authority=ev2)
-    refs = tuple(ev2.evidence_refs)
-    if VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13 not in refs:
-        ev2 = replace(
-            ev2,
-            evidence_refs=refs + (VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13,),
-            canonical_hash="",
-        )
-        ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
-        req = replace(req, evaluation_input_authority=ev2)
-    return req
+    # Do not opt into VARIABLE_SHELL 0.9×shell envelope override here: fixed IEC layouts
+    # supply an explicit tube-center envelope diameter that must match layout evidence.
+    return replace(t168, evaluation_input_authority=ev2)
+
+
+def _patch_task024_baffle_cut(
+    t168: Any,
+    baffle_cut: Decimal,
+    *,
+    evidence_refs: tuple[str, ...],
+) -> Any:
+    from hexagent.exchangers.shell_tube.baffle_geometry.models import BaffleGeometryRequest
+
+    ev = t168.evaluation_input_authority
+    raw = ev.task024_request_template
+    if not isinstance(raw, BaffleGeometryRequest):
+        return t168
+    design = raw.design_authority
+    new_design = replace(
+        design,
+        baffle_cut_fraction=format(baffle_cut, "f"),
+        evidence_refs=tuple(dict.fromkeys((*design.evidence_refs, *evidence_refs))),
+    )
+    new_t024 = replace(raw, design_authority=new_design)
+    ev2 = replace(ev, task024_request_template=new_t024, canonical_hash="")
+    ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
+    return replace(t168, evaluation_input_authority=ev2)
 
 
 def _patch_task024_axial_end_zones(
@@ -203,8 +216,21 @@ def execute_fixed_geometry_producers(
         inlet_spacing_m=inlet_b,
         outlet_spacing_m=outlet_b,
     )
+    amend = supplement.get("reference_geometry_amendment_candidate") or {}
+    amend_refs = (supplement["authority_id"], "V09-02-REFERENCE-GEOMETRY-AMENDMENT-CANDIDATE-R1")
+    if amend.get("baffle_cut_fraction"):
+        t168 = _patch_task024_baffle_cut(
+            t168,
+            Decimal(str(amend["baffle_cut_fraction"])),
+            evidence_refs=amend_refs,
+        )
     digest = request_hash(t168)
     record = t168.shell_geometry_catalog.records[0]
+    if amend.get("shell_id_m"):
+        record = replace(
+            record,
+            shell_inside_diameter_m=format(Decimal(str(amend["shell_id_m"])), "f"),
+        )
     candidate = _fixed_candidate_spec(t168, shell_record=record)
     producer = execute_shell_tube_producer_chain_for_fixed_candidate(
         t168,

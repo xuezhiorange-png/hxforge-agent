@@ -22,7 +22,7 @@
     "task166_clearance_field_semantics": "Bell producer subtracts shell_to_bundle_diametral_clearance_m once from shell ID; store radial gap (m) in Task166 request despite field name.",
     "shell_baffle_clearance_m": 0.0048,
     "tube_baffle_clearance_m": 0.0004,
-    "placement_envelope_diameter_m": 0.5184321416587756,
+    "placement_envelope_diameter_m": 0.5185321416587756,
     "area_outer_m2": 116.75019097126753,
     "area_inner_m2": 96.52574844081175,
     "crossflow_area_m2": 0.05724803137398726,
@@ -2852,5 +2852,11 @@
       "active": true,
       "pass_index": 3
     }
-  ]
+  ],
+  "task021_runtime_envelope_m": 0.5185321416587756,
+  "reference_geometry_amendment_candidate": {
+    "shell_id_m": "0.554",
+    "retains_frozen_reference_shell_id_m": "0.52",
+    "basis": "Unapproved amendment: bare coordinate envelope 0.5184 m + 5 mm peripheral allowance requires shell ID >= 0.553 m for rule minimum radial clearance."
+  }
 }
