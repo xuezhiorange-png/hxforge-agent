@@ -44,9 +44,7 @@ def test_fixed_geometry_spec_matches_iec_reference(
     ],
 )
 def test_fixed_geometry_production_chain_attempted(iec_id: str, fixture: str) -> None:
-    outcome = bind_v09_02_fixed_geometry_direct(
-        iec_id, case_json_path=FIXTURES / fixture
-    )
+    outcome = bind_v09_02_fixed_geometry_direct(iec_id, case_json_path=FIXTURES / fixture)
     assert outcome.identity.fields.get("structural_generation") == "FORBIDDEN"
     assert outcome.task166_result is not None
     assert outcome.task166_result.corrected_shell_side_heat_transfer_coefficient > 0
@@ -57,10 +55,10 @@ def test_fixed_geometry_production_chain_attempted(iec_id: str, fixture: str) ->
     assert "task168._execute_candidate_chain" not in " ".join(
         s.function for s in outcome.producer_stages
     )
-    assert (
-        stages.get("RATING_BINDINGS") is not None
-        and stages["RATING_BINDINGS"].status in {"PASS", "BLOCKED"}
-    )
+    assert stages.get("RATING_BINDINGS") is not None and stages["RATING_BINDINGS"].status in {
+        "PASS",
+        "BLOCKED",
+    }
 
 
 def test_exact_bindings_api_is_direct_path_only() -> None:

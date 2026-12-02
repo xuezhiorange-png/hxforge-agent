@@ -149,7 +149,7 @@ def _positions_for_target_count(
     for i, (x, y) in enumerate(chosen):
         out.append(
             {
-                "position_id": f"tube-{i+1:04d}",
+                "position_id": f"tube-{i + 1:04d}",
                 "x_m": round(x, 6),
                 "y_m": round(y, 6),
                 "active": True,
@@ -327,7 +327,9 @@ def write_outputs(iec_id: str) -> None:
         "tubes_per_pass": s.tube_count // s.tube_passes,
         "positions": positions,
         "position_lattice_complete": len(positions) == s.tube_count,
-        "task021_runtime_envelope_m": supplement["geometry_scalars"]["placement_envelope_diameter_m"],
+        "task021_runtime_envelope_m": supplement["geometry_scalars"][
+            "placement_envelope_diameter_m"
+        ],
         "provenance": supplement["design_basis"],
     }
     (IEC / f"{iec_id}{SUPPLEMENT_SUFFIX}").write_text(

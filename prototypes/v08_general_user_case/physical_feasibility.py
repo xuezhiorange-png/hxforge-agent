@@ -252,7 +252,9 @@ def assess_physical_feasibility(
                 q_cold = case.tube_side.mass_flow_kg_s * (h_cold_out - tube_evidence.enthalpy_j_kg)
             else:
                 q_hot = case.tube_side.mass_flow_kg_s * (tube_evidence.enthalpy_j_kg - h_hot_out)
-                q_cold = case.shell_side.mass_flow_kg_s * (h_cold_out - shell_evidence.enthalpy_j_kg)
+                q_cold = case.shell_side.mass_flow_kg_s * (
+                    h_cold_out - shell_evidence.enthalpy_j_kg
+                )
             thermo_max = min(q_hot, q_cold)
             if thermo_max <= 0:
                 issues.append(

@@ -40,7 +40,9 @@ def _pct(ref: float, prod: float) -> str | None:
     return format((prod - ref) / ref * 100.0, ".4f")
 
 
-def _delta(ref: str | float | None, prod: str | float | None) -> tuple[str | None, str | None, str | None]:
+def _delta(
+    ref: str | float | None, prod: str | float | None
+) -> tuple[str | None, str | None, str | None]:
     if ref is None or prod is None:
         return (None if ref is None else str(ref), None if prod is None else str(prod), None)
     r = float(ref)
@@ -145,9 +147,17 @@ def build_bench_001_accuracy_comparison(
             )
         )
 
-    rows.append(qd("tube.hi_w_m2_k", th_ref["hi_w_m2_k"], float(t026.tube_side_heat_transfer_coefficient_w_m2_k)))
+    rows.append(
+        qd(
+            "tube.hi_w_m2_k",
+            th_ref["hi_w_m2_k"],
+            float(t026.tube_side_heat_transfer_coefficient_w_m2_k),
+        )
+    )
     if hasattr(t026, "reynolds_number"):
-        rows.append(qd("tube.re_tube", th_ref.get("re_tube"), getattr(t026, "reynolds_number", None)))
+        rows.append(
+            qd("tube.re_tube", th_ref.get("re_tube"), getattr(t026, "reynolds_number", None))
+        )
     rows.append(
         qd(
             "shell.ho_w_m2_k",
@@ -169,16 +179,31 @@ def build_bench_001_accuracy_comparison(
 
     res = kernel_clean.resistance
     if res is not None:
-        rows.append(qd("thermal.u_clean_outer_w_m2_k", th_ref["u_clean_outer_w_m2_k"], res.u_clean_outer_w_m2_k))
+        rows.append(
+            qd(
+                "thermal.u_clean_outer_w_m2_k",
+                th_ref["u_clean_outer_w_m2_k"],
+                res.u_clean_outer_w_m2_k,
+            )
+        )
         rows.append(qd("thermal.ua_w_per_k", th_ref["ua_w_per_k"], kernel_clean.ua_w_per_k))
         rows.append(qd("thermal.area_outer_m2", geo_ref["area_outer_m2"], res.area_outer_m2))
         rows.append(qd("thermal.q_w", th_ref["q_w"], kernel_clean.q_w))
-        rows.append(qd("thermal.lmtd_k", th_ref["lmtd_k"], kernel_clean.lmtd_k, notes="at solved Q not IEC Q"))
+        rows.append(
+            qd(
+                "thermal.lmtd_k",
+                th_ref["lmtd_k"],
+                kernel_clean.lmtd_k,
+                notes="at solved Q not IEC Q",
+            )
+        )
         implied_u = None
         if kernel_clean.q_w and kernel_clean.lmtd_k and res.area_outer_m2:
             try:
                 implied_u = float(kernel_clean.q_w) / (
-                    float(kernel_clean.lmtd_k) * float(res.area_outer_m2) * float(kernel_clean.f_correction_factor or 1)
+                    float(kernel_clean.lmtd_k)
+                    * float(res.area_outer_m2)
+                    * float(kernel_clean.f_correction_factor or 1)
                 )
                 rows.append(
                     qd(
@@ -202,10 +227,26 @@ def build_bench_001_accuracy_comparison(
 
     dominant: list[str] = []
     for label, ref_k, prod_k in (
-        ("bundle_od_m", geo_ref["bell_delaware_inputs"]["bundle_od_m"], float(bell.bundle_outer_diameter_m)),
-        ("bypass_area_ratio", geo_ref["bell_delaware_inputs"]["bypass_area_ratio"], float(bell.bypass_area_ratio)),
-        ("ho_w_m2_k", th_ref["ho_w_m2_k"], float(t166.corrected_shell_side_heat_transfer_coefficient)),
-        ("ua_w_per_k", th_ref["ua_w_per_k"], kernel_clean.ua_w_per_k if kernel_clean.ua_w_per_k else None),
+        (
+            "bundle_od_m",
+            geo_ref["bell_delaware_inputs"]["bundle_od_m"],
+            float(bell.bundle_outer_diameter_m),
+        ),
+        (
+            "bypass_area_ratio",
+            geo_ref["bell_delaware_inputs"]["bypass_area_ratio"],
+            float(bell.bypass_area_ratio),
+        ),
+        (
+            "ho_w_m2_k",
+            th_ref["ho_w_m2_k"],
+            float(t166.corrected_shell_side_heat_transfer_coefficient),
+        ),
+        (
+            "ua_w_per_k",
+            th_ref["ua_w_per_k"],
+            kernel_clean.ua_w_per_k if kernel_clean.ua_w_per_k else None,
+        ),
     ):
         if ref_k is None or prod_k is None:
             continue

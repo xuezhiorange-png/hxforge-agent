@@ -83,9 +83,7 @@ def _discrete_space_for_bench(iec_id: str, tube_length_m: Decimal) -> V08Discret
     return space
 
 
-def _with_envelope(
-    t168: Any, envelope_m: Decimal, *, evidence_refs: tuple[str, ...]
-) -> Any:
+def _with_envelope(t168: Any, envelope_m: Decimal, *, evidence_refs: tuple[str, ...]) -> Any:
     ev = t168.evaluation_input_authority
     tmpl = dict(ev.task021_request_template)
     pe = dict(tmpl.get("placement_envelope") or {})
@@ -126,7 +124,9 @@ def execute_fixed_geometry_production_chain(
     space = _discrete_space_for_bench(iec_id, spec.tube_length_m)
     t168 = build_v08_task168_request(normalized, handoff, space)
     digest = request_hash(t168)
-    t168 = _with_envelope(t168, envelope_m, evidence_refs=(supplement["authority_id"], _CHAIN_AUTHORITY))
+    t168 = _with_envelope(
+        t168, envelope_m, evidence_refs=(supplement["authority_id"], _CHAIN_AUTHORITY)
+    )
     auth = task168._authority_map(t168)
     combo = tuple(
         task168._sort_values(auth[role].values)[0]

@@ -32,7 +32,9 @@ def _import_layout(iec_id: str) -> int:
     spec = load_iec_fixed_geometry_spec(iec_id)
     supp = load_geometry_supplement(iec_id)
     case = load_general_user_design_case_json(
-        Path(f"tests/fixtures/v09_iec_bench_{iec_id.split('-')[-1].lower()}_pinned_case.json").read_text()
+        Path(
+            f"tests/fixtures/v09_iec_bench_{iec_id.split('-')[-1].lower()}_pinned_case.json"
+        ).read_text()
     )
     pipe = validate_and_build_solver_handoff(case, provider=CoolPropProvider())
     space = load_v08_discrete_space(_discrete_path(iec_id))

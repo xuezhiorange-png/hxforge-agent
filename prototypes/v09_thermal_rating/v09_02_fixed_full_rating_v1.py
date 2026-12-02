@@ -108,7 +108,9 @@ def _geometry_identity_pass(
     if kernel_area_outer is None:
         return False
     try:
-        area_tol = abs(float(kernel_area_outer) - float(spec_outer_area_m2)) / float(spec_outer_area_m2)
+        area_tol = abs(float(kernel_area_outer) - float(spec_outer_area_m2)) / float(
+            spec_outer_area_m2
+        )
     except (TypeError, ValueError, ZeroDivisionError):
         return False
     return area_tol <= 1e-6
@@ -237,7 +239,9 @@ def run_bench_full_rating(
         kernel_shell_outlet_t_k=kernel_clean.shell_outlet_t_k if kernel_clean else None,
     )
 
-    area_outer = kernel_clean.resistance.area_outer_m2 if kernel_clean and kernel_clean.resistance else None
+    area_outer = (
+        kernel_clean.resistance.area_outer_m2 if kernel_clean and kernel_clean.resistance else None
+    )
     geometry_pass = _geometry_identity_pass(
         iec_id=iec_id,
         spec_tube_count=spec.tube_count,
@@ -295,9 +299,7 @@ def run_bench_full_rating(
             geo_doc["bundle_od_estimates_m"]["coordinate_with_default_allowance_5mm_radius"]
         )
         sm = float(bell.central_crossflow_flow_area_m2) if (bell := t166.bell_geometry) else 0.0
-        g_s = (
-            float(pipeline.normalized.shell_side.mass_flow_kg_s) / sm if sm > 0 else None
-        )
+        g_s = float(pipeline.normalized.shell_side.mass_flow_kg_s) / sm if sm > 0 else None
         from CoolProp.CoolProp import PropsSI
 
         t_shell = float(pipeline.normalized.shell_side.inlet_temperature_k)
@@ -361,7 +363,9 @@ def run_bench_full_rating(
             "formal_engineering_pressure_domain_pass": str(
                 hyd.formal_engineering_pressure_domain_pass
             ).lower(),
-            "engineering_hydraulic_closure_pass": str(hyd.engineering_hydraulic_closure_pass).lower(),
+            "engineering_hydraulic_closure_pass": str(
+                hyd.engineering_hydraulic_closure_pass
+            ).lower(),
             **(
                 {
                     "matched_geometry_reference_artifact": geometry_audit_path,
@@ -372,7 +376,9 @@ def run_bench_full_rating(
             ),
             "property_provider": provider_name,
             "expected_outer_area_m2": str(spec.area_outer_m2),
-            "pi_closure_area_m2": str(pi * float(spec.tube_od_m) * float(spec.tube_length_m) * spec.tube_count),
+            "pi_closure_area_m2": str(
+                pi * float(spec.tube_od_m) * float(spec.tube_length_m) * spec.tube_count
+            ),
         },
         gates=gates,
         accuracy_artifact_path=artifact_path,

@@ -103,9 +103,14 @@ def build_bench_001_shell_htc_decomposition(
     }
 
     ref_hyd = ref.get("thermal_results", {})
-    ref_bundle = float(g.get("bundle_od_m", derive_bundle_od_triangular(
-        shell_id, float(g["pitch_m"]), float(g["tube_od_m"]), int(g["tube_count"])
-    )))
+    ref_bundle = float(
+        g.get(
+            "bundle_od_m",
+            derive_bundle_od_triangular(
+                shell_id, float(g["pitch_m"]), float(g["tube_od_m"]), int(g["tube_count"])
+            ),
+        )
+    )
     ref_bell = derive_bell_geometry(
         shell_id,
         float(g["tube_od_m"]),
@@ -150,7 +155,9 @@ def build_bench_001_shell_htc_decomposition(
             "bundle_od_m_tema_estimate": format(ref_bundle, ".12g"),
             "ho_w_m2_k": ref_hyd.get("ho_w_m2_k"),
             "bypass_area_ratio": format(ref_bell.bypass_area_ratio, ".12g"),
-            "central_crossflow_flow_area_m2": format(ref_bell.central_crossflow_flow_area_m2, ".12g"),
+            "central_crossflow_flow_area_m2": format(
+                ref_bell.central_crossflow_flow_area_m2, ".12g"
+            ),
             "independent_bell_ho_w_m2_k": format(ref_htc["ho_w_m2_k"], ".12g"),
         },
         "amendment_candidate_independent_recalc": {

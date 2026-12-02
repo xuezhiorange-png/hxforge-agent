@@ -10,9 +10,7 @@ from pathlib import Path
 from typing import Any
 
 _REPO = Path(__file__).resolve().parents[2]
-_ARTIFACT = (
-    _REPO / "docs/tasks/evidence/V09-02-iec-bench-001-matched-geometry-reference-r1.json"
-)
+_ARTIFACT = _REPO / "docs/tasks/evidence/V09-02-iec-bench-001-matched-geometry-reference-r1.json"
 
 
 def _load_layout_positions(iec_id: str) -> list[dict[str, Any]]:
@@ -67,8 +65,10 @@ def build_bench_001_geometry_audit(
     radial = float(getattr(g, "shell_to_bundle_radial_clearance_m", 0))
     diametral = float(getattr(g, "shell_to_bundle_diametral_clearance_m", 0))
 
-    tema_estimate = float(supplement_bundle_od_m) if supplement_bundle_od_m else float(
-        ref_geo.get("bundle_od_m", 0)
+    tema_estimate = (
+        float(supplement_bundle_od_m)
+        if supplement_bundle_od_m
+        else float(ref_geo.get("bundle_od_m", 0))
     )
 
     # Task166 derive_geometry: D_otl/D_ctl subtract shell_to_bundle_diametral_clearance_m once (Bell
@@ -89,7 +89,9 @@ def build_bench_001_geometry_audit(
             "task022_bundle_outer_envelope_diameter_m": format(prod_outer, ".12g"),
         },
         "ten_mm_extra_mm_diameter_trace": {
-            "delta_coordinate_bare_to_task022_outer_m": format(prod_outer - float(coord["bare_tube_bundle_diameter_m"]), ".12g"),
+            "delta_coordinate_bare_to_task022_outer_m": format(
+                prod_outer - float(coord["bare_tube_bundle_diameter_m"]), ".12g"
+            ),
             "task022_bundle_peripheral_allowance_m": format(prod_allow, ".12g"),
             "physical_meaning": (
                 "Production Task022 adds bundle_peripheral_allowance_m (5 mm radius) to the "
@@ -100,7 +102,9 @@ def build_bench_001_geometry_audit(
         "envelope_definitions": {
             "tube_center_outer_envelope": coord["tube_center_outer_envelope_diameter_m"],
             "bare_tube_od_envelope": coord["bare_tube_bundle_diameter_m"],
-            "structural_outer_envelope_with_allowance": with_allowance["bundle_outer_envelope_diameter_m"],
+            "structural_outer_envelope_with_allowance": with_allowance[
+                "bundle_outer_envelope_diameter_m"
+            ],
         },
         "bell_delaware_geometry_contract": {
             "shell_id_m": format(shell_id_m, ".12g"),

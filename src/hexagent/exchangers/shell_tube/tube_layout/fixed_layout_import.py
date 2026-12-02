@@ -47,9 +47,7 @@ def candidates_from_imported_positions(
         y = parse_decimal(item.y_m)
         records.append((index, index, x, y, item.position_id))
     records.sort(key=lambda row: (row[2], row[3], row[0], row[1]))
-    return tuple(
-        Candidate(u=u, v=v, x=x, y=y) for u, v, x, y, _pid in records
-    )
+    return tuple(Candidate(u=u, v=v, x=x, y=y) for u, v, x, y, _pid in records)
 
 
 def _active_import_positions() -> tuple[ImportedTubePosition, ...] | None:
@@ -107,9 +105,7 @@ def import_validated_fixed_layout(
     if expected_physical_tube_count < 1:
         raise ValueError("expected_physical_tube_count must be positive")
     if len(positions) != expected_physical_tube_count:
-        raise ValueError(
-            "imported position count does not match expected_physical_tube_count"
-        )
+        raise ValueError("imported position count does not match expected_physical_tube_count")
     position_ids = [item.position_id for item in positions]
     if len(set(position_ids)) != len(position_ids):
         raise ValueError("imported position_id values must be unique")

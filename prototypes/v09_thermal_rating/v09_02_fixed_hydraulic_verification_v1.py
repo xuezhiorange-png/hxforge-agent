@@ -166,7 +166,9 @@ def verify_fixed_path_hydraulics(
             return False
         return all(p > 0 for p in parts)
 
-    engineering_hydraulic_closure = _tube_hydraulic_modeled(t029) and _shell_hydraulic_decomposed(t166)
+    engineering_hydraulic_closure = _tube_hydraulic_modeled(t029) and _shell_hydraulic_decomposed(
+        t166
+    )
     formal_pressure = (
         engineering_hydraulic_closure
         and p_t_out is not None
@@ -186,7 +188,9 @@ def verify_fixed_path_hydraulics(
         tube_inlet_pressure_pa=format(Decimal(str(p_t_in)), "f"),
         tube_outlet_pressure_pa=format(Decimal(str(p_t_out)), "f") if p_t_out is not None else None,
         shell_inlet_pressure_pa=format(Decimal(str(p_s_in)), "f"),
-        shell_outlet_pressure_pa=format(Decimal(str(p_s_out)), "f") if p_s_out is not None else None,
+        shell_outlet_pressure_pa=format(Decimal(str(p_s_out)), "f")
+        if p_s_out is not None
+        else None,
         tube_single_phase=tube_liq,
         shell_single_phase=shell_liq,
         formal_engineering_pressure_domain_pass=formal_pressure,

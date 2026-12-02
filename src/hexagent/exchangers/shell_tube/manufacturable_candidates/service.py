@@ -3020,7 +3020,6 @@ def _task167_payload(
     }
 
 
-
 def _execute_producer_stages_from_layout(
     request: Task168Request,
     candidate: CandidateSpec,
@@ -3985,10 +3984,7 @@ def _task025_payload(
     evidence_list = list(evidence_refs)
     if multipass_active and V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 not in evidence_list:
         evidence_list.append(V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1)
-    if (
-        multipass_active
-        and V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1 not in evidence_list
-    ):
+    if multipass_active and V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1 not in evidence_list:
         evidence_list.append(V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1)
     payload.update(
         {

@@ -141,7 +141,9 @@ def load_iec_fixed_geometry_spec(iec_id: str) -> IecFixedGeometrySpec:
         tube_length_m=Decimal(str(geo["tube_length_m"])),
         tube_count=int(geo["tube_count"]),
         tube_passes=int(geo["tube_passes"]),
-        tubes_per_pass=int(val.get("tubes_per_pass") or (int(geo["tube_count"]) // int(geo["tube_passes"]))),
+        tubes_per_pass=int(
+            val.get("tubes_per_pass") or (int(geo["tube_count"]) // int(geo["tube_passes"]))
+        ),
         pitch_m=Decimal(str(geo.get("pitch_m", val.get("pitch_m", "0")))),
         pitch_ratio=Decimal(str(geo.get("pitch_ratio", "1.25"))),
         layout=str(geo.get("layout", "triangular")),
@@ -151,7 +153,11 @@ def load_iec_fixed_geometry_spec(iec_id: str) -> IecFixedGeometrySpec:
         area_outer_m2=Decimal(str(geo["area_outer_m2"])),
         bundle_od_m=Decimal(str(val.get("bundle_od_m", bell.get("bundle_od_m", "0")))),
         shell_bundle_clearance_m=Decimal(
-            str(val.get("shell_bundle_clearance_radial_m", bell.get("shell_bundle_clearance_m", "0")))
+            str(
+                val.get(
+                    "shell_bundle_clearance_radial_m", bell.get("shell_bundle_clearance_m", "0")
+                )
+            )
         ),
         crossflow_area_m2=Decimal(str(bell.get("crossflow_area_m2", "0"))),
         bypass_area_ratio=Decimal(str(bell.get("bypass_area_ratio", "0"))),
@@ -222,7 +228,9 @@ def build_task166_request_from_fixed_spec(
     provider: PropertyProvider,
 ) -> dict[str, object]:
     """Project IEC disclosed scalars into the Task-166 request dict (production validate_request)."""
-    supplement = load_geometry_supplement(spec.iec_id) if _supplement_path(spec.iec_id).is_file() else {}
+    supplement = (
+        load_geometry_supplement(spec.iec_id) if _supplement_path(spec.iec_id).is_file() else {}
+    )
     geom = supplement.get("geometry_scalars", {})
     shell_baffle_clear = Decimal(str(geom.get("shell_baffle_clearance_m", "0.0048")))
     tube_baffle_clear = Decimal(str(geom.get("tube_baffle_clearance_m", "0.0004")))
@@ -231,9 +239,7 @@ def build_task166_request_from_fixed_spec(
     if geom.get("shell_bundle_clearance_radial_m"):
         diametral_clear = Decimal(str(geom["shell_bundle_clearance_radial_m"]))
     elif geom.get("shell_to_bundle_diametral_clearance_m"):
-        diametral_clear = Decimal(str(geom["shell_to_bundle_diametral_clearance_m"])) / Decimal(
-            "2"
-        )
+        diametral_clear = Decimal(str(geom["shell_to_bundle_diametral_clearance_m"])) / Decimal("2")
     ident = _identity(
         {
             "iec_id": spec.iec_id,
@@ -294,9 +300,7 @@ def build_task166_request_from_fixed_spec(
         "shell_side_flow_state_request": {
             "property_snapshot": props,
             "mass_flow_authority": {
-                "shell_side_mass_flow_rate_kg_s": format(
-                    normalized.shell_side.mass_flow_kg_s, "f"
-                ),
+                "shell_side_mass_flow_rate_kg_s": format(normalized.shell_side.mass_flow_kg_s, "f"),
             },
         },
         "request_metadata": (
@@ -364,30 +368,56 @@ def _compare_spec_to_spec(
     if actual_area_inner_m2 is not None:
         import math
 
-        ref_inner = Decimal(str(math.pi * float(spec.tube_id_m) * float(spec.tube_length_m) * spec.tube_count))
+        ref_inner = Decimal(
+            str(math.pi * float(spec.tube_id_m) * float(spec.tube_length_m) * spec.tube_count)
+        )
         row("area_inner_m2", ref_inner, actual_area_inner_m2, tol=rel_tol)
 
     op_match = True
     flow_match = True
     if iec_op.get("hot_side") == "tube" and "t_hot_in_k" in iec_op:
-        row("tube_inlet_temperature_k", iec_op["t_hot_in_k"], normalized.tube_side.inlet_temperature_k)
-        row("shell_inlet_temperature_k", iec_op["t_cold_in_k"], normalized.shell_side.inlet_temperature_k)
+        row(
+            "tube_inlet_temperature_k",
+            iec_op["t_hot_in_k"],
+            normalized.tube_side.inlet_temperature_k,
+        )
+        row(
+            "shell_inlet_temperature_k",
+            iec_op["t_cold_in_k"],
+            normalized.shell_side.inlet_temperature_k,
+        )
         row("m_tube_kg_s", iec_op["m_tube_kg_s"], normalized.tube_side.mass_flow_kg_s)
         row("m_shell_kg_s", iec_op["m_shell_kg_s"], normalized.shell_side.mass_flow_kg_s)
         flow_match = (
             normalized.tube_side.inlet_temperature_k > normalized.shell_side.inlet_temperature_k
         )
     elif "t_shell_hot_in_k" in iec_op:
-        row("shell_inlet_temperature_k", iec_op["t_shell_hot_in_k"], normalized.shell_side.inlet_temperature_k)
-        row("tube_inlet_temperature_k", iec_op.get("t_tube_cold_in_k"), normalized.tube_side.inlet_temperature_k)
+        row(
+            "shell_inlet_temperature_k",
+            iec_op["t_shell_hot_in_k"],
+            normalized.shell_side.inlet_temperature_k,
+        )
+        row(
+            "tube_inlet_temperature_k",
+            iec_op.get("t_tube_cold_in_k"),
+            normalized.tube_side.inlet_temperature_k,
+        )
         row("m_tube_kg_s", iec_op.get("m_tube_kg_s"), normalized.tube_side.mass_flow_kg_s)
         row("m_shell_kg_s", iec_op.get("m_shell_kg_s"), normalized.shell_side.mass_flow_kg_s)
         flow_match = (
             normalized.shell_side.inlet_temperature_k > normalized.tube_side.inlet_temperature_k
         )
     op_match = all(r.passed for r in rows if "inlet" in r.field or "m_" in r.field)
-    geom_fields = ("shell_id_m", "tube_count", "tube_passes", "baffle_count_physical", "area_outer_m2")
-    geom_match = all(r.passed for r in rows if r.field in geom_fields and r.actual_value != "NOT_RUN")
+    geom_fields = (
+        "shell_id_m",
+        "tube_count",
+        "tube_passes",
+        "baffle_count_physical",
+        "area_outer_m2",
+    )
+    geom_match = all(
+        r.passed for r in rows if r.field in geom_fields and r.actual_value != "NOT_RUN"
+    )
     area_match = all(r.passed for r in rows if r.field in ("area_outer_m2", "area_inner_m2"))
     geom_match = geom_match and area_match
     return tuple(rows), geom_match, op_match, flow_match
@@ -575,9 +605,7 @@ def bind_v09_02_fixed_geometry_direct(
         area_basis_match=area_match,
         property_basis_disclosed=True,
         correlation_applicability=(
-            "TASK166_APPLICABLE"
-            if task166_result is not None
-            else "TASK166_NOT_AVAILABLE"
+            "TASK166_APPLICABLE" if task166_result is not None else "TASK166_NOT_AVAILABLE"
         ),
         fields={
             "binding_authority": _BINDING_AUTHORITY_ID,
