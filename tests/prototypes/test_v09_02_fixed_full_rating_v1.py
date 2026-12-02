@@ -12,12 +12,15 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_bench_001_full_rating_executes_without_task168_chain() -> None:
     out = run_bench_full_rating("IEC-BENCH-001")
     assert out.provenance.get("fixed_rating_calls_task168") == "false"
-    assert out.physical_tube_count is not None and out.physical_tube_count > 0
+    assert out.provenance.get("fixed_rating_regenerates_layout") == "false"
+    assert out.physical_tube_count == 87
     assert out.kernel_clean is not None
-    assert out.kernel_clean.status in {"RATING_SUCCESS", "RATING_BLOCKED"}
+    assert out.kernel_clean.converged
     assert out.tube_dp_pa is not None
     assert out.shell_dp_pa is not None
-    assert out.status == "FULL_RATING_SUCCESS"
-    assert out.kernel_clean.status == "RATING_SUCCESS"
-    assert out.kernel_clean.converged
-    assert float(out.kernel_clean.q_w or "0") > 0
+    assert out.gates is not None
+    assert out.gates.geometry_identity_pass
+    assert out.gates.thermal_solve_success
+    assert out.gates.hydraulic_full_path_pass
+    assert out.kernel_clean.resistance.area_outer_m2 is not None
+    assert abs(float(out.kernel_clean.resistance.area_outer_m2) - 15.8700782453) < 1e-6

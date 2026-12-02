@@ -2997,18 +2997,22 @@ def _task167_payload(
     }
 
 
-def _execute_candidate_chain(
+
+def _execute_producer_stages_from_layout(
     request: Task168Request,
     candidate: CandidateSpec,
     record: ShellGeometryRecord,
+    configuration: ShellAndTubeConfiguration,
+    layout: TubeLayout,
+    bundle: _ExecutionBundle,
+    last_successful: CandidateStage | None,
     *,
     include_legacy_task162: bool = True,
     include_legacy_task168_rating_dependencies: bool = True,
     preserve_baffle_orientation_sequence: bool = False,
 ) -> tuple[_ExecutionBundle, _StageFailure | None, CandidateStage | None]:
+    """Task022–Task167 producer stages for an already-validated :class:`TubeLayout`."""
     authority = request.evaluation_input_authority
-    bundle = _ExecutionBundle()
-    last_successful: CandidateStage | None = None
 
     def step(stage: CandidateStage, field_path: str, operation: Any) -> object:
         nonlocal last_successful
@@ -3017,41 +3021,6 @@ def _execute_candidate_chain(
         return value
 
     try:
-        configuration = cast(
-            ShellAndTubeConfiguration,
-            step(
-                CandidateStage.CONFIGURATION,
-                "task020",
-                lambda: _materialize_candidate_configuration(
-                    request.task020_configuration,
-                    candidate,
-                ),
-            ),
-        )
-        bundle.task020_configuration = configuration
-        layout_outcome = step(
-            CandidateStage.TUBE_LAYOUT,
-            "task021",
-            lambda: validate_task021(
-                _task021_payload(authority, candidate, configuration),
-                software_version=TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
-                git_commit="task168-orchestration",
-            ),
-        )
-        bundle.task021_layout = _result_payload(
-            layout_outcome,
-            ("layout",),
-            CandidateStage.TUBE_LAYOUT,
-            "task021",
-        )
-        layout = bundle.task021_layout
-        if type(layout) is not TubeLayout or not layout.layout_id or not layout.layout_hash:
-            raise _StageFailure(
-                CandidateStage.TUBE_LAYOUT,
-                BlockerCode.TASK021_REPLAY_FAILED,
-                "task021.layout",
-            )
-
         geometry_outcome = step(
             CandidateStage.SHELL_BUNDLE_GEOMETRY,
             "task022",
@@ -3733,7 +3702,122 @@ def _execute_candidate_chain(
                 BlockerCode.TASK167_REPLAY_FAILED,
                 "task167.identity",
             )
+
         return bundle, None, CandidateStage.ENGINEERING_SCREENING
+    except _StageFailure as failure:
+        return bundle, failure, last_successful
+
+
+def execute_producer_stages_from_validated_layout(
+    request: Task168Request,
+    candidate: CandidateSpec,
+    record: ShellGeometryRecord,
+    layout: TubeLayout,
+    *,
+    include_legacy_task162: bool = False,
+    include_legacy_task168_rating_dependencies: bool = False,
+    preserve_baffle_orientation_sequence: bool = False,
+) -> tuple[_ExecutionBundle, _StageFailure | None, CandidateStage | None]:
+    """Public entry for fixed-layout import path (skips Task021 enumeration)."""
+    bundle = _ExecutionBundle()
+    bundle.task021_layout = layout
+    last_successful: CandidateStage | None = CandidateStage.TUBE_LAYOUT
+    try:
+        configuration = cast(
+            ShellAndTubeConfiguration,
+            _call_stage(
+                CandidateStage.CONFIGURATION,
+                "task020",
+                lambda: _materialize_candidate_configuration(
+                    request.task020_configuration,
+                    candidate,
+                ),
+            ),
+        )
+    except _StageFailure as failure:
+        return bundle, failure, last_successful
+    bundle.task020_configuration = configuration
+    return _execute_producer_stages_from_layout(
+        request,
+        candidate,
+        record,
+        configuration,
+        layout,
+        bundle,
+        last_successful,
+        include_legacy_task162=include_legacy_task162,
+        include_legacy_task168_rating_dependencies=include_legacy_task168_rating_dependencies,
+        preserve_baffle_orientation_sequence=preserve_baffle_orientation_sequence,
+    )
+
+
+def _execute_candidate_chain(
+    request: Task168Request,
+    candidate: CandidateSpec,
+    record: ShellGeometryRecord,
+    *,
+    include_legacy_task162: bool = True,
+    include_legacy_task168_rating_dependencies: bool = True,
+    preserve_baffle_orientation_sequence: bool = False,
+) -> tuple[_ExecutionBundle, _StageFailure | None, CandidateStage | None]:
+    authority = request.evaluation_input_authority
+    bundle = _ExecutionBundle()
+    last_successful: CandidateStage | None = None
+
+    def step(stage: CandidateStage, field_path: str, operation: Any) -> object:
+        nonlocal last_successful
+        value = _call_stage(stage, field_path, operation)
+        last_successful = stage
+        return value
+
+    try:
+        configuration = cast(
+            ShellAndTubeConfiguration,
+            step(
+                CandidateStage.CONFIGURATION,
+                "task020",
+                lambda: _materialize_candidate_configuration(
+                    request.task020_configuration,
+                    candidate,
+                ),
+            ),
+        )
+        bundle.task020_configuration = configuration
+        layout_outcome = step(
+            CandidateStage.TUBE_LAYOUT,
+            "task021",
+            lambda: validate_task021(
+                _task021_payload(authority, candidate, configuration),
+                software_version=TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
+                git_commit="task168-orchestration",
+            ),
+        )
+        bundle.task021_layout = _result_payload(
+            layout_outcome,
+            ("layout",),
+            CandidateStage.TUBE_LAYOUT,
+            "task021",
+        )
+        layout = bundle.task021_layout
+        if type(layout) is not TubeLayout or not layout.layout_id or not layout.layout_hash:
+            raise _StageFailure(
+                CandidateStage.TUBE_LAYOUT,
+                BlockerCode.TASK021_REPLAY_FAILED,
+                "task021.layout",
+            )
+
+        return _execute_producer_stages_from_layout(
+            request,
+            candidate,
+            record,
+            configuration,
+            layout,
+            bundle,
+            last_successful,
+            include_legacy_task162=include_legacy_task162,
+            include_legacy_task168_rating_dependencies=include_legacy_task168_rating_dependencies,
+            preserve_baffle_orientation_sequence=preserve_baffle_orientation_sequence,
+        )
     except _StageFailure as failure:
         return bundle, failure, last_successful
 

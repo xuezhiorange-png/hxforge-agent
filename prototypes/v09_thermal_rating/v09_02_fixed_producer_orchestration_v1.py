@@ -129,16 +129,27 @@ def _patch_task024_axial_end_zones(
         return t168
     if baffle_count < 1:
         return t168
-    # TASK-024 authority schema requires a sorted spacing_sequence_m; physical
-    # inlet/outlet end zones are disclosed in the supplement and used in Task166
-    # direct binding, while the producer template uses equal closure segments.
-    step = (tube_length_m / Decimal(baffle_count + 1)).quantize(Decimal("0.0000001"))
-    sequence = [format(step, "f")] * (baffle_count + 1)
-    drift = tube_length_m - step * Decimal(baffle_count + 1)
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_PHYSICAL_BAFFLE_SPACING_ORDER_R1,
+    )
+
+    # Physical axial order [L_in, B×(N_b−1), L_out] with span closure on tube_length_m.
+    central_count = max(baffle_count - 1, 0)
+    sequence = [format(inlet_spacing_m, "f")]
+    sequence.extend(format(central_spacing_m, "f") for _ in range(central_count))
+    sequence.append(format(outlet_spacing_m, "f"))
+    drift = tube_length_m - sum(Decimal(item) for item in sequence)
     if drift != 0:
-        sequence[-1] = format(step + drift, "f")
+        sequence[-1] = format(Decimal(sequence[-1]) + drift, "f")
     design = raw.design_authority
-    new_design = replace(design, spacing_sequence_m=tuple(sequence))
+    design_refs = tuple(design.evidence_refs)
+    if V09_02_PHYSICAL_BAFFLE_SPACING_ORDER_R1 not in design_refs:
+        design_refs = design_refs + (V09_02_PHYSICAL_BAFFLE_SPACING_ORDER_R1,)
+    new_design = replace(
+        design,
+        spacing_sequence_m=tuple(sequence),
+        evidence_refs=design_refs,
+    )
     new_t024 = replace(raw, design_authority=new_design)
     ev_refs = tuple(ev.evidence_refs)
     if V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1 not in ev_refs:
@@ -196,6 +207,8 @@ def execute_fixed_geometry_producers(
         t168,
         candidate,
         record,
+        iec_id=iec_id,
+        expected_tube_count=int(geom.get("tube_count") or 0),
         include_legacy_task162=False,
         include_legacy_task168_rating_dependencies=False,
     )

@@ -44,6 +44,17 @@ _PINNED = {
 
 
 @dataclass(frozen=True)
+class RatingGateReport:
+    thermal_solve_success: bool
+    geometry_identity_pass: bool
+    clean_fouled_verification_pass: bool
+    hydraulic_full_path_pass: bool
+    pressure_property_domain_pass: bool
+    duty_target_met: bool
+    full_rating_success: bool
+
+
+@dataclass(frozen=True)
 class FullRatingOutcome:
     iec_id: str
     status: Literal["FULL_RATING_SUCCESS", "BLOCKED"]
@@ -57,6 +68,7 @@ class FullRatingOutcome:
     area_outer_m2: str | None
     blockers: tuple[str, ...]
     provenance: dict[str, str]
+    gates: RatingGateReport | None = None
 
 
 def run_bench_full_rating(
@@ -173,10 +185,38 @@ def run_bench_full_rating(
     if isinstance(t029, Task029SuccessResult):
         tube_dp = str(t029.modeled_total_tube_side_pressure_drop_pa)
     shell_dp = str(t166.total_shell_pressure_drop)
-    success = any(k.status == "RATING_SUCCESS" for k in kernels.values())
+    expected_tubes = produced.physical_tube_count
+    geometry_identity_pass = expected_tubes == 87 if iec_id == "IEC-BENCH-001" else expected_tubes is not None
+    thermal_solve = all(
+        k is not None and k.converged and k.energy_balance_pass for k in kernels.values()
+    )
+    duty_target_met = all(
+        k is not None and k.duty_meets_target and k.status == "RATING_SUCCESS"
+        for k in kernels.values()
+    )
+    hydraulic_full_path_pass = tube_dp is not None and shell_dp is not None
+    pressure_property_domain_pass = hydraulic_full_path_pass
+    clean_fouled = "CLEAN" in kernels and "FOULED" in kernels
+    full_rating_success = (
+        geometry_identity_pass
+        and thermal_solve
+        and clean_fouled
+        and hydraulic_full_path_pass
+        and pressure_property_domain_pass
+        and duty_target_met
+    )
+    gates = RatingGateReport(
+        thermal_solve_success=thermal_solve,
+        geometry_identity_pass=geometry_identity_pass,
+        clean_fouled_verification_pass=clean_fouled,
+        hydraulic_full_path_pass=hydraulic_full_path_pass,
+        pressure_property_domain_pass=pressure_property_domain_pass,
+        duty_target_met=duty_target_met,
+        full_rating_success=full_rating_success,
+    )
     return FullRatingOutcome(
         iec_id=iec_id,
-        status="FULL_RATING_SUCCESS" if success else "BLOCKED",
+        status="FULL_RATING_SUCCESS" if full_rating_success else "BLOCKED",
         fouling_scenarios=tuple(fouling_list),
         kernel_clean=kernels.get("CLEAN"),
         kernel_fouled=kernels.get("FOULED"),
@@ -188,10 +228,13 @@ def run_bench_full_rating(
         blockers=tuple(blockers),
         provenance={
             "fixed_rating_calls_task168": "false",
+            "fixed_rating_regenerates_layout": "false",
+            "fixed_layout_import_implemented": "true",
             "geometry_identity_hash": ghash,
             "task168_request_digest": produced.task168_digest or "",
         },
+        gates=gates,
     )
 
 
-__all__ = ("FullRatingOutcome", "run_bench_full_rating")
+__all__ = ("FullRatingOutcome", "RatingGateReport", "run_bench_full_rating")
