@@ -1846,21 +1846,9 @@ def compute_task027_friction_pressure_drop(
             )
 
     # C07 — Reynolds / friction factor
-    from hexagent.exchangers.shell_tube.tube_side.v09_multipass_contract import (
-        multipass_opted_in_task025,
-    )
-
     reynolds = task026_result.reynolds_number
-    v09_multipass = multipass_opted_in_task025(task025_result)
     re_blockers = validate_reynolds(reynolds)
     regime = classify_reynolds(reynolds)
-    if (
-        v09_multipass
-        and regime == "gap"
-        and LAMINAR_UPPER_RE < reynolds < TURBULENT_LOWER_RE
-    ):
-        # V09-02: disclosed transitional band — reuse laminar f=64/Re (no new correlation).
-        re_blockers = []
     if re_blockers:
         return _build_production_blocked_result(
             profile_id=profile_id,
@@ -1873,16 +1861,7 @@ def compute_task027_friction_pressure_drop(
         )
 
     friction_factor_raw: Decimal
-    transitional_laminar = (
-        v09_multipass
-        and regime == "gap"
-        and LAMINAR_UPPER_RE < reynolds < TURBULENT_LOWER_RE
-    )
-    if transitional_laminar:
-        ctx = _task027_decimal_context()
-        with localcontext(ctx):
-            friction_factor_raw = Decimal(64) / reynolds
-    elif regime == "laminar":
+    if regime == "laminar":
         friction_factor_raw = compute_laminar_friction_factor(reynolds)
     elif regime == "turbulent":
         turbulent_factor, turbulent_blockers = compute_turbulent_friction_factor_safe(

@@ -102,9 +102,16 @@ def compute_hydraulic_geometry(
             unquantized_flow_cross_section_wetted_perimeter_m * n_parallel
         )
 
-        # Volume and wetted heat-transfer area use physical tube count and single-tube length.
+        # Volume: legacy single-pass path uses internal flow length × parallel count;
+        # V09 multipass uses physical tube count × heat-transfer length (per-tube volume).
+        if physical_tube_count is not None:
+            volume_length = heat_length
+            volume_tube_count = n_physical
+        else:
+            volume_length = flow_length
+            volume_tube_count = n_parallel
         unquantized_internal_volume_m3 = (
-            unquantized_single_tube_flow_area_m2 * heat_length * n_physical
+            unquantized_single_tube_flow_area_m2 * volume_length * volume_tube_count
         )
         unquantized_internal_heat_transfer_surface_area_m2 = (
             unquantized_flow_cross_section_wetted_perimeter_m * heat_length * n_physical

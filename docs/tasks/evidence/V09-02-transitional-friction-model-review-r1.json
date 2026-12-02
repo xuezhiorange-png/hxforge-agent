@@ -1,0 +1,34 @@
+{
+  "schema_version": "hxforge.v09-02-transitional-friction-review.v1",
+  "authority_id": "V09-02-TRANSITIONAL-FRICTION-MODEL-REVIEW-R1",
+  "approval_status": "UNAPPROVED_ENGINEERING_REVIEW",
+  "scope": "IEC-BENCH-002 pinned tube-side mass flow (Task027 production path)",
+  "formal_path_status": "BLOCKED",
+  "blocker_code": "BL_T027_UNSUPPORTED_REYNOLDS_REGIME",
+  "operating_point": {
+    "iec_id": "IEC-BENCH-002",
+    "tube_mass_flow_kg_s": "12",
+    "N_pass": 2,
+    "N_parallel": 446,
+    "A_flow_m2_approx": "0.086893",
+    "Re_approx": 2175.08,
+    "regime_gap": "2000 < Re < 4000 (Task027 frozen laminar/turbulent band)"
+  },
+  "current_correlation_applicability": {
+    "laminar_upper_re": 2000,
+    "turbulent_lower_re": 4000,
+    "laminar_f": "64/Re (Task027 §9)",
+    "turbulent_f": "Colebrook-White implicit (Task027 §9.2)",
+    "transitional_policy": "No production correlation; returns BL_T027_UNSUPPORTED_REYNOLDS_REGIME"
+  },
+  "diagnostic_note": "Re ~ 4000 requires m_dot ~ 22.1 kg/s for Colebrook path at BENCH-002 multipass geometry (not a case amendment).",
+  "proposed_independent_options_pending_approval": [
+    {
+      "id": "OPTION-A",
+      "description": "Adopt published transitional correlation with ID/source/envelope (not implemented)",
+      "status": "NOT_AUTHORIZED"
+    }
+  ],
+  "engineering_correlation_rewrite_authorized": false,
+  "bench_002_formal_hydraulic_rating": "UNAPPROVED_MODEL / diagnostic only until review admission"
+}
