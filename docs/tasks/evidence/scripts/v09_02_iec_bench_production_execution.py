@@ -189,47 +189,7 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
     iec_path = IEC / f"{iec_id}-reference.json"
     iec = json.loads(iec_path.read_text(encoding="utf-8"))
     iec_geo = iec["geometry"]
-    if _iec_hot_side(iec) != "tube":
-        return {
-            "iec_id": iec_id,
-            "production_executed": False,
-            "blocker": "V09_OFFICIAL_PATH_TUBE_HOT_SHELL_COLD_ONLY",
-            "binding_detail": (
-                "GeneralUserDesignCaseV1 and rate_candidate_engineering_kernel_v09 require "
-                "tube_side inlet hotter than shell_side; IEC bench preserves shell-hot boundary."
-            ),
-            "a3_rows": [
-                _compare_row(
-                    bench_id=iec_id,
-                    quantity="Q",
-                    unit="W",
-                    ref=iec.get("thermal_results", {}).get("q_w"),
-                    source=f"{iec_id}-reference.json",
-                    actual=None,
-                    tol="PROPOSED — not frozen",
-                    tol_source="V09-02-accuracy-threshold-register-r2.json",
-                    applicability="DEVICE",
-                    root_cause="INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP",
-                )
-            ],
-            "a4_rows": [
-                _compare_row(
-                    bench_id=iec_id,
-                    quantity="tube_internals_dp",
-                    unit="Pa",
-                    ref=iec.get("hydraulic_results", {})
-                    .get("tube_internals", {})
-                    .get("dp_internals_pa"),
-                    source=f"{iec_id}-reference.json",
-                    actual=None,
-                    tol="PROPOSED — not frozen",
-                    tol_source="Charter R2 §4.4",
-                    applicability="DEVICE",
-                    root_cause="INPUT_ARRANGEMENT_NOT_SUPPORTED_BY_V09_RATING_LOOP",
-                )
-            ],
-            "g06_audit": {"skipped": True, "reason": "NO_PRODUCTION_BINDINGS"},
-        }
+    hot_side = _iec_hot_side(iec)
 
     case_path = BENCH_CASE[iec_id]
     try:

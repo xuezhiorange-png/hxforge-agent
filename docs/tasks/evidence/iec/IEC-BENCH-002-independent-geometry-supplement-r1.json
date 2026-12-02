@@ -1,0 +1,45 @@
+{
+  "schema_version": "hxforge.v09-iec-independent-geometry-supplement.v1",
+  "authority_id": "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1",
+  "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
+  "iec_id": "IEC-BENCH-002",
+  "retains_frozen_reference": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+  "design_basis": "Independent engineering supplement derived from IEC calculation-book scalars; triangular bundle OD estimate; IEC shell-side Bell geometry cross-check.",
+  "geometry_scalars": {
+    "shell_id_m": 0.787,
+    "tube_od_m": 0.01905,
+    "tube_id_m": 0.01575,
+    "tube_length_m": 3.6585,
+    "pitch_m": 0.0238125,
+    "tube_count": 892,
+    "tube_passes": 2,
+    "tubes_per_pass": 446,
+    "baffle_count_physical": 4,
+    "baffle_spacing_m": 0.7317,
+    "bundle_od_m": 0.7420021935815417,
+    "shell_bundle_clearance_radial_m": 0.02249890320922915,
+    "shell_to_bundle_diametral_clearance_m": 0.0449978064184583,
+    "shell_baffle_clearance_m": 0.0048,
+    "tube_baffle_clearance_m": 0.0004,
+    "placement_envelope_diameter_m": 0.7420021935815417,
+    "area_outer_m2": 195.304732269939,
+    "area_inner_m2": 161.4724164436504,
+    "crossflow_area_m2": 0.1063015365043614,
+    "bypass_area_ratio": 0.1464867713342614
+  },
+  "axial_semantics": {
+    "iec_physical_baffle_count": 4,
+    "iec_tube_length_m": 3.6585,
+    "iec_baffle_spacing_m": 0.7317,
+    "task168_uniform_axial_span_m": 3.6585,
+    "task168_axial_closure_satisfied": true,
+    "disclosure": "TASK-024 requires tube_length_m == baffle_spacing_m * (baffle_count + 1). IEC reference reports physical baffles with effective heat-transfer length; full Task168 chain may require an approved amendment before formal geometry match."
+  },
+  "task021_placement_hint": {
+    "tube_center_envelope_diameter_m": 0.7420021935815417,
+    "evidence_refs": [
+      "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1"
+    ]
+  },
+  "tube_positions_preview_count": 435
+}

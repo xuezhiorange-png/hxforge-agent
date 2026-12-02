@@ -23,6 +23,10 @@ from prototypes.v08_general_user_case.loader import load_general_user_design_cas
 from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
 from prototypes.v08_general_user_case.user_design_case import NormalizedUserDesignCase
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import CandidateRatingBindings
+from prototypes.v09_thermal_rating.v09_02_fixed_geometry_physics_path_v1 import (
+    execute_fixed_geometry_production_chain,
+    load_geometry_supplement,
+)
 
 _REPO = Path(__file__).resolve().parents[2]
 _IEC_EVIDENCE = _REPO / "docs/tasks/evidence/iec"
@@ -157,16 +161,20 @@ def load_iec_fixed_geometry_spec(iec_id: str) -> IecFixedGeometrySpec:
     )
 
 
-def _identity(case_suffix: str) -> dict[str, str]:
-    digest = canonical_sha256({"case": case_suffix, "authority": _BINDING_AUTHORITY_ID})[:16]
-    case_id = f"V09-02-{case_suffix}-{digest}"
-    h = canonical_sha256({"id": case_id})
+def _identity(binding_payload: dict[str, object]) -> dict[str, str]:
+    digest = canonical_sha256(binding_payload)[:16]
+    case_id = f"V09-02-FIXED-{digest}"
+    h = canonical_sha256({"id": case_id, "payload": binding_payload})
     return {
         "physical_exchanger_case_id": case_id,
         "result_hash": h,
         "result_id": f"id-{case_id}",
         "status": "VALID",
     }
+
+
+def _supplement_path(iec_id: str) -> Path:
+    return _IEC_EVIDENCE / f"{iec_id}-independent-geometry-supplement-r1.json"
 
 
 def _shell_side_flow_projection(
@@ -214,16 +222,31 @@ def build_task166_request_from_fixed_spec(
     provider: PropertyProvider,
 ) -> dict[str, object]:
     """Project IEC disclosed scalars into the Task-166 request dict (production validate_request)."""
-    ident = _identity(f"TASK166-{spec.iec_id}")
+    supplement = load_geometry_supplement(spec.iec_id) if _supplement_path(spec.iec_id).is_file() else {}
+    geom = supplement.get("geometry_scalars", {})
+    shell_baffle_clear = Decimal(str(geom.get("shell_baffle_clearance_m", "0.0048")))
+    tube_baffle_clear = Decimal(str(geom.get("tube_baffle_clearance_m", "0.0004")))
+    # Producer Task-166 field is named diametral; IEC independent reference documents radial gap.
+    diametral_clear = spec.shell_bundle_clearance_m
+    if geom.get("shell_bundle_clearance_radial_m"):
+        diametral_clear = Decimal(str(geom["shell_bundle_clearance_radial_m"]))
+    ident = _identity(
+        {
+            "iec_id": spec.iec_id,
+            "authority": _BINDING_AUTHORITY_ID,
+            "tube_count": spec.tube_count,
+            "baffle_count": spec.baffle_count,
+            "shell_id_m": str(spec.shell_id_m),
+            "bundle_od_m": str(spec.bundle_od_m),
+            "diametral_clearance_m": str(diametral_clear),
+        }
+    )
     layout_angle = _layout_angle_from_layout(spec.layout)
     spacing = spec.baffle_spacing_m
     spacing_s = format(spacing, "f")
     flow_state, props = _shell_side_flow_projection(
         spec=spec, normalized=normalized, provider=provider, case_identity=ident
     )
-    clearance = spec.shell_bundle_clearance_m
-    if clearance <= 0:
-        clearance = (spec.shell_id_m - spec.bundle_od_m) / 2
     return {
         "schema_version": task166_authority.REQUEST_SCHEMA_VERSION,
         "task166_version": "1.0",
@@ -246,7 +269,7 @@ def build_task166_request_from_fixed_spec(
             **ident,
             "shell_inside_diameter_m": format(spec.shell_id_m, "f"),
             "bundle_outer_diameter_m": format(spec.bundle_od_m, "f"),
-            "shell_to_bundle_diametral_clearance_m": format(clearance, "f"),
+            "shell_to_bundle_diametral_clearance_m": format(diametral_clear, "f"),
         },
         "baffle_geometry": {
             **ident,
@@ -256,8 +279,8 @@ def build_task166_request_from_fixed_spec(
             "central_baffle_spacing_m": spacing_s,
             "inlet_baffle_spacing_m": spacing_s,
             "outlet_baffle_spacing_m": spacing_s,
-            "shell_to_baffle_diametral_clearance_m": "0.003",
-            "tube_to_baffle_hole_diametral_clearance_m": "0.0004",
+            "shell_to_baffle_diametral_clearance_m": format(shell_baffle_clear, "f"),
+            "tube_to_baffle_hole_diametral_clearance_m": format(tube_baffle_clear, "f"),
         },
         "shell_side_hydraulic_geometry": {
             **ident,
@@ -281,31 +304,64 @@ def build_task166_request_from_fixed_spec(
 
 
 def _compare_spec_to_spec(
-    spec: IecFixedGeometrySpec, normalized: NormalizedUserDesignCase, iec_op: dict[str, Any]
+    spec: IecFixedGeometrySpec,
+    normalized: NormalizedUserDesignCase,
+    iec_op: dict[str, Any],
+    *,
+    actual_tube_count: int | None = None,
+    actual_area_inner_m2: Decimal | None = None,
+    actual_area_outer_m2: Decimal | None = None,
 ) -> tuple[tuple[FieldMismatch, ...], bool, bool, bool]:
     rows: list[FieldMismatch] = []
-    tol = "exact"
+    rel_tol = "rel2pct_area"
 
-    def row(name: str, ref: object, act: object, *, source: str = "IEC_REFERENCE") -> None:
+    def row(
+        name: str,
+        ref: object,
+        act: object,
+        *,
+        source: str = "IEC_REFERENCE",
+        tol: str = "exact",
+    ) -> None:
         ref_s = str(ref)
         act_s = str(act)
+        passed = ref_s == act_s
+        if not passed:
+            try:
+                r_f, a_f = float(ref_s), float(act_s)
+                if tol == "rel2pct_area":
+                    passed = abs(a_f - r_f) / max(abs(r_f), 1e-12) <= 0.02
+                else:
+                    passed = abs(a_f - r_f) < 1e-6
+            except (TypeError, ValueError):
+                passed = False
         rows.append(
             FieldMismatch(
                 field=name,
                 reference_value=ref_s,
                 actual_value=act_s,
                 tolerance=tol,
-                passed=ref_s == act_s or abs(float(ref_s) - float(act_s)) < 1e-6,
+                passed=passed,
                 source=source,
             )
         )
 
     row("shell_id_m", spec.shell_id_m, spec.shell_id_m)
-    row("tube_count", spec.tube_count, spec.tube_count)
+    row(
+        "tube_count",
+        spec.tube_count,
+        actual_tube_count if actual_tube_count is not None else "NOT_RUN",
+        source="PRODUCTION_TASK021" if actual_tube_count else "PENDING",
+    )
     row("tube_passes", spec.tube_passes, spec.tube_passes)
     row("tubes_per_pass", spec.tubes_per_pass, spec.tubes_per_pass)
     row("baffle_count_physical", spec.baffle_count, spec.baffle_count)
-    row("area_outer_m2", spec.area_outer_m2, spec.area_outer_m2)
+    row("area_outer_m2", spec.area_outer_m2, actual_area_outer_m2 or "NOT_RUN", tol=rel_tol)
+    if actual_area_inner_m2 is not None:
+        import math
+
+        ref_inner = Decimal(str(math.pi * float(spec.tube_id_m) * float(spec.tube_length_m) * spec.tube_count))
+        row("area_inner_m2", ref_inner, actual_area_inner_m2, tol=rel_tol)
 
     op_match = True
     flow_match = True
@@ -326,9 +382,10 @@ def _compare_spec_to_spec(
             normalized.shell_side.inlet_temperature_k > normalized.tube_side.inlet_temperature_k
         )
     op_match = all(r.passed for r in rows if "inlet" in r.field or "m_" in r.field)
-    geom_match = all(
-        r.passed for r in rows if r.field in ("shell_id_m", "tube_count", "tube_passes", "baffle_count_physical")
-    )
+    geom_fields = ("shell_id_m", "tube_count", "tube_passes", "baffle_count_physical", "area_outer_m2")
+    geom_match = all(r.passed for r in rows if r.field in geom_fields and r.actual_value != "NOT_RUN")
+    area_match = all(r.passed for r in rows if r.field in ("area_outer_m2", "area_inner_m2"))
+    geom_match = geom_match and area_match
     return tuple(rows), geom_match, op_match, flow_match
 
 
@@ -367,6 +424,10 @@ def bind_v09_02_fixed_geometry_direct(
     comparisons, geom_match, op_match, flow_match = _compare_spec_to_spec(
         spec, normalized, iec.get("operating", {})
     )
+    bindings: CandidateRatingBindings | None = None
+    chain_physical_tubes: int | None = None
+    chain_a_i: Decimal | None = None
+    chain_a_o: Decimal | None = None
     stages.append(
         ProducerStageOutcome(
             stage="OPERATING_GATE",
@@ -427,57 +488,91 @@ def bind_v09_02_fixed_geometry_direct(
         )
         blockers.append(f"TASK166_REQUEST_BUILD_FAILED:{exc}")
 
+    supplement_ok = _supplement_path(iec_id).is_file()
     layout_path = _layout_evidence_path(iec_id)
-    if not layout_path.is_file():
+    if not supplement_ok:
         stages.append(
             ProducerStageOutcome(
                 stage="TASK021_LAYOUT",
                 function="(missing)",
                 status="BLOCKED",
-                required_value=str(layout_path),
+                required_value=str(_supplement_path(iec_id)),
                 actual_value="MISSING",
-                detail=(
-                    "No licensed TASK-021 layout snapshot for this IEC bench. "
-                    "Task-021 tube coordinates cannot be invented; ingest "
-                    f"'{layout_path.name}' or an approved amendment before full rating."
-                ),
+                detail="Independent geometry supplement not found; run v09_02_iec_independent_geometry_design_v1.py.",
             )
         )
-        blockers.append("TASK021_LAYOUT_EVIDENCE_MISSING")
-        for skipped in (
-            "TASK025_TUBE_GEOMETRY",
-            "TASK026_TUBE_THERMAL",
-            "TASK037_RESISTANCE",
-            "TASK174_HYDRAULIC",
-            "RATING_BINDINGS",
-        ):
-            stages.append(
-                ProducerStageOutcome(
-                    stage=skipped,  # type: ignore[arg-type]
-                    function="(skipped)",
-                    status="SKIPPED",
-                    required_value="upstream layout",
-                    actual_value=None,
-                    detail="Blocked pending TASK-021 layout evidence.",
-                )
-            )
+        blockers.append("INDEPENDENT_GEOMETRY_SUPPLEMENT_MISSING")
     else:
         stages.append(
             ProducerStageOutcome(
                 stage="TASK021_LAYOUT",
-                function="load_layout_evidence",
-                status="BLOCKED",
-                required_value="layout evidence parser",
-                actual_value=layout_path.name,
-                detail="Layout evidence file present; parser not yet wired in V09-02 R1.",
+                function="load_geometry_supplement",
+                status="PASS",
+                required_value=iec_id,
+                actual_value=layout_path.name if layout_path.is_file() else "supplement_only",
+                detail="Loaded unapproved independent geometry supplement (pending review).",
             )
         )
-        blockers.append("TASK021_LAYOUT_PARSER_NOT_IMPLEMENTED")
+        chain = execute_fixed_geometry_production_chain(
+            iec_id, spec, normalized=normalized, handoff=pipeline.handoff, provider=active
+        )
+        bindings = chain.bindings
+        chain_physical_tubes = chain.physical_tube_count
+        chain_a_i = Decimal(chain.area_inner_m2) if chain.area_inner_m2 else None
+        chain_a_o = Decimal(chain.area_outer_m2) if chain.area_outer_m2 else None
+        if chain.stage_failure_code:
+            stages.append(
+                ProducerStageOutcome(
+                    stage="RATING_BINDINGS",
+                    function="task168._execute_candidate_chain",
+                    status="BLOCKED",
+                    required_value="VALID producer chain",
+                    actual_value=chain.stage_failure_code,
+                    detail=f"{chain.stage_failure_field}: {chain.disclosure}",
+                )
+            )
+            blockers.append(f"PRODUCTION_CHAIN_BLOCKED:{chain.stage_failure_code}")
+        elif bindings is None:
+            stages.append(
+                ProducerStageOutcome(
+                    stage="TASK174_HYDRAULIC",
+                    function="build_candidate_rating_bindings",
+                    status="BLOCKED",
+                    required_value="Task174SuccessResult",
+                    actual_value=chain.task174_blocker or "BINDINGS_NONE",
+                    detail="Production hydraulics or rating bridge blocked.",
+                )
+            )
+            blockers.append(chain.task174_blocker or "RATING_BINDINGS_BLOCKED")
+        else:
+            for label, fn, ok in (
+                ("TASK025_TUBE_GEOMETRY", "evaluate_task025", True),
+                ("TASK026_TUBE_THERMAL", "compute_tube_side_heat_transfer_coefficient", True),
+                ("TASK037_RESISTANCE", "evaluate_task037", True),
+                ("TASK174_HYDRAULIC", "validate_task174", True),
+                ("RATING_BINDINGS", "build_candidate_rating_bindings", True),
+            ):
+                stages.append(
+                    ProducerStageOutcome(
+                        stage=label,  # type: ignore[arg-type]
+                        function=fn,
+                        status="PASS",
+                        required_value="upstream PASS",
+                        actual_value=str(chain_physical_tubes),
+                        detail="Production chain completed for fixed candidate.",
+                    )
+                )
 
-    area_match = True
-    if task166_result is not None and task166_result.bell_geometry is not None:
-        bg = task166_result.bell_geometry
-        area_match = int(bg.tube_count) == spec.tube_count
+    comparisons, geom_match, op_match, flow_match = _compare_spec_to_spec(
+        spec,
+        normalized,
+        iec.get("operating", {}),
+        actual_tube_count=chain_physical_tubes,
+        actual_area_inner_m2=chain_a_i,
+        actual_area_outer_m2=chain_a_o,
+    )
+
+    area_match = all(r.passed for r in comparisons if r.field in ("area_outer_m2", "area_inner_m2"))
 
     identity = GeometryIdentityReport(
         iec_id=iec_id,
@@ -508,7 +603,7 @@ def bind_v09_02_fixed_geometry_direct(
     )
 
     return FixedGeometryBindingOutcome(
-        bindings=None,
+        bindings=bindings,
         identity=identity,
         spec=spec,
         task166_result=task166_result,

@@ -1,0 +1,292 @@
+{
+  "schema_version": "hxforge.v09-iec-layout-evidence.v1",
+  "authority_id": "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1",
+  "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
+  "iec_id": "IEC-BENCH-001",
+  "layout_angle": "LAYOUT_30_DEG",
+  "physical_tube_count": 87,
+  "tube_passes": 1,
+  "positions": [
+    {
+      "position_id": "tube-0001",
+      "x_m": -0.104702,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0002",
+      "x_m": -0.08089,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0003",
+      "x_m": -0.057077,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0004",
+      "x_m": -0.033265,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0005",
+      "x_m": -0.009452,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0006",
+      "x_m": 0.01436,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0007",
+      "x_m": 0.038173,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0008",
+      "x_m": 0.061985,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0009",
+      "x_m": 0.085798,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0010",
+      "x_m": -0.092796,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0011",
+      "x_m": -0.068984,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0012",
+      "x_m": -0.045171,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0013",
+      "x_m": -0.021359,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0014",
+      "x_m": 0.002454,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0015",
+      "x_m": 0.026266,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0016",
+      "x_m": 0.050079,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0017",
+      "x_m": 0.073891,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0018",
+      "x_m": 0.097704,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0019",
+      "x_m": -0.08089,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0020",
+      "x_m": -0.057077,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0021",
+      "x_m": -0.033265,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0022",
+      "x_m": -0.009452,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0023",
+      "x_m": 0.01436,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0024",
+      "x_m": 0.038173,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0025",
+      "x_m": 0.061985,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0026",
+      "x_m": 0.085798,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0027",
+      "x_m": -0.068984,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0028",
+      "x_m": -0.045171,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0029",
+      "x_m": -0.021359,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0030",
+      "x_m": 0.002454,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0031",
+      "x_m": 0.026266,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0032",
+      "x_m": 0.050079,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0033",
+      "x_m": 0.073891,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0034",
+      "x_m": -0.057077,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0035",
+      "x_m": -0.033265,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0036",
+      "x_m": -0.009452,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0037",
+      "x_m": 0.01436,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0038",
+      "x_m": 0.038173,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0039",
+      "x_m": 0.061985,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0040",
+      "x_m": 0.002454,
+      "y_m": 0.103111,
+      "active": true,
+      "pass_index": 0
+    }
+  ],
+  "provenance": "Independent engineering supplement derived from IEC calculation-book scalars; triangular bundle OD estimate; IEC shell-side Bell geometry cross-check."
+}
