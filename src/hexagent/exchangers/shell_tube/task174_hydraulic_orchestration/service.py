@@ -876,13 +876,8 @@ def validate_candidate_request(
     with localcontext(engineering_context()):
         tube_outlet = Decimal("101325") - task029.modeled_total_tube_side_pressure_drop_pa
         shell_outlet = Decimal("101325") - task166.total_shell_pressure_drop
-    from .models import V09_02_IEC_TASK174_PRESSURE_ATM_GUARD_RELAXATION_R1
-
-    outlet_pressure_out_of_atm_guard = any(
+    if any(
         not Decimal("100000") <= value <= Decimal("101325") for value in (tube_outlet, shell_outlet)
-    )
-    if outlet_pressure_out_of_atm_guard and V09_02_IEC_TASK174_PRESSURE_ATM_GUARD_RELAXATION_R1 not in (
-        request.disclosed_relaxation_authorities
     ):
         return _blocker_result(
             request_hash,

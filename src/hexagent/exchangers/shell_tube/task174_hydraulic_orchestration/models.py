@@ -12,9 +12,6 @@ from hexagent.canonical_json import canonical_sha256
 TASK174_REQUEST_SCHEMA: Final = "task174.case-hydraulic-orchestration-request.v2"
 TASK174_RESULT_SCHEMA: Final = "task174.case-hydraulic-orchestration-result.v2"
 TASK174_BLOCKED_SCHEMA: Final = "task174.case-hydraulic-orchestration-blocked.v2"
-V09_02_IEC_TASK174_PRESSURE_ATM_GUARD_RELAXATION_R1: Final = (
-    "V09-02-IEC-TASK174-PRESSURE-ATM-GUARD-RELAXATION-R1"
-)
 TASK174_IMPLEMENTATION_VERSION: Final = "task174.hydraulic-orchestration-v2"
 TASK174_CANDIDATE_REQUEST_SCHEMA: Final = "task174.candidate-hydraulic-orchestration-request.v1"
 
