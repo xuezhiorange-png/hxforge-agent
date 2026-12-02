@@ -2857,6 +2857,9 @@
   "reference_geometry_amendment_candidate": {
     "shell_id_m": "0.554",
     "retains_frozen_reference_shell_id_m": "0.52",
-    "basis": "Unapproved amendment: bare coordinate envelope 0.5184 m + 5 mm peripheral allowance requires shell ID >= 0.553 m for rule minimum radial clearance."
+    "baffle_cut_fraction": "0.25592771303714",
+    "independent_baffle_cut_fraction": "0.25592771303714",
+    "independent_geometry_basis": "D_s=0.554 m (amendment), delta_sb=4.8 mm, D_b=0.5492 m, chord offset 0.1340445 m from fixed import coordinates (not formal design approval).",
+    "basis": "Unapproved amendment: shell ID for radial clearance plus independent baffle cut from tube-to-chord audit."
   }
 }

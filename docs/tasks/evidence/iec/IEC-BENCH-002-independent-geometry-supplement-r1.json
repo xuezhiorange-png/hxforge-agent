@@ -6299,8 +6299,10 @@
   ],
   "task021_runtime_envelope_m": 0.7656201073327032,
   "reference_geometry_amendment_candidate": {
-    "baffle_cut_fraction": "0.35",
+    "baffle_cut_fraction": "0.24953848120685",
+    "independent_baffle_cut_fraction": "0.24953848120685",
     "retains_frozen_reference_baffle_cut_fraction": "0.25",
-    "basis": "Unapproved amendment: 35% segmental cut clears Task024 hole/cut boundary for 892-tube fixed import (25% fails BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY)."
+    "independent_geometry_basis": "D_s=0.787 m, delta_sb=4.8 mm, D_b=0.7822 m, chord offset 0.195911 m from fixed import coordinates (not formal design approval).",
+    "basis": "Unapproved independent geometry candidate: cut fraction from tube-to-chord clearance audit (replaces erroneous 35% template-only patch)."
   }
 }

@@ -2283,7 +2283,20 @@ def _task024_payload(
             "candidate baffle type is not accepted by TASK-024",
         ) from exc
     design_map["baffle_count"] = candidate.baffle_count
-    design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1,
+    )
+
+    v09_baffle_template = V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1 in authority.evidence_refs
+    template_design_obj = getattr(authority.task024_request_template, "design_authority", None)
+    if v09_baffle_template and template_design_obj is not None:
+        template_cut = getattr(template_design_obj, "baffle_cut_fraction", None)
+        if template_cut is not None:
+            design_map["baffle_cut_fraction"] = str(template_cut)
+        else:
+            design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
+    else:
+        design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
     orientations = design_map.get("orientation_sequence")
     if type(orientations) is not list:
         raise _StageFailure(
@@ -2292,7 +2305,7 @@ def _task024_payload(
             "task024_request_template.design_authority.orientation_sequence",
             "a sequence-shaped TASK-024 design template is required",
         )
-    if preserve_template_orientation_sequence:
+    if v09_baffle_template or preserve_template_orientation_sequence:
         if len(orientations) != candidate.baffle_count:
             raise _StageFailure(
                 CandidateStage.BAFFLE_GEOMETRY,

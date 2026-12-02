@@ -22,8 +22,10 @@ from hexagent.exchangers.shell_tube.manufacturable_candidates.models import (
     CandidateSpec,
 )
 from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+    V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1,
     V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,
     V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
+    V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
 )
 from hexagent.exchangers.shell_tube.producer_orchestration import (
     ProducerChainOutcome,
@@ -98,6 +100,77 @@ def _patch_task021_envelope(
     ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
     # Do not opt into VARIABLE_SHELL 0.9×shell envelope override here: fixed IEC layouts
     # supply an explicit tube-center envelope diameter that must match layout evidence.
+    return replace(t168, evaluation_input_authority=ev2)
+
+
+def _ensure_baffle_template_authority(t168: Any) -> Any:
+    ev = t168.evaluation_input_authority
+    refs = tuple(ev.evidence_refs)
+    if V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1 not in refs:
+        ev = replace(
+            ev,
+            evidence_refs=refs + (V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1,),
+            canonical_hash="",
+        )
+        ev = replace(ev, canonical_hash=evaluation_input_authority_hash(ev))
+        t168 = replace(t168, evaluation_input_authority=ev)
+    return t168
+
+
+def _patch_task024_baffle_orientations(t168: Any, *, baffle_count: int) -> Any:
+    from hexagent.exchangers.shell_tube.baffle_geometry.models import (
+        BaffleGeometryRequest,
+        BaffleOrientation,
+    )
+
+    ev = t168.evaluation_input_authority
+    raw = ev.task024_request_template
+    if not isinstance(raw, BaffleGeometryRequest) or baffle_count < 1:
+        return t168
+    sequence = tuple(
+        BaffleOrientation.TOP if index % 2 == 0 else BaffleOrientation.BOTTOM
+        for index in range(baffle_count)
+    )
+    design = raw.design_authority
+    design_refs = tuple(design.evidence_refs)
+    if V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1 not in design_refs:
+        design_refs = design_refs + (V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,)
+    new_design = replace(
+        design,
+        orientation_sequence=sequence,
+        evidence_refs=design_refs,
+    )
+    new_t024 = replace(raw, design_authority=new_design)
+    ev2 = replace(ev, task024_request_template=new_t024, canonical_hash="")
+    ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
+    return replace(t168, evaluation_input_authority=ev2)
+
+
+def _patch_task024_manufacturing_clearances(
+    t168: Any,
+    *,
+    shell_to_baffle_diametral_clearance_m: Decimal,
+    tube_to_baffle_hole_diametral_clearance_m: Decimal,
+    evidence_refs: tuple[str, ...],
+) -> Any:
+    from hexagent.exchangers.shell_tube.baffle_geometry.models import BaffleGeometryRequest
+
+    ev = t168.evaluation_input_authority
+    raw = ev.task024_request_template
+    if not isinstance(raw, BaffleGeometryRequest):
+        return t168
+    design = raw.design_authority
+    new_design = replace(
+        design,
+        shell_to_baffle_diametral_clearance_m=format(shell_to_baffle_diametral_clearance_m, "f"),
+        tube_to_baffle_hole_diametral_clearance_m=format(
+            tube_to_baffle_hole_diametral_clearance_m, "f"
+        ),
+        evidence_refs=tuple(dict.fromkeys((*design.evidence_refs, *evidence_refs))),
+    )
+    new_t024 = replace(raw, design_authority=new_design)
+    ev2 = replace(ev, task024_request_template=new_t024, canonical_hash="")
+    ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
     return replace(t168, evaluation_input_authority=ev2)
 
 
@@ -216,12 +289,24 @@ def execute_fixed_geometry_producers(
         inlet_spacing_m=inlet_b,
         outlet_spacing_m=outlet_b,
     )
+    clearance_refs = (supplement["authority_id"], _ORCHESTRATION_AUTHORITY)
+    shell_baffle_clear = Decimal(str(geom.get("shell_baffle_clearance_m", "0.0048")))
+    tube_baffle_clear = Decimal(str(geom.get("tube_baffle_clearance_m", "0.0004")))
+    t168 = _patch_task024_manufacturing_clearances(
+        t168,
+        shell_to_baffle_diametral_clearance_m=shell_baffle_clear,
+        tube_to_baffle_hole_diametral_clearance_m=tube_baffle_clear,
+        evidence_refs=clearance_refs,
+    )
     amend = supplement.get("reference_geometry_amendment_candidate") or {}
     amend_refs = (supplement["authority_id"], "V09-02-REFERENCE-GEOMETRY-AMENDMENT-CANDIDATE-R1")
-    if amend.get("baffle_cut_fraction"):
+    t168 = _patch_task024_baffle_orientations(t168, baffle_count=spec.baffle_count)
+    t168 = _ensure_baffle_template_authority(t168)
+    cut_frac = amend.get("baffle_cut_fraction") or amend.get("independent_baffle_cut_fraction")
+    if cut_frac:
         t168 = _patch_task024_baffle_cut(
             t168,
-            Decimal(str(amend["baffle_cut_fraction"])),
+            Decimal(str(cut_frac)),
             evidence_refs=amend_refs,
         )
     digest = request_hash(t168)
@@ -240,6 +325,7 @@ def execute_fixed_geometry_producers(
         expected_tube_count=int(geom.get("tube_count") or 0),
         include_legacy_task162=False,
         include_legacy_task168_rating_dependencies=False,
+        preserve_baffle_orientation_sequence=True,
     )
     if producer.failure is not None or producer.bundle is None:
         return FixedProducerOutcome(

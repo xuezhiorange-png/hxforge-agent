@@ -606,6 +606,7 @@ shards:
   - tests/prototypes/test_v09_02_shared_thermal_kernel_v1.py
   - tests/prototypes/test_v09_02_bench_001_geometry_closure_v1.py
   - tests/prototypes/test_v09_02_physical_layout_task021_v1.py
+  - tests/prototypes/test_v09_02_task024_baffle_closure_v1.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

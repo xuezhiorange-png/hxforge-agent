@@ -18,8 +18,26 @@
     }
   },
   "task024_baffle_hole_blocker": {
-    "code": "BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+    "code": null,
+    "status": "CLOSED_AT_HEAD_PENDING_FULL_PRODUCER",
+    "root_cause_resolved": "Task024 template used 1 mm default diametral clearances while supplement independent geometry audit uses 4.8 mm shell-baffle and 0.4 mm tube-hole; candidate baffle_cut_fraction overwrote template before template-authority gate.",
+    "remediation": "V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1, supplement manufacturing clearances patch, TOP/BOTTOM physical orientation ref, independent cut fractions in amendment candidates.",
+    "002_TASK024_ACTUAL_CUT_AND_ORIENTATIONS": {
+      "baffle_cut_fraction": "0.24953848120685",
+      "orientation_sequence": ["TOP", "BOTTOM", "TOP", "BOTTOM"],
+      "shell_to_baffle_diametral_clearance_m": "0.0048",
+      "tube_to_baffle_hole_diametral_clearance_m": "0.0004"
+    },
+    "003_TASK024_ACTUAL_CUT_AND_ORIENTATIONS": {
+      "baffle_cut_fraction": "0.25592771303714",
+      "shell_id_m_amendment_candidate": "0.554",
+      "orientation_sequence": ["TOP", "BOTTOM", "TOP", "BOTTOM"],
+      "shell_to_baffle_diametral_clearance_m": "0.0048",
+      "tube_to_baffle_hole_diametral_clearance_m": "0.0004"
+    }
+  },
+  "task025_tube_side_blocker": {
     "status": "OPEN",
-    "disclosure": "Fixed coordinate import satisfies Task021; Task024 baffle hole vs cut boundary still blocks full producer chain. Remediation requires amendment layout placing tubes outside cut interference or approved baffle-hole authority amendment (not executed in this closure)."
+    "message": "Producer advances past Task024 for 002/003 but TASK-025 replay does not return a valid result on 892/400-tube fixed imports (next closure item)."
   }
 }

@@ -404,6 +404,112 @@ def test_22_6_stage14_physical_audit_matches_primary() -> None:
         assert cls.physical_tube_disk_audit.classification == cls.classification
 
 
+def test_22_6_stage14_chord_disk_negative_side_intersect_blocked() -> None:
+    """Hole center on negative chord side with |signed| < r_h must block (not silent CROSSFLOW)."""
+    chord = _gmod._CutChordFoundation(
+        normal_x=0,
+        normal_y=1,
+        half_plane_offset_m=Decimal("0"),
+        chord_half_length_m=Decimal("1"),
+        endpoint_a_x_m=Decimal("-1"),
+        endpoint_a_y_m=Decimal("0"),
+        endpoint_b_x_m=Decimal("1"),
+        endpoint_b_y_m=Decimal("0"),
+    )
+    r_h = Decimal("0.05")
+    cls, signed, margin, blockers = _gmod._classify_position_against_chord(
+        position_id="p_neg_intersect",
+        x_m=Decimal("0"),
+        y_m=Decimal("-0.03"),
+        chord=chord,
+        baffle_hole_radius=r_h,
+        physical_tube_radius=Decimal("0.012"),
+    )
+    assert cls is None
+    assert signed == Decimal("-0.03")
+    assert any(
+        b.entry.code == _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY.value
+        for b in blockers
+    )
+
+
+def test_22_6_stage14_chord_disk_negative_side_clear_crossflow() -> None:
+    chord = _gmod._CutChordFoundation(
+        normal_x=0,
+        normal_y=1,
+        half_plane_offset_m=Decimal("0"),
+        chord_half_length_m=Decimal("1"),
+        endpoint_a_x_m=Decimal("-1"),
+        endpoint_a_y_m=Decimal("0"),
+        endpoint_b_x_m=Decimal("1"),
+        endpoint_b_y_m=Decimal("0"),
+    )
+    r_h = Decimal("0.05")
+    cls, signed, _margin, blockers = _gmod._classify_position_against_chord(
+        position_id="p_neg_clear",
+        x_m=Decimal("0"),
+        y_m=Decimal("-0.20"),
+        chord=chord,
+        baffle_hole_radius=r_h,
+        physical_tube_radius=Decimal("0.012"),
+    )
+    assert not blockers
+    assert cls == _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+    assert signed < 0
+
+
+def test_22_6_stage14_chord_disk_positive_side_tangent_blocked() -> None:
+    chord = _gmod._CutChordFoundation(
+        normal_x=0,
+        normal_y=1,
+        half_plane_offset_m=Decimal("0"),
+        chord_half_length_m=Decimal("1"),
+        endpoint_a_x_m=Decimal("-1"),
+        endpoint_a_y_m=Decimal("0"),
+        endpoint_b_x_m=Decimal("1"),
+        endpoint_b_y_m=Decimal("0"),
+    )
+    r_h = Decimal("0.05")
+    cls, _signed, _margin, blockers = _gmod._classify_position_against_chord(
+        position_id="p_pos_tangent",
+        x_m=Decimal("0"),
+        y_m=Decimal("0.05"),
+        chord=chord,
+        baffle_hole_radius=r_h,
+        physical_tube_radius=Decimal("0.012"),
+    )
+    assert cls is None
+    assert any(
+        b.entry.code == _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value
+        for b in blockers
+    )
+
+
+def test_22_6_stage14_chord_disk_positive_side_window() -> None:
+    chord = _gmod._CutChordFoundation(
+        normal_x=0,
+        normal_y=1,
+        half_plane_offset_m=Decimal("0"),
+        chord_half_length_m=Decimal("1"),
+        endpoint_a_x_m=Decimal("-1"),
+        endpoint_a_y_m=Decimal("0"),
+        endpoint_b_x_m=Decimal("1"),
+        endpoint_b_y_m=Decimal("0"),
+    )
+    r_h = Decimal("0.05")
+    cls, signed, _margin, blockers = _gmod._classify_position_against_chord(
+        position_id="p_pos_window",
+        x_m=Decimal("0"),
+        y_m=Decimal("0.20"),
+        chord=chord,
+        baffle_hole_radius=r_h,
+        physical_tube_radius=Decimal("0.012"),
+    )
+    assert not blockers
+    assert cls == _t024.TubeRegionClassification.WINDOW
+    assert signed > 0
+
+
 def test_22_6_stage14_subquantum_positive_margin_remains_window() -> None:
     # Use a near-fully-open cut so the position falls in the WINDOW
     # half-plane and the public cut_boundary_margin_m is allowed to
