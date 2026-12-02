@@ -3918,7 +3918,12 @@ def _task025_payload(
         expected_length_binding,
     )
 
-    template_evidence = tuple(payload.get("evidence_refs") or ())
+    raw_evidence = payload.get("evidence_refs")
+    template_evidence: tuple[str, ...]
+    if isinstance(raw_evidence, (list, tuple)):
+        template_evidence = tuple(str(item) for item in raw_evidence)
+    else:
+        template_evidence = ()
 
     multipass_active = candidate.tube_pass_count > 1 and (
         V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 in template_evidence

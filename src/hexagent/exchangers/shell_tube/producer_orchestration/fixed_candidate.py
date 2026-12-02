@@ -8,12 +8,12 @@ from pathlib import Path
 from typing import Any
 
 from hexagent.exchangers.shell_tube.manufacturable_candidates.models import (
+    TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
     CandidateSpec,
     CandidateStage,
     Task168Request,
 )
 from hexagent.exchangers.shell_tube.manufacturable_candidates.service import (
-    TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
     _ExecutionBundle,
     _materialize_candidate_configuration,
     _StageFailure,

@@ -721,7 +721,7 @@ def test_candidate_sizing_bell_authority_does_not_depend_on_legacy_task034_cut_d
                 authority_version="R4",
                 source_id=space_id,
                 source_revision="FROZEN_AFTER_STRUCTURAL_QUALIFICATION_BEFORE_PUBLIC_EXECUTION",
-                values=(Decimal("0.215"), Decimal("0.220")),
+                values=(Decimal("0.30"), Decimal("0.35")),
                 evidence_refs=(
                     f"STRUCTURAL_QUALIFICATION_POLICY_HASH::{policy_hash}",
                     f"STRUCTURAL_QUALIFICATION_LEDGER_HASH::{ledger_hash}",
@@ -748,14 +748,14 @@ def test_candidate_sizing_bell_authority_does_not_depend_on_legacy_task034_cut_d
         for role in task168.DIMENSION_ORDER
         if role != "SHELL_GEOMETRY_ID"
     }
-    selected["BAFFLE_CUT"] = Decimal("0.215")
+    selected["BAFFLE_CUT"] = Decimal("0.30")
     candidate = task168._candidate(
         task168_request,
         authority_map,
         shell_record,
         tuple(selected[role] for role in task168.DIMENSION_ORDER if role != "SHELL_GEOMETRY_ID"),
     )
-    assert candidate.candidate_id == "adeab5b1-a339-5eb3-aa66-011ffe49bac0"
+    assert candidate.candidate_id == "31ebfd1f-7903-5c6d-ae0b-66ee42681031"
 
     bundle, stage_failure, _ = task168._execute_candidate_chain(
         task168_request,
@@ -825,7 +825,7 @@ def test_attempt_two_validation_space_is_frozen_cartesian_closure_set() -> None:
         "062b8166181a182d1e17ca45cfac708343379d09d8ab109d7a5e475dd0c236c9"
     )
     assert sizing_request_hash(request) == (
-        "a49f16a9f4124077996a1fc052387024b9181139d04202b13d98d0f771e8fcdf"
+        "c23edc6b30f636b0a97d366ad9c4485dbfe50fa03ea9f3f6bfe2f364e553f5d5"
     )
     pair_closure = {
         (length, spacing): length == spacing * Decimal(5)
