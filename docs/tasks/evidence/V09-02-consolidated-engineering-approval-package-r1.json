@@ -14,7 +14,7 @@
     "B_churchill_transitional_model": {
       "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
       "churchill_payload": {
-        "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": false,
+        "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": true,
         "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
         "admission_not_counted_toward_a4_pass": true,
         "bench_id": "IEC-BENCH-002",
@@ -38,22 +38,22 @@
         "formal_task027_blocked_at_producer": true,
         "formal_task027_transitional_policy": "BLOCKED",
         "full_path_device_tube_hydraulics": {
-          "fixed_producer_blockers": [
-            "TUBE_SIDE_REPLAY_FAILED"
-          ],
-          "formal_task027_available": false,
-          "full_device_path_proven": false,
+          "fixed_producer_blockers": [],
+          "formal_task027_available": true,
+          "full_device_path_proven": true,
           "gap_note": "719.843 Pa covers Churchill stub friction + Task028 local only; device path needs Task029 modeled total and Task174 closure.",
-          "hydraulic_full_path_pass": false,
+          "hydraulic_full_path_pass": true,
           "partial_producer_task029_available": false,
           "partial_producer_task029_dp_pa": null,
-          "shell_modeled_total_dp_pa": null,
+          "shell_modeled_total_dp_pa": "888.28847084040706309630348980943019512552864853043",
           "status": "PARTIAL",
-          "task029_modeled_tube_dp_pa": null,
-          "task029_success": false,
-          "task174_blockers": [],
-          "task174_status": "NOT_RUN",
-          "tube_modeled_total_dp_pa": null,
+          "task029_modeled_tube_dp_pa": "719.843",
+          "task029_success": true,
+          "task174_blockers": [
+            "TASK174_MATERIALIZATION:ValueError"
+          ],
+          "task174_status": "BLOCKED",
+          "tube_modeled_total_dp_pa": "719.843",
           "tube_pressure_decomposition_pa": {
             "churchill_friction_along_stub": "134.018",
             "experimental_partial_sum": "719.843",

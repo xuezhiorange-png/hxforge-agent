@@ -1,6 +1,6 @@
 {
-  "G06_ACTUAL_SOLVE_VERIFICATION": false,
-  "G06_STATUS": "PARTIAL",
+  "G06_ACTUAL_SOLVE_VERIFICATION": true,
+  "G06_STATUS": "CLOSED",
   "audit_id": "V09-02-G06-FOULING-ACTUAL-SOLVE-R1",
   "bench_rows": [
     {
@@ -25,25 +25,25 @@
       "u_fouled_outer_w_m2_k": "285.7357908442602600576619756"
     },
     {
-      "blockers": [
-        "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED",
-        "PRODUCER:TUBE_SIDE_REPLAY_FAILED"
-      ],
+      "blockers": [],
       "checks": {
-        "clean_fouled_verification_pass": false,
-        "clean_kernel_converged": false,
-        "fouled_kernel_converged": false,
-        "fouled_q_le_clean_q": false,
-        "zero_fouling_matches_clean_u": false
+        "clean_fouled_verification_pass": true,
+        "clean_kernel_converged": true,
+        "fouled_kernel_converged": true,
+        "fouled_q_le_clean_q": true,
+        "zero_fouling_matches_clean_u": true
       },
-      "fouling_scenarios_solved": [],
-      "g06_row_verified": false,
+      "fouling_scenarios_solved": [
+        "CLEAN",
+        "FOULED"
+      ],
+      "g06_row_verified": true,
       "iec_id": "IEC-BENCH-002",
-      "q_clean_w": null,
-      "q_fouled_w": null,
-      "status": "BLOCKED",
-      "u_clean_outer_w_m2_k": null,
-      "u_fouled_outer_w_m2_k": null
+      "q_clean_w": "381395.3006790613",
+      "q_fouled_w": "372258.927371826",
+      "status": "RATING_COMPUTATION_VALID",
+      "u_clean_outer_w_m2_k": "107.7749827554984145567064869",
+      "u_fouled_outer_w_m2_k": "104.1716200278209676171280964"
     },
     {
       "blockers": [],
