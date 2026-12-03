@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 #!/usr/bin/env python3
 """P330 feasibility trials: R1 discrete vs unauthorized supplement proposals (not production)."""
 
@@ -8,11 +9,16 @@ from decimal import Decimal
 from pathlib import Path
 
 from fastapi.testclient import TestClient
+
+from hexagent.canonical_json import canonical_sha256
 from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
+from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
 from hexagent.engineering_compute.service import parity_engineering_subset
+from hexagent.exchangers.shell_tube.manufacturable_candidates.canonical import (
+    request_hash as task168_request_hash_digest,
+)
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
-from hexagent.canonical_json import canonical_sha256
 from prototypes.v08_geometry_candidate_generation.discrete_space import (
     DEFAULT_V08_DISCRETE_SPACE_PATH,
     TubeBaffleLadderStep,
@@ -24,17 +30,15 @@ from prototypes.v08_geometry_candidate_generation.task168_builder import (
     build_v08_task168_request,
     filter_discrete_space_by_envelope,
 )
-from hexagent.exchangers.shell_tube.manufacturable_candidates.canonical import (
-    request_hash as task168_request_hash_digest,
-)
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
     load_case_bindings,
 )
 from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_330
-from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import evaluate_kernel_joint_hydraulics
+from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
+    evaluate_kernel_joint_hydraulics,
+)
 from prototypes.v08_thermal_rating.web.server import app
-from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
 
 REPO = Path(__file__).resolve().parents[4]
 FIXTURE = FIXTURE_330

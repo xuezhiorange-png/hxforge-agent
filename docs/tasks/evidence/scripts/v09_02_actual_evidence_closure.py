@@ -1,3 +1,4 @@
+# ruff: noqa: E501, F841
 #!/usr/bin/env python3
 """V09-02 engineering evidence gate — all counts from live execution (no hardcoded PASS)."""
 
@@ -154,15 +155,15 @@ def _churchill_bench_002() -> dict:
         compute_experimental_transitional_tube_hydraulic,
         resolve_relative_roughness,
     )
-    from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
-        execute_fixed_geometry_producers,
-    )
+    from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
+    from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
     from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
         bind_v09_02_fixed_geometry_direct,
         load_iec_fixed_geometry_spec,
     )
-    from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
-    from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
+    from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
+        execute_fixed_geometry_producers,
+    )
 
     iec_id = "IEC-BENCH-002"
     case_path = REPO / "tests/fixtures/v09_iec_bench_002_pinned_case.json"
