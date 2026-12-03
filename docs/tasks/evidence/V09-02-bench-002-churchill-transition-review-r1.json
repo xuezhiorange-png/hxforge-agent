@@ -1,0 +1,59 @@
+{
+  "CHURCHILL_TRANSITIONAL_MODEL_REVIEW_READY": true,
+  "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+  "applicability_status": "EXPERIMENTAL_TRANSITIONAL_APPLICABLE",
+  "bench_id": "IEC-BENCH-002",
+  "boundary_verification": {
+    "at_re_2000_laminar_64_over_re": "0.032",
+    "at_re_4000_blausius_proxy_darcy_f": "0.039785193715168074",
+    "laminar_upper_re": "2000",
+    "transitional_band_blocked_by_task027_production": true,
+    "turbulent_lower_re": "4000"
+  },
+  "correlation_id": "CHURCHILL_1977_UNIVERSAL",
+  "formal_admission_proposal": {
+    "count_toward_a4_pass": false,
+    "promote_to_production": false,
+    "status": "PROPOSAL_PENDING_OWNER_APPROVAL"
+  },
+  "formal_task027_transitional_policy": "BLOCKED (no 64/Re production extrapolation)",
+  "friction_factor_convention": "DARCY",
+  "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+  "sample_evaluations": [
+    {
+      "darcy_friction_factor": "0.03369146",
+      "independent_crosscheck_darcy_f": "0.03369146096496375",
+      "regime_class": "laminar",
+      "relative_delta_vs_crosscheck": 2.8641197205463936e-08,
+      "relative_roughness": "0.0009523809523809523809523809524",
+      "reynolds": "1900"
+    },
+    {
+      "darcy_friction_factor": "0.03520020",
+      "independent_crosscheck_darcy_f": "0.03520019782342875",
+      "regime_class": "gap",
+      "relative_delta_vs_crosscheck": 6.183405918148193e-08,
+      "relative_roughness": "0.0009523809523809523809523809524",
+      "reynolds": "2500"
+    },
+    {
+      "darcy_friction_factor": "0.04326869",
+      "independent_crosscheck_darcy_f": "0.04326868830188564",
+      "regime_class": "gap",
+      "relative_delta_vs_crosscheck": 3.924580013862218e-08,
+      "relative_roughness": "0.0009523809523809523809523809524",
+      "reynolds": "3500"
+    },
+    {
+      "darcy_friction_factor": "0.04170521",
+      "independent_crosscheck_darcy_f": "0.041705209424577096",
+      "regime_class": "gap",
+      "relative_delta_vs_crosscheck": 1.3797386561535117e-08,
+      "relative_roughness": "0.0009523809523809523809523809524",
+      "reynolds": "3990"
+    }
+  ],
+  "scope": "EXPERIMENTAL_TRANSITIONAL_TUBE_HYDRAULIC",
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "uncertainty_disclosure": "Transitional Reynolds band (2000<Re<4000): Churchill 1977 is an engineering estimate only; not production Task027 authority."
+}

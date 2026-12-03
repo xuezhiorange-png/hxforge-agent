@@ -1,0 +1,14 @@
+{
+  "HISTORICAL_AND_FORMAL_PATH_ISOLATION": true,
+  "LEGACY_REPLAY_EXECUTED": true,
+  "R0_V08_EXACT_REPLAY_HASH": "sha256:02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "V07_V08_GOLDEN_UNCHANGED": true,
+  "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
+  "baseline_tag": "v0.8.0-rc.1",
+  "correction": "DUAL_TRACK_REGRESSION_ISOLATION_AND_ACCURACY_CLOSURE",
+  "executor_head_sha": "0bcbee1dea987327c3a70ad0e59bc92c2df7ae59",
+  "note": "Track A tests marked r0_v08_exact_replay are deselected on pr-head CI; this witness records replay at baseline commit.",
+  "pytest_execution_mode": "executed_in_worktree",
+  "pytest_r0_track_status": "PASS",
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+}

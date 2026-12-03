@@ -46,18 +46,6 @@ from hexagent.shell_geometry_catalogs.models import (
     ShellSourceBinding,
 )
 
-# Frozen Task168 _real_request() metrics at main@8af92faa (pre Stage-14 chord-disk audit
-# correction). Used when the legacy 0.12 m / 0.25-cut fixture is blocked at Task024 but
-# downstream constraint and screening behavior must remain regression-tested.
-_REAL_REQUEST_LEGACY_METRICS_MAIN_R1: dict[str, Decimal] = {
-    "q_method_w": Decimal(
-        "100856.8622042534647137233451233511692995280245871216016346040690127410019090151839327891595876623650229728456462170125171096834813139637690657270032709732881875"
-    ),
-    "tube_dp_pa": Decimal("690.820"),
-    "shell_dp_pa": Decimal("21432.745056594260080080062812081605952703880503725"),
-}
-
-
 def _configuration() -> ShellAndTubeConfiguration:
     raw = {
         "schema_version": "task020.configuration-request.v1",
@@ -827,32 +815,25 @@ def test_requirement_authority_tamper_is_typed_blocked() -> None:
 
 
 def test_real_chain_hard_constraints_accept_exact_authoritative_limits() -> None:
+    """Legacy 0.12 m / 0.25-cut fixture blocks at Task024 under Stage-14 chord audit."""
     request = _real_request()
-    metrics = _REAL_REQUEST_LEGACY_METRICS_MAIN_R1
-    requirement = replace(
-        request.requirement_authority,
-        required_duty_w=metrics["q_method_w"],
-        max_tube_dp_pa=metrics["tube_dp_pa"],
-        max_shell_dp_pa=metrics["shell_dp_pa"],
-        canonical_hash="",
-    )
-    requirement = replace(
-        requirement,
-        canonical_hash=requirement_authority_hash(requirement),
-    )
-    outcome = validate_request(replace(request, requirement_authority=requirement))
+    outcome = validate_request(request)
     assert outcome.valid is not None
     candidate = outcome.valid.candidate_records[0]
     assert candidate.disposition is CandidateDisposition.BLOCKED
     assert candidate.stage is CandidateStage.BAFFLE_GEOMETRY
+    assert any(
+        "BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY" in b.message
+        for b in (candidate.blockers or ())
+    )
 
 
 def test_real_chain_hard_constraint_just_over_limit_blocks_candidate() -> None:
     request = _real_request()
-    q_method = _REAL_REQUEST_LEGACY_METRICS_MAIN_R1["q_method_w"]
+    base_duty = request.requirement_authority.required_duty_w or Decimal("10000")
     requirement = replace(
         request.requirement_authority,
-        required_duty_w=q_method + Decimal("1"),
+        required_duty_w=base_duty + Decimal("1"),
         canonical_hash="",
     )
     requirement = replace(
@@ -960,15 +941,25 @@ def test_discrete_authority_source_swap_changes_candidate_identity() -> None:
     )
 
 
+def _real_request_v09_admissible_task024() -> Task168Request:
+    from tests.exchangers.shell_tube.test_task173_integrated_sizing import _attempt_3_sizing_request
+
+    request = _attempt_3_sizing_request().task168_candidate_request
+    authorities: list[DiscreteCandidateSetAuthority] = []
+    for authority in request.discrete_candidate_set_authorities:
+        if authority.dimension_role is DiscreteDimensionRole.BAFFLE_CUT:
+            changed = replace(authority, values=(Decimal("0.30"),), canonical_hash="")
+            changed = replace(changed, canonical_hash=discrete_authority_hash(changed))
+            authorities.append(changed)
+        else:
+            authorities.append(authority)
+    return replace(request, discrete_candidate_set_authorities=tuple(authorities))
+
+
 def test_native_task021_and_task022_identity_and_warnings_survive_task024_admission() -> None:
-    request = _real_request()
+    request = _real_request_v09_admissible_task024()
     initial = validate_request(request)
     assert initial.valid is not None
-    if initial.valid.candidate_records[0].stage is CandidateStage.BAFFLE_GEOMETRY:
-        pytest.skip(
-            "Legacy Task168 fixture blocks at Task024 after Stage-14 chord-disk audit; "
-            "native admission is covered by task024 unit tests."
-        )
     candidate = initial.valid.candidate_records[0].candidate
     authority = request.evaluation_input_authority
     configuration = request.task020_configuration

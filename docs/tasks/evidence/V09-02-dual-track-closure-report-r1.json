@@ -1,0 +1,61 @@
+{
+  "A3_A4_MATCHED_COMPLETE_BENCH_COUNT": 1,
+  "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": false,
+  "CHURCHILL_TRANSITIONAL_MODEL_REVIEW_READY": true,
+  "CI_STATUS": "PENDING_FULL_PUSH",
+  "COMMON_CI_FAILURE_ROOT_CAUSES": [
+    "Task024 Stage-14 chord-disk audit vs historical chord permissiveness",
+    "Task168 manufacturable candidate orchestration on admissible Attempt-3 geometry",
+    "Task173 sizing discrete BAFFLE_CUT 0.30 qualification path"
+  ],
+  "CONSOLIDATED_ENGINEERING_APPROVAL_REQUIRED": true,
+  "CORRECTION": "DUAL_TRACK_REGRESSION_ISOLATION_AND_ACCURACY_CLOSURE",
+  "DUAL_TRACK_TAXONOMY": {
+    "A_HISTORICAL_EXACT_REPLAY": [
+      "V07/V08 golden byte pins",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py (r0_v08_exact_replay)",
+      "Legacy Task173 independent-heavy (HXFORGE_LEGACY_EXPERIMENTAL_V08_TASK173)"
+    ],
+    "B_COMMON_MODULE_REGRESSION": [
+      "Task024 Stage-14 chord-disk audit vs historical chord permissiveness",
+      "Task168 manufacturable candidate orchestration on admissible Attempt-3 geometry",
+      "Task173 sizing discrete BAFFLE_CUT 0.30 qualification path"
+    ],
+    "C_V09_FORMAL_ENGINEERING": [
+      "P220/P250/P275 official cross-entry (kernel_v09_fakheri)",
+      "P330 HXFORGE_330KW_STRICT_DP",
+      "IEC BENCH/A3/A4/G06 formal harness"
+    ]
+  },
+  "ENGINEERING_CORRELATION_REWRITE_AUTHORIZED": false,
+  "FULL_PATH_HYDRAULICS_VERIFIED_COUNT": 1,
+  "G06_STATUS": "PARTIAL",
+  "HEAD_SHA": "0bcbee1dea987327c3a70ad0e59bc92c2df7ae59",
+  "HISTORICAL_AND_FORMAL_PATH_ISOLATION": true,
+  "IEC_FINAL_ADMISSION_AUTHORIZED": false,
+  "INDEPENDENT_CALCULATION_BOOK_COUNT": 3,
+  "LEGACY_REPLAY_EXECUTED": true,
+  "MERGE_AUTHORIZED": false,
+  "P220_P250_P275_REGRESSION": "PASS_ON_HEAD_LOCAL_SPOT",
+  "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 0,
+  "P330_DESIGN_DOMAIN_NOTE": "No joint-qualified candidate at 330 kW with fixed envelope; max observed ~268 kW \u2014 owner design-domain decision required.",
+  "P330_MAX_CANDIDATE_DUTY_KW_DIAGNOSTIC": 268.15,
+  "R0_V08_EXACT_REPLAY_HASH": "sha256:02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "READY_AUTHORIZED": false,
+  "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": false,
+  "REGRESSION_18_OF_18": false,
+  "RELEASE_AUTHORIZED": false,
+  "REMAINING_BLOCKERS": [
+    "P330 thermal duty shortfall vs 330 kW in authorized envelope",
+    "REGRESSION_18_OF_18 incomplete (P330)",
+    "V07/V08 pr-head shards require R0-V08 companion job green",
+    "IEC_FINAL_ADMISSION_AUTHORIZED=false",
+    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED=false"
+  ],
+  "TASK169_CURRENT_GEOMETRY_STATUS": "TRACK_C_TESTS_IN_test_task169_v09_02_current_geometry_contract.py",
+  "TASK169_HISTORICAL_REPLAY_STATUS": "PASS",
+  "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+  "V07_V08_GOLDEN_UNCHANGED": true,
+  "V09_03_AUTHORIZED": false
+}
