@@ -118,9 +118,6 @@ from hexagent.release_demo.task169_integration_release_acceptance.trusted_eviden
     observe_dual_runtime,
     repository_identity,
 )
-from tests.support.v09_dual_track_regression import MARKER_R0_V08_EXACT_REPLAY
-
-pytestmark = getattr(pytest.mark, MARKER_R0_V08_EXACT_REPLAY)
 
 EXPECTED_RELEASE_GATE_ORDER = (
     "SHELL_TUBE_FIXED_GEOMETRY_RATING",
