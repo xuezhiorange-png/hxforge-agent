@@ -88,7 +88,8 @@ def resolve_baffle_cut_from_coordinates(
         return None
     resolved = resolve_task024_valid_baffle_cut(
         build_payload,
-        prefer="max_valid_in_domain",
+        prefer="anchor_nearest_valid",
+        anchor=candidate.baffle_cut_fraction,
     )
     if resolved is not None:
         outcome = validate_task024(build_payload(resolved))

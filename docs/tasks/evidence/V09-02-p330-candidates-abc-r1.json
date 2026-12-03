@@ -11,10 +11,10 @@
       "joint_qualified": false,
       "physical_tube_count": 211,
       "rejections": [],
-      "shell_dp_pa": "689.19815137211992035530822146271164942299799864973",
+      "shell_dp_pa": "712.16515383284496256583539336201108437496187118037",
       "spec": {
         "baffle_count": 7,
-        "baffle_cut_from_coordinates": "0.499999",
+        "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
         "baffle_spacing_m": "0.625",
         "bell_cut_domain": "0<cut<0.5",
         "candidate_id": "P330-CANDIDATE-A",
@@ -24,16 +24,16 @@
         "tube_length_m": "5.0"
       },
       "status": "RATED",
-      "t168_request_hash": "20b5578e8871080a6567f76df303b891e5fcfe93c76d91465727db626a874f95",
+      "t168_request_hash": "c8eb5243ae3e260f5fa456af27057c9ced798149c3d16d111cb976961e9c7117",
       "thermal_breakdown": {
         "area_outer_m2": "63.1389437536705010483280620",
         "f_correction_factor": "1.0",
         "hi_w_m2_k": "1404.050811",
-        "ho_w_m2_k": "373.04145699205815097474723515832973996121535871111",
-        "lmtd_k": "11.75717105894922590161043037",
-        "q_w": "202186.2529184448",
-        "u_clean_outer_w_m2_k": "272.3651007174254953464504808",
-        "ua_w_per_k": "17196.84477466032938320671214"
+        "ho_w_m2_k": "757.62901687776093474184364109991992113464743474033",
+        "lmtd_k": "10.41876276166909154595422097",
+        "q_w": "284678.3390715143",
+        "u_clean_outer_w_m2_k": "432.7538689055115580752221818",
+        "ua_w_per_k": "27323.62218800839185977201649"
       },
       "tube_dp_pa": "1105.970"
     },
@@ -46,10 +46,10 @@
       "joint_qualified": false,
       "physical_tube_count": 211,
       "rejections": [],
-      "shell_dp_pa": "1056.1173027268438800191505867876481531134464790266",
+      "shell_dp_pa": "1084.8378762562378226475074819806685229454612581488",
       "spec": {
         "baffle_count": 9,
-        "baffle_cut_from_coordinates": "0.499999",
+        "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
         "baffle_spacing_m": "0.500",
         "bell_cut_domain": "0<cut<0.5",
         "candidate_id": "P330-CANDIDATE-B",
@@ -59,16 +59,16 @@
         "tube_length_m": "5.0"
       },
       "status": "RATED",
-      "t168_request_hash": "b421e801acca6481186224cbefab9cdeb91e902686fa3540afec3b60a19ca163",
+      "t168_request_hash": "71ef9a5995cc08a6326d1d1c3633a534f63026f83cd7ccc3fc8039dec38596ce",
       "thermal_breakdown": {
         "area_outer_m2": "63.1389437536705010483280620",
         "f_correction_factor": "1.0",
         "hi_w_m2_k": "1404.050811",
-        "ho_w_m2_k": "420.05217911046991611163935819493228104555964076386",
-        "lmtd_k": "11.53391031110334623055163970",
-        "q_w": "215996.46536219254",
-        "u_clean_outer_w_m2_k": "296.6010919058989367445886836",
-        "ua_w_per_k": "18727.07965912380787907724292"
+        "ho_w_m2_k": "846.49798939108197645404705527842372823762774621293",
+        "lmtd_k": "10.21778170282725386632823383",
+        "q_w": "296996.64605642046",
+        "u_clean_outer_w_m2_k": "460.3600421325124076677126421",
+        "ua_w_per_k": "29066.64680664208297116451478"
       },
       "tube_dp_pa": "1105.970"
     },
@@ -81,10 +81,10 @@
       "joint_qualified": false,
       "physical_tube_count": 211,
       "rejections": [],
-      "shell_dp_pa": "1145.4045993107391640459657549858399042381856725554",
+      "shell_dp_pa": "1173.2033161528061385854212369321677739100925925269",
       "spec": {
         "baffle_count": 9,
-        "baffle_cut_from_coordinates": "0.499999",
+        "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
         "baffle_spacing_m": "0.450",
         "bell_cut_domain": "0<cut<0.5",
         "candidate_id": "P330-CANDIDATE-C",
@@ -94,16 +94,16 @@
         "tube_length_m": "4.5"
       },
       "status": "RATED",
-      "t168_request_hash": "c63af6dfcffc7123638e572cd7459c9ab5b7715ee804b5cccf8e56c09bb2cd32",
+      "t168_request_hash": "ff3934edfe03bb2dde3f34260d822fb172fbc3524b57d899cf0f14fcf5a406bb",
       "thermal_breakdown": {
         "area_outer_m2": "56.8250493783276414196857320",
         "f_correction_factor": "1.0",
         "hi_w_m2_k": "1404.050811",
-        "ho_w_m2_k": "443.61421304371818958430249906874600526425636162572",
-        "lmtd_k": "11.71063644801223120627822021",
-        "q_w": "205066.2099706728",
-        "u_clean_outer_w_m2_k": "308.1582382048956200756639325",
-        "ua_w_per_k": "17511.10710233164509478883704"
+        "ho_w_m2_k": "890.17329368077187257822347626644590780944682766521",
+        "lmtd_k": "10.47148543418043978192721759",
+        "q_w": "281443.59463893715",
+        "u_clean_outer_w_m2_k": "472.9805356380970434083711818",
+        "ua_w_per_k": "26877.14229262272124381668590"
       },
       "tube_dp_pa": "1053.956"
     }

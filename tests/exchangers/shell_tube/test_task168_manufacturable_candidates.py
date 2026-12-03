@@ -256,10 +256,7 @@ def _real_request(
             "task024-request-evidence",
             "V09-02-MANUFACTURING_BAFFLE_CLEARANCE_TASK168_TEMPLATE-R1",
         ),
-        design_authority_evidence_refs=(
-            "task024-design-evidence",
-            "V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1",
-        ),
+        design_authority_evidence_refs=("task024-design-evidence",),
     )
     roughness = task027_tests._make_smooth_roughness_authority()
     task028 = task028_tests._build_pipeline_raw_request(

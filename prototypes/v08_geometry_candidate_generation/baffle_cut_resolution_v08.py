@@ -43,6 +43,7 @@ def resolve_task024_valid_baffle_cut(
     lo: Decimal = _BELL_MIN_CUT,
     hi: Decimal = _BELL_MAX_CUT,
     prefer: str = "max_valid_in_domain",
+    anchor: Decimal | None = None,
 ) -> Decimal | None:
     """Pick a cut in the Bell–Delaware-open interval that passes Task024 Stage-14 for this layout."""
     valid = enumerate_task024_valid_baffle_cuts(build_payload, lo=lo, hi=hi)
@@ -50,6 +51,8 @@ def resolve_task024_valid_baffle_cut(
         return None
     if prefer == "min_valid_in_domain":
         return min(valid)
+    if prefer == "anchor_nearest_valid" and anchor is not None:
+        return min(valid, key=lambda cut: abs(cut - anchor))
     return max(valid)
 
 

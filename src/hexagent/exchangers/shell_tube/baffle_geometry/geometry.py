@@ -1365,13 +1365,18 @@ def _process_one_baffle(
 
     sorted_positions = sorted(parsed_positions, key=lambda item: item[0])
 
+    import os
+
     from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
-        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
+        V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1,
     )
 
-    symmetric_hole_cut_boundary = (
-        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1 in request.design_authority.evidence_refs
+    r0_replay = os.environ.get("V09_R0_V08_REPLAY_ACTIVE", "").strip() == "1"
+    use_legacy_stage14 = r0_replay or (
+        V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1
+        in request.design_authority.evidence_refs
     )
+    symmetric_hole_cut_boundary = not use_legacy_stage14
 
     for position_id, x_m, y_m in sorted_positions:
         (
