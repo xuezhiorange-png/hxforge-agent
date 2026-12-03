@@ -878,6 +878,7 @@ def make_request(
     shell_to_baffle_diametral_clearance_m: str = "0.001",
     tube_to_baffle_hole_diametral_clearance_m: str = "0.001",
     evidence_refs: tuple[str, ...] = ("task024-request-evidence",),
+    design_authority_evidence_refs: tuple[str, ...] = ("task024-design-evidence",),
 ) -> _t024.BaffleGeometryRequest:
     configuration = make_shell_and_tube_configuration(
         construction_family=construction_family,
@@ -899,6 +900,7 @@ def make_request(
         orientation_sequence=orientation_sequence,
         shell_to_baffle_diametral_clearance_m=(shell_to_baffle_diametral_clearance_m),
         tube_to_baffle_hole_diametral_clearance_m=(tube_to_baffle_hole_diametral_clearance_m),
+        evidence_refs=design_authority_evidence_refs,
     )
     return _t024.BaffleGeometryRequest(
         schema_version=_t024.REQUEST_SCHEMA_VERSION,

@@ -1,16 +1,9 @@
 {
   "A1_A2_FROZEN_EVIDENCE_UNCHANGED": true,
   "FROZEN_IEC_FILE_COUNT": 15,
-  "FROZEN_IEC_MANIFEST_MATCH": false,
-  "FROZEN_IEC_MISMATCHES": [
-    {
-      "actual": "e56cae1d9bae4e20103742d8aae9b5429a1c11df073d32268204f8ca6f903683",
-      "expected": "73bacd3b29aa1804f5030fc4aa252a78663ce557cf6a304047a1a077db836de4",
-      "path": "docs/tasks/evidence/scripts/iec_bell_delaware_v1.py",
-      "reason": "HASH_MISMATCH"
-    }
-  ],
-  "FROZEN_IEC_MISMATCH_COUNT": 1,
+  "FROZEN_IEC_MANIFEST_MATCH": true,
+  "FROZEN_IEC_MISMATCHES": [],
+  "FROZEN_IEC_MISMATCH_COUNT": 0,
   "FROZEN_XLSX_EXPECTED_SHA256": {
     "IEC-BENCH-001": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
     "IEC-BENCH-002": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
