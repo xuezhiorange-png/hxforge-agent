@@ -68,10 +68,10 @@ def _r0_replay() -> dict:
 
 def _p330() -> dict:
     proc = _run(
-        [sys.executable, str(EVIDENCE / "scripts/v09_02_p330_feasibility_trials.py")],
-        timeout=3600,
+        [sys.executable, str(EVIDENCE / "scripts/v09_02_p330_structural_design_v1.py")],
+        timeout=7200,
     )
-    out_path = EVIDENCE / "V09-02-p330-feasibility-trials-r1.json"
+    out_path = EVIDENCE / "V09-02-p330-structural-design-r1.json"
     if not out_path.is_file():
         return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
     return {**json.loads(out_path.read_text(encoding="utf-8")), "script_exit_code": proc.returncode}
@@ -93,6 +93,8 @@ def _iec_production_matrices() -> dict:
         "872151" in json.dumps(row)
         for row in (a3.get("rows") or []) + (a4.get("rows") or [])
     )
+    a3_pass = sum(1 for row in (a3.get("rows") or []) if row.get("STATUS") == "PASS")
+    a4_pass = sum(1 for row in (a4.get("rows") or []) if row.get("STATUS") == "PASS")
     return {
         "status": status,
         "script_exit_code": proc.returncode,
@@ -101,6 +103,8 @@ def _iec_production_matrices() -> dict:
             "a4_sha256": _sha256(a4_path),
             "a3_row_count": len(a3.get("rows") or []),
             "a4_row_count": len(a4.get("rows") or []),
+            "a3_pass_count": a3_pass,
+            "a4_pass_count": a4_pass,
             "contains_legacy_872kW_proxy_rows": legacy_q,
         },
         "G06_ACTUAL_SOLVE_RESULTS": g06,
@@ -108,127 +112,27 @@ def _iec_production_matrices() -> dict:
 
 
 def _independent_calc_books() -> dict:
-    from hexagent.properties.coolprop_provider import CoolPropProvider
-    from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import run_bench_full_rating
-
-    provider = CoolPropProvider()
-    rows: list[dict] = []
-    for iec_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
-        try:
-            outcome = run_bench_full_rating(iec_id, provider=provider, emit_accuracy_artifact=True)
-        except Exception as exc:  # noqa: BLE001
-            rows.append({"iec_id": iec_id, "status": "BLOCKED", "detail": str(exc)})
-            continue
-        ref = EVIDENCE / "iec" / f"{iec_id}-reference.json"
-        xlsx = EVIDENCE / "iec" / f"{iec_id}-calculation-book.xlsx"
-        rows.append(
-            {
-                "iec_id": iec_id,
-                "full_rating_status": outcome.status,
-                "full_rating_success": outcome.gates.full_rating_success if outcome.gates else False,
-                "q_w_clean": outcome.kernel_clean.q_w if outcome.kernel_clean else None,
-                "tube_dp_pa": outcome.tube_dp_pa,
-                "shell_dp_pa": outcome.shell_dp_pa,
-                "reference_json_sha256": _sha256(ref),
-                "calculation_book_xlsx_sha256": _sha256(xlsx),
-                "reference_json_path": str(ref.relative_to(REPO)) if ref.is_file() else None,
-                "calculation_book_path": str(xlsx.relative_to(REPO)) if xlsx.is_file() else None,
-            }
-        )
-    complete = sum(1 for r in rows if r.get("full_rating_success"))
-    return {
-        "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": rows,
-        "INDEPENDENT_CALCULATION_BOOK_COMPLETE_COUNT": complete,
-        "status": "PASS" if complete == 3 else "PARTIAL",
-    }
+    proc = _run(
+        [sys.executable, str(EVIDENCE / "scripts/v09_02_independent_reference_execution.py")],
+        timeout=600,
+    )
+    out_path = EVIDENCE / "V09-02-independent-reference-execution-r1.json"
+    if not out_path.is_file():
+        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    return {**payload, "script_exit_code": proc.returncode}
 
 
 def _churchill_bench_002() -> dict:
-    from hexagent.exchangers.shell_tube.tube_side.friction_pressure_drop import (
-        LAMINAR_UPPER_RE,
-        TURBULENT_LOWER_RE,
-        classify_reynolds,
+    proc = _run(
+        [sys.executable, str(EVIDENCE / "scripts/v09_02_bench_002_churchill_task025_026.py")],
+        timeout=1200,
     )
-    from hexagent.properties.coolprop_provider import CoolPropProvider
-    from prototypes.v07_general_rating_sizing_mvp.experimental_transitional_tube_hydraulic import (
-        churchill_1977_darcy_friction_factor,
-        compute_experimental_transitional_tube_hydraulic,
-        resolve_relative_roughness,
-    )
-    from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
-    from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
-    from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
-        bind_v09_02_fixed_geometry_direct,
-        load_iec_fixed_geometry_spec,
-    )
-    from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
-        execute_fixed_geometry_producers,
-    )
-
-    iec_id = "IEC-BENCH-002"
-    case_path = REPO / "tests/fixtures/v09_iec_bench_002_pinned_case.json"
-    provider = CoolPropProvider()
-    binding = bind_v09_02_fixed_geometry_direct(iec_id, case_json_path=case_path, provider=provider)
-    spec = load_iec_fixed_geometry_spec(iec_id)
-    case = load_general_user_design_case_json(case_path.read_text(encoding="utf-8"))
-    pipeline = validate_and_build_solver_handoff(case, provider=provider)
-    produced = execute_fixed_geometry_producers(
-        iec_id, spec, normalized=pipeline.normalized, handoff=pipeline.handoff, provider=provider
-    )
-    bundle = produced.producer.bundle
-    if bundle is None:
-        fail = produced.producer.failure
-        return {"status": "BLOCKED", "detail": str(fail.message if fail else "producer bundle missing")}
-    t025 = bundle.task025_result
-    t026 = bundle.task026_result
-    t028 = bundle.task028_result
-    roughness = bundle.task027_roughness_authority
-    props = bundle.task027_property_snapshot
-    if t025 is None or t026 is None:
-        return {"status": "BLOCKED", "detail": "missing Task025/026 for BENCH-002"}
-    reynolds = t026.reynolds_number
-    rel_rr, _ = resolve_relative_roughness(roughness, t025.hydraulic_diameter_m)
-    regime = classify_reynolds(reynolds)
-    exp = compute_experimental_transitional_tube_hydraulic(
-        task025_result=t025,
-        task026_result=t026,
-        property_snapshot=props,
-        roughness_authority=roughness,
-        task028_result=t028,
-    )
-    boundary: list[dict] = []
-    if rel_rr is not None:
-        for re_probe in (LAMINAR_UPPER_RE, Decimal("2500"), TURBULENT_LOWER_RE):
-            f_ch = churchill_1977_darcy_friction_factor(re_probe, rel_rr)
-            boundary.append(
-                {
-                    "reynolds": str(re_probe),
-                    "regime": classify_reynolds(re_probe),
-                    "darcy_f_churchill": str(f_ch),
-                }
-            )
-    payload = {
-        "status": "PASS" if exp.status == "SUCCESS" or regime != "gap" else "PARTIAL",
-        "bench_operating_point": {
-            "reynolds": str(reynolds),
-            "relative_roughness": str(rel_rr) if rel_rr is not None else None,
-            "flow_regime_task026": regime,
-            "hydraulic_diameter_m": str(t025.hydraulic_diameter_m),
-        },
-        "experimental_transitional_evaluation": {
-            "status": exp.status,
-            "friction_dp_pa": str(exp.friction_dp_pa) if exp.friction_dp_pa else None,
-            "local_loss_dp_pa": str(exp.local_loss_dp_pa) if exp.local_loss_dp_pa else None,
-            "total_tube_dp_pa": str(exp.total_tube_dp_pa) if exp.total_tube_dp_pa else None,
-            "blockers": list(exp.blockers),
-        },
-        "boundary_probes": boundary,
-        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": False,
-        "formal_task027_transitional_policy": "BLOCKED",
-    }
-    out = EVIDENCE / "V09-02-bench-002-churchill-actual-results-r1.json"
-    out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    return payload
+    out_path = EVIDENCE / "V09-02-bench-002-churchill-actual-results-r1.json"
+    if not out_path.is_file():
+        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    return {**payload, "script_exit_code": proc.returncode}
 
 
 def _cross_entry_18() -> dict:
@@ -250,13 +154,60 @@ def _cross_entry_18() -> dict:
     }
 
 
+def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool, list[str]]:
+    if skip_slow:
+        return False, ["RUN_INCOMPLETE: --skip-slow"]
+    blockers: list[str] = []
+    if not report.get("R0_V08_MATRIX_HASH_MATCH"):
+        blockers.append("R0_V08_MATRIX_HASH_MATCH=false")
+    legacy_cov = report.get("LEGACY_REPLAY_COVERAGE") or {}
+    if report.get("LEGACY_REPLAY_STATUS") != "PASS":
+        blockers.append("LEGACY_REPLAY_STATUS!=PASS")
+    if int(legacy_cov.get("r0_v08_exact_replay_collected_node_count") or 0) < 1:
+        blockers.append("LEGACY_REPLAY_COLLECTED_NODE_COUNT=0")
+    for row in report.get("CURRENT_MODULE_REGRESSION_STATUS") or []:
+        if row.get("status") != "PASS":
+            blockers.append(f"CURRENT_MODULE_FAIL:{row.get('module')}")
+    p330 = report.get("P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS") or {}
+    if not isinstance(p330, dict) or p330.get("P330_ACTUAL_JOINT_QUALIFIED_COUNT", 0) < 1:
+        blockers.append("P330_NO_JOINT_QUALIFIED_CANDIDATE")
+    if report.get("REGRESSION_18_OF_18") is not True:
+        blockers.append("REGRESSION_18_OF_18=false")
+    g06 = report.get("G06_ACTUAL_SOLVE_RESULTS") or {}
+    if g06.get("G06_STATUS") != "CLOSED":
+        blockers.append(f"G06_STATUS={g06.get('G06_STATUS', 'MISSING')}")
+    indep = int(report.get("INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0)
+    if indep < 3:
+        blockers.append(f"INDEPENDENT_REFERENCE_COMPLETE_COUNT={indep}")
+    approvals = report.get("ENGINEERING_APPROVALS") or {}
+    if not approvals.get("independent_reference_final_approved"):
+        blockers.append("INDEPENDENT_REFERENCE_NOT_APPROVED")
+    matrix = report.get("A3_A4_ACTUAL_COMPARISON_MATRIX") or {}
+    if int(matrix.get("a3_pass_count") or 0) < 3:
+        blockers.append(f"A3_PASS_COUNT={matrix.get('a3_pass_count', 0)}")
+    if int(matrix.get("a4_pass_count") or 0) < 3:
+        blockers.append(f"A4_PASS_COUNT={matrix.get('a4_pass_count', 0)}")
+    churchill = report.get("CHURCHILL_ACTUAL_BENCH_002_RESULTS") or {}
+    exp_eval = churchill.get("experimental_transitional_evaluation") or {}
+    churchill_ok = churchill.get("status") in ("PASS", "SUCCESS") or exp_eval.get("status") == "SUCCESS"
+    if not churchill_ok:
+        blockers.append(f"CHURCHILL_BENCH_002_STATUS={churchill.get('status')}")
+    return not blockers, blockers
+
+
 def build_report(*, skip_slow: bool = False) -> dict:
     head = _git_head()
     report: dict = {
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-        "CORRECTION": "ACTUAL_EVIDENCE_RECONCILIATION_AND_ENGINEERING_CLOSURE",
+        "CORRECTION": "TARGETED_ENGINEERING_SOLVE_AND_REAL_ACCEPTANCE_GATE",
         "HEAD_SHA": head,
         "generated_from_execution": True,
+        "ENGINEERING_APPROVALS": {
+            "independent_reference_final_approved": False,
+            "p330_discrete_supplement_approved": False,
+            "churchill_transitional_production_approved": False,
+            "iec_final_admission_authorized": False,
+        },
     }
     r0 = _r0_replay()
     report["R0_V08_ACTUAL_RECOMPUTED_HASH"] = r0.get("R0_V08_ACTUAL_RECOMPUTED_HASH")
@@ -287,39 +238,41 @@ def build_report(*, skip_slow: bool = False) -> dict:
         report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = _p330()
         report["CHURCHILL_ACTUAL_BENCH_002_RESULTS"] = _churchill_bench_002()
         calc = _independent_calc_books()
-        report["INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES"] = calc[
-            "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES"
-        ]
-        report["INDEPENDENT_CALCULATION_BOOK_COMPLETE_COUNT"] = calc[
-            "INDEPENDENT_CALCULATION_BOOK_COMPLETE_COUNT"
-        ]
+        report["INDEPENDENT_REFERENCE_COMPLETE_COUNT"] = calc.get(
+            "INDEPENDENT_REFERENCE_COMPLETE_COUNT", 0
+        )
+        report["INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES"] = calc.get(
+            "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES", []
+        )
         iec = _iec_production_matrices()
         report["A3_A4_ACTUAL_COMPARISON_MATRIX"] = iec.get("A3_A4_ACTUAL_COMPARISON_MATRIX")
         report["G06_ACTUAL_SOLVE_RESULTS"] = iec.get("G06_ACTUAL_SOLVE_RESULTS")
         report["REGRESSION_18_OF_18"] = _cross_entry_18().get("REGRESSION_18_OF_18")
 
-    blockers: list[str] = []
-    if not r0.get("R0_V08_MATRIX_HASH_MATCH"):
-        blockers.append("R0_V08 matrix hash mismatch or not recomputed")
-    if report.get("LEGACY_REPLAY_STATUS") != "PASS":
-        blockers.append("LEGACY replay pytest not PASS")
-    p330 = report.get("P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS") or {}
-    if isinstance(p330, dict) and p330.get("P330_ACTUAL_JOINT_QUALIFIED_COUNT", 0) < 1:
-        blockers.append("P330: no joint-qualified candidate in R1 + supplement trials")
-    if not skip_slow and report.get("REGRESSION_18_OF_18") is not True:
-        blockers.append("18/18 cross-entry matrix incomplete")
+    report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = report.get(
+        "P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS", {}
+    )
+    if not skip_slow:
+        report["P330_ACTUAL_JOINT_QUALIFIED_COUNT"] = (
+            report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"].get("P330_ACTUAL_JOINT_QUALIFIED_COUNT")
+            if isinstance(report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"], dict)
+            else 0
+        )
 
+    passed, blockers = _evaluate_evidence_gate_pass(report, skip_slow=skip_slow)
     report["REMAINING_BLOCKERS"] = blockers
     report["CONSOLIDATED_APPROVAL_PROPOSAL"] = {
         "paths": [
+            "docs/tasks/evidence/V09-02-p330-structural-design-r1.json",
             "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
             "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json",
+            "docs/tasks/evidence/V09-02-independent-reference-execution-r1.json",
         ],
         "status": "PENDING_OWNER_REVIEW",
         "all_authorizations_false": True,
     }
     report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
-    report["EVIDENCE_GATE_PASS"] = not blockers
+    report["EVIDENCE_GATE_PASS"] = passed
     return report
 
 

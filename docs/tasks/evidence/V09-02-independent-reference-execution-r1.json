@@ -1,0 +1,48 @@
+{
+  "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": [
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "f4b5f64be61b2a8dc08f11c985c98043f2b2279f45dcf644ed111fe7ffc24c69",
+      "fouling_m2_k_w": null,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "kernel": "iec_v09_02_bench_calculator (standalone)",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "e14cc86cf0ee71df51607f3b271dd15efd940e8fc5af2966159eac66b82091cb",
+      "thermal_q_w": 506916.13362752635
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "74caf0049fc5f01237dc3cf60f679fe9941ca0b6ca19a8d81a26601465ca0826",
+      "fouling_m2_k_w": {
+        "inner": 0.0001,
+        "outer": 0.0001,
+        "source": "IEC_TYPICAL_WATER_ASSUMPTION_0.0001"
+      },
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "kernel": "iec_v09_02_bench_calculator (standalone)",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "fe5fbe1a79cd59add4c7cbf07a7464efd8d1ef0ac10fd18a4985dd14c795a928",
+      "thermal_q_w": 779167.8042022437
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "4d850c50180bedcc355622e552bb71ff9773a2f9af5c03ed2a9c2943cea7ac77",
+      "fouling_m2_k_w": null,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "kernel": "iec_v09_02_bench_calculator (standalone)",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "6e216c1fc053ca9d60c974f4a9def444542e30ea07a5efe313014e744d76219d",
+      "thermal_q_w": 437455.77998471266
+    }
+  ],
+  "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "calculator_exit_code": 0,
+  "note": "Completion from acceptance_checks on regenerated reference, not run_bench_full_rating.",
+  "status": "PASS"
+}

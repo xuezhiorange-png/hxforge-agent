@@ -1,0 +1,35 @@
+{
+  "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+  "admission_not_counted_toward_a4_pass": true,
+  "bench_id": "IEC-BENCH-002",
+  "bench_operating_point": {
+    "churchill_darcy_f_at_operating_re": "0.03013711",
+    "flow_regime": "gap",
+    "hydraulic_diameter_m": "0.01575000",
+    "relative_roughness": "0",
+    "reynolds": "2175.0836",
+    "roughness_blockers": []
+  },
+  "experimental_transitional_evaluation": {
+    "blockers": [],
+    "friction_dp_pa": "134.018",
+    "local_loss_dp_pa": "585.825",
+    "status": "SUCCESS",
+    "task028_component_count": 1,
+    "task028_ran_independent_of_task027": true,
+    "total_tube_dp_pa": "719.843"
+  },
+  "formal_task027_blocked_at_producer": true,
+  "formal_task027_transitional_policy": "BLOCKED",
+  "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+  "producer_failure_preserved": {
+    "code": "TUBE_SIDE_REPLAY_FAILED",
+    "field_path": "task027.result",
+    "message": "",
+    "stage": "TUBE_DP"
+  },
+  "producer_last_successful_stage": "SHELL_SIDE_BELL",
+  "status": "PASS",
+  "task168_request_hash": "7a5e2464b146db74f6bfbb95fff4fddace42adde5f4ddb38840a41d476ccd25e",
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+}

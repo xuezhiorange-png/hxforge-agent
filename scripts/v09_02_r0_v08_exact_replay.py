@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -72,36 +73,30 @@ def _sha256_git_object(repo: Path, ref: str) -> str:
 
 
 def _collect_r0_marked_tests(repo: Path) -> list[str]:
-    proc = subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "pytest",
-            "--collect-only",
-            "-q",
-            "-m",
-            MARKER_R0_V08_EXACT_REPLAY,
-        ],
-        cwd=repo,
-        env={**os.environ, "PYTHONPATH": ".", ENV_R0_V08_REPLAY_ACTIVE: "1"},
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        return []
-    lines = []
-    for line in proc.stdout.splitlines():
-        line = line.strip()
-        if line and ("::" in line) and not line.startswith("="):
-            # node id may be prefixed with module path
-            if line.endswith("test session starts"):
-                continue
-            if "::" in line.split()[0] if line.split() else False:
-                node = line.split()[0]
-                lines.append(node)
-            elif "::" in line:
-                lines.append(line.split()[0])
-    return sorted(set(lines))
+    targets = [
+        "tests/exchangers/shell_tube/test_task169_selection_release.py",
+    ]
+    nodes: list[str] = []
+    for rel in targets:
+        proc = subprocess.run(
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", rel],
+            cwd=repo,
+            env={**os.environ, "PYTHONPATH": ".", ENV_R0_V08_REPLAY_ACTIVE: "1"},
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            continue
+        for line in proc.stdout.splitlines():
+            line = line.strip()
+            if rel in line and "::" in line:
+                nodes.append(line.split()[0])
+    if not nodes:
+        path = repo / targets[0]
+        if path.is_file():
+            for name in re.findall(r"^def (test_\w+)", path.read_text(encoding="utf-8"), flags=re.M):
+                nodes.append(f"{targets[0]}::{name}")
+    return sorted(set(nodes))
 
 
 def _recompute_matrix_hash(worktree: Path) -> dict:

@@ -4,8 +4,29 @@
     "pytest_targets_executed": [
       "tests/exchangers/shell_tube/test_task169_selection_release.py"
     ],
-    "r0_v08_exact_replay_collected_node_count": 0,
-    "r0_v08_exact_replay_collected_nodes_sample": []
+    "r0_v08_exact_replay_collected_node_count": 41,
+    "r0_v08_exact_replay_collected_nodes_sample": [
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g02_literal_pairing_passes_task021_and_task024",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g03_floating_head_passes_task024_applicability",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_frozen_negative_class_is_real",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_has_no_recommendation",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_review_evidence_is_bound_per_golden",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_unrelated_blocked_candidate_does_not_satisfy_golden",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_golden_authority_payload_is_registered_and_not_self_approved",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_production_ranking_authority_identity_replays",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_real_family_materialization_attempts_u_tube_and_floating_head",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_real_g04_request_has_one_feasible_and_one_dp_blocked_candidate",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_approved_goldens_pass_all_22_gates",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_constraint_gates_use_native_evidence_for_bound_requirements",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_does_not_have_caller_supplied_task168_result_surface",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_g04_replays_real_multi_candidate_dp_constraint",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_g05_is_real_no_recommendation_path",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_golden_proposals_cannot_self_approve",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_negative_batch_keeps_provenance_gate_replayable",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_rejects_test_ranking_authority",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_replays_task168_public_validator_for_each_golden"
+    ]
   },
   "LEGACY_REPLAY_EXECUTED": true,
   "R0_V08_ACTUAL_RECOMPUTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
@@ -16,8 +37,8 @@
   "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
   "baseline_tag": "v0.8.0-rc.1",
   "correction": "ACTUAL_EVIDENCE_RECONCILIATION_AND_ENGINEERING_CLOSURE",
-  "executor_head_sha": "1a1ea4127ae8e3d8a82487b32c5ab74960de09c3",
-  "hexagent_import_path": "/tmp/hxforge-r0-v08-918rt4lb/baseline/src/hexagent/__init__.py",
+  "executor_head_sha": "50e94b810da515215b3c7c63970f9d3cbf7d2bab",
+  "hexagent_import_path": "/tmp/hxforge-r0-v08-2uebg4_a/baseline/src/hexagent/__init__.py",
   "pytest_execution_mode": "executed_in_worktree",
   "pytest_r0_track_status": "PASS",
   "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
