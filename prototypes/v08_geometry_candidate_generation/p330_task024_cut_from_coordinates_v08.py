@@ -38,7 +38,9 @@ def first_combo(request) -> tuple[Any, CandidateSpec]:
 
 
 def layout_for_candidate(request, candidate: CandidateSpec, record) -> tuple[Any, Any]:
-    configuration = mc._materialize_candidate_configuration(request.task020_configuration, candidate)
+    configuration = mc._materialize_candidate_configuration(
+        request.task020_configuration, candidate
+    )
     layout_out = mc.validate_task021(
         mc._task021_payload(request.evaluation_input_authority, candidate, configuration),
         software_version=_VERSION,
@@ -70,7 +72,9 @@ def resolve_baffle_cut_from_coordinates(
     layout,
     tube_geometry,
 ) -> Decimal | None:
-    configuration = mc._materialize_candidate_configuration(request.task020_configuration, candidate)
+    configuration = mc._materialize_candidate_configuration(
+        request.task020_configuration, candidate
+    )
 
     def build_payload(cut: Decimal) -> dict[str, object]:
         patched = replace(candidate, baffle_cut_fraction=cut)
@@ -104,7 +108,10 @@ def task026_blocker_detail(request, candidate: CandidateSpec, record) -> dict[st
         request, candidate, record, layout=layout, tube_geometry=tube_geometry
     )
     if cut is None:
-        return {"status": "NO_TASK024_VALID_CUT", "layout_tube_count": int(layout.physical_tube_count)}
+        return {
+            "status": "NO_TASK024_VALID_CUT",
+            "layout_tube_count": int(layout.physical_tube_count),
+        }
     patched = replace(candidate, baffle_cut_fraction=cut)
     bundle, failure, last_ok = mc._execute_candidate_chain(
         request,

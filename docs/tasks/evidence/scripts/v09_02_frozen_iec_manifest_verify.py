@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 #!/usr/bin/env python3
 """Verify R4 frozen IEC manifest without rewriting sealed artifacts."""
 
@@ -5,7 +6,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
@@ -33,7 +33,12 @@ def main() -> int:
         actual = _sha256(p)
         if actual != row["sha256"]:
             mismatches.append(
-                {"path": rel, "reason": "HASH_MISMATCH", "expected": row["sha256"], "actual": actual}
+                {
+                    "path": rel,
+                    "reason": "HASH_MISMATCH",
+                    "expected": row["sha256"],
+                    "actual": actual,
+                }
             )
     a2 = REPO / "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json"
     a1_ext = REPO / "docs/tasks/evidence/V09-02-external-cross-validation-matrix-r3.json"

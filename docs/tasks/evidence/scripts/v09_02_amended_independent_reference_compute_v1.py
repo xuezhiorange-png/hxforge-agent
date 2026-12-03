@@ -1,3 +1,4 @@
+# ruff: noqa: E501, E402, I001
 #!/usr/bin/env python3
 """Independent IEC reference using *revised* geometry supplements (not frozen scalar replay)."""
 
@@ -6,7 +7,7 @@ from __future__ import annotations
 import json
 import math
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -15,19 +16,18 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from iec_bell_delaware_measured_bundle_v1 import derive_bell_geometry_measured
-from iec_bell_delaware_v1 import shell_pressure_drop
-from iec_bell_delaware_v1 import corrected_shell_htc  # noqa: E402
-from iec_excel_workbook import build_calculation_book
-from iec_thermal_rating_v1 import (
-    THERMAL_RESIDUAL_MAX_W,
-    fakheri_f,
-    solve_q_coupled_f,
-    solve_q_counterflow_f1,
+from iec_bell_delaware_v1 import (
+    corrected_shell_htc,  # noqa: E402
+    shell_pressure_drop,
 )
+from iec_excel_workbook import build_calculation_book
 from iec_geometry_from_supplement_v1 import geometry_validity_from_supplement  # noqa: E402
+from iec_thermal_rating_v1 import (
+    solve_q_counterflow_f1,
+    solve_q_coupled_f,
+)
 from iec_v09_02_bench_calculator import (  # noqa: E402
     CP,
-    K_W,
     K_WALL,
     MU,
     PR,
@@ -84,9 +84,7 @@ def geometry_from_supplement(iec_id: str) -> AmendedGeometry:
     amend = supp.get("reference_geometry_amendment_candidate") or {}
     shell_id = float(amend.get("shell_id_m") or g["shell_id_m"])
     cut = float(
-        amend.get("independent_baffle_cut_fraction")
-        or amend.get("baffle_cut_fraction")
-        or 0.25
+        amend.get("independent_baffle_cut_fraction") or amend.get("baffle_cut_fraction") or 0.25
     )
     pitch_m = float(g["pitch_m"])
     tube_od = float(g["tube_od_m"])
@@ -198,22 +196,43 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         q, tho, tco, lm = solve_q_counterflow_f1(u, g.area_outer_m2, thi, tci, m_tube, m_shell)
         f, fst = 1.0, "UNITY_1S_1P_COUNTERFLOW"
     else:
-        q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u, g.area_outer_m2, thi, tci, m_shell, m_tube)
+        q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(
+            u, g.area_outer_m2, thi, tci, m_shell, m_tube
+        )
 
     k_local = 8.0 if g.tube_passes > 1 else 4.0
     tube_h = tube_dp_internals(
-        v_t, g.tube_id_m, g.tube_length_m, g.tube_passes, k_local,
+        v_t,
+        g.tube_id_m,
+        g.tube_length_m,
+        g.tube_passes,
+        k_local,
         f"IEC-AMENDED-{g.tube_passes}P-LOCAL",
     )
     nz = _nozzles_from_frozen(frozen_ref, m_tube=m_tube, m_shell=m_shell)
     dp_t_fp = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
-    dp_s_fp = dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
+    dp_s_fp = (
+        dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
+    )
     ebal = abs(q - m_hot * CP * (thi - tho)) / max(q, 1.0)
     t_chk = thermal_self_check(
-        q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, thi=thi, tci=tci,
-        m_hot=m_hot, m_cold=m_cold, tube_passes=g.tube_passes, tho=tho, tco=tco, ebal=ebal,
+        q_w=q,
+        u=u,
+        area=g.area_outer_m2,
+        f=f,
+        lmtd=lm,
+        thi=thi,
+        tci=tci,
+        m_hot=m_hot,
+        m_cold=m_cold,
+        tube_passes=g.tube_passes,
+        tho=tho,
+        tco=tco,
+        ebal=ebal,
     )
-    h_chk = hydraulic_self_check(nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_fp, dp_s_fp)
+    h_chk = hydraulic_self_check(
+        nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_fp, dp_s_fp
+    )
 
     return {
         "bench_id": iec_id.replace("IEC-", "BENCH-"),
@@ -267,7 +286,12 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
             "dp_tube_full_path_pa": dp_t_fp,
             "dp_shell_full_path_pa": dp_s_fp,
         },
-        "acceptance_checks": {**t_chk, **h_chk, **bell_acceptance_checks(), "geometry_valid": g.geometry_validity.get("geometry_valid")},
+        "acceptance_checks": {
+            **t_chk,
+            **h_chk,
+            **bell_acceptance_checks(),
+            "geometry_valid": g.geometry_validity.get("geometry_valid"),
+        },
         "design_basis_note": (
             f"Amended independent reference {AUTHORITY}; consumes supplement revised shell/cut/scalars."
         ),
@@ -285,13 +309,21 @@ def main() -> int:
         differs = ref_path.read_bytes() != frozen.read_bytes()
         xlsx = OUT / f"{iec_id}-calculation-book.xlsx"
         build_calculation_book(xlsx, bench)
-        results.append({"iec_id": iec_id, "differs_from_frozen_reference_json": differs, "path": str(ref_path.relative_to(REPO))})
+        results.append(
+            {
+                "iec_id": iec_id,
+                "differs_from_frozen_reference_json": differs,
+                "path": str(ref_path.relative_to(REPO)),
+            }
+        )
     manifest = {
         "revision": AUTHORITY,
         "benches": results,
         "output_dir": str(OUT.relative_to(REPO)),
     }
-    (OUT / "IEC-BENCH-AMENDED-MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (OUT / "IEC-BENCH-AMENDED-MANIFEST.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
     print(json.dumps(manifest, indent=2))
     return 0 if all(r["differs_from_frozen_reference_json"] for r in results) else 1
 

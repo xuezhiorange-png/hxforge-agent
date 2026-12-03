@@ -2,12 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
-
-from tests.support.v09_dual_track_regression import MARKER_R0_V08_EXACT_REPLAY
-
-pytestmark = getattr(pytest.mark, MARKER_R0_V08_EXACT_REPLAY)
-
 import json
 import os
 import shutil
@@ -16,6 +10,8 @@ from dataclasses import replace
 from decimal import Decimal
 from functools import lru_cache
 from pathlib import Path
+
+import pytest
 
 from hexagent.exchangers.shell_tube.manufacturable_candidates import (
     validate_request as validate_task168_request,
@@ -122,6 +118,9 @@ from hexagent.release_demo.task169_integration_release_acceptance.trusted_eviden
     observe_dual_runtime,
     repository_identity,
 )
+from tests.support.v09_dual_track_regression import MARKER_R0_V08_EXACT_REPLAY
+
+pytestmark = getattr(pytest.mark, MARKER_R0_V08_EXACT_REPLAY)
 
 EXPECTED_RELEASE_GATE_ORDER = (
     "SHELL_TUBE_FIXED_GEOMETRY_RATING",

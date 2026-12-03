@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 #!/usr/bin/env python3
 """Assemble consolidated engineering approval package from live evidence JSON artifacts."""
 
@@ -13,7 +14,8 @@ ARTIFACTS = {
     "frozen_iec": EVIDENCE / "V09-02-frozen-iec-manifest-verify-r1.json",
     "p330_structural": EVIDENCE / "V09-02-p330-structural-design-r1.json",
     "p330_abc": EVIDENCE / "V09-02-p330-candidates-abc-r1.json",
-    "p330_discrete_proposal": EVIDENCE / "V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+    "p330_discrete_proposal": EVIDENCE
+    / "V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
     "churchill_002": EVIDENCE / "V09-02-bench-002-churchill-actual-results-r1.json",
     "independent_ref": EVIDENCE / "V09-02-independent-reference-execution-r1.json",
     "a3": EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json",

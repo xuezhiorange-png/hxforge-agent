@@ -45,7 +45,7 @@ def resolve_task024_valid_baffle_cut(
     prefer: str = "max_valid_in_domain",
     anchor: Decimal | None = None,
 ) -> Decimal | None:
-    """Pick a cut in the Bell–Delaware-open interval that passes Task024 Stage-14 for this layout."""
+    """Pick a Bell–Delaware-valid cut passing Task024 Stage-14 for this layout."""
     valid = enumerate_task024_valid_baffle_cuts(build_payload, lo=lo, hi=hi)
     if not valid:
         return None

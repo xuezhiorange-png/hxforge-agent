@@ -4,26 +4,20 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
-from decimal import Decimal
 from pathlib import Path
 
-from hexagent.exchangers.shell_tube.manufacturable_candidates import service as mc
+from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_geometry_candidate_generation.discrete_space import (
     DEFAULT_V08_DISCRETE_SPACE_PATH,
     load_v08_discrete_space,
 )
 from prototypes.v08_geometry_candidate_generation.generator import enumerate_structural_geometry
-from prototypes.v08_geometry_candidate_generation.p330_task021_placement_envelope_v08 import (
-    apply_task021_placement_envelope_for_shell,
-)
 from prototypes.v08_geometry_candidate_generation.task168_builder import (
     build_v08_task168_request,
     filter_discrete_space_by_envelope,
 )
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import load_case_bindings
 from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_330
-from hexagent.properties.coolprop_provider import CoolPropProvider
 
 REPO = Path(__file__).resolve().parents[4]
 OUT = REPO / "docs/tasks/evidence/V09-02-p330-pinned-layout-580mm-211-r1.json"

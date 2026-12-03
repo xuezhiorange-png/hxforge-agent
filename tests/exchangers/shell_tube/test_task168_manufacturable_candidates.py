@@ -46,6 +46,7 @@ from hexagent.shell_geometry_catalogs.models import (
     ShellSourceBinding,
 )
 
+
 def _configuration() -> ShellAndTubeConfiguration:
     raw = {
         "schema_version": "task020.configuration-request.v1",

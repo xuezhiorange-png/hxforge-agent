@@ -18,10 +18,10 @@ from hexagent.exchangers.shell_tube.manufacturable_candidates.canonical import (
 )
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_geometry_candidate_generation.discrete_space import (
+    DEFAULT_V08_DISCRETE_SPACE_PATH,
     TubeBaffleLadderStep,
     V08DiscreteSpaceAuthority,
     load_v08_discrete_space,
-    DEFAULT_V08_DISCRETE_SPACE_PATH,
 )
 from prototypes.v08_geometry_candidate_generation.generator import enumerate_structural_geometry
 from prototypes.v08_geometry_candidate_generation.task168_builder import (
@@ -63,7 +63,9 @@ def _build_spacing_space(
     ladder = tuple(
         TubeBaffleLadderStep(
             tube_length_m=tube_length_m,
-            baffle_spacing_m=(tube_length_m / Decimal(baffle_count + 1)).quantize(Decimal("0.000001")),
+            baffle_spacing_m=(tube_length_m / Decimal(baffle_count + 1)).quantize(
+                Decimal("0.000001")
+            ),
             baffle_count=baffle_count,
         )
         for baffle_count in baffle_counts
@@ -118,8 +120,7 @@ def _serialize_rejection(record: Any) -> dict:
         "evidence": ev,
         "classification": (
             "AUTHORIZATION_OR_BINDING"
-            if record.failure_stage.startswith("BLOCKED_")
-            or "BINDING" in record.failure_stage
+            if record.failure_stage.startswith("BLOCKED_") or "BINDING" in record.failure_stage
             else "PHYSICAL_GEOMETRY"
         ),
     }
@@ -181,12 +182,7 @@ def _rate_bundle(
     duty_ok = thermal.status == "RATING_SUCCESS" and q_w >= TARGET_Q_W
     tube_ok = tube_dp is not None and tube_dp <= TUBE_DP_MAX
     shell_ok = shell_dp is not None and shell_dp <= SHELL_DP_MAX
-    joint = (
-        duty_ok
-        and tube_ok
-        and shell_ok
-        and hyd.joint_class == "FULL_E2E_SUCCESS"
-    )
+    joint = duty_ok and tube_ok and shell_ok and hyd.joint_class == "FULL_E2E_SUCCESS"
     return {
         "candidate_id": cid,
         "geometry_projection_hash": geom_hash,
@@ -307,6 +303,7 @@ def run_p330_structural_design() -> dict:
 
 def main() -> int:
     payload = run_p330_structural_design()
+
     # JSON-safe ladder decimals
     def _json_default(obj: object) -> object:
         if isinstance(obj, Decimal):
@@ -314,10 +311,17 @@ def main() -> int:
         raise TypeError(type(obj))
 
     out = REPO / "docs/tasks/evidence/V09-02-p330-structural-design-r1.json"
-    out.write_text(json.dumps(payload, indent=2, sort_keys=True, default=_json_default) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, default=_json_default) + "\n",
+        encoding="utf-8",
+    )
     trials_out = REPO / "docs/tasks/evidence/V09-02-p330-feasibility-trials-r1.json"
     trials_out.write_text(out.read_text(encoding="utf-8"), encoding="utf-8")
-    print(json.dumps({"written": str(out), "joint_count": payload["P330_ACTUAL_JOINT_QUALIFIED_COUNT"]}))
+    print(
+        json.dumps(
+            {"written": str(out), "joint_count": payload["P330_ACTUAL_JOINT_QUALIFIED_COUNT"]}
+        )
+    )
     return 0
 
 

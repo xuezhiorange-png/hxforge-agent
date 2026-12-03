@@ -5,23 +5,24 @@
 from __future__ import annotations
 
 import json
-import sys
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from hexagent.exchangers.shell_tube.manufacturable_candidates.canonical import request_hash
 from hexagent.exchangers.shell_tube.manufacturable_candidates.service import (
+    _public_value,
     execute_producer_stages_from_validated_layout,
 )
 from hexagent.exchangers.shell_tube.producer_orchestration.fixed_candidate import (
     execute_shell_tube_producer_chain_for_fixed_candidate,
 )
-from hexagent.exchangers.shell_tube.tube_side.friction_pressure_drop import classify_reynolds
-from hexagent.properties.coolprop_provider import CoolPropProvider
-from hexagent.exchangers.shell_tube.manufacturable_candidates.service import _public_value
-from hexagent.exchangers.shell_tube.tube_side.friction_pressure_drop import compute_pressure_drop
+from hexagent.exchangers.shell_tube.tube_side.friction_pressure_drop import (
+    classify_reynolds,
+    compute_pressure_drop,
+)
 from hexagent.exchangers.shell_tube.tube_side_local_loss.pipeline import compute_task028_local_loss
+from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v07_general_rating_sizing_mvp.experimental_transitional_tube_hydraulic import (
     churchill_1977_darcy_friction_factor,
     compute_experimental_transitional_tube_hydraulic,
@@ -30,23 +31,27 @@ from prototypes.v07_general_rating_sizing_mvp.experimental_transitional_tube_hyd
 )
 from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
 from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
-from prototypes.v08_geometry_candidate_generation.task168_builder import build_v08_task168_request
 from prototypes.v08_geometry_candidate_generation.discrete_space import load_v08_discrete_space
-from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import load_iec_fixed_geometry_spec
-from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
-from prototypes.v09_thermal_rating.v09_02_fixed_hydraulic_verification_v1 import verify_fixed_path_hydraulics
+from prototypes.v08_geometry_candidate_generation.task168_builder import build_v08_task168_request
+from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
+    load_iec_fixed_geometry_spec,
+)
+from prototypes.v09_thermal_rating.v09_02_fixed_hydraulic_verification_v1 import (
+    verify_fixed_path_hydraulics,
+)
 from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
     _DISCRETE_BY_IEC,
+    _ensure_baffle_template_authority,
     _fixed_candidate_spec,
     _patch_task021_envelope,
     _patch_task024_axial_end_zones,
     _patch_task024_baffle_cut,
+    _patch_task024_baffle_orientations,
     _patch_task024_manufacturing_clearances,
     _patch_task025_multipass_evidence,
-    _patch_task024_baffle_orientations,
-    _ensure_baffle_template_authority,
     execute_fixed_geometry_producers,
 )
+from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
 
 REPO = Path(__file__).resolve().parents[4]
 
@@ -79,8 +84,12 @@ def _build_t168_and_candidate(iec_id: str, *, provider: CoolPropProvider) -> tup
     )
     t168 = _patch_task024_manufacturing_clearances(
         t168,
-        shell_to_baffle_diametral_clearance_m=Decimal(str(geom.get("shell_baffle_clearance_m", "0.0048"))),
-        tube_to_baffle_hole_diametral_clearance_m=Decimal(str(geom.get("tube_baffle_clearance_m", "0.0004"))),
+        shell_to_baffle_diametral_clearance_m=Decimal(
+            str(geom.get("shell_baffle_clearance_m", "0.0048"))
+        ),
+        tube_to_baffle_hole_diametral_clearance_m=Decimal(
+            str(geom.get("tube_baffle_clearance_m", "0.0004"))
+        ),
         evidence_refs=(supplement["authority_id"],),
     )
     amend = supplement.get("reference_geometry_amendment_candidate") or {}
@@ -88,12 +97,16 @@ def _build_t168_and_candidate(iec_id: str, *, provider: CoolPropProvider) -> tup
     t168 = _patch_task024_baffle_orientations(t168, baffle_count=spec.baffle_count)
     t168 = _ensure_baffle_template_authority(t168)
     if cut_frac:
-        t168 = _patch_task024_baffle_cut(t168, Decimal(str(cut_frac)), evidence_refs=(supplement["authority_id"],))
+        t168 = _patch_task024_baffle_cut(
+            t168, Decimal(str(cut_frac)), evidence_refs=(supplement["authority_id"],)
+        )
     record = t168.shell_geometry_catalog.records[0]
     if amend.get("shell_id_m"):
         from dataclasses import replace
 
-        record = replace(record, shell_inside_diameter_m=format(Decimal(str(amend["shell_id_m"])), "f"))
+        record = replace(
+            record, shell_inside_diameter_m=format(Decimal(str(amend["shell_id_m"])), "f")
+        )
     candidate = _fixed_candidate_spec(t168, shell_record=record)
     return t168, candidate, record
 
@@ -116,7 +129,11 @@ def run_bench_002_churchill() -> dict:
     )
     layout = layout_chain.imported_layout
     if layout is None:
-        return {"status": "BLOCKED", "detail": "layout import failed", "failure": str(layout_chain.failure)}
+        return {
+            "status": "BLOCKED",
+            "detail": "layout import failed",
+            "failure": str(layout_chain.failure),
+        }
     bundle, failure, last_ok = execute_producer_stages_from_validated_layout(
         t168,
         candidate,
@@ -134,7 +151,9 @@ def run_bench_002_churchill() -> dict:
     roughness = authority.task027_roughness_authority
     if t028 is None and t025 and t026 and authority.task028_request_template is not None:
         try:
-            template = dict(_public_value(authority.task028_request_template, decimal_strings=False))
+            template = dict(
+                _public_value(authority.task028_request_template, decimal_strings=False)
+            )
             template["task025_valid_result"] = _public_value(t025, decimal_strings=False)
             template["task026_success_result"] = _public_value(t026, decimal_strings=False)
             if props is not None:
@@ -180,7 +199,11 @@ def run_bench_002_churchill() -> dict:
                 bulk_velocity_m_s=t026.bulk_velocity_m_s,
             )
         )
-    local_only = str(sum_task028_local_loss_pa(t028)) if type(t028).__name__ == "Task028SuccessResult" else None
+    local_only = (
+        str(sum_task028_local_loss_pa(t028))
+        if type(t028).__name__ == "Task028SuccessResult"
+        else None
+    )
     formal_task027_blocked = failure is not None and (
         failure.field_path.startswith("task027") if failure.field_path else True
     )
@@ -190,11 +213,19 @@ def run_bench_002_churchill() -> dict:
     case = load_general_user_design_case_json(case_path.read_text(encoding="utf-8"))
     pipeline = validate_and_build_solver_handoff(case, provider=provider)
     producer_fix = execute_fixed_geometry_producers(
-        iec_id, fixed_spec, normalized=pipeline.normalized, handoff=pipeline.handoff, provider=provider
+        iec_id,
+        fixed_spec,
+        normalized=pipeline.normalized,
+        handoff=pipeline.handoff,
+        provider=provider,
     )
     bnd_bundle = bundle
     hyd_verify = None
-    if producer_fix.structural is not None and producer_fix.producer and producer_fix.producer.bundle:
+    if (
+        producer_fix.structural is not None
+        and producer_fix.producer
+        and producer_fix.producer.bundle
+    ):
         bnd_bundle = producer_fix.producer.bundle
         hyd_verify = verify_fixed_path_hydraulics(
             bundle=bnd_bundle,
@@ -219,7 +250,9 @@ def run_bench_002_churchill() -> dict:
             "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
             "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
             "shell_modeled_total_dp_pa": hyd_verify.shell_total_dp_pa if hyd_verify else None,
-            "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass if hyd_verify else False,
+            "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass
+            if hyd_verify
+            else False,
             "task029_success": type(t029).__name__ == "Task029SuccessResult",
             "task029_modeled_tube_dp_pa": (
                 str(t029.modeled_total_tube_side_pressure_drop_pa)
@@ -232,7 +265,8 @@ def run_bench_002_churchill() -> dict:
                 "experimental_partial_sum": exp_total,
                 "task027_formal_friction": (
                     str(t027_partial.total_tube_friction_pressure_drop_pa)
-                    if t027_partial is not None and hasattr(t027_partial, "total_tube_friction_pressure_drop_pa")
+                    if t027_partial is not None
+                    and hasattr(t027_partial, "total_tube_friction_pressure_drop_pa")
                     else None
                 ),
             },
@@ -287,7 +321,9 @@ def run_bench_002_churchill() -> dict:
         },
         "experimental_transitional_evaluation": {
             "status": exp.status,
-            "friction_dp_pa": str(exp.friction_dp_pa) if exp.friction_dp_pa else supplemental_friction_dp,
+            "friction_dp_pa": str(exp.friction_dp_pa)
+            if exp.friction_dp_pa
+            else supplemental_friction_dp,
             "local_loss_dp_pa": str(exp.local_loss_dp_pa) if exp.local_loss_dp_pa else local_only,
             "total_tube_dp_pa": str(exp.total_tube_dp_pa) if exp.total_tube_dp_pa else None,
             "task028_ran_independent_of_task027": type(t028).__name__ == "Task028SuccessResult",
@@ -308,7 +344,9 @@ def run_bench_002_churchill() -> dict:
 def main() -> int:
     result = run_bench_002_churchill()
     print(json.dumps(result, indent=2))
-    return 0 if result.get("bench_operating_point", {}).get("churchill_darcy_f_at_operating_re") else 1
+    return (
+        0 if result.get("bench_operating_point", {}).get("churchill_darcy_f_at_operating_re") else 1
+    )
 
 
 if __name__ == "__main__":

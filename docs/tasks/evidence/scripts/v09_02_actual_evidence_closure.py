@@ -9,7 +9,6 @@ import hashlib
 import json
 import subprocess
 import sys
-from decimal import Decimal
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[4]
@@ -23,7 +22,9 @@ def _sha256(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _run(cmd: list[str], *, cwd: Path | None = None, timeout: int = 7200) -> subprocess.CompletedProcess[str]:
+def _run(
+    cmd: list[str], *, cwd: Path | None = None, timeout: int = 7200
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         cmd,
         cwd=cwd or REPO,
@@ -120,12 +121,13 @@ def _iec_production_matrices() -> dict:
     a3 = json.loads(a3_path.read_text()) if a3_path.is_file() else {}
     a4 = json.loads(a4_path.read_text()) if a4_path.is_file() else {}
     g06_live = _g06_actual_solve()
-    g06 = g06_live if g06_live.get("G06_STATUS") else (
-        json.loads(g06_path.read_text()) if g06_path.is_file() else {}
+    g06 = (
+        g06_live
+        if g06_live.get("G06_STATUS")
+        else (json.loads(g06_path.read_text()) if g06_path.is_file() else {})
     )
     legacy_q = any(
-        "872151" in json.dumps(row)
-        for row in (a3.get("rows") or []) + (a4.get("rows") or [])
+        "872151" in json.dumps(row) for row in (a3.get("rows") or []) + (a4.get("rows") or [])
     )
     a3_pass = sum(1 for row in (a3.get("rows") or []) if row.get("STATUS") == "PASS")
     a4_pass = sum(1 for row in (a4.get("rows") or []) if row.get("STATUS") == "PASS")
@@ -231,7 +233,9 @@ def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool
         blockers.append(f"A4_PASS_COUNT={matrix.get('a4_pass_count', 0)}")
     churchill = report.get("CHURCHILL_ACTUAL_BENCH_002_RESULTS") or {}
     exp_eval = churchill.get("experimental_transitional_evaluation") or {}
-    churchill_ok = churchill.get("status") in ("PASS", "SUCCESS") or exp_eval.get("status") == "SUCCESS"
+    churchill_ok = (
+        churchill.get("status") in ("PASS", "SUCCESS") or exp_eval.get("status") == "SUCCESS"
+    )
     if not churchill_ok:
         blockers.append(f"CHURCHILL_BENCH_002_STATUS={churchill.get('status')}")
     return not blockers, blockers
@@ -275,7 +279,10 @@ def build_report(*, skip_slow: bool = False) -> dict:
     report["CURRENT_MODULE_REGRESSION_STATUS"] = current
 
     if skip_slow:
-        report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = {"status": "NOT_RUN", "reason": "--skip-slow"}
+        report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = {
+            "status": "NOT_RUN",
+            "reason": "--skip-slow",
+        }
         report["CHURCHILL_ACTUAL_BENCH_002_RESULTS"] = {"status": "NOT_RUN"}
         report["INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES"] = {"status": "NOT_RUN"}
         report["A3_A4_ACTUAL_COMPARISON_MATRIX"] = {"status": "NOT_RUN"}
@@ -304,7 +311,9 @@ def build_report(*, skip_slow: bool = False) -> dict:
     )
     if not skip_slow:
         report["P330_ACTUAL_JOINT_QUALIFIED_COUNT"] = (
-            report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"].get("P330_ACTUAL_JOINT_QUALIFIED_COUNT")
+            report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"].get(
+                "P330_ACTUAL_JOINT_QUALIFIED_COUNT"
+            )
             if isinstance(report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"], dict)
             else 0
         )
@@ -327,7 +336,10 @@ def build_report(*, skip_slow: bool = False) -> dict:
     report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = False
     report["LONG_TASK_CONTINUES"] = not passed
     pkg_proc = _run(
-        [sys.executable, str(EVIDENCE / "scripts/v09_02_consolidated_engineering_approval_package.py")],
+        [
+            sys.executable,
+            str(EVIDENCE / "scripts/v09_02_consolidated_engineering_approval_package.py"),
+        ],
         timeout=120,
     )
     pkg_path = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"

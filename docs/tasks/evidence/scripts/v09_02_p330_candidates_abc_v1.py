@@ -11,6 +11,7 @@ from pathlib import Path
 
 from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from hexagent.engineering_compute.prototype_adapter import rate_candidate_for_official_engine
+from hexagent.exchangers.shell_tube.manufacturable_candidates import service as mc
 from hexagent.exchangers.shell_tube.manufacturable_candidates.canonical import (
     request_hash as task168_request_hash_digest,
 )
@@ -18,10 +19,6 @@ from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_geometry_candidate_generation.discrete_space import (
     TubeBaffleLadderStep,
     V08DiscreteSpaceAuthority,
-)
-from prototypes.v08_geometry_candidate_generation.task168_builder import (
-    build_v08_task168_request,
-    filter_discrete_space_by_envelope,
 )
 from prototypes.v08_geometry_candidate_generation.p330_fixed_layout_producer_v08 import (
     P330_PHYSICAL_TUBE_COUNT,
@@ -32,6 +29,10 @@ from prototypes.v08_geometry_candidate_generation.p330_fixed_layout_producer_v08
     space_hash,
     structural_bundle_for_rating,
 )
+from prototypes.v08_geometry_candidate_generation.task168_builder import (
+    build_v08_task168_request,
+    filter_discrete_space_by_envelope,
+)
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
     load_case_bindings,
@@ -40,7 +41,6 @@ from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_330
 from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     evaluate_kernel_joint_hydraulics,
 )
-from hexagent.exchangers.shell_tube.manufacturable_candidates import service as mc
 
 REPO = Path(__file__).resolve().parents[4]
 TUBE_DP_MAX = Decimal("1150")
@@ -140,9 +140,7 @@ def run_candidate(spec: dict) -> dict:
         if str(c[0].shell_inside_diameter_m) == spec["shell_m"]
     )
     record = combo[0]
-    candidate = patch_candidate_from_spec(
-        mc._candidate(t168, auth, record, tuple(combo[1:])), spec
-    )
+    candidate = patch_candidate_from_spec(mc._candidate(t168, auth, record, tuple(combo[1:])), spec)
     resolved_cut, cut_meta = resolve_bell_task024_cut(t168, candidate, record)
     if resolved_cut is None:
         return {
@@ -190,9 +188,7 @@ def run_candidate(spec: dict) -> dict:
             "joint_qualified": False,
             "rejections": rejections,
         }
-    struct = structural_bundle_for_rating(
-        candidate, record, producer_out.bundle, digest
-    )
+    struct = structural_bundle_for_rating(candidate, record, producer_out.bundle, digest)
     geom_hash = geometry_projection_hash_for(candidate, P330_PHYSICAL_TUBE_COUNT)
     bindings = build_candidate_rating_bindings(
         struct,
@@ -264,7 +260,9 @@ def main() -> int:
         "production_search_domain_write_authorized": False,
     }
     out = REPO / "docs/tasks/evidence/V09-02-p330-candidates-abc-r1.json"
-    out.write_text(json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+    out.write_text(
+        json.dumps(payload, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
+    )
     print(json.dumps({"written": str(out), "joint_qualified": joint}))
     return 0
 

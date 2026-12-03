@@ -77,7 +77,9 @@ def main() -> int:
                     "missing_acceptance_items": missing,
                     "reference_json_path": str(ref_path.relative_to(REPO)),
                     "reference_json_sha256": _sha256(ref_path),
-                    "calculation_book_path": str(xlsx_path.relative_to(REPO)) if xlsx_path.is_file() else None,
+                    "calculation_book_path": str(xlsx_path.relative_to(REPO))
+                    if xlsx_path.is_file()
+                    else None,
                     "calculation_book_sha256": xsha,
                     "frozen_xlsx_sha256_match": xsha in (FROZEN_XLSX_SHA.get(iec_id),),
                 }
@@ -88,7 +90,9 @@ def main() -> int:
         if am_ref.is_file():
             ref = json.loads(am_ref.read_text(encoding="utf-8"))
             ok, missing = _bench_complete(ref)
-            differs = am_ref.read_bytes() != frozen_ref.read_bytes() if frozen_ref.is_file() else True
+            differs = (
+                am_ref.read_bytes() != frozen_ref.read_bytes() if frozen_ref.is_file() else True
+            )
             if ok and differs:
                 amended_complete += 1
             amended_rows.append(
@@ -100,7 +104,9 @@ def main() -> int:
                     "missing_acceptance_items": missing,
                     "reference_json_path": str(am_ref.relative_to(REPO)),
                     "reference_json_sha256": _sha256(am_ref),
-                    "calculation_book_path": str(am_xlsx.relative_to(REPO)) if am_xlsx.is_file() else None,
+                    "calculation_book_path": str(am_xlsx.relative_to(REPO))
+                    if am_xlsx.is_file()
+                    else None,
                     "calculation_book_sha256": _sha256(am_xlsx),
                     "thermal_q_w": ref.get("thermal_results", {}).get("q_w"),
                 }
@@ -110,7 +116,9 @@ def main() -> int:
         "INDEPENDENT_REFERENCE_COMPLETE_COUNT": frozen_complete,
         "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": amended_complete,
         "FROZEN_IEC_XLSX_UNTOUCHED": all(
-            row.get("frozen_xlsx_sha256_match") for row in frozen_rows if row.get("calculation_book_sha256")
+            row.get("frozen_xlsx_sha256_match")
+            for row in frozen_rows
+            if row.get("calculation_book_sha256")
         ),
         "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": frozen_rows + amended_rows,
         "amended_output_dir": str(AMENDED.relative_to(REPO)),

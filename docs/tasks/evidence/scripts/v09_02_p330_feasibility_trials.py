@@ -68,7 +68,9 @@ def _load_discrete_space(path: Path) -> V08DiscreteSpaceAuthority:
         tube_pitch_m=Decimal(str(tube["tube_pitch_m"])),
         tube_layout=str(tube["tube_layout"]),
         tube_pass_counts=tuple(int(v) for v in tube["tube_pass_counts"]),
-        shell_inside_diameters_m=tuple(Decimal(str(v)) for v in payload["shell_inside_diameters_m"]),
+        shell_inside_diameters_m=tuple(
+            Decimal(str(v)) for v in payload["shell_inside_diameters_m"]
+        ),
         tube_baffle_ladder=ladder,
         baffle_type=str(payload["baffle_type"]),
         baffle_cut=Decimal(str(payload["baffle_cut"])),
@@ -92,7 +94,9 @@ def _official_api_rows() -> dict:
         "path": "official_api_R1_discrete",
         "compute_status": eng.get("compute_status"),
         "qualified_official_candidate_ids": list(eng.get("qualified_official_candidate_ids") or []),
-        "thermal_duty_pass_count": (eng.get("case_aggregates") or {}).get("thermal_duty_pass_count"),
+        "thermal_duty_pass_count": (eng.get("case_aggregates") or {}).get(
+            "thermal_duty_pass_count"
+        ),
         "candidates": [
             {
                 "candidate_id": r.get("candidate_id"),
@@ -204,7 +208,9 @@ def run_p330_trials() -> dict:
         + supp_b.get("joint_qualified", [])
     )
     return {
-        "engineering_case_id": load_general_user_design_case_json(FIXTURE.read_text()).engineering_case_id,
+        "engineering_case_id": load_general_user_design_case_json(
+            FIXTURE.read_text()
+        ).engineering_case_id,
         "user_envelope_m": {"max_shell": "1.2", "max_tube_length": "6.0"},
         "official_production_discrete": official,
         "authorized_r1_enumeration": baseline,
@@ -219,7 +225,11 @@ def main() -> int:
     payload = run_p330_trials()
     out = REPO / "docs/tasks/evidence/V09-02-p330-feasibility-trials-r1.json"
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps({"written": str(out), "joint_count": payload["P330_ACTUAL_JOINT_QUALIFIED_COUNT"]}))
+    print(
+        json.dumps(
+            {"written": str(out), "joint_count": payload["P330_ACTUAL_JOINT_QUALIFIED_COUNT"]}
+        )
+    )
     return 0
 
 

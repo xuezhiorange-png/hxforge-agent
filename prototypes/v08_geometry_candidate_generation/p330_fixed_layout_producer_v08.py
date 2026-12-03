@@ -8,12 +8,13 @@ from decimal import Decimal
 from typing import Any
 
 from hexagent.canonical_json import canonical_sha256
-from hexagent.exchangers.shell_tube.manufacturable_candidates.models import CandidateSpec
 from hexagent.exchangers.shell_tube.manufacturable_candidates import service as mc
+from hexagent.exchangers.shell_tube.manufacturable_candidates.models import CandidateSpec
 from hexagent.exchangers.shell_tube.producer_orchestration.fixed_candidate import (
     execute_shell_tube_producer_chain_for_fixed_candidate,
     import_tube_layout_for_fixed_rating,
 )
+from prototypes.v08_geometry_candidate_generation.discrete_space import format_engineering_decimal
 from prototypes.v08_geometry_candidate_generation.generator import _geometry_projection_hash
 from prototypes.v08_geometry_candidate_generation.p330_task024_cut_from_coordinates_v08 import (
     resolve_baffle_cut_from_coordinates,
@@ -21,7 +22,6 @@ from prototypes.v08_geometry_candidate_generation.p330_task024_cut_from_coordina
 from prototypes.v08_geometry_candidate_generation.structural_bundles import (
     V08StructuralGeometryBundle,
 )
-from prototypes.v08_geometry_candidate_generation.discrete_space import format_engineering_decimal
 
 P330_LAYOUT_IEC_ID = "P330-580MM-211"
 P330_PHYSICAL_TUBE_COUNT = 211

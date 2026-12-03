@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 #!/usr/bin/env python3
 """Execute R0-V08 historical exact replay at baseline commit (charter §0.3 track A)."""
 
@@ -14,7 +15,6 @@ from pathlib import Path
 
 from tests.support.v09_dual_track_regression import (
     ENV_R0_V08_REPLAY_ACTIVE,
-    MARKER_R0_V08_EXACT_REPLAY,
     R0_V08_BASELINE_SHA,
     R0_V08_BASELINE_TAG,
 )
@@ -94,7 +94,9 @@ def _collect_r0_marked_tests(repo: Path) -> list[str]:
     if not nodes:
         path = repo / targets[0]
         if path.is_file():
-            for name in re.findall(r"^def (test_\w+)", path.read_text(encoding="utf-8"), flags=re.M):
+            for name in re.findall(
+                r"^def (test_\w+)", path.read_text(encoding="utf-8"), flags=re.M
+            ):
                 nodes.append(f"{targets[0]}::{name}")
     return sorted(set(nodes))
 

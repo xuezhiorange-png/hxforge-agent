@@ -1,3 +1,4 @@
+# ruff: noqa: E501
 #!/usr/bin/env python3
 """G06: actual CLEAN/FOULED thermal solve on fixed bench geometry (v09 full rating path)."""
 
@@ -35,7 +36,9 @@ def main() -> int:
             else None
         )
         u_foul = (
-            Decimal(str(foul.resistance.u_fouled_outer_w_m2_k or foul.resistance.u_clean_outer_w_m2_k))
+            Decimal(
+                str(foul.resistance.u_fouled_outer_w_m2_k or foul.resistance.u_clean_outer_w_m2_k)
+            )
             if foul and foul.resistance
             else None
         )
@@ -48,20 +51,16 @@ def main() -> int:
                 u_clean is not None and u_foul is not None and u_clean == u_foul
             )
             if outcome.fouling_scenarios == ("CLEAN",)
-            else (
-                u_clean is not None
-                and u_foul is not None
-                and u_foul < u_clean
-            ),
-            "fouled_q_le_clean_q": q_clean is not None
-            and q_foul is not None
-            and q_foul <= q_clean,
+            else (u_clean is not None and u_foul is not None and u_foul < u_clean),
+            "fouled_q_le_clean_q": q_clean is not None and q_foul is not None and q_foul <= q_clean,
             "clean_fouled_verification_pass": (
                 outcome.gates.clean_fouled_verification_pass if outcome.gates else False
             ),
         }
-        row_ok = checks["clean_kernel_converged"] and checks["fouled_kernel_converged"] and (
-            checks["fouled_q_le_clean_q"] or False
+        row_ok = (
+            checks["clean_kernel_converged"]
+            and checks["fouled_kernel_converged"]
+            and (checks["fouled_q_le_clean_q"] or False)
         )
         all_verified = all_verified and row_ok
         rows.append(

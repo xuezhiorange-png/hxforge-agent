@@ -724,7 +724,9 @@ def compute_laminar_friction_factor(reynolds: Decimal) -> Decimal:
     return f_d
 
 
-def _churchill_1977_darcy_friction_factor(reynolds: Decimal, relative_roughness: Decimal) -> Decimal:
+def _churchill_1977_darcy_friction_factor(
+    reynolds: Decimal, relative_roughness: Decimal
+) -> Decimal:
     """Churchill (1977) universal Darcy f — gap-band path for disclosed IEC-BENCH-002 authority only."""
     if reynolds <= Decimal(0):
         raise ValueError("reynolds must be positive")
@@ -1897,7 +1899,9 @@ def compute_task027_friction_pressure_drop(
     friction_factor_raw: Decimal
     if churchill_gap:
         try:
-            friction_factor_raw = _churchill_1977_darcy_friction_factor(reynolds, relative_roughness)
+            friction_factor_raw = _churchill_1977_darcy_friction_factor(
+                reynolds, relative_roughness
+            )
         except (ValueError, ArithmeticError):
             return _build_production_blocked_result(
                 profile_id=profile_id,
