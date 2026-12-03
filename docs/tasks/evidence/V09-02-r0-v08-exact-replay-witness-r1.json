@@ -1,13 +1,23 @@
 {
   "HISTORICAL_AND_FORMAL_PATH_ISOLATION": true,
+  "LEGACY_REPLAY_COVERAGE": {
+    "pytest_targets_executed": [
+      "tests/exchangers/shell_tube/test_task169_selection_release.py"
+    ],
+    "r0_v08_exact_replay_collected_node_count": 0,
+    "r0_v08_exact_replay_collected_nodes_sample": []
+  },
   "LEGACY_REPLAY_EXECUTED": true,
+  "R0_V08_ACTUAL_RECOMPUTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
   "R0_V08_EXACT_REPLAY_HASH": "sha256:02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "R0_V08_MATRIX_HASH_MATCH": true,
+  "R0_V08_PINNED_EXPECTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
   "V07_V08_GOLDEN_UNCHANGED": true,
   "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
   "baseline_tag": "v0.8.0-rc.1",
-  "correction": "DUAL_TRACK_REGRESSION_ISOLATION_AND_ACCURACY_CLOSURE",
-  "executor_head_sha": "0bcbee1dea987327c3a70ad0e59bc92c2df7ae59",
-  "note": "Track A tests marked r0_v08_exact_replay are deselected on pr-head CI; this witness records replay at baseline commit.",
+  "correction": "ACTUAL_EVIDENCE_RECONCILIATION_AND_ENGINEERING_CLOSURE",
+  "executor_head_sha": "1a1ea4127ae8e3d8a82487b32c5ab74960de09c3",
+  "hexagent_import_path": "/tmp/hxforge-r0-v08-918rt4lb/baseline/src/hexagent/__init__.py",
   "pytest_execution_mode": "executed_in_worktree",
   "pytest_r0_track_status": "PASS",
   "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"

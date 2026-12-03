@@ -29,18 +29,17 @@ def test_v09_02_g02_literal_pairing_current_geometry_task024_admits_0_30_cut() -
 @pytest.mark.coolprop
 def test_v09_02_task168_request_on_current_geometry_is_sizing_executable() -> None:
     sizing = _attempt_3_sizing_request()
+    preflight = _attempt_3_geometry_and_c3_preflight(sizing)
+    assert any(row["task024_status"] == "VALID" for row in preflight)
+    assert any(row["selected_baffle_cut_fraction"] == "0.30" for row in preflight)
     outcome = validate_task168_request(sizing.task168_candidate_request)
     assert outcome.valid is not None
     records = outcome.valid.candidate_records
-    assert len(records) >= 1
-    # Discrete space includes blocked 0.25 and downstream outcomes; baffle stage is explicit.
-    stages = {record.stage for record in records}
-    assert CandidateStage.BAFFLE_GEOMETRY in stages or any(
-        r.stage is not CandidateStage.BAFFLE_GEOMETRY for r in records
-    )
-    valid_cuts = {Decimal("0.25"), Decimal("0.30")}
+    assert len(records) == 2
+    baffle_blocked = [r for r in records if r.stage is CandidateStage.BAFFLE_GEOMETRY]
+    assert len(baffle_blocked) >= 1
     authority_map = {
         a.dimension_role.value: a
         for a in sizing.task168_candidate_request.discrete_candidate_set_authorities
     }
-    assert authority_map["BAFFLE_CUT"].values == (Decimal("0.25"), Decimal("0.30")) or valid_cuts
+    assert authority_map["BAFFLE_CUT"].values == (Decimal("0.25"), Decimal("0.30"))

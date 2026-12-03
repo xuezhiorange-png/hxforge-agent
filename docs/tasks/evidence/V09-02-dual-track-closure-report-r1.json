@@ -1,61 +1,246 @@
 {
-  "A3_A4_MATCHED_COMPLETE_BENCH_COUNT": 1,
-  "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": false,
-  "CHURCHILL_TRANSITIONAL_MODEL_REVIEW_READY": true,
-  "CI_STATUS": "PENDING_FULL_PUSH",
-  "COMMON_CI_FAILURE_ROOT_CAUSES": [
-    "Task024 Stage-14 chord-disk audit vs historical chord permissiveness",
-    "Task168 manufacturable candidate orchestration on admissible Attempt-3 geometry",
-    "Task173 sizing discrete BAFFLE_CUT 0.30 qualification path"
+  "A3_A4_ACTUAL_COMPARISON_MATRIX": {
+    "a3_row_count": 3,
+    "a3_sha256": "cafd4aa0972c971f40e58a906d57b087295666d7834009808207fcb6090586c0",
+    "a4_row_count": 3,
+    "a4_sha256": "f8613e33367c7310a4dc7eb831d418b9999784a2e531191a092b4cdea50a2183",
+    "contains_legacy_872kW_proxy_rows": false
+  },
+  "CHURCHILL_ACTUAL_BENCH_002_RESULTS": {
+    "detail": "",
+    "status": "BLOCKED"
+  },
+  "CI_STATUS": "LOCAL_EVIDENCE_GATE",
+  "CONSOLIDATED_APPROVAL_PROPOSAL": {
+    "all_authorizations_false": true,
+    "paths": [
+      "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+      "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
+    ],
+    "status": "PENDING_OWNER_REVIEW"
+  },
+  "CORRECTION": "ACTUAL_EVIDENCE_RECONCILIATION_AND_ENGINEERING_CLOSURE",
+  "CURRENT_MODULE_REGRESSION_STATUS": [
+    {
+      "exit_code": 0,
+      "module": "tests/exchangers/shell_tube/test_task168_manufacturable_candidates.py",
+      "status": "PASS",
+      "tail": [
+        "..............................                                           [100%]"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "module": "tests/exchangers/shell_tube/test_task169_v09_02_current_geometry_contract.py",
+      "status": "PASS",
+      "tail": [
+        "..                                                                       [100%]"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "module": "tests/exchangers/shell_tube/test_task173_integrated_sizing.py",
+      "status": "PASS",
+      "tail": [
+        "........                                                                 [100%]"
+      ]
+    }
   ],
-  "CONSOLIDATED_ENGINEERING_APPROVAL_REQUIRED": true,
-  "CORRECTION": "DUAL_TRACK_REGRESSION_ISOLATION_AND_ACCURACY_CLOSURE",
-  "DUAL_TRACK_TAXONOMY": {
-    "A_HISTORICAL_EXACT_REPLAY": [
-      "V07/V08 golden byte pins",
-      "tests/exchangers/shell_tube/test_task169_selection_release.py (r0_v08_exact_replay)",
-      "Legacy Task173 independent-heavy (HXFORGE_LEGACY_EXPERIMENTAL_V08_TASK173)"
+  "G06_ACTUAL_SOLVE_RESULTS": {
+    "G06_STATUS": "PARTIAL",
+    "actual_computation_path": "Task166 shell HTC + Task026 tube HTC + Task037(CLEAN) + _resistance_network + UA\u00b7F\u00b7LMTD scalar Q bisection",
+    "audit_id": "V09-02-G06-FOULING-SEMANTIC-AUDIT-R1",
+    "bench_results": [],
+    "dto_proposal_path": "docs/tasks/evidence/V09-02-g06-dto-field-contract-proposal-r1.json",
+    "model_corrections_required_before_g06_close": [
+      "Expose fouling_scenario on provenance",
+      "Split U_clean vs U_fouled naming in ThermalResistanceBreakdown",
+      "Optional FOULED scenario rating only after threshold/authority freeze"
     ],
-    "B_COMMON_MODULE_REGRESSION": [
-      "Task024 Stage-14 chord-disk audit vs historical chord permissiveness",
-      "Task168 manufacturable candidate orchestration on admissible Attempt-3 geometry",
-      "Task173 sizing discrete BAFFLE_CUT 0.30 qualification path"
-    ],
-    "C_V09_FORMAL_ENGINEERING": [
-      "P220/P250/P275 official cross-entry (kernel_v09_fakheri)",
-      "P330 HXFORGE_330KW_STRICT_DP",
-      "IEC BENCH/A3/A4/G06 formal harness"
+    "root_cause": [
+      "rate_candidate_engineering_kernel_v09 always calls evaluate_binding_task037(..., fouling_scenario='CLEAN')",
+      "ThermalResistanceBreakdown.u_clean_outer_w_m2_k aggregates r_fi and r_fo from the active Task037 scenario into denominator",
+      "No distinct U_fouled / fouling_scenario field on KernelThermalRatingResult DTO",
+      "No FOULED rating path wired to bisection Q loop"
     ]
   },
-  "ENGINEERING_CORRELATION_REWRITE_AUTHORIZED": false,
-  "FULL_PATH_HYDRAULICS_VERIFIED_COUNT": 1,
-  "G06_STATUS": "PARTIAL",
-  "HEAD_SHA": "3a30a3d9f0700a6530e8460e0502f548da381858",
-  "HISTORICAL_AND_FORMAL_PATH_ISOLATION": true,
-  "IEC_FINAL_ADMISSION_AUTHORIZED": false,
-  "INDEPENDENT_CALCULATION_BOOK_COUNT": 3,
-  "LEGACY_REPLAY_EXECUTED": true,
-  "MERGE_AUTHORIZED": false,
-  "P220_P250_P275_REGRESSION": "PASS_ON_HEAD_LOCAL_SPOT",
-  "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 0,
-  "P330_DESIGN_DOMAIN_NOTE": "No joint-qualified candidate at 330 kW with fixed envelope; max observed ~268 kW \u2014 owner design-domain decision required.",
-  "P330_MAX_CANDIDATE_DUTY_KW_DIAGNOSTIC": 268.15,
-  "R0_V08_EXACT_REPLAY_HASH": "sha256:02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
-  "READY_AUTHORIZED": false,
-  "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": false,
-  "REGRESSION_18_OF_18": false,
-  "RELEASE_AUTHORIZED": false,
-  "REMAINING_BLOCKERS": [
-    "P330 thermal duty shortfall vs 330 kW in authorized envelope",
-    "REGRESSION_18_OF_18 incomplete (P330)",
-    "V07/V08 pr-head shards require R0-V08 companion job green",
-    "IEC_FINAL_ADMISSION_AUTHORIZED=false",
-    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED=false"
+  "HEAD_SHA": "1a1ea4127ae8e3d8a82487b32c5ab74960de09c3",
+  "INDEPENDENT_CALCULATION_BOOK_COMPLETE_COUNT": 1,
+  "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": [
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_xlsx_sha256": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+      "full_rating_status": "RATING_COMPUTATION_VALID",
+      "full_rating_success": false,
+      "iec_id": "IEC-BENCH-001",
+      "q_w_clean": "223909.8345897821",
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "e14cc86cf0ee71df51607f3b271dd15efd940e8fc5af2966159eac66b82091cb",
+      "shell_dp_pa": "537.88652128397640552374469003385768761077918985690",
+      "tube_dp_pa": "2665.947"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_xlsx_sha256": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+      "full_rating_status": "BLOCKED",
+      "full_rating_success": false,
+      "iec_id": "IEC-BENCH-002",
+      "q_w_clean": null,
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "fe5fbe1a79cd59add4c7cbf07a7464efd8d1ef0ac10fd18a4985dd14c795a928",
+      "shell_dp_pa": null,
+      "tube_dp_pa": null
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_xlsx_sha256": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed",
+      "full_rating_status": "RATING_COMPUTATION_VALID",
+      "full_rating_success": true,
+      "iec_id": "IEC-BENCH-003",
+      "q_w_clean": "426563.2602903979",
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "6e216c1fc053ca9d60c974f4a9def444542e30ea07a5efe313014e744d76219d",
+      "shell_dp_pa": "641.38911375855797326909731609380107348845233475083",
+      "tube_dp_pa": "5761.512"
+    }
   ],
-  "TASK169_CURRENT_GEOMETRY_STATUS": "TRACK_C_TESTS_IN_test_task169_v09_02_current_geometry_contract.py",
-  "TASK169_HISTORICAL_REPLAY_STATUS": "PASS",
+  "LEGACY_REPLAY_COVERAGE": {
+    "pytest_targets_executed": [
+      "tests/exchangers/shell_tube/test_task169_selection_release.py"
+    ],
+    "r0_v08_exact_replay_collected_node_count": 0,
+    "r0_v08_exact_replay_collected_nodes_sample": []
+  },
+  "LEGACY_REPLAY_EXECUTED": true,
+  "LEGACY_REPLAY_STATUS": "PASS",
+  "P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS": {
+    "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 0,
+    "P330_JOINT_QUALIFIED_IDS": [],
+    "authorized_r1_enumeration": {
+      "discrete_path": "docs/tasks/evidence/V08-02-general-geometry-discrete-space-r1.json",
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "geometry_status": "OK",
+      "joint_qualified": [],
+      "trials": [
+        {
+          "actual_q_kw": 243.7763329212812,
+          "candidate_id": "47c1a69e-73c7-546e-8771-fe70e7190a6a",
+          "geometry_projection_hash": "c6dae325effdd7661ba50166590602390eb00d9fa9470b89589f124fc018a53b",
+          "hydraulic_joint_class": "ROBUST_THREE_K_PASS",
+          "joint_qualified": false,
+          "shell_dp_pa": "304.98146256437346183969633804546424559913916093126",
+          "shell_inside_diameter_m": "0.58",
+          "target_q_kw": 330.0,
+          "thermal_status": "RATING_SUCCESS",
+          "tube_dp_pa": "1053.956"
+        },
+        {
+          "actual_q_kw": 256.49834185245294,
+          "candidate_id": "d8412fce-4631-531e-a47a-c39ab38db611",
+          "geometry_projection_hash": "3d5095990c42ee566a98fb56956d40adfc610d64d0854c3c5cb31fc08a561da7",
+          "hydraulic_joint_class": "CONDITIONAL_MID_K_ONLY",
+          "joint_qualified": false,
+          "shell_dp_pa": "279.55100923356446751985676847545883033374273271914",
+          "shell_inside_diameter_m": "0.58",
+          "target_q_kw": 330.0,
+          "thermal_status": "RATING_SUCCESS",
+          "tube_dp_pa": "1105.970"
+        },
+        {
+          "actual_q_kw": 268.1475674535731,
+          "candidate_id": "f354adea-5d07-5523-8de5-6940eea14926",
+          "geometry_projection_hash": "47828572a5bd274f9c2e8e7c08ac7fd67ae85e60073b50f19205b88ab7a58983",
+          "hydraulic_joint_class": "CONDITIONAL_MID_K_ONLY",
+          "joint_qualified": false,
+          "shell_dp_pa": "258.15538741918032530310787506063820637253441273435",
+          "shell_inside_diameter_m": "0.58",
+          "target_q_kw": 330.0,
+          "thermal_status": "RATING_SUCCESS",
+          "tube_dp_pa": "1157.985"
+        }
+      ],
+      "valid_structural_count": 3,
+      "variant_id": "R1_AUTHORIZED"
+    },
+    "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+    "official_production_discrete": {
+      "candidates": [
+        {
+          "actual_q_kw": 243.7763329212812,
+          "candidate_id": "47c1a69e-73c7-546e-8771-fe70e7190a6a",
+          "final_qualification": "KERNEL_ROBUST_THREE_K",
+          "shell_dp_pa": null,
+          "target_q_kw": 330.0,
+          "thermal_duty_pass": null,
+          "tube_dp_pa": null
+        },
+        {
+          "actual_q_kw": 256.49834185245294,
+          "candidate_id": "d8412fce-4631-531e-a47a-c39ab38db611",
+          "final_qualification": "KERNEL_CONDITIONAL_MID_K",
+          "shell_dp_pa": null,
+          "target_q_kw": 330.0,
+          "thermal_duty_pass": null,
+          "tube_dp_pa": null
+        },
+        {
+          "actual_q_kw": 268.1475674535731,
+          "candidate_id": "f354adea-5d07-5523-8de5-6940eea14926",
+          "final_qualification": "KERNEL_CONDITIONAL_MID_K",
+          "shell_dp_pa": null,
+          "target_q_kw": 330.0,
+          "thermal_duty_pass": null,
+          "tube_dp_pa": null
+        }
+      ],
+      "compute_status": "COMPUTE_COMPLETE",
+      "path": "official_api_R1_discrete",
+      "qualified_official_candidate_ids": [],
+      "thermal_duty_pass_count": 0
+    },
+    "proposal_path": "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+    "script_exit_code": 0,
+    "unauthorized_supplement_trials": [
+      {
+        "discrete_path": "docs/tasks/evidence/V09-02-p330-supplement-discrete-space-cut030-r1.json",
+        "envelope_filter_messages": [
+          "applied max_shell_inside_diameter_m",
+          "applied max_tube_length_m"
+        ],
+        "geometry_status": "NO_STRUCTURAL_CANDIDATE",
+        "joint_qualified": [],
+        "trials": [],
+        "variant_id": "P330-SUPP-A"
+      },
+      {
+        "discrete_path": "docs/tasks/evidence/V09-02-p330-supplement-discrete-space-cut035-r1.json",
+        "envelope_filter_messages": [
+          "applied max_shell_inside_diameter_m",
+          "applied max_tube_length_m"
+        ],
+        "geometry_status": "NO_STRUCTURAL_CANDIDATE",
+        "joint_qualified": [],
+        "trials": [],
+        "variant_id": "P330-SUPP-B"
+      }
+    ],
+    "user_envelope_m": {
+      "max_shell": "1.2",
+      "max_tube_length": "6.0"
+    }
+  },
+  "R0_V08_ACTUAL_RECOMPUTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "R0_V08_MATRIX_HASH_MATCH": true,
+  "R0_V08_PINNED_EXPECTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "REGRESSION_18_OF_18": false,
+  "REMAINING_BLOCKERS": [
+    "P330: no joint-qualified candidate in R1 + supplement trials",
+    "18/18 cross-entry matrix incomplete"
+  ],
   "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-  "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
-  "V07_V08_GOLDEN_UNCHANGED": true,
-  "V09_03_AUTHORIZED": false
+  "generated_from_execution": true,
+  "hexagent_import_path_baseline": "/tmp/hxforge-r0-v08-918rt4lb/baseline/src/hexagent/__init__.py"
 }

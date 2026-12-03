@@ -1,0 +1,118 @@
+{
+  "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 0,
+  "P330_JOINT_QUALIFIED_IDS": [],
+  "authorized_r1_enumeration": {
+    "discrete_path": "docs/tasks/evidence/V08-02-general-geometry-discrete-space-r1.json",
+    "envelope_filter_messages": [
+      "applied max_shell_inside_diameter_m",
+      "applied max_tube_length_m"
+    ],
+    "geometry_status": "OK",
+    "joint_qualified": [],
+    "trials": [
+      {
+        "actual_q_kw": 243.7763329212812,
+        "candidate_id": "47c1a69e-73c7-546e-8771-fe70e7190a6a",
+        "geometry_projection_hash": "c6dae325effdd7661ba50166590602390eb00d9fa9470b89589f124fc018a53b",
+        "hydraulic_joint_class": "ROBUST_THREE_K_PASS",
+        "joint_qualified": false,
+        "shell_dp_pa": "304.98146256437346183969633804546424559913916093126",
+        "shell_inside_diameter_m": "0.58",
+        "target_q_kw": 330.0,
+        "thermal_status": "RATING_SUCCESS",
+        "tube_dp_pa": "1053.956"
+      },
+      {
+        "actual_q_kw": 256.49834185245294,
+        "candidate_id": "d8412fce-4631-531e-a47a-c39ab38db611",
+        "geometry_projection_hash": "3d5095990c42ee566a98fb56956d40adfc610d64d0854c3c5cb31fc08a561da7",
+        "hydraulic_joint_class": "CONDITIONAL_MID_K_ONLY",
+        "joint_qualified": false,
+        "shell_dp_pa": "279.55100923356446751985676847545883033374273271914",
+        "shell_inside_diameter_m": "0.58",
+        "target_q_kw": 330.0,
+        "thermal_status": "RATING_SUCCESS",
+        "tube_dp_pa": "1105.970"
+      },
+      {
+        "actual_q_kw": 268.1475674535731,
+        "candidate_id": "f354adea-5d07-5523-8de5-6940eea14926",
+        "geometry_projection_hash": "47828572a5bd274f9c2e8e7c08ac7fd67ae85e60073b50f19205b88ab7a58983",
+        "hydraulic_joint_class": "CONDITIONAL_MID_K_ONLY",
+        "joint_qualified": false,
+        "shell_dp_pa": "258.15538741918032530310787506063820637253441273435",
+        "shell_inside_diameter_m": "0.58",
+        "target_q_kw": 330.0,
+        "thermal_status": "RATING_SUCCESS",
+        "tube_dp_pa": "1157.985"
+      }
+    ],
+    "valid_structural_count": 3,
+    "variant_id": "R1_AUTHORIZED"
+  },
+  "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+  "official_production_discrete": {
+    "candidates": [
+      {
+        "actual_q_kw": 243.7763329212812,
+        "candidate_id": "47c1a69e-73c7-546e-8771-fe70e7190a6a",
+        "final_qualification": "KERNEL_ROBUST_THREE_K",
+        "shell_dp_pa": null,
+        "target_q_kw": 330.0,
+        "thermal_duty_pass": null,
+        "tube_dp_pa": null
+      },
+      {
+        "actual_q_kw": 256.49834185245294,
+        "candidate_id": "d8412fce-4631-531e-a47a-c39ab38db611",
+        "final_qualification": "KERNEL_CONDITIONAL_MID_K",
+        "shell_dp_pa": null,
+        "target_q_kw": 330.0,
+        "thermal_duty_pass": null,
+        "tube_dp_pa": null
+      },
+      {
+        "actual_q_kw": 268.1475674535731,
+        "candidate_id": "f354adea-5d07-5523-8de5-6940eea14926",
+        "final_qualification": "KERNEL_CONDITIONAL_MID_K",
+        "shell_dp_pa": null,
+        "target_q_kw": 330.0,
+        "thermal_duty_pass": null,
+        "tube_dp_pa": null
+      }
+    ],
+    "compute_status": "COMPUTE_COMPLETE",
+    "path": "official_api_R1_discrete",
+    "qualified_official_candidate_ids": [],
+    "thermal_duty_pass_count": 0
+  },
+  "proposal_path": "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+  "unauthorized_supplement_trials": [
+    {
+      "discrete_path": "docs/tasks/evidence/V09-02-p330-supplement-discrete-space-cut030-r1.json",
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "geometry_status": "NO_STRUCTURAL_CANDIDATE",
+      "joint_qualified": [],
+      "trials": [],
+      "variant_id": "P330-SUPP-A"
+    },
+    {
+      "discrete_path": "docs/tasks/evidence/V09-02-p330-supplement-discrete-space-cut035-r1.json",
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "geometry_status": "NO_STRUCTURAL_CANDIDATE",
+      "joint_qualified": [],
+      "trials": [],
+      "variant_id": "P330-SUPP-B"
+    }
+  ],
+  "user_envelope_m": {
+    "max_shell": "1.2",
+    "max_tube_length": "6.0"
+  }
+}

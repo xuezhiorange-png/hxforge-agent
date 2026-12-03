@@ -19,6 +19,43 @@ env:
   HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION: "2.45.2"
 
 jobs:
+  # ── V09-02: R0-V08 exact replay (track A) ────────────────────────────────────
+  v09-r0-v08-exact-replay:
+    needs: [lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          version: "0.11.25"
+      - run: uv sync --locked --all-extras
+      - name: R0-V08 matrix recompute and historical pytest
+        env:
+          PYTHONPATH: "."
+          V09_R0_V08_REPLAY_ACTIVE: "1"
+        run: uv run --locked python scripts/v09_02_r0_v08_exact_replay.py
+
+  # ── V09-02: engineering evidence gate (execution-derived) ─────────────────
+  v09-02-evidence-gate:
+    needs: [lint, v09-r0-v08-exact-replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          version: "0.11.25"
+      - run: uv sync --locked --all-extras
+      - name: V09-02 actual evidence closure
+        env:
+          PYTHONPATH: "."
+        run: uv run --locked python docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py --ci
+
   # ── Shared: lint ───────────────────────────────────────────────────────────
   lint:
     runs-on: ubuntu-latest
@@ -1880,6 +1917,8 @@ jobs:
     if: always()
     needs:
       - lint
+      - v09-r0-v08-exact-replay
+      - v09-02-evidence-gate
       - parse-manifest
       - verify-manifest
       - resolve-authority
@@ -1932,6 +1971,8 @@ jobs:
               FAILED=1
             fi
             check "lint" "${{ needs.lint.result }}" "yes"
+            check "v09-r0-v08-exact-replay" "${{ needs.v09-r0-v08-exact-replay.result }}" "yes"
+            check "v09-02-evidence-gate" "${{ needs.v09-02-evidence-gate.result }}" "yes"
             check "parse-manifest" "${{ needs.parse-manifest.result }}" "yes"
             check "verify-manifest" "${{ needs.verify-manifest.result }}" "yes"
             check "resolve-authority" "${{ needs.resolve-authority.result }}" "yes"
