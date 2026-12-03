@@ -1,0 +1,270 @@
+#!/usr/bin/env python3
+"""Independent IEC reference using *revised* geometry supplements (not frozen scalar replay)."""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from iec_bell_delaware_v1 import derive_bell_geometry, derive_bundle_od_triangular, shell_pressure_drop
+from iec_bell_delaware_v1 import corrected_shell_htc  # noqa: E402
+from iec_excel_workbook import build_calculation_book
+from iec_thermal_rating_v1 import (
+    THERMAL_RESIDUAL_MAX_W,
+    fakheri_f,
+    solve_q_coupled_f,
+    solve_q_counterflow_f1,
+)
+from iec_v09_02_bench_calculator import (  # noqa: E402
+    CP,
+    K_W,
+    K_WALL,
+    MU,
+    PR,
+    RHO,
+    Geometry,
+    bell_acceptance_checks,
+    four_nozzles,
+    gnielinski_hi,
+    hydraulic_self_check,
+    thermal_self_check,
+    tube_dp_internals,
+    u_clean_outer,
+    validate_geometry,
+    wall_resistance_outer_basis,
+)
+
+REPO = Path(__file__).resolve().parents[4]
+OUT = REPO / "docs/tasks/evidence/iec-amended-r3"
+IEC = REPO / "docs/tasks/evidence/iec"
+AUTHORITY = "V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1"
+
+
+@dataclass
+class AmendedGeometry(Geometry):
+    baffle_cut: float = 0.25
+    revision_note: str = ""
+    supplement_authority_id: str = ""
+    frozen_reference_path: str = ""
+
+
+def _load_supplement(iec_id: str) -> dict[str, Any]:
+    path = IEC / f"{iec_id}-independent-geometry-supplement-r1.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _load_frozen_operating(iec_id: str) -> dict[str, Any]:
+    ref = json.loads((IEC / f"{iec_id}-reference.json").read_text(encoding="utf-8"))
+    return ref.get("operating", {}), ref.get("fouling_m2_k_w"), ref.get("constraints", {})
+
+
+def geometry_from_supplement(iec_id: str) -> AmendedGeometry:
+    supp = _load_supplement(iec_id)
+    g = supp["geometry_scalars"]
+    amend = supp.get("reference_geometry_amendment_candidate") or {}
+    shell_id = float(amend.get("shell_id_m") or g["shell_id_m"])
+    cut = float(
+        amend.get("independent_baffle_cut_fraction")
+        or amend.get("baffle_cut_fraction")
+        or 0.25
+    )
+    pitch_m = float(g["pitch_m"])
+    tube_od = float(g["tube_od_m"])
+    pitch_ratio = pitch_m / tube_od
+    physical_bc = int(g.get("baffle_count_physical", g.get("baffle_count", 0)))
+    geo = AmendedGeometry(
+        shell_id_m=shell_id,
+        tube_od_m=tube_od,
+        tube_id_m=float(g["tube_id_m"]),
+        tube_length_m=float(g["tube_length_m"]),
+        pitch_ratio=pitch_ratio,
+        tube_count=int(g["tube_count"]),
+        tube_passes=int(g["tube_passes"]),
+        baffle_count=physical_bc,
+        baffle_spacing_m=float(g["baffle_spacing_m"]),
+        baffle_cut=cut,
+        revision_note=str(amend.get("basis") or amend.get("independent_geometry_basis") or ""),
+        supplement_authority_id=str(supp.get("authority_id", "")),
+        frozen_reference_path=f"docs/tasks/evidence/iec/{iec_id}-reference.json",
+    )
+    geo.geometry_validity = validate_geometry(geo)
+    return geo
+
+
+def shell_hydraulics_amended(g: AmendedGeometry, m_shell: float) -> tuple[float, dict, dict, dict]:
+    radial_clear = (g.shell_id_m - derive_bundle_od_triangular(g.shell_id_m, g.pitch_m, g.tube_od_m, g.tube_count)) / 2.0
+    bell = derive_bell_geometry(
+        g.shell_id_m,
+        g.tube_od_m,
+        g.pitch_m,
+        g.tube_count,
+        g.baffle_count,
+        g.baffle_spacing_m,
+        baffle_cut=g.baffle_cut,
+        shell_bundle_clearance_m=max(radial_clear, g.tube_od_m * 0.05),
+    )
+    a = bell.central_crossflow_flow_area_m2
+    g_s = m_shell / max(a, 1e-9)
+    re = g_s * g.tube_od_m / MU
+    ht = corrected_shell_htc(bell, re, PR, g_s, CP)
+    dp = shell_pressure_drop(bell, re, g_s, RHO, MU)
+    geom_proof = {
+        "bundle_od_m": bell.bundle_od_m,
+        "baffle_cut_fraction_amended": g.baffle_cut,
+        "shell_id_m_amended": g.shell_id_m,
+        "revision_authority": g.supplement_authority_id,
+        "amendment_basis": g.revision_note,
+    }
+    return ht["ho_w_m2_k"], ht, dp | {"crossflow_area_m2": a, "re_shell": re}, geom_proof
+
+
+def run_amended_bench(iec_id: str) -> dict[str, Any]:
+    g = geometry_from_supplement(iec_id)
+    frozen_ref = json.loads((IEC / f"{iec_id}-reference.json").read_text(encoding="utf-8"))
+    operating = frozen_ref.get("operating", {})
+    fouling = frozen_ref.get("fouling_m2_k_w")
+    m_shell = float(operating.get("m_shell_kg_s", 20.0))
+    m_tube = float(operating.get("m_tube_kg_s", 12.0))
+    thi = float(
+        operating.get("t_shell_hot_in_k")
+        or operating.get("t_hot_in_k")
+        or frozen_ref.get("thermal_results", {}).get("t_shell_hot_in_k", 310.0)
+    )
+    tci = float(
+        operating.get("t_tube_cold_in_k")
+        or operating.get("t_cold_in_k")
+        or frozen_ref.get("thermal_results", {}).get("t_tube_cold_in_k", 295.0)
+    )
+
+    r_fi = float((fouling or {}).get("inner", 0) if isinstance(fouling, dict) else 0)
+    r_fo = float((fouling or {}).get("outer", 0) if isinstance(fouling, dict) else 0)
+
+    v_t = m_tube / (RHO * math.pi * g.tube_id_m**2 / 4 * g.tubes_per_pass)
+    hi, re_t, _ = gnielinski_hi(v_t, g.tube_id_m)
+    ho, ht_shell, dp_shell, bd_geo = shell_hydraulics_amended(g, m_shell)
+    r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
+    u = u_clean_outer(hi, ho, r_fi, r_fo, r_wall, g.tube_od_m / g.tube_id_m)
+    ua = u * g.area_outer_m2
+
+    arrangement = frozen_ref.get("arrangement", "")
+    if g.tube_passes == 1 and "1_shell_1_tube" in arrangement:
+        q, tho, tco, lm = solve_q_counterflow_f1(u, g.area_outer_m2, thi, tci, m_tube, m_shell)
+        f, fst = 1.0, "UNITY_1S_1P_COUNTERFLOW"
+    else:
+        q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(u, g.area_outer_m2, thi, tci, m_shell, m_tube)
+
+    k_local = 8.0 if g.tube_passes > 1 else 4.0
+    tube_h = tube_dp_internals(
+        v_t, g.tube_id_m, g.tube_length_m, g.tube_passes, k_local,
+        f"IEC-AMENDED-{g.tube_passes}P-LOCAL",
+    )
+    nz = four_nozzles(
+        m_tube=m_tube,
+        m_shell=m_shell,
+        d_tube_noz_m=0.12,
+        d_shell_noz_m=0.15,
+        k_tube_in=1.0,
+        k_tube_out=1.2,
+        k_shell_in=1.2,
+        k_shell_out=1.0,
+    )
+    dp_t_fp = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
+    dp_s_fp = dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
+    ebal = abs(q - m_shell * CP * (thi - tho)) / max(q, 1.0)
+    t_chk = thermal_self_check(
+        q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, thi=thi, tci=tci,
+        m_hot=m_shell, m_cold=m_tube, tube_passes=g.tube_passes, tho=tho, tco=tco, ebal=ebal,
+    )
+    h_chk = hydraulic_self_check(nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_fp, dp_s_fp)
+
+    return {
+        "bench_id": iec_id.replace("IEC-", "BENCH-"),
+        "iec_id": iec_id,
+        "evidence_class": "IEC_AMENDED_INDEPENDENT",
+        "arrangement": frozen_ref.get("arrangement", ""),
+        "geometry": {
+            "shell_id_m": g.shell_id_m,
+            "tube_od_m": g.tube_od_m,
+            "tube_id_m": g.tube_id_m,
+            "tube_length_m": g.tube_length_m,
+            "pitch_ratio": g.pitch_ratio,
+            "tube_count": g.tube_count,
+            "tube_passes": g.tube_passes,
+            "baffle_count": g.baffle_count,
+            "baffle_spacing_m": g.baffle_spacing_m,
+            "baffle_cut_fraction_amended": g.baffle_cut,
+            "layout": g.layout,
+            "pitch_m": g.pitch_m,
+            "area_outer_m2": g.area_outer_m2,
+            "validity": g.geometry_validity,
+            "bell_delaware_inputs": bd_geo,
+        },
+        "geometry_revision": {
+            "shell_id_m": g.shell_id_m,
+            "baffle_cut_fraction": g.baffle_cut,
+            "tube_count": g.tube_count,
+            "baffle_count": g.baffle_count,
+            "supplement_authority": g.supplement_authority_id,
+            "amendment_basis": g.revision_note,
+            "frozen_reference_preserved": g.frozen_reference_path,
+        },
+        "operating": operating,
+        "thermal_results": {
+            "hi_w_m2_k": hi,
+            "re_tube": re_t,
+            "ho_w_m2_k": ho,
+            "u_fouled_outer_w_m2_k": u,
+            "ua_w_per_k": ua,
+            "f_factor": f,
+            "f_status": fst,
+            "lmtd_k": lm,
+            "q_w": q,
+            "energy_balance_relative_error": ebal,
+        },
+        "hydraulic_results": {
+            "tube_internals": tube_h,
+            "shell_bell_delaware_dp_pa": dp_shell,
+            "shell_geometry_proof": bd_geo,
+            "four_nozzles": nz,
+            "dp_tube_full_path_pa": dp_t_fp,
+            "dp_shell_full_path_pa": dp_s_fp,
+        },
+        "acceptance_checks": {**t_chk, **h_chk, **bell_acceptance_checks(), "geometry_valid": g.geometry_validity.get("geometry_valid")},
+        "design_basis_note": (
+            f"Amended independent reference {AUTHORITY}; consumes supplement revised shell/cut/scalars."
+        ),
+    }
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    results = []
+    for iec_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
+        bench = run_amended_bench(iec_id)
+        ref_path = OUT / f"{iec_id}-reference.json"
+        frozen = IEC / f"{iec_id}-reference.json"
+        ref_path.write_text(json.dumps(bench, indent=2) + "\n", encoding="utf-8")
+        differs = ref_path.read_bytes() != frozen.read_bytes()
+        xlsx = OUT / f"{iec_id}-calculation-book.xlsx"
+        build_calculation_book(xlsx, bench)
+        results.append({"iec_id": iec_id, "differs_from_frozen_reference_json": differs, "path": str(ref_path.relative_to(REPO))})
+    manifest = {
+        "revision": AUTHORITY,
+        "benches": results,
+        "output_dir": str(OUT.relative_to(REPO)),
+    }
+    (OUT / "IEC-BENCH-AMENDED-MANIFEST.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(manifest, indent=2))
+    return 0 if all(r["differs_from_frozen_reference_json"] for r in results) else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

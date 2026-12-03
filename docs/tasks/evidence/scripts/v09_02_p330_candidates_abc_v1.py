@@ -38,8 +38,14 @@ TUBE_DP_MAX = Decimal("1150")
 SHELL_DP_MAX = Decimal("1180")
 TARGET_Q_W = Decimal("330000")
 
-_DEFAULT_CUT = Decimal("0.25")  # authorized V08 discrete space (Task024-valid on 580 mm shell)
-_FALLBACK_CUTS = (Decimal("0.25"), Decimal("0.30"), Decimal("0.35"))
+# Task024 audit band for tight 580 mm / 7–9 baffle trials (not production discrete cuts).
+_TASK024_AUDIT_CUT_SEARCH = (
+    Decimal("0.88"),
+    Decimal("0.89"),
+    Decimal("0.90"),
+    Decimal("0.91"),
+    Decimal("0.92"),
+)
 
 CANDIDATES = (
     {
@@ -114,7 +120,9 @@ def run_candidate(spec: dict) -> dict:
     filtered = None
     t168 = None
     digest = ""
-    for cut in _FALLBACK_CUTS:
+    rated_bundle = None
+    last_tube_side: dict | None = None
+    for cut in _TASK024_AUDIT_CUT_SEARCH:
         cut_attempts.append(str(cut))
         filtered, env_msgs = filter_discrete_space_by_envelope(
             _trial_space(spec, cut), normalized.design_envelope
@@ -134,8 +142,30 @@ def run_candidate(spec: dict) -> dict:
         enum = enumerate_structural_geometry(t168, filtered, env_msgs, max_valid_candidates=8)
         rejections.extend(_serialize_rejection(r) for r in enum.rejections)
         if enum.valid_structural:
-            spec = {**spec, "baffle_cut_resolved": str(cut)}
+            spec = {**spec, "baffle_cut_task024_resolved": str(cut)}
+            rated_bundle = (enum, t168, digest, filtered)
             break
+        tube_side = [
+            r
+            for r in enum.rejections
+            if r.failure_stage == "TUBE_SIDE" or "TUBE_SIDE" in str(r.evidence.get("blocker_code"))
+        ]
+        if tube_side and not any(r.failure_stage == "BAFFLE_GEOMETRY" for r in enum.rejections):
+            last_tube_side = {
+                "baffle_cut_task024_resolved": str(cut),
+                "blocker": _serialize_rejection(tube_side[0]),
+            }
+    if rated_bundle is None:
+        status = "TUBE_SIDE_PRODUCER_BLOCKED" if last_tube_side else "NO_STRUCTURAL_CANDIDATE"
+        return {
+            "spec": spec,
+            "status": status,
+            "baffle_cut_attempts": cut_attempts,
+            "task025_task026_blocker": last_tube_side,
+            "rejections": rejections,
+            "joint_qualified": False,
+        }
+    enum, t168, digest, filtered = rated_bundle
     if enum is None or not enum.valid_structural:
         return {
             "spec": spec,

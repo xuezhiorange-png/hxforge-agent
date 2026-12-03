@@ -34,6 +34,7 @@ from prototypes.v08_geometry_candidate_generation.task168_builder import build_v
 from prototypes.v08_geometry_candidate_generation.discrete_space import load_v08_discrete_space
 from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import load_iec_fixed_geometry_spec
 from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geometry_supplement
+from prototypes.v09_thermal_rating.v09_02_fixed_hydraulic_verification_v1 import verify_fixed_path_hydraulics
 from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
     _DISCRETE_BY_IEC,
     _fixed_candidate_spec,
@@ -44,6 +45,7 @@ from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import
     _patch_task025_multipass_evidence,
     _patch_task024_baffle_orientations,
     _ensure_baffle_template_authority,
+    execute_fixed_geometry_producers,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -182,6 +184,75 @@ def run_bench_002_churchill() -> dict:
     formal_task027_blocked = failure is not None and (
         failure.field_path.startswith("task027") if failure.field_path else True
     )
+    full_path: dict[str, Any] = {"status": "NOT_RUN"}
+    fixed_spec = load_iec_fixed_geometry_spec(iec_id)
+    case_path = REPO / f"tests/fixtures/v09_{iec_id.lower().replace('-', '_')}_pinned_case.json"
+    case = load_general_user_design_case_json(case_path.read_text(encoding="utf-8"))
+    pipeline = validate_and_build_solver_handoff(case, provider=provider)
+    producer_fix = execute_fixed_geometry_producers(
+        iec_id, fixed_spec, normalized=pipeline.normalized, handoff=pipeline.handoff, provider=provider
+    )
+    bnd_bundle = bundle
+    hyd_verify = None
+    if producer_fix.structural is not None and producer_fix.producer and producer_fix.producer.bundle:
+        bnd_bundle = producer_fix.producer.bundle
+        hyd_verify = verify_fixed_path_hydraulics(
+            bundle=bnd_bundle,
+            candidate=producer_fix.structural.candidate,
+            normalized=pipeline.normalized,
+            provider=provider,
+            kernel_tube_outlet_t_k=None,
+            kernel_shell_outlet_t_k=None,
+        )
+    t029 = getattr(bnd_bundle, "task029_result", None) if bnd_bundle else None
+    t027_partial = getattr(bnd_bundle, "task027_result", None) if bnd_bundle else None
+    exp_total = str(exp.total_tube_dp_pa) if exp.total_tube_dp_pa else None
+    friction = str(exp.friction_dp_pa) if exp.friction_dp_pa else supplemental_friction_dp
+    local = str(exp.local_loss_dp_pa) if exp.local_loss_dp_pa else local_only
+    if bnd_bundle is not None:
+        full_path = {
+            "status": "PARTIAL"
+            if hyd_verify is None or hyd_verify.task174_status != "SUCCESS"
+            else "DECOMPOSED",
+            "task174_status": hyd_verify.task174_status if hyd_verify else "NOT_RUN",
+            "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
+            "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
+            "shell_modeled_total_dp_pa": hyd_verify.shell_total_dp_pa if hyd_verify else None,
+            "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass if hyd_verify else False,
+            "task029_success": type(t029).__name__ == "Task029SuccessResult",
+            "task029_modeled_tube_dp_pa": (
+                str(t029.modeled_total_tube_side_pressure_drop_pa)
+                if type(t029).__name__ == "Task029SuccessResult"
+                else None
+            ),
+            "tube_pressure_decomposition_pa": {
+                "churchill_friction_along_stub": friction,
+                "task028_local_losses": local,
+                "experimental_partial_sum": exp_total,
+                "task027_formal_friction": (
+                    str(t027_partial.total_tube_friction_pressure_drop_pa)
+                    if t027_partial is not None and hasattr(t027_partial, "total_tube_friction_pressure_drop_pa")
+                    else None
+                ),
+            },
+            "formal_task027_available": t027_partial is not None,
+            "full_device_path_proven": bool(
+                hyd_verify
+                and hyd_verify.tube_modeled_dp_pa
+                and type(t029).__name__ == "Task029SuccessResult"
+                and hyd_verify.hydraulic_full_path_pass
+            ),
+            "gap_note": (
+                "719.843 Pa covers Churchill stub friction + Task028 local only; "
+                "device path needs Task029 modeled total and Task174 closure."
+            ),
+            "fixed_producer_blockers": (
+                [str(producer_fix.producer.failure.code)]
+                if producer_fix.producer and producer_fix.producer.failure
+                else []
+            ),
+        }
+
     out = {
         "status": "PASS" if t025 and t026 and f_churchill else "PARTIAL",
         "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
@@ -218,6 +289,8 @@ def run_bench_002_churchill() -> dict:
         "implementation_module": (
             "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py"
         ),
+        "full_path_device_tube_hydraulics": full_path,
+        "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": full_path.get("full_device_path_proven", False),
     }
     path = REPO / "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
     path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")

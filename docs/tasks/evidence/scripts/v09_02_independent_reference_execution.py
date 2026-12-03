@@ -43,9 +43,9 @@ def _bench_complete(ref: dict) -> tuple[bool, list[str]]:
 
 
 def main() -> int:
-    AMENDED = REPO / "docs/tasks/evidence/iec-amended-r2"
+    AMENDED = REPO / "docs/tasks/evidence/iec-amended-r3"
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS / "v09_02_amended_iec_calculator_run.py")],
+        [sys.executable, str(SCRIPTS / "v09_02_amended_independent_reference_compute_v1.py")],
         cwd=REPO,
         capture_output=True,
         text=True,
@@ -83,16 +83,19 @@ def main() -> int:
             )
         am_ref = AMENDED / f"{iec_id}-reference.json"
         am_xlsx = AMENDED / f"{iec_id}-calculation-book.xlsx"
+        frozen_ref = IEC / f"{iec_id}-reference.json"
         if am_ref.is_file():
             ref = json.loads(am_ref.read_text(encoding="utf-8"))
             ok, missing = _bench_complete(ref)
-            if ok:
+            differs = am_ref.read_bytes() != frozen_ref.read_bytes() if frozen_ref.is_file() else True
+            if ok and differs:
                 amended_complete += 1
             amended_rows.append(
                 {
                     "iec_id": iec_id,
-                    "layer": "AMENDED_R2",
-                    "independent_reference_complete": ok,
+                    "layer": "AMENDED_R3",
+                    "independent_reference_complete": ok and differs,
+                    "differs_from_frozen_reference_json": differs,
                     "missing_acceptance_items": missing,
                     "reference_json_path": str(am_ref.relative_to(REPO)),
                     "reference_json_sha256": _sha256(am_ref),
@@ -111,7 +114,7 @@ def main() -> int:
         "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": frozen_rows + amended_rows,
         "amended_output_dir": str(AMENDED.relative_to(REPO)),
         "status": "PASS" if amended_complete == 3 and proc.returncode == 0 else "PARTIAL",
-        "note": "Frozen layer preserved under docs/tasks/evidence/iec/; amended books written to iec-amended-r2/.",
+        "note": "Amended books must differ from frozen iec/*-reference.json; output iec-amended-r3/.",
     }
     out = REPO / "docs/tasks/evidence/V09-02-independent-reference-execution-r1.json"
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

@@ -324,7 +324,8 @@ def build_report(*, skip_slow: bool = False) -> dict:
     report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
     report["EVIDENCE_GATE_PASS"] = passed
     report["EXECUTION_COMPLETE"] = not skip_slow
-    report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = not passed
+    report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = False
+    report["LONG_TASK_CONTINUES"] = not passed
     pkg_proc = _run(
         [sys.executable, str(EVIDENCE / "scripts/v09_02_consolidated_engineering_approval_package.py")],
         timeout=120,
