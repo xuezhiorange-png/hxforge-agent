@@ -14,7 +14,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from iec_bell_delaware_v1 import derive_bell_geometry, derive_bundle_od_triangular, shell_pressure_drop
+from iec_bell_delaware_measured_bundle_v1 import derive_bell_geometry_measured
+from iec_bell_delaware_v1 import shell_pressure_drop
 from iec_bell_delaware_v1 import corrected_shell_htc  # noqa: E402
 from iec_excel_workbook import build_calculation_book
 from iec_thermal_rating_v1 import (
@@ -135,7 +136,7 @@ def _nozzles_from_frozen(
 
 
 def shell_hydraulics_amended(g: AmendedGeometry, m_shell: float) -> tuple[float, dict, dict, dict]:
-    bell = derive_bell_geometry(
+    bell = derive_bell_geometry_measured(
         g.shell_id_m,
         g.tube_od_m,
         g.pitch_m,
