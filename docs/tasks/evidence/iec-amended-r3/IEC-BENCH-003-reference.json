@@ -23,13 +23,16 @@
       "tubes_per_pass": 100,
       "partition_basis": "100 tubes/pass \u00d7 4 passes = 400",
       "bundle_od_m": 0.495308126213702,
-      "shell_bundle_clearance_radial_m": 0.029345936893149016,
+      "bundle_od_measured_from_positions_m": 0.5184324697924427,
+      "placement_envelope_diameter_m": 0.5185321416587756,
+      "shell_bundle_clearance_radial_m": 0.012345936893149001,
       "bundle_outer_envelope_diameter_m": 0.495308126213702,
       "bell_delaware_uses_measured_clearance": true,
       "bundle_plus_clearance_fits_shell_id": true,
       "pitch_exceeds_od": true,
       "layout_triangular": true,
-      "geometry_valid": true
+      "geometry_valid": true,
+      "coordinate_lattice_complete": true
     },
     "bell_delaware_inputs": {
       "bundle_od_m": 0.495308126213702,
@@ -57,14 +60,14 @@
   "thermal_results": {
     "hi_w_m2_k": 3190.3694997741995,
     "re_tube": 12379.878409637206,
-    "ho_w_m2_k": 1928.9635211413772,
-    "u_fouled_outer_w_m2_k": 1070.9292849998578,
-    "ua_w_per_k": 125031.19854045639,
-    "f_factor": 0.45923397849065534,
+    "ho_w_m2_k": 2275.121949010385,
+    "u_fouled_outer_w_m2_k": 1169.7380886406934,
+    "ua_w_per_k": 136567.14523516642,
+    "f_factor": 0.424414938302769,
     "f_status": "OK_R_UNITY_ANALYTIC",
-    "lmtd_k": 7.583257548630229,
-    "q_w": 435419.8344672561,
-    "energy_balance_relative_error": 8.020901618046708e-16
+    "lmtd_k": 7.542015209868566,
+    "q_w": 437143.76422749466,
+    "energy_balance_relative_error": 1.5978540428134888e-15
   },
   "hydraulic_results": {
     "tube_internals": {
@@ -78,18 +81,18 @@
       "dp_internals_pa": 5989.456179923696
     },
     "shell_bell_delaware_dp_pa": {
-      "dp_ideal_crossflow_pa": 104.41461255677758,
-      "dp_crossflow_pa": 115.51955195807587,
-      "dp_window_pa": 515.7685195493982,
-      "dp_end_zone_pa": 102.01948930792426,
-      "dp_entrance_zone_pa": 51.00974465396213,
-      "dp_exit_zone_pa": 51.00974465396213,
-      "dp_total_internals_pa": 733.3075608153983,
-      "r_l": 0.6104817621304605,
-      "r_b": 0.36245284753569496,
+      "dp_ideal_crossflow_pa": 98.0554986456879,
+      "dp_crossflow_pa": 195.39694629011257,
+      "dp_window_pa": 539.7194784952926,
+      "dp_end_zone_pa": 175.68929089461614,
+      "dp_entrance_zone_pa": 87.84464544730807,
+      "dp_exit_zone_pa": 87.84464544730807,
+      "dp_total_internals_pa": 910.8057156800212,
+      "r_l": 0.6108016801912973,
+      "r_b": 0.6524926023847923,
       "r_s": 2.0,
-      "crossflow_area_m2": 0.05932067137398727,
-      "re_shell": 4917.8552429521715
+      "crossflow_area_m2": 0.06139331137398727,
+      "re_shell": 4751.828305120778
     },
     "shell_geometry_proof": {
       "bundle_od_m": 0.495308126213702,
@@ -141,23 +144,23 @@
       }
     },
     "dp_tube_full_path_pa": 6856.370678058244,
-    "dp_shell_full_path_pa": 1088.3957392513094
+    "dp_shell_full_path_pa": 1265.8938941159322
   },
   "acceptance_checks": {
     "ua_identity_pass": true,
-    "ua_w_per_k": 125031.19854045639,
-    "thermal_equation_residual_w": -0.005870452907402068,
+    "ua_w_per_k": 136567.14523516642,
+    "thermal_equation_residual_w": -0.008981342136394233,
     "thermal_residual_pass": true,
     "epsilon_ntu_arrangement_accept": true,
     "epsilon_ntu_arrangement_method": "1S_EVEN_NP_UNIFIED_EPSILON_NTU",
-    "q_epsilon_ntu_arrangement_w": 435419.83477176365,
+    "q_epsilon_ntu_arrangement_w": 437143.76457000466,
     "f_physical_open_interval": true,
     "energy_balance_pass": true,
     "tube_full_path_sum_pa": 6856.370678058244,
     "tube_full_path_authoritative_pa": 6856.370678058244,
     "tube_full_path_sum_pass": true,
-    "shell_full_path_sum_pa": 1088.3957392513094,
-    "shell_full_path_authoritative_pa": 1088.3957392513094,
+    "shell_full_path_sum_pa": 1265.8938941159322,
+    "shell_full_path_authoritative_pa": 1265.8938941159322,
     "shell_full_path_sum_pass": true,
     "four_nozzles_complete": true,
     "bell_delaware_verification_status": "PARTIAL",

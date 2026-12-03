@@ -37,8 +37,8 @@
   "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
   "baseline_tag": "v0.8.0-rc.1",
   "correction": "ACTUAL_EVIDENCE_RECONCILIATION_AND_ENGINEERING_CLOSURE",
-  "executor_head_sha": "a2ca055f260fc9c7a6468ddffa5ed48836fcdeba",
-  "hexagent_import_path": "/tmp/hxforge-r0-v08-r4m20rfe/baseline/src/hexagent/__init__.py",
+  "executor_head_sha": "162f9705b2b574094c5d7f2f4a3ab12c92e2192d",
+  "hexagent_import_path": "/tmp/hxforge-r0-v08-11odpeo1/baseline/src/hexagent/__init__.py",
   "pytest_execution_mode": "executed_in_worktree",
   "pytest_r0_track_status": "PASS",
   "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"

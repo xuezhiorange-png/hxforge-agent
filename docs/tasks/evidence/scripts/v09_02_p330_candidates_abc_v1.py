@@ -4,8 +4,8 @@
 
 from __future__ import annotations
 
+import itertools
 import json
-from dataclasses import asdict
 from decimal import Decimal
 from pathlib import Path
 
@@ -19,10 +19,18 @@ from prototypes.v08_geometry_candidate_generation.discrete_space import (
     TubeBaffleLadderStep,
     V08DiscreteSpaceAuthority,
 )
-from prototypes.v08_geometry_candidate_generation.generator import enumerate_structural_geometry
 from prototypes.v08_geometry_candidate_generation.task168_builder import (
     build_v08_task168_request,
     filter_discrete_space_by_envelope,
+)
+from prototypes.v08_geometry_candidate_generation.p330_fixed_layout_producer_v08 import (
+    P330_PHYSICAL_TUBE_COUNT,
+    geometry_projection_hash_for,
+    patch_candidate_from_spec,
+    resolve_bell_task024_cut,
+    run_fixed_layout_producer,
+    space_hash,
+    structural_bundle_for_rating,
 )
 from prototypes.v08_thermal_rating.axial_rating_engine_v1 import (
     build_candidate_rating_bindings,
@@ -32,12 +40,7 @@ from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_330
 from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     evaluate_kernel_joint_hydraulics,
 )
-from prototypes.v08_geometry_candidate_generation.p330_task024_cut_from_coordinates_v08 import (
-    first_combo,
-    resolve_baffle_cut_from_coordinates,
-    layout_for_candidate,
-    task026_blocker_detail,
-)
+from hexagent.exchangers.shell_tube.manufacturable_candidates import service as mc
 
 REPO = Path(__file__).resolve().parents[4]
 TUBE_DP_MAX = Decimal("1150")
@@ -91,7 +94,7 @@ def _trial_space(spec: dict, cut: Decimal) -> V08DiscreteSpaceAuthority:
         tube_wall_thickness_m=Decimal(str(tg["tube_wall_thickness_m"])),
         tube_pitch_m=Decimal(str(tg["tube_pitch_m"])),
         tube_layout=str(tg["tube_layout"]),
-        tube_pass_counts=(1, 2),
+        tube_pass_counts=(1,),
         shell_inside_diameters_m=(Decimal(spec["shell_m"]),),
         tube_baffle_ladder=(step,),
         baffle_type="SINGLE_SEGMENTAL",
@@ -114,42 +117,8 @@ def run_candidate(spec: dict) -> dict:
     provider = CoolPropProvider()
     normalized, handoff, _ = load_case_bindings(FIXTURE_330, provider=provider)
     rejections: list[dict] = []
-    filtered, env_msgs = filter_discrete_space_by_envelope(
+    filtered, _env_msgs = filter_discrete_space_by_envelope(
         _trial_space(spec, _PLACEHOLDER_CUT), normalized.design_envelope
-    )
-    try:
-        t168_probe = build_v08_task168_request(normalized, handoff, filtered)
-    except Exception as exc:  # noqa: BLE001
-        return {
-            "spec": spec,
-            "status": "BINDING_BLOCKED",
-            "detail": str(exc),
-            "rejections": rejections,
-            "joint_qualified": False,
-        }
-    record, candidate = first_combo(t168_probe)
-    try:
-        layout, tube_geom = layout_for_candidate(t168_probe, candidate, record)
-    except RuntimeError as exc:
-        return {
-            "spec": spec,
-            "status": "LAYOUT_BLOCKED",
-            "detail": str(exc),
-            "joint_qualified": False,
-        }
-    resolved_cut = resolve_baffle_cut_from_coordinates(
-        t168_probe, candidate, record, layout=layout, tube_geometry=tube_geom
-    )
-    if resolved_cut is None:
-        return {
-            "spec": spec,
-            "status": "NO_TASK024_VALID_CUT_FROM_COORDINATES",
-            "layout_tube_count": int(layout.physical_tube_count),
-            "joint_qualified": False,
-        }
-    spec = {**spec, "baffle_cut_from_coordinates": str(resolved_cut)}
-    filtered, env_msgs = filter_discrete_space_by_envelope(
-        _trial_space(spec, resolved_cut), normalized.design_envelope
     )
     try:
         t168 = build_v08_task168_request(normalized, handoff, filtered)
@@ -161,28 +130,78 @@ def run_candidate(spec: dict) -> dict:
             "rejections": rejections,
             "joint_qualified": False,
         }
-    digest = task168_request_hash_digest(t168)
-    enum = enumerate_structural_geometry(t168, filtered, env_msgs, max_valid_candidates=8)
-    rejections.extend(_serialize_rejection(r) for r in enum.rejections)
-    if not enum.valid_structural:
-        tube_diag = task026_blocker_detail(t168, candidate, record)
+    auth = mc._authority_map(t168)
+    dims = tuple(
+        mc._sort_values(auth[r].values) for r in mc.DIMENSION_ORDER if r != "SHELL_GEOMETRY_ID"
+    )
+    combo = next(
+        c
+        for c in itertools.product(t168.shell_geometry_catalog.records, *dims)
+        if str(c[0].shell_inside_diameter_m) == spec["shell_m"]
+    )
+    record = combo[0]
+    candidate = patch_candidate_from_spec(
+        mc._candidate(t168, auth, record, tuple(combo[1:])), spec
+    )
+    resolved_cut, cut_meta = resolve_bell_task024_cut(t168, candidate, record)
+    if resolved_cut is None:
         return {
-            "spec": spec,
-            "status": "TUBE_SIDE_PRODUCER_BLOCKED",
-            "task025_task026_diagnostics": tube_diag,
-            "rejections": rejections,
+            "spec": {**spec, **cut_meta},
+            "status": "NO_TASK024_VALID_CUT_IN_BELL_DOMAIN",
+            "physical_tube_count": P330_PHYSICAL_TUBE_COUNT,
             "joint_qualified": False,
         }
-    geom = {r.candidate_id: r.geometry_projection_hash for r in enum.candidate_records}
-    bundle = enum.valid_structural[0]
+    spec = {
+        **spec,
+        "baffle_cut_from_coordinates": str(resolved_cut),
+        "bell_cut_domain": "0<cut<0.5",
+        **cut_meta,
+    }
+    filtered2, _ = filter_discrete_space_by_envelope(
+        _trial_space(spec, resolved_cut), normalized.design_envelope
+    )
+    t168 = build_v08_task168_request(normalized, handoff, filtered2)
+    candidate = patch_candidate_from_spec(
+        mc._candidate(
+            t168,
+            mc._authority_map(t168),
+            record,
+            tuple(c[1:] for c in [combo])[0],
+        ),
+        spec,
+    )
+    digest = task168_request_hash_digest(t168)
+    producer_out = run_fixed_layout_producer(t168, candidate, record, cut=resolved_cut)
+    if producer_out.failure is not None or producer_out.bundle is None:
+        fail = producer_out.failure
+        return {
+            "spec": spec,
+            "status": "PRODUCER_BLOCKED",
+            "physical_tube_count": P330_PHYSICAL_TUBE_COUNT,
+            "producer_failure": (
+                {
+                    "stage": fail.stage.value,
+                    "code": fail.code,
+                    "field_path": fail.field_path,
+                }
+                if fail
+                else None
+            ),
+            "joint_qualified": False,
+            "rejections": rejections,
+        }
+    struct = structural_bundle_for_rating(
+        candidate, record, producer_out.bundle, digest
+    )
+    geom_hash = geometry_projection_hash_for(candidate, P330_PHYSICAL_TUBE_COUNT)
     bindings = build_candidate_rating_bindings(
-        bundle,
-        space_hash=enum.space_hash,
+        struct,
+        space_hash=space_hash(filtered2),
         t168_digest=digest,
         normalized=normalized,
         handoff=handoff,
         provider=provider,
-        geometry_projection_hash=geom.get(bundle.candidate.candidate_id, ""),
+        geometry_projection_hash=geom_hash,
     )
     if bindings is None:
         return {
@@ -213,10 +232,8 @@ def run_candidate(spec: dict) -> dict:
         "spec": spec,
         "status": "RATED",
         "t168_request_hash": digest,
-        "geometry_projection_hash": geom.get(bundle.candidate.candidate_id),
-        "physical_tube_count": int(bundle.bundle.task021_layout.physical_tube_count)
-        if bundle.bundle and bundle.bundle.task021_layout
-        else None,
+        "geometry_projection_hash": geom_hash,
+        "physical_tube_count": P330_PHYSICAL_TUBE_COUNT,
         "thermal_breakdown": {
             "q_w": thermal.q_w,
             "hi_w_m2_k": thermal.tube_htc_w_m2_k,

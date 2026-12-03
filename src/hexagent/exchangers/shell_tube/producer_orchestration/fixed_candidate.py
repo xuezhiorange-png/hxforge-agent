@@ -55,6 +55,8 @@ def _layout_evidence_path(iec_id: str) -> Path:
         / "docs/tasks/evidence/iec/IEC-BENCH-002-layout-evidence-r1.json",
         "IEC-BENCH-003": _REPO_ROOT
         / "docs/tasks/evidence/iec/IEC-BENCH-003-layout-evidence-r1.json",
+        "P330-580MM-211": _REPO_ROOT
+        / "docs/tasks/evidence/V09-02-p330-pinned-layout-580mm-211-r1.json",
     }
     path = mapping.get(iec_id)
     if path is None or not path.is_file():

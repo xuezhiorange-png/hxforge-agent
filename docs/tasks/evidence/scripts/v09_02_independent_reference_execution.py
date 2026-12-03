@@ -25,6 +25,7 @@ _REQUIRED_CHECKS = (
     "ua_identity_pass",
     "thermal_residual_pass",
     "epsilon_ntu_arrangement_accept",
+    "energy_balance_pass",
     "tube_full_path_sum_pass",
     "shell_full_path_sum_pass",
 )

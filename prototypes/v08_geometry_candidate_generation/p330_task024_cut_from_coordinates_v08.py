@@ -17,6 +17,7 @@ from hexagent.exchangers.shell_tube.tube_side_thermal.stage_pipeline import (
     compute_tube_side_heat_transfer_coefficient,
 )
 from prototypes.v08_geometry_candidate_generation.baffle_cut_resolution_v08 import (
+    enumerate_task024_valid_baffle_cuts,
     resolve_task024_valid_baffle_cut,
 )
 
@@ -82,7 +83,13 @@ def resolve_baffle_cut_from_coordinates(
             preserve_template_orientation_sequence=False,
         )
 
-    resolved = resolve_task024_valid_baffle_cut(build_payload)
+    valid_cuts = enumerate_task024_valid_baffle_cuts(build_payload)
+    if not valid_cuts:
+        return None
+    resolved = resolve_task024_valid_baffle_cut(
+        build_payload,
+        prefer="max_valid_in_domain",
+    )
     if resolved is not None:
         outcome = validate_task024(build_payload(resolved))
         if outcome.status == ValidationStatus.VALID:

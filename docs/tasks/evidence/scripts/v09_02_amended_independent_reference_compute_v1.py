@@ -23,6 +23,7 @@ from iec_thermal_rating_v1 import (
     solve_q_coupled_f,
     solve_q_counterflow_f1,
 )
+from iec_geometry_from_supplement_v1 import geometry_validity_from_supplement  # noqa: E402
 from iec_v09_02_bench_calculator import (  # noqa: E402
     CP,
     K_W,
@@ -38,7 +39,6 @@ from iec_v09_02_bench_calculator import (  # noqa: E402
     thermal_self_check,
     tube_dp_internals,
     u_clean_outer,
-    validate_geometry,
     wall_resistance_outer_basis,
 )
 
@@ -54,6 +54,17 @@ class AmendedGeometry(Geometry):
     revision_note: str = ""
     supplement_authority_id: str = ""
     frozen_reference_path: str = ""
+    bundle_od_m: float = 0.0
+    shell_bundle_clearance_radial_m: float = 0.0
+    shell_baffle_clearance_m: float = 0.0048
+    tube_baffle_clearance_m: float = 0.0004
+    area_outer_override_m2: float | None = None
+
+    @property
+    def area_outer_m2(self) -> float:
+        if self.area_outer_override_m2 is not None:
+            return self.area_outer_override_m2
+        return super().area_outer_m2
 
 
 def _load_supplement(iec_id: str) -> dict[str, Any]:
@@ -95,12 +106,35 @@ def geometry_from_supplement(iec_id: str) -> AmendedGeometry:
         supplement_authority_id=str(supp.get("authority_id", "")),
         frozen_reference_path=f"docs/tasks/evidence/iec/{iec_id}-reference.json",
     )
-    geo.geometry_validity = validate_geometry(geo)
+    validity = geometry_validity_from_supplement(supp)
+    geo.bundle_od_m = float(validity["bundle_od_m"])
+    geo.shell_bundle_clearance_radial_m = float(validity["shell_bundle_clearance_radial_m"])
+    geo.shell_baffle_clearance_m = float(g.get("shell_baffle_clearance_m", 0.0048))
+    geo.tube_baffle_clearance_m = float(g.get("tube_baffle_clearance_m", 0.0004))
+    geo.area_outer_override_m2 = float(g.get("area_outer_m2")) if g.get("area_outer_m2") else None
+    geo.geometry_validity = validity
     return geo
 
 
+def _nozzles_from_frozen(
+    frozen_ref: dict[str, Any], *, m_tube: float, m_shell: float
+) -> dict[str, Any]:
+    fn = (frozen_ref.get("hydraulic_results") or {}).get("four_nozzles") or {}
+    ti, to_ = fn["tube_inlet"], fn["tube_outlet"]
+    si, so = fn["shell_inlet"], fn["shell_outlet"]
+    return four_nozzles(
+        m_tube=m_tube,
+        m_shell=m_shell,
+        d_tube_noz_m=float(ti["d_inner_m"]),
+        d_shell_noz_m=float(si["d_inner_m"]),
+        k_tube_in=float(ti["k"]),
+        k_tube_out=float(to_["k"]),
+        k_shell_in=float(si["k"]),
+        k_shell_out=float(so["k"]),
+    )
+
+
 def shell_hydraulics_amended(g: AmendedGeometry, m_shell: float) -> tuple[float, dict, dict, dict]:
-    radial_clear = (g.shell_id_m - derive_bundle_od_triangular(g.shell_id_m, g.pitch_m, g.tube_od_m, g.tube_count)) / 2.0
     bell = derive_bell_geometry(
         g.shell_id_m,
         g.tube_od_m,
@@ -109,7 +143,10 @@ def shell_hydraulics_amended(g: AmendedGeometry, m_shell: float) -> tuple[float,
         g.baffle_count,
         g.baffle_spacing_m,
         baffle_cut=g.baffle_cut,
-        shell_bundle_clearance_m=max(radial_clear, g.tube_od_m * 0.05),
+        bundle_od_m=g.bundle_od_m,
+        shell_bundle_clearance_m=g.shell_bundle_clearance_radial_m,
+        shell_baffle_clearance_m=g.shell_baffle_clearance_m,
+        tube_baffle_clearance_m=g.tube_baffle_clearance_m,
     )
     a = bell.central_crossflow_flow_area_m2
     g_s = m_shell / max(a, 1e-9)
@@ -129,20 +166,21 @@ def shell_hydraulics_amended(g: AmendedGeometry, m_shell: float) -> tuple[float,
 def run_amended_bench(iec_id: str) -> dict[str, Any]:
     g = geometry_from_supplement(iec_id)
     frozen_ref = json.loads((IEC / f"{iec_id}-reference.json").read_text(encoding="utf-8"))
-    operating = frozen_ref.get("operating", {})
+    operating = dict(frozen_ref.get("operating", {}))
     fouling = frozen_ref.get("fouling_m2_k_w")
     m_shell = float(operating.get("m_shell_kg_s", 20.0))
     m_tube = float(operating.get("m_tube_kg_s", 12.0))
-    thi = float(
-        operating.get("t_shell_hot_in_k")
-        or operating.get("t_hot_in_k")
-        or frozen_ref.get("thermal_results", {}).get("t_shell_hot_in_k", 310.0)
-    )
-    tci = float(
-        operating.get("t_tube_cold_in_k")
-        or operating.get("t_cold_in_k")
-        or frozen_ref.get("thermal_results", {}).get("t_tube_cold_in_k", 295.0)
-    )
+    if operating.get("t_shell_hot_in_k") and operating.get("t_tube_cold_in_k"):
+        thi = float(operating["t_shell_hot_in_k"])
+        tci = float(operating["t_tube_cold_in_k"])
+        m_hot, m_cold = m_shell, m_tube
+        hot_side = "shell"
+    else:
+        hot_side = str(operating.get("hot_side", "tube"))
+        thi = float(operating.get("t_hot_in_k") or 310.0)
+        tci = float(operating.get("t_cold_in_k") or 295.0)
+        m_hot = m_tube if hot_side == "tube" else m_shell
+        m_cold = m_shell if hot_side == "tube" else m_tube
 
     r_fi = float((fouling or {}).get("inner", 0) if isinstance(fouling, dict) else 0)
     r_fo = float((fouling or {}).get("outer", 0) if isinstance(fouling, dict) else 0)
@@ -166,22 +204,13 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         v_t, g.tube_id_m, g.tube_length_m, g.tube_passes, k_local,
         f"IEC-AMENDED-{g.tube_passes}P-LOCAL",
     )
-    nz = four_nozzles(
-        m_tube=m_tube,
-        m_shell=m_shell,
-        d_tube_noz_m=0.12,
-        d_shell_noz_m=0.15,
-        k_tube_in=1.0,
-        k_tube_out=1.2,
-        k_shell_in=1.2,
-        k_shell_out=1.0,
-    )
+    nz = _nozzles_from_frozen(frozen_ref, m_tube=m_tube, m_shell=m_shell)
     dp_t_fp = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
     dp_s_fp = dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
-    ebal = abs(q - m_shell * CP * (thi - tho)) / max(q, 1.0)
+    ebal = abs(q - m_hot * CP * (thi - tho)) / max(q, 1.0)
     t_chk = thermal_self_check(
         q_w=q, u=u, area=g.area_outer_m2, f=f, lmtd=lm, thi=thi, tci=tci,
-        m_hot=m_shell, m_cold=m_tube, tube_passes=g.tube_passes, tho=tho, tco=tco, ebal=ebal,
+        m_hot=m_hot, m_cold=m_cold, tube_passes=g.tube_passes, tho=tho, tco=tco, ebal=ebal,
     )
     h_chk = hydraulic_self_check(nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_fp, dp_s_fp)
 

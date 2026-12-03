@@ -1,4 +1,4 @@
-"""Resolve a Task024-valid baffle cut fraction from actual layout geometry (Stage-14 audit)."""
+"""Resolve Task024-valid baffle cuts from layout geometry, intersecting Bell–Delaware domain."""
 
 from __future__ import annotations
 
@@ -8,46 +8,52 @@ from decimal import Decimal
 from hexagent.exchangers.shell_tube.baffle_geometry import validate_request as validate_task024
 from hexagent.exchangers.shell_tube.baffle_geometry.models import ValidationStatus
 
+# Task166 public Bell–Delaware port: 0 < baffle_cut < 0.5
+_BELL_MAX_CUT = Decimal("0.499999")
+_BELL_MIN_CUT = Decimal("0.01")
+_GRID_STEPS = 96
+
+
+def _grid_cuts(lo: Decimal, hi: Decimal, steps: int) -> list[Decimal]:
+    if steps < 2:
+        return [lo]
+    span = hi - lo
+    return [lo + span * Decimal(i) / Decimal(steps - 1) for i in range(steps)]
+
+
+def enumerate_task024_valid_baffle_cuts(
+    build_payload: Callable[[Decimal], dict[str, object]],
+    *,
+    lo: Decimal = _BELL_MIN_CUT,
+    hi: Decimal = _BELL_MAX_CUT,
+    grid_steps: int = _GRID_STEPS,
+) -> tuple[Decimal, ...]:
+    """Sample cuts in [lo, hi] and return those that pass Task024 (no monotonicity assumption)."""
+    valid: list[Decimal] = []
+    for cut in _grid_cuts(lo, hi, grid_steps):
+        outcome = validate_task024(build_payload(cut))
+        if outcome.status == ValidationStatus.VALID and outcome.geometry is not None:
+            valid.append(cut)
+    return tuple(valid)
+
 
 def resolve_task024_valid_baffle_cut(
     build_payload: Callable[[Decimal], dict[str, object]],
     *,
-    lo: Decimal = Decimal("0.20"),
-    hi: Decimal = Decimal("0.95"),
-    max_steps: int = 12,
+    lo: Decimal = _BELL_MIN_CUT,
+    hi: Decimal = _BELL_MAX_CUT,
+    prefer: str = "max_valid_in_domain",
 ) -> Decimal | None:
-    """Binary search the smallest cut in [lo, hi] that passes Task024 validation.
-
-    ``build_payload(cut)`` must return a complete Task024 request dict for the fixed layout.
-    """
-    low = lo
-    high = hi
-    best: Decimal | None = None
-    for _ in range(max_steps):
-        if high - low <= Decimal("0.00001"):
-            break
-        mid = (low + high) / 2
-        outcome = validate_task024(build_payload(mid))
-        if outcome.status == ValidationStatus.VALID and outcome.geometry is not None:
-            best = mid
-            high = mid
-        else:
-            low = mid
-    if best is None:
-        # Fallback grid for coarse pass when binary search misses a narrow feasible band.
-        for cut in (
-            Decimal("0.88"),
-            Decimal("0.89"),
-            Decimal("0.90"),
-            Decimal("0.91"),
-            Decimal("0.92"),
-            Decimal("0.93"),
-        ):
-            if lo <= cut <= hi:
-                outcome = validate_task024(build_payload(cut))
-                if outcome.status == ValidationStatus.VALID and outcome.geometry is not None:
-                    return cut
-    return best
+    """Pick a cut in the Bell–Delaware-open interval that passes Task024 Stage-14 for this layout."""
+    valid = enumerate_task024_valid_baffle_cuts(build_payload, lo=lo, hi=hi)
+    if not valid:
+        return None
+    if prefer == "min_valid_in_domain":
+        return min(valid)
+    return max(valid)
 
 
-__all__ = ("resolve_task024_valid_baffle_cut",)
+__all__ = (
+    "enumerate_task024_valid_baffle_cuts",
+    "resolve_task024_valid_baffle_cut",
+)

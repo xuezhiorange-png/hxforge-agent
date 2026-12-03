@@ -23,13 +23,16 @@
       "tubes_per_pass": 446,
       "partition_basis": "446 tubes/pass \u00d7 2 passes = 892",
       "bundle_od_m": 0.7420021935815417,
+      "bundle_od_measured_from_positions_m": 0.7655202599300257,
+      "placement_envelope_diameter_m": 0.7656201073327032,
       "shell_bundle_clearance_radial_m": 0.02249890320922915,
       "bundle_outer_envelope_diameter_m": 0.7420021935815417,
       "bell_delaware_uses_measured_clearance": true,
       "bundle_plus_clearance_fits_shell_id": true,
       "pitch_exceeds_od": true,
       "layout_triangular": true,
-      "geometry_valid": true
+      "geometry_valid": true,
+      "coordinate_lattice_complete": true
     },
     "bell_delaware_inputs": {
       "bundle_od_m": 0.7420021935815417,
@@ -101,47 +104,47 @@
     "four_nozzles": {
       "tube_inlet": {
         "role": "tube_inlet",
-        "d_inner_m": 0.12,
+        "d_inner_m": 0.15,
         "m_kg_s": 12.0,
         "rho_kg_m3": 992.0,
-        "v_m_s": 1.069589671316501,
-        "k": 1.0,
+        "v_m_s": 0.6845373896425606,
+        "k": 1.2,
         "k_source": "IEC-ASSUMED-TEMA-INLET",
-        "dp_pa": 567.4349442335225
+        "dp_pa": 278.905623789661
       },
       "tube_outlet": {
         "role": "tube_outlet",
-        "d_inner_m": 0.12,
+        "d_inner_m": 0.15,
         "m_kg_s": 12.0,
         "rho_kg_m3": 992.0,
-        "v_m_s": 1.069589671316501,
-        "k": 1.2,
+        "v_m_s": 0.6845373896425606,
+        "k": 1.5,
         "k_source": "IEC-ASSUMED-TEMA-OUTLET",
-        "dp_pa": 680.921933080227
+        "dp_pa": 348.63202973707627
       },
       "shell_inlet": {
         "role": "shell_inlet",
-        "d_inner_m": 0.15,
+        "d_inner_m": 0.2,
         "m_kg_s": 17.0,
         "rho_kg_m3": 992.0,
-        "v_m_s": 0.9697613019936275,
-        "k": 1.2,
+        "v_m_s": 0.5454907323714154,
+        "k": 1.5,
         "k_source": "IEC-ASSUMED-SHELL-INLET",
-        "dp_pa": 559.7480921889724
+        "dp_pa": 221.38474349270876
       },
       "shell_outlet": {
         "role": "shell_outlet",
-        "d_inner_m": 0.15,
+        "d_inner_m": 0.2,
         "m_kg_s": 17.0,
         "rho_kg_m3": 992.0,
-        "v_m_s": 0.9697613019936275,
-        "k": 1.0,
+        "v_m_s": 0.5454907323714154,
+        "k": 1.2,
         "k_source": "IEC-ASSUMED-SHELL-OUTLET",
-        "dp_pa": 466.45674349081037
+        "dp_pa": 177.107794794167
       }
     },
-    "dp_tube_full_path_pa": 1511.0173388467947,
-    "dp_shell_full_path_pa": 1819.709205000823
+    "dp_tube_full_path_pa": 890.1981150597826,
+    "dp_shell_full_path_pa": 1191.996907607916
   },
   "acceptance_checks": {
     "ua_identity_pass": true,
@@ -153,11 +156,11 @@
     "q_epsilon_ntu_arrangement_w": 779192.9043168491,
     "f_physical_open_interval": true,
     "energy_balance_pass": true,
-    "tube_full_path_sum_pa": 1511.0173388467947,
-    "tube_full_path_authoritative_pa": 1511.0173388467947,
+    "tube_full_path_sum_pa": 890.1981150597826,
+    "tube_full_path_authoritative_pa": 890.1981150597826,
     "tube_full_path_sum_pass": true,
-    "shell_full_path_sum_pa": 1819.709205000823,
-    "shell_full_path_authoritative_pa": 1819.709205000823,
+    "shell_full_path_sum_pa": 1191.996907607916,
+    "shell_full_path_authoritative_pa": 1191.996907607916,
     "shell_full_path_sum_pass": true,
     "four_nozzles_complete": true,
     "bell_delaware_verification_status": "PARTIAL",
