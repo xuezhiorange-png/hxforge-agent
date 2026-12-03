@@ -30,6 +30,8 @@
     "full_device_path_proven": false,
     "gap_note": "719.843 Pa covers Churchill stub friction + Task028 local only; device path needs Task029 modeled total and Task174 closure.",
     "hydraulic_full_path_pass": false,
+    "partial_producer_task029_available": false,
+    "partial_producer_task029_dp_pa": null,
     "shell_modeled_total_dp_pa": null,
     "status": "PARTIAL",
     "task029_modeled_tube_dp_pa": null,

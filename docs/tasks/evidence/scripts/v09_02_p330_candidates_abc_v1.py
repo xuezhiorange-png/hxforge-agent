@@ -32,20 +32,19 @@ from prototypes.v08_thermal_rating.case_identity_v08 import FIXTURE_330
 from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     evaluate_kernel_joint_hydraulics,
 )
+from prototypes.v08_geometry_candidate_generation.p330_task024_cut_from_coordinates_v08 import (
+    first_combo,
+    resolve_baffle_cut_from_coordinates,
+    layout_for_candidate,
+    task026_blocker_detail,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 TUBE_DP_MAX = Decimal("1150")
 SHELL_DP_MAX = Decimal("1180")
 TARGET_Q_W = Decimal("330000")
 
-# Task024 audit band for tight 580 mm / 7–9 baffle trials (not production discrete cuts).
-_TASK024_AUDIT_CUT_SEARCH = (
-    Decimal("0.88"),
-    Decimal("0.89"),
-    Decimal("0.90"),
-    Decimal("0.91"),
-    Decimal("0.92"),
-)
+_PLACEHOLDER_CUT = Decimal("0.25")
 
 CANDIDATES = (
     {
@@ -115,62 +114,62 @@ def run_candidate(spec: dict) -> dict:
     provider = CoolPropProvider()
     normalized, handoff, _ = load_case_bindings(FIXTURE_330, provider=provider)
     rejections: list[dict] = []
-    cut_attempts: list[str] = []
-    enum = None
-    filtered = None
-    t168 = None
-    digest = ""
-    rated_bundle = None
-    last_tube_side: dict | None = None
-    for cut in _TASK024_AUDIT_CUT_SEARCH:
-        cut_attempts.append(str(cut))
-        filtered, env_msgs = filter_discrete_space_by_envelope(
-            _trial_space(spec, cut), normalized.design_envelope
-        )
-        try:
-            t168 = build_v08_task168_request(normalized, handoff, filtered)
-        except Exception as exc:  # noqa: BLE001
-            return {
-                "spec": spec,
-                "status": "BINDING_BLOCKED",
-                "detail": str(exc),
-                "baffle_cut_attempts": cut_attempts,
-                "rejections": rejections,
-                "joint_qualified": False,
-            }
-        digest = task168_request_hash_digest(t168)
-        enum = enumerate_structural_geometry(t168, filtered, env_msgs, max_valid_candidates=8)
-        rejections.extend(_serialize_rejection(r) for r in enum.rejections)
-        if enum.valid_structural:
-            spec = {**spec, "baffle_cut_task024_resolved": str(cut)}
-            rated_bundle = (enum, t168, digest, filtered)
-            break
-        tube_side = [
-            r
-            for r in enum.rejections
-            if r.failure_stage == "TUBE_SIDE" or "TUBE_SIDE" in str(r.evidence.get("blocker_code"))
-        ]
-        if tube_side and not any(r.failure_stage == "BAFFLE_GEOMETRY" for r in enum.rejections):
-            last_tube_side = {
-                "baffle_cut_task024_resolved": str(cut),
-                "blocker": _serialize_rejection(tube_side[0]),
-            }
-    if rated_bundle is None:
-        status = "TUBE_SIDE_PRODUCER_BLOCKED" if last_tube_side else "NO_STRUCTURAL_CANDIDATE"
+    filtered, env_msgs = filter_discrete_space_by_envelope(
+        _trial_space(spec, _PLACEHOLDER_CUT), normalized.design_envelope
+    )
+    try:
+        t168_probe = build_v08_task168_request(normalized, handoff, filtered)
+    except Exception as exc:  # noqa: BLE001
         return {
             "spec": spec,
-            "status": status,
-            "baffle_cut_attempts": cut_attempts,
-            "task025_task026_blocker": last_tube_side,
+            "status": "BINDING_BLOCKED",
+            "detail": str(exc),
             "rejections": rejections,
             "joint_qualified": False,
         }
-    enum, t168, digest, filtered = rated_bundle
-    if enum is None or not enum.valid_structural:
+    record, candidate = first_combo(t168_probe)
+    try:
+        layout, tube_geom = layout_for_candidate(t168_probe, candidate, record)
+    except RuntimeError as exc:
         return {
             "spec": spec,
-            "status": "NO_STRUCTURAL_CANDIDATE",
-            "baffle_cut_attempts": cut_attempts,
+            "status": "LAYOUT_BLOCKED",
+            "detail": str(exc),
+            "joint_qualified": False,
+        }
+    resolved_cut = resolve_baffle_cut_from_coordinates(
+        t168_probe, candidate, record, layout=layout, tube_geometry=tube_geom
+    )
+    if resolved_cut is None:
+        return {
+            "spec": spec,
+            "status": "NO_TASK024_VALID_CUT_FROM_COORDINATES",
+            "layout_tube_count": int(layout.physical_tube_count),
+            "joint_qualified": False,
+        }
+    spec = {**spec, "baffle_cut_from_coordinates": str(resolved_cut)}
+    filtered, env_msgs = filter_discrete_space_by_envelope(
+        _trial_space(spec, resolved_cut), normalized.design_envelope
+    )
+    try:
+        t168 = build_v08_task168_request(normalized, handoff, filtered)
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "spec": spec,
+            "status": "BINDING_BLOCKED",
+            "detail": str(exc),
+            "rejections": rejections,
+            "joint_qualified": False,
+        }
+    digest = task168_request_hash_digest(t168)
+    enum = enumerate_structural_geometry(t168, filtered, env_msgs, max_valid_candidates=8)
+    rejections.extend(_serialize_rejection(r) for r in enum.rejections)
+    if not enum.valid_structural:
+        tube_diag = task026_blocker_detail(t168, candidate, record)
+        return {
+            "spec": spec,
+            "status": "TUBE_SIDE_PRODUCER_BLOCKED",
+            "task025_task026_diagnostics": tube_diag,
             "rejections": rejections,
             "joint_qualified": False,
         }

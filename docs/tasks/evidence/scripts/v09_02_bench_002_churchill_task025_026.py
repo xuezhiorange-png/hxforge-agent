@@ -204,7 +204,8 @@ def run_bench_002_churchill() -> dict:
             kernel_tube_outlet_t_k=None,
             kernel_shell_outlet_t_k=None,
         )
-    t029 = getattr(bnd_bundle, "task029_result", None) if bnd_bundle else None
+    partial_t029 = getattr(bundle, "task029_result", None) if bundle else None
+    t029 = getattr(bnd_bundle, "task029_result", None) if bnd_bundle else partial_t029
     t027_partial = getattr(bnd_bundle, "task027_result", None) if bnd_bundle else None
     exp_total = str(exp.total_tube_dp_pa) if exp.total_tube_dp_pa else None
     friction = str(exp.friction_dp_pa) if exp.friction_dp_pa else supplemental_friction_dp
@@ -241,6 +242,13 @@ def run_bench_002_churchill() -> dict:
                 and hyd_verify.tube_modeled_dp_pa
                 and type(t029).__name__ == "Task029SuccessResult"
                 and hyd_verify.hydraulic_full_path_pass
+            ),
+            "partial_producer_task029_available": type(partial_t029).__name__
+            == "Task029SuccessResult",
+            "partial_producer_task029_dp_pa": (
+                str(partial_t029.modeled_total_tube_side_pressure_drop_pa)
+                if type(partial_t029).__name__ == "Task029SuccessResult"
+                else None
             ),
             "gap_note": (
                 "719.843 Pa covers Churchill stub friction + Task028 local only; "
