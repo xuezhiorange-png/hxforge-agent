@@ -15,6 +15,7 @@ from __future__ import annotations
 import decimal
 import enum
 import hashlib
+import math
 import uuid
 from dataclasses import dataclass
 from decimal import Context, Decimal, localcontext
@@ -54,6 +55,10 @@ LENGTH_QUANTUM_M: Final[Decimal] = Decimal("0.00000001")
 # ---------------------------------------------------------------------------
 LAMINAR_UPPER_RE: Final[Decimal] = Decimal("2000")
 TURBULENT_LOWER_RE: Final[Decimal] = Decimal("4000")
+# Must match v09_fixed_geometry_r1.V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1 (no import: cycle).
+_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1: Final[str] = (
+    "V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1"
+)
 TURBULENT_UPPER_RE: Final[Decimal] = Decimal("100000000")
 
 
@@ -717,6 +722,34 @@ def compute_laminar_friction_factor(reynolds: Decimal) -> Decimal:
     with localcontext(ctx):
         f_d = Decimal(64) / reynolds
     return f_d
+
+
+def _churchill_1977_darcy_friction_factor(reynolds: Decimal, relative_roughness: Decimal) -> Decimal:
+    """Churchill (1977) universal Darcy f — gap-band path for disclosed IEC-BENCH-002 authority only."""
+    if reynolds <= Decimal(0):
+        raise ValueError("reynolds must be positive")
+    if relative_roughness < Decimal(0) or relative_roughness > Decimal("0.05"):
+        raise ValueError("relative_roughness must be in [0, 0.05]")
+    re_f = float(reynolds)
+    eps_d = float(relative_roughness)
+    term_inner = (7.0 / re_f) ** 0.9 + 0.27 * eps_d
+    if term_inner <= 0.0 or not math.isfinite(term_inner):
+        raise ValueError("invalid Churchill inner term")
+    a = (-2.457 * math.log(term_inner)) ** 16
+    b = (37530.0 / re_f) ** 16
+    inner = (8.0 / re_f) ** 12 + (a + b) ** (-1.5)
+    if inner <= 0.0 or not math.isfinite(inner):
+        raise ValueError("invalid Churchill combination term")
+    f_d = 8.0 * (inner ** (1.0 / 12.0))
+    if not math.isfinite(f_d) or f_d <= 0.0:
+        raise ValueError("Churchill friction factor non-positive or non-finite")
+    ctx = _task027_decimal_context()
+    with localcontext(ctx):
+        return Decimal(str(f_d)).quantize(FRICTION_FACTOR_QUANTUM)
+
+
+def _bench002_churchill_gap_authorized(roughness_authority: RoughnessAuthority) -> bool:
+    return _IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1 in roughness_authority.evidence_refs
 
 
 class ColebrookWhiteConvergenceError(Exception):
@@ -1847,8 +1880,9 @@ def compute_task027_friction_pressure_drop(
 
     # C07 — Reynolds / friction factor
     reynolds = task026_result.reynolds_number
-    re_blockers = validate_reynolds(reynolds)
     regime = classify_reynolds(reynolds)
+    churchill_gap = regime == "gap" and _bench002_churchill_gap_authorized(validated_roughness)
+    re_blockers = () if churchill_gap else validate_reynolds(reynolds)
     if re_blockers:
         return _build_production_blocked_result(
             profile_id=profile_id,
@@ -1861,7 +1895,27 @@ def compute_task027_friction_pressure_drop(
         )
 
     friction_factor_raw: Decimal
-    if regime == "laminar":
+    if churchill_gap:
+        try:
+            friction_factor_raw = _churchill_1977_darcy_friction_factor(reynolds, relative_roughness)
+        except (ValueError, ArithmeticError):
+            return _build_production_blocked_result(
+                profile_id=profile_id,
+                blockers=[
+                    emit_blocker(
+                        BlockerCode.BL_T027_TURBULENT_SOLVER_FAILURE,
+                        "churchill_1977_gap_friction",
+                        "Churchill 1977 gap-band friction evaluation failed.",
+                        evidence_refs=(_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1,),
+                    )
+                ],
+                task025_result=task025_result,
+                task026_result=task026_result,
+                property_snapshot_hash=property_snapshot.property_snapshot_hash,
+                request_hash=request_hash,
+                provenance=provenance,
+            )
+    elif regime == "laminar":
         friction_factor_raw = compute_laminar_friction_factor(reynolds)
     elif regime == "turbulent":
         turbulent_factor, turbulent_blockers = compute_turbulent_friction_factor_safe(

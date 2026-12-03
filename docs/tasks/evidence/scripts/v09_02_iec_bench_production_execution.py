@@ -211,7 +211,7 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
     bindings = fixed.bindings
     production_mode = "FIXED_GEOMETRY_DIRECT_R2"
     full = run_bench_full_rating(iec_id, case_json_path=case_path, provider=provider)
-    if full.status == "FULL_RATING_SUCCESS" and full.kernel_clean is not None:
+    if full.status == "RATING_COMPUTATION_VALID" and full.kernel_clean is not None:
         k = full.kernel_clean
         ref_thermal = iec.get("thermal_results", {})
         ref_hyd = iec.get("hydraulic_results", {})

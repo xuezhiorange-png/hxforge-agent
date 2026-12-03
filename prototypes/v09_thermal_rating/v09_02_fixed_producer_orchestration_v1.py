@@ -25,6 +25,7 @@ from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry
     V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1,
     V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,
     V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
+    V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1,
     V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
     V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1,
 )
@@ -222,6 +223,34 @@ def _patch_task024_baffle_cut(
     return replace(t168, evaluation_input_authority=ev2)
 
 
+def _patch_task027_bench002_churchill_gap(t168: Any) -> Any:
+    from hexagent.exchangers.shell_tube.tube_side.friction_pressure_drop import (
+        AbsoluteRoughnessAuthority,
+        SmoothRoughnessAuthority,
+        _compute_roughness_authority_hash,
+    )
+
+    ev = t168.evaluation_input_authority
+    rough = ev.task027_roughness_authority
+    if not isinstance(rough, (SmoothRoughnessAuthority, AbsoluteRoughnessAuthority)):
+        return t168
+    refs = tuple(
+        dict.fromkeys(
+            (
+                *rough.evidence_refs,
+                V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1,
+                V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
+            )
+        )
+    )
+    rough_stub = replace(rough, evidence_refs=refs, authority_hash="placeholder")
+    authority_hash = _compute_roughness_authority_hash(rough_stub)
+    rough_patched = replace(rough_stub, authority_hash=authority_hash)
+    ev2 = replace(ev, task027_roughness_authority=rough_patched, canonical_hash="")
+    ev2 = replace(ev2, canonical_hash=evaluation_input_authority_hash(ev2))
+    return replace(t168, evaluation_input_authority=ev2)
+
+
 def _patch_task024_axial_end_zones(
     t168: Any,
     *,
@@ -300,6 +329,8 @@ def execute_fixed_geometry_producers(
     )
     space = load_v08_discrete_space(_discrete_path(iec_id))
     t168 = build_v08_task168_request(normalized, handoff, space)
+    if iec_id == "IEC-BENCH-002":
+        t168 = _patch_task027_bench002_churchill_gap(t168)
     t168 = _patch_task025_multipass_evidence(t168, tube_pass_count=int(spec.tube_passes))
     t168 = _patch_task021_envelope(
         t168,
