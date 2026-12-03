@@ -78,7 +78,7 @@
     "C_independent_reference_geometry_amendment": {
       "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": false,
       "amended_complete_count": 3,
-      "frozen_manifest_match": true,
+      "frozen_manifest_match": false,
       "frozen_xlsx_untouched": true
     },
     "D_iec_admission_and_a3_a4_thresholds": {

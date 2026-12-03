@@ -37,7 +37,7 @@
     },
     {
       "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-calculation-book.xlsx",
-      "calculation_book_sha256": "deda5a3cc24c620067f41d8c512e1634037f2d157709f38ba8618261206cfa26",
+      "calculation_book_sha256": "af197fc08a742980ccc1d7beb0beb243aed43eca3e7f5caa7672f0034619db9c",
       "differs_from_frozen_reference_json": true,
       "iec_id": "IEC-BENCH-001",
       "independent_reference_complete": true,
@@ -49,7 +49,7 @@
     },
     {
       "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-calculation-book.xlsx",
-      "calculation_book_sha256": "cafd4be021223f5bc702d03cbbec826c1d3b89afdc879c38238d42cafdc0e70c",
+      "calculation_book_sha256": "67bde43112a29a74fbebe7a0f2051582693bd326a887991c9ab9a7e29f3e801d",
       "differs_from_frozen_reference_json": true,
       "iec_id": "IEC-BENCH-002",
       "independent_reference_complete": true,
@@ -61,7 +61,7 @@
     },
     {
       "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-calculation-book.xlsx",
-      "calculation_book_sha256": "2a13732f02f797f6fcd903b8ff69600c314106d49f0c05cb3fb2eb1c951cdfea",
+      "calculation_book_sha256": "8be8c48ed1c5fe31a1f9af638c47099d1e82c97dc7893e1b5e465ced5dbf8e86",
       "differs_from_frozen_reference_json": true,
       "iec_id": "IEC-BENCH-003",
       "independent_reference_complete": true,
