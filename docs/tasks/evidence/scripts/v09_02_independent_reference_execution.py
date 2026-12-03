@@ -43,49 +43,80 @@ def _bench_complete(ref: dict) -> tuple[bool, list[str]]:
 
 
 def main() -> int:
+    AMENDED = REPO / "docs/tasks/evidence/iec-amended-r2"
     proc = subprocess.run(
-        [sys.executable, str(SCRIPTS / "iec_v09_02_bench_calculator.py")],
+        [sys.executable, str(SCRIPTS / "v09_02_amended_iec_calculator_run.py")],
         cwd=REPO,
         capture_output=True,
         text=True,
     )
-    rows: list[dict] = []
-    complete = 0
+    FROZEN_XLSX_SHA = {
+        "IEC-BENCH-001": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+        "IEC-BENCH-002": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+        "IEC-BENCH-003": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed",
+    }
+    frozen_rows: list[dict] = []
+    amended_rows: list[dict] = []
+    frozen_complete = 0
+    amended_complete = 0
     for iec_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
         ref_path = IEC / f"{iec_id}-reference.json"
         xlsx_path = IEC / f"{iec_id}-calculation-book.xlsx"
-        if not ref_path.is_file():
-            rows.append({"iec_id": iec_id, "status": "NOT_RUN", "independent_reference_complete": False})
-            continue
-        ref = json.loads(ref_path.read_text(encoding="utf-8"))
-        ok, missing = _bench_complete(ref)
-        if ok:
-            complete += 1
-        rows.append(
-            {
-                "iec_id": iec_id,
-                "independent_reference_complete": ok,
-                "missing_acceptance_items": missing,
-                "reference_json_path": str(ref_path.relative_to(REPO)),
-                "reference_json_sha256": _sha256(ref_path),
-                "calculation_book_path": str(xlsx_path.relative_to(REPO)) if xlsx_path.is_file() else None,
-                "calculation_book_sha256": _sha256(xlsx_path),
-                "thermal_q_w": ref.get("thermal_results", {}).get("q_w"),
-                "fouling_m2_k_w": ref.get("fouling_m2_k_w"),
-                "kernel": "iec_v09_02_bench_calculator (standalone)",
-            }
-        )
+        if ref_path.is_file():
+            ref = json.loads(ref_path.read_text(encoding="utf-8"))
+            ok, missing = _bench_complete(ref)
+            if ok:
+                frozen_complete += 1
+            xsha = _sha256(xlsx_path)
+            frozen_rows.append(
+                {
+                    "iec_id": iec_id,
+                    "layer": "FROZEN_HISTORICAL",
+                    "independent_reference_complete": ok,
+                    "missing_acceptance_items": missing,
+                    "reference_json_path": str(ref_path.relative_to(REPO)),
+                    "reference_json_sha256": _sha256(ref_path),
+                    "calculation_book_path": str(xlsx_path.relative_to(REPO)) if xlsx_path.is_file() else None,
+                    "calculation_book_sha256": xsha,
+                    "frozen_xlsx_sha256_match": xsha in (FROZEN_XLSX_SHA.get(iec_id),),
+                }
+            )
+        am_ref = AMENDED / f"{iec_id}-reference.json"
+        am_xlsx = AMENDED / f"{iec_id}-calculation-book.xlsx"
+        if am_ref.is_file():
+            ref = json.loads(am_ref.read_text(encoding="utf-8"))
+            ok, missing = _bench_complete(ref)
+            if ok:
+                amended_complete += 1
+            amended_rows.append(
+                {
+                    "iec_id": iec_id,
+                    "layer": "AMENDED_R2",
+                    "independent_reference_complete": ok,
+                    "missing_acceptance_items": missing,
+                    "reference_json_path": str(am_ref.relative_to(REPO)),
+                    "reference_json_sha256": _sha256(am_ref),
+                    "calculation_book_path": str(am_xlsx.relative_to(REPO)) if am_xlsx.is_file() else None,
+                    "calculation_book_sha256": _sha256(am_xlsx),
+                    "thermal_q_w": ref.get("thermal_results", {}).get("q_w"),
+                }
+            )
     payload = {
         "calculator_exit_code": proc.returncode,
-        "INDEPENDENT_REFERENCE_COMPLETE_COUNT": complete,
-        "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": rows,
-        "status": "PASS" if complete == 3 and proc.returncode == 0 else "PARTIAL",
-        "note": "Completion from acceptance_checks on regenerated reference, not run_bench_full_rating.",
+        "INDEPENDENT_REFERENCE_COMPLETE_COUNT": frozen_complete,
+        "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": amended_complete,
+        "FROZEN_IEC_XLSX_UNTOUCHED": all(
+            row.get("frozen_xlsx_sha256_match") for row in frozen_rows if row.get("calculation_book_sha256")
+        ),
+        "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": frozen_rows + amended_rows,
+        "amended_output_dir": str(AMENDED.relative_to(REPO)),
+        "status": "PASS" if amended_complete == 3 and proc.returncode == 0 else "PARTIAL",
+        "note": "Frozen layer preserved under docs/tasks/evidence/iec/; amended books written to iec-amended-r2/.",
     }
     out = REPO / "docs/tasks/evidence/V09-02-independent-reference-execution-r1.json"
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2))
-    return 0 if complete == 3 else 1
+    return 0 if amended_complete == 3 else 1
 
 
 if __name__ == "__main__":

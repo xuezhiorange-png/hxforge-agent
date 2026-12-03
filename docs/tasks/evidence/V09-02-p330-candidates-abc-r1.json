@@ -1,0 +1,332 @@
+{
+  "P330_ACTUAL_JOINT_QUALIFIED_CANDIDATE_COUNT": 0,
+  "P330_ACTUAL_RATED_TRIAL_COUNT": 3,
+  "candidates_abc": [
+    {
+      "baffle_cut_attempts": [
+        "0.25",
+        "0.30",
+        "0.35"
+      ],
+      "joint_qualified": false,
+      "rejections": [
+        {
+          "candidate_id": "b0418551-b435-53e5-a1e7-3a2c623dca84",
+          "evidence": {
+            "baffle_spacing_m": "0.625",
+            "blocker_code": "TUBE_SIDE_REPLAY_FAILED",
+            "field_path": "task026_result",
+            "message": "TUBE_SIDE_REPLAY_FAILED",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "TUBE_SIDE",
+          "reason_codes": [
+            "TUBE_SIDE_REPLAY_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "aa88d05c-882d-5fc0-8931-aae00c0bbf3d",
+          "evidence": {
+            "baffle_spacing_m": "0.625",
+            "blocker_code": "TUBE_SIDE_REPLAY_FAILED",
+            "field_path": "task025.result",
+            "message": "TASK-025 did not return a valid result",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "TUBE_SIDE",
+          "reason_codes": [
+            "TUBE_SIDE_REPLAY_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "250e74a2-a692-5cdf-b27e-ab08350156dd",
+          "evidence": {
+            "baffle_spacing_m": "0.625",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "10a2d28f-68b9-5850-97b2-37e95ee31e82",
+          "evidence": {
+            "baffle_spacing_m": "0.625",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "7cfa4c55-e186-571c-b29a-f8c5d26d74b2",
+          "evidence": {
+            "baffle_spacing_m": "0.625",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "f9f6be94-915e-5360-8f92-74499946dbd0",
+          "evidence": {
+            "baffle_spacing_m": "0.625",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        }
+      ],
+      "spec": {
+        "baffle_count": 7,
+        "baffle_spacing_m": "0.625",
+        "candidate_id": "P330-CANDIDATE-A",
+        "shell_m": "0.58",
+        "tube_length_m": "5.0"
+      },
+      "status": "NO_STRUCTURAL_CANDIDATE"
+    },
+    {
+      "baffle_cut_attempts": [
+        "0.25",
+        "0.30",
+        "0.35"
+      ],
+      "joint_qualified": false,
+      "rejections": [
+        {
+          "candidate_id": "82336aab-7a2a-572b-8910-b327c2a2e215",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "TUBE_SIDE_REPLAY_FAILED",
+            "field_path": "task026_result",
+            "message": "TUBE_SIDE_REPLAY_FAILED",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "TUBE_SIDE",
+          "reason_codes": [
+            "TUBE_SIDE_REPLAY_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "4564a2a0-c2e7-55ff-bdb3-0b7e216b341e",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "TUBE_SIDE_REPLAY_FAILED",
+            "field_path": "task025.result",
+            "message": "TASK-025 did not return a valid result",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "TUBE_SIDE",
+          "reason_codes": [
+            "TUBE_SIDE_REPLAY_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "6fad6409-81e1-54c4-9479-74037994dcad",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "a93f4864-fcb7-594a-bb17-bb3aa624c6d5",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "c242f2d8-61ef-5c24-9a87-7368302c8d68",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "f309df26-333e-5556-8016-6a6ab79cb91d",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        }
+      ],
+      "spec": {
+        "baffle_count": 9,
+        "baffle_spacing_m": "0.500",
+        "candidate_id": "P330-CANDIDATE-B",
+        "shell_m": "0.58",
+        "tube_length_m": "5.0"
+      },
+      "status": "NO_STRUCTURAL_CANDIDATE"
+    },
+    {
+      "baffle_cut_attempts": [
+        "0.25",
+        "0.30",
+        "0.35"
+      ],
+      "joint_qualified": false,
+      "rejections": [
+        {
+          "candidate_id": "b84aee01-9f8a-5b88-b2bd-c4544918d5d8",
+          "evidence": {
+            "baffle_spacing_m": "0.45",
+            "blocker_code": "TUBE_SIDE_REPLAY_FAILED",
+            "field_path": "task026_result",
+            "message": "TUBE_SIDE_REPLAY_FAILED",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "failure_stage": "TUBE_SIDE",
+          "reason_codes": [
+            "TUBE_SIDE_REPLAY_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "c3bc16cc-bb6f-5145-a7b3-9090d9d56150",
+          "evidence": {
+            "baffle_spacing_m": "0.45",
+            "blocker_code": "TUBE_SIDE_REPLAY_FAILED",
+            "field_path": "task025.result",
+            "message": "TASK-025 did not return a valid result",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "failure_stage": "TUBE_SIDE",
+          "reason_codes": [
+            "TUBE_SIDE_REPLAY_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "2eb2d2e2-9819-574a-b07b-49df3519b027",
+          "evidence": {
+            "baffle_spacing_m": "0.45",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "3ce85d64-9d67-5dc6-97a0-e5d64bd59514",
+          "evidence": {
+            "baffle_spacing_m": "0.45",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "7d10feae-c958-570b-8747-618ef232bdd5",
+          "evidence": {
+            "baffle_spacing_m": "0.45",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "0cee34d0-3c28-5560-a02f-c901bf653837",
+          "evidence": {
+            "baffle_spacing_m": "0.45",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        }
+      ],
+      "spec": {
+        "baffle_count": 9,
+        "baffle_spacing_m": "0.450",
+        "candidate_id": "P330-CANDIDATE-C",
+        "shell_m": "0.58",
+        "tube_length_m": "4.5"
+      },
+      "status": "NO_STRUCTURAL_CANDIDATE"
+    }
+  ],
+  "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+  "production_search_domain_write_authorized": false
+}

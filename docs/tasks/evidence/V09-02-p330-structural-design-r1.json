@@ -43,10 +43,10 @@
         }
       ],
       "max_actual_q_kw": null,
-      "rejection_count": 6,
+      "rejection_count": 36,
       "rejections": [
         {
-          "candidate_id": "d5db549e-51de-5425-87dc-beac61c64744",
+          "candidate_id": "2c145829-e065-5cba-a8f2-406c70378dbc",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -59,7 +59,75 @@
           ]
         },
         {
-          "candidate_id": "9788f9df-0fbb-5432-897d-a6cb56982a74",
+          "candidate_id": "3c8d2b70-f464-5bd8-94a3-935c83b4d40c",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "fafacbd4-838e-5ca9-8b41-661b368178e4",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7050c96d-ac2f-52e2-8961-0f28598efa01",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "1ddb3645-f883-5eac-aca6-c700b5c59fe2",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7a490a30-e8f9-5f67-a5bd-60755cf00f01",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "495baa47-35f4-562e-bd99-93449fa3e130",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -72,7 +140,75 @@
           ]
         },
         {
-          "candidate_id": "85abe4e4-4ca8-5b30-b652-7d2f83ef80c3",
+          "candidate_id": "1c74e069-51e8-5154-b3f8-30b728738b2d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "a94e1854-d9e0-5476-beeb-dadf82914ebb",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "b05c4be4-1a5e-50a5-8d66-203107e0188f",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "88473b7c-77f2-579b-be0b-c33ab9badf6c",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.55",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "5be7d936-b99d-5c64-82d5-d86c9bfd4022",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "6483a4e8-faf7-5fa0-b4ae-fb489fb3ac55",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -85,7 +221,75 @@
           ]
         },
         {
-          "candidate_id": "d6f94827-5f51-5e26-b85f-f657ae486af7",
+          "candidate_id": "4d6e99fc-4862-577f-a2aa-bca0a8ae2b58",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "cc5bffac-bb5e-587c-a245-34b392cd5e1e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "563b25e1-74b9-5cbc-8a68-4b31411509f0",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.611111",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "b9dbe5b7-d934-55af-9ce3-0bc7b090f071",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "62d15822-c206-52b5-a426-5d5497ffe38c",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "5091a6b3-c252-5cef-935e-6dd592d740fe",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -98,7 +302,75 @@
           ]
         },
         {
-          "candidate_id": "b132b016-651a-50d1-8fc0-79615398a258",
+          "candidate_id": "093c0b4f-e5a8-5313-83ba-f22198878fc3",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "0084a628-2999-595a-b88e-e11faf42d889",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.6875",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "60a4f700-7919-510c-9838-6a92d83757a1",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "17da44c9-0fda-58df-afa5-32a71efe72aa",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "a9dbce68-6612-5dfb-9b84-e04a327373d7",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "51027a80-abdb-52c8-9ea8-9722046abbf6",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -111,7 +383,75 @@
           ]
         },
         {
-          "candidate_id": "459075b2-2017-532c-aebb-982c6feff6d7",
+          "candidate_id": "6abe8ebb-4f5d-5750-a325-cd4b5c718f07",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.785714",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "eab2a83d-9178-5c93-abf9-0ec32f10268b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "1ea01edf-048a-5180-a583-9382e1915007",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "b56a75b2-54d6-5fec-aa03-c40cecd9a7be",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "1762af7f-6bdd-5ab2-a6e1-789658947e1b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "ac457608-18b2-5ffb-adf4-b7edbe706c9e",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_spacing_m": "0.916667",
@@ -124,6 +464,71 @@
           "failure_stage": "BAFFLE_GEOMETRY",
           "reason_codes": [
             "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "73db4b3e-ab34-5508-a887-29eb3ad6869f",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "74a7ebf9-3cc8-51b8-a147-3305bd6130c6",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "69aee20d-c28a-5d6f-9c2c-f2f5ecff2071",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9e736715-dada-5e2d-9a1e-599ff47d121e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9d278b7a-6ed7-5707-9686-cb9d5f869681",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
           ]
         }
       ],
@@ -178,10 +583,10 @@
         }
       ],
       "max_actual_q_kw": null,
-      "rejection_count": 12,
+      "rejection_count": 72,
       "rejections": [
         {
-          "candidate_id": "61848efd-6fc6-5d32-ae7e-7de73f7256bd",
+          "candidate_id": "5f73346f-50db-567b-878a-e608478ae754",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -194,7 +599,75 @@
           ]
         },
         {
-          "candidate_id": "52fafcb5-5fb5-5f43-ad62-85333ee0b976",
+          "candidate_id": "8c6288b1-f161-50e1-896f-f6904498a076",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c939a5f6-4be3-57aa-8e0a-12b66a1de876",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "40673b3e-2392-5573-8177-d44551548a84",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "e7354535-ddfb-5bb4-a4ff-54d417f62a3c",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "836e420c-dbc2-5aa8-bc83-aa29e451d60e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "33abde09-7672-532d-a34b-167c944d4135",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -207,7 +680,75 @@
           ]
         },
         {
-          "candidate_id": "9a1fb60c-6667-513c-ac20-bcf4253afb02",
+          "candidate_id": "1e4d93c7-16d2-592f-86cd-eb4cef7e6893",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "b12abfd2-c216-5607-8784-3130d6d2d857",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "a33b5fa1-1ded-53d4-9047-3a483db5b547",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "11745700-e40f-502d-a8e7-4da6f3fe8e57",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.55",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "9d1f9ad0-e7e4-5176-9e63-0e89257140ab",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "72210989-ccd6-5fc3-b06b-001a93d08565",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -220,7 +761,75 @@
           ]
         },
         {
-          "candidate_id": "4de59348-f0b3-5925-8b55-ccbd92c5e1f7",
+          "candidate_id": "92c6388e-1786-54cf-958c-d5247e6e309d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "63b43cb1-a2d2-519a-9b0a-e8a73db137a4",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9f96219c-3f61-5a71-9584-5eaba79bc3aa",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.611111",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "25e40f4d-ac69-5682-a54b-9fd44ff04548",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3051456c-d874-5f08-97e4-ed63e774d5a5",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3147a4f3-d43d-566c-a1e9-1a1b2f07b459",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -233,7 +842,75 @@
           ]
         },
         {
-          "candidate_id": "6922bd7e-f7fc-56cb-a5c5-0d077e5cca28",
+          "candidate_id": "95e3859a-7923-5696-9324-b9513f49399a",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7349763f-6d89-5808-81fe-f34d7ef15e3b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.6875",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "c7dc9cea-734d-5ff3-8742-f51d2aea5aa4",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "78d5ad8a-c952-5e76-a3a7-ffc63e86b83a",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c3ce8f6c-4cca-5053-9eeb-703cd0e99d60",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3dd442c5-40f5-5899-95e8-85d8407ebc0a",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -246,7 +923,75 @@
           ]
         },
         {
-          "candidate_id": "e5aa345f-e133-5b1f-8bfb-6a8b0639e7b2",
+          "candidate_id": "38234774-6d1f-548a-8f5a-321761469576",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.785714",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "5533c64e-5a28-59ee-b3b0-656a4097b9bb",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9060735b-162c-597e-84e6-8dbf0f87042d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7055cb90-52bd-56da-be6c-cb625d64eb13",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "bfc40d36-e296-5c32-8194-2e406e34ec5d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "f03641dc-5cc0-5845-b748-f5e0d86d9c26",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_spacing_m": "0.916667",
@@ -262,7 +1007,72 @@
           ]
         },
         {
-          "candidate_id": "784412f4-3d5f-5c2b-b64c-ace686ff7dac",
+          "candidate_id": "f9f9afa1-66bd-5d4f-8794-2bddb2392896",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "8c342bd6-34b6-54e0-8430-2e48094f0fc7",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "cce71249-c241-53d8-9a11-4da42d9ea6f2",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "076d6e3d-2dcf-5329-b59f-1370e9f285b2",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "2535f53c-1ef1-5351-8f86-45141c22b915",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c2cc5dc8-82ec-554e-9f46-2b32571d133c",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -275,7 +1085,75 @@
           ]
         },
         {
-          "candidate_id": "70f5ae4f-ef0a-571f-889d-381dacea4020",
+          "candidate_id": "5832f52c-48a3-5ef2-8ee0-be61b4de0360",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "98fc46c6-4151-50b0-8f8a-481f5c6fe4a5",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7e59eec8-b020-5b88-9571-93ca1eaee66d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "05cf0f23-d713-5139-9aee-61dd069025a3",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "e367eca3-45c5-54e0-a591-67d142d66887",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "b835bf8d-5aba-53ec-b116-ef24f3d813f0",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -288,7 +1166,75 @@
           ]
         },
         {
-          "candidate_id": "a2ba9442-8683-5db5-9764-c910abde72f3",
+          "candidate_id": "59bb8ee6-fe51-5978-aaf2-5ba8104bc068",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "23f658b0-4e42-53b8-b69e-a7b3e135fee8",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "b3b4104c-aaa1-5e73-bb92-7902b6295d46",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "0ae58b2d-6b0c-5a8b-9cbd-2e901b4dc73d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.55",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "e75bc4ea-9ef2-5a40-a478-f112fc8b0792",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "8b6cb1dc-bd10-5fac-bed9-9ba71d90cf6c",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -301,7 +1247,75 @@
           ]
         },
         {
-          "candidate_id": "6473d4bb-65f7-54e7-bec7-912b1e0b5027",
+          "candidate_id": "39e5b04a-9e31-5088-b0f7-cbe4166f663f",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c6991141-67ef-5d57-b1ac-47c3c7ccebf8",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "044740be-da71-5931-bb20-b7eab4bf1289",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.611111",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "2f0703de-86c5-5f94-85a6-817f90cd3033",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "789bae47-6630-51c4-90e1-9e020a63706b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "66bc988f-ff8a-5532-8563-531e22597cf9",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -314,7 +1328,75 @@
           ]
         },
         {
-          "candidate_id": "6dc93245-8d0e-5b9f-8bb3-6fa29bb4fdc3",
+          "candidate_id": "0e5e408f-27ee-5ab0-8d38-79c1d7008f8d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "65ba0540-80e4-561e-aa7f-fdf95efb1729",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.6875",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "a27d3141-0e1a-5573-9e64-67a473769cac",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "ec6511c8-a1a1-5692-89ee-8ae3c038cc7b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "76c6a009-55e2-5477-a67e-69ded6401203",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "07b6cb66-4ed5-55d3-9579-af518d9891a3",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -327,7 +1409,75 @@
           ]
         },
         {
-          "candidate_id": "8d5fdff2-5b06-58d2-87c3-cfa3bd2828ad",
+          "candidate_id": "c0d9bb37-040a-5515-8bcd-c37d94561f45",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.785714",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "f61000dd-1870-5e7a-8817-e97589522a7f",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "82def857-8889-5af9-90e1-58f29a0d3d40",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7d602fdf-8635-594a-83aa-abf3364a9e87",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7e18d089-83cc-58b2-b449-d21d5a2f8581",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "baa9beb2-9e2d-5343-8112-11799a8a5493",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_spacing_m": "0.916667",
@@ -340,6 +1490,71 @@
           "failure_stage": "BAFFLE_GEOMETRY",
           "reason_codes": [
             "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "89ff5a53-73b2-5871-abf8-c93eb8537d64",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3a17ad06-f979-557e-9a50-da6f742f2b32",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "999ab33e-946f-5578-833d-16a82784a644",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3fe0ff3f-5bfd-5bb0-ab99-29fcf8956276",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c2883fd9-25de-5267-880a-2fb92e1c725c",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
           ]
         }
       ],
@@ -395,10 +1610,10 @@
         }
       ],
       "max_actual_q_kw": null,
-      "rejection_count": 6,
+      "rejection_count": 36,
       "rejections": [
         {
-          "candidate_id": "74f3663a-f9a2-5d97-80bc-56194ab46a5c",
+          "candidate_id": "d4273e18-8efe-501f-aa88-e1af42dc6ac0",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -411,7 +1626,75 @@
           ]
         },
         {
-          "candidate_id": "7fe1ae17-902d-5c93-a24f-8ae3522b059a",
+          "candidate_id": "58df89d7-f73c-5c07-bcbb-00bcd8603c2c",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "02db3993-4162-58ad-98be-a50bb6a55c29",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "ee98a9b9-ca5b-529a-8856-46bc997268cc",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3cda42b8-60a1-58ac-8ecf-05d50aa0ba8d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3f2f0d8c-26ad-50bb-8aab-39e63dab3fa7",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "b4a30712-3e70-5443-b32b-c2971b5acbf7",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -424,7 +1707,75 @@
           ]
         },
         {
-          "candidate_id": "b5686f14-1c1b-575c-93ef-3c4e8b464ada",
+          "candidate_id": "e79451ae-f8de-52e2-ad8f-9f5a58037ac8",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "a6304a4f-d753-539e-bb7c-4e1730f04740",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "5254e401-5918-5946-8126-b3d7f39f7dc1",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "97876168-2743-5354-8e1c-ffff85bb23b1",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.55",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "07dee680-8b09-5484-835d-ee4b16cde848",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "2d2ca626-6956-56cc-92ec-6d20a0c5d346",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -437,7 +1788,75 @@
           ]
         },
         {
-          "candidate_id": "a0f081cb-079b-5da9-b556-89a31a7638d2",
+          "candidate_id": "a2062613-72c7-5e40-b37f-5317b305a581",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "4006850c-5406-5ec8-9d13-e979bb678917",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "8079ce86-aa4b-56b6-8ebf-779435033668",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.611111",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "8981c29f-22b1-5359-aecf-93e6b1b2d3a5",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "73a4f892-42f4-5438-8e49-9eb1eca5e047",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "4cc75ed8-2d49-5cc6-89f7-94cac1c956a7",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -450,7 +1869,75 @@
           ]
         },
         {
-          "candidate_id": "bf5facd2-52d2-55bf-8bb4-762dcb4c2ce7",
+          "candidate_id": "7d5fd3df-8c0d-5272-99b9-0b8ec5771a28",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "078e02a1-f131-5e35-9a1e-75fe254af1b6",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.6875",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "2886dc0a-d0f2-55aa-9c48-644e30f466d0",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "2e4472a3-274b-5c7c-a13e-7b5b52529494",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "b769ff46-b6a6-5da6-85b2-c17ebaae52a1",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "47bfddb8-3306-59ee-8862-5b603b5ec3c5",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -463,7 +1950,75 @@
           ]
         },
         {
-          "candidate_id": "e3fc75de-9f40-5512-b76b-55c1ffe361ac",
+          "candidate_id": "2bd3b6fd-10ab-5954-b149-6bab88862b12",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.785714",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "9350dbf0-240c-5d8b-a979-b94de2cbab3b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "eef1a950-7a47-5465-a7be-390e7e4fb1a6",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9bf5c651-7b04-5d73-8da6-d371f2d96acc",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "6124c607-3c21-51e4-834d-11f19c72b97a",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "79c8b838-7a45-5aea-81c0-0576b49b23a2",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_spacing_m": "0.916667",
@@ -476,6 +2031,71 @@
           "failure_stage": "BAFFLE_GEOMETRY",
           "reason_codes": [
             "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "208099ab-e77f-5ded-aa76-3da179ddebca",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "310c5515-c160-5a97-8380-ceb2514dbecc",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "a1c6cba8-a0ca-5c93-8932-f377a745da0b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "d299b934-c700-5a0a-bf68-3cf0942b1a88",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "4473fc76-f869-5659-8e73-7f7d366e21cd",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
           ]
         }
       ],
@@ -530,10 +2150,10 @@
         }
       ],
       "max_actual_q_kw": null,
-      "rejection_count": 12,
+      "rejection_count": 72,
       "rejections": [
         {
-          "candidate_id": "e8db9530-24c3-586a-b5eb-b6ade21fb0a1",
+          "candidate_id": "31ce8daa-2a8f-5367-8a2d-1a1b9dc45579",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -546,7 +2166,75 @@
           ]
         },
         {
-          "candidate_id": "80c49e1b-492b-513b-9560-305a477b4021",
+          "candidate_id": "2343f71f-a8cd-5dbd-a91a-9b5ad1e241ab",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "74ddc5ee-95ce-5599-8aa0-cab3af1df4f9",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "4ece2c74-462c-5485-a0c3-6440b3c59d37",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "5455cdf7-cb17-58b1-80fd-e4692b6659d0",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "2f8a0998-59cd-5a7f-885f-ee8268a081ec",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "dad30cfb-f514-5696-b312-f1a15439e1f2",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -559,7 +2247,75 @@
           ]
         },
         {
-          "candidate_id": "5fa587f4-52b1-59c7-b1a9-cf76c50b9360",
+          "candidate_id": "8c906e1b-b22f-5ba9-b76c-4a4c847beddd",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "f057aebf-53e5-5f98-a771-c36369fb1144",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "09ba3593-626d-5071-8800-84c9f28e3300",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "77a727c2-57a4-50b8-8135-313946308b44",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.55",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "bdf58b54-b9fc-510b-9c2c-dfce5661968b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "f703539c-9e50-5603-b3d1-fd65d4751c27",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -572,7 +2328,75 @@
           ]
         },
         {
-          "candidate_id": "c60509ec-905e-5596-8fcb-a1f36652fdc0",
+          "candidate_id": "73c47240-a70a-5540-ba1d-ca8f42a66834",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3d5cbc54-f547-5c4f-bc58-cd9ff52d5848",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "0dd13e47-5b73-526c-9c9d-26c7b36a0d27",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.611111",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "eeb751a2-d6bf-5ade-b380-e3561f7625a2",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c293a173-267b-57c7-a7ac-e09cd99d5eef",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9dbbe842-c217-5ad8-beae-d5ef2ea84c32",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -585,7 +2409,75 @@
           ]
         },
         {
-          "candidate_id": "d6f82409-ec8a-568f-93b0-27b08ed266bf",
+          "candidate_id": "2e473ded-4584-5853-953f-521fc03b1ed8",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "f3f64757-52d9-5680-8ff7-97a9e66acecf",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.6875",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "20461f83-aeef-5cf2-9c2d-8bbde66e2dc3",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "d04eab79-c2c3-594a-a93f-078859c4d175",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "ea956770-e990-5e22-b74d-88ff1f8087af",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "28982dca-5d80-525b-bf58-ba7eb901abbe",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -598,7 +2490,75 @@
           ]
         },
         {
-          "candidate_id": "14256243-cbdf-5246-b445-2e06a4113beb",
+          "candidate_id": "b6f3fd2a-f31b-5337-83ab-1a13ba3a6f2b",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.785714",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "ef9386af-5892-51cb-a4ab-f1b3a4ba6920",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "702e3a90-d44a-5ba2-93a6-d2c2d9012aa4",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "7a33f50c-8c1f-5d08-9b50-76fe1804dbb6",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "17cce761-5d71-575d-9731-032039872be8",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "26347cc6-7d93-5471-9712-58aef6c8524b",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_spacing_m": "0.916667",
@@ -614,7 +2574,72 @@
           ]
         },
         {
-          "candidate_id": "9c6ecc5e-4b81-58e1-960d-a9cf7fa48df4",
+          "candidate_id": "0cd5f307-8b41-5019-949c-bb3e1f35d1af",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "8a7ce74c-dff3-5787-b1e6-b177ae807396",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "cb76f08f-efc2-5d26-80ab-9020582044b3",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9ce8dfcb-14dc-5072-92b8-6dbd3e61f184",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "858c5ab2-af41-542d-ae29-e308370b4fa6",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c7521cba-8e10-5385-800c-46558e51c1cf",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -627,7 +2652,75 @@
           ]
         },
         {
-          "candidate_id": "c6921886-1231-5684-800a-a1b1011f1c60",
+          "candidate_id": "670738f7-e341-5a33-90b3-55ab99034392",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "6f67e0d5-20be-567a-8e26-27a414844591",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "755e8966-488d-5020-a8c3-308e4422b7f9",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "2338db4b-a223-586f-a3ff-a2ba44eb3202",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.5",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "626a6484-9f0d-5c9f-9f92-3050dff800d9",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.5",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "7c4737cc-b412-551f-97af-5551521baf81",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -640,7 +2733,75 @@
           ]
         },
         {
-          "candidate_id": "542ab48f-5968-597f-a33b-79ad1d2936bb",
+          "candidate_id": "06e8b3b2-c2c0-5f89-ae0b-6aa91c215a6e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c370590a-67ad-5b97-9ffe-e23789ec823e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "4b36e3ed-12a6-527e-a605-593a87a6c265",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "9d5f8a56-aa0f-5e6f-81cb-afb572f4c550",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.55",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "cfa1e380-bafd-524d-9a98-9df245a8845e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.55",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "0443bb20-5ba4-5898-97ef-d8a4d0f36151",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -653,7 +2814,75 @@
           ]
         },
         {
-          "candidate_id": "82698db9-bb14-527a-b20a-47f9e5413031",
+          "candidate_id": "4947d34c-546c-5d76-9e6b-1cdb97f86c02",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "54b15fd5-a1d1-55fc-8420-389d4c2e75f0",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "5d6a1373-a2b2-56e1-a802-540c58d042b2",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.611111",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "320537e0-de0c-5d80-8792-2038350fce71",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "e4b48ece-ee2b-5b90-84e5-700de6160726",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.611111",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "68e10f65-db37-521c-89a8-372fa969a47f",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -666,7 +2895,75 @@
           ]
         },
         {
-          "candidate_id": "1dd39d69-e10b-5616-b431-bb99e97ec4f9",
+          "candidate_id": "e5beea4c-d110-5a46-a580-4d08ff66d35e",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "3a500747-d1ec-511c-a5ba-0d2569e77da9",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.6875",
+            "blocker_code": "CANDIDATE_STAGE_FAILED",
+            "field_path": "task024.status",
+            "message": "producer returned a non-success status: BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY, BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_STAGE_FAILED"
+          ]
+        },
+        {
+          "candidate_id": "29636a1a-1bed-55d3-9f9b-6f07ad56f269",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "b92927d8-e3ed-56b5-985b-4eac60e55cdb",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "90f35bef-f55e-5f8e-bfc7-934e9f2941d5",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.6875",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "f3567e9a-4c0d-5fcc-a994-32808d4a2a54",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_count": "5",
@@ -679,7 +2976,75 @@
           ]
         },
         {
-          "candidate_id": "bf8988b0-7c78-5d10-91be-b2fb9cab3005",
+          "candidate_id": "e3e636a1-6445-5bb3-96ed-d4b00b96f337",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_spacing_m": "0.785714",
+            "blocker_code": "CANDIDATE_GEOMETRY_INVALID",
+            "field_path": "tube_length_m",
+            "message": "tube length must exactly close the selected uniform baffle spacing",
+            "shell_inside_diameter_m": "0.58",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "BAFFLE_GEOMETRY",
+          "reason_codes": [
+            "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "c38019fd-c141-529b-b532-dc5e83977a45",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "5fee0562-0553-5df6-aebb-e3d0edb528f1",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "e5bb435b-be77-51aa-819a-b908bf83db47",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "d99de525-f8bd-5542-aab6-0d68e2e9e92f",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.785714",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "653de1b9-66da-5b8d-a86d-7f5823c54c52",
           "classification": "PHYSICAL_GEOMETRY",
           "evidence": {
             "baffle_spacing_m": "0.916667",
@@ -692,6 +3057,71 @@
           "failure_stage": "BAFFLE_GEOMETRY",
           "reason_codes": [
             "CANDIDATE_GEOMETRY_INVALID"
+          ]
+        },
+        {
+          "candidate_id": "3fbb1862-87fe-5a20-ae7c-dbd5f6785f5d",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "6",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "c02f7e0f-0f83-5029-93f6-109e12da4e13",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "7",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "6330082d-6772-511d-a6ac-aa2c7fd5c2df",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "8",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "50f9edc9-c145-54cd-a543-b3e6117b3569",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "9",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
+          ]
+        },
+        {
+          "candidate_id": "a2ce5a4a-ed51-5f5f-a90b-2a37b2134049",
+          "classification": "PHYSICAL_GEOMETRY",
+          "evidence": {
+            "baffle_count": "10",
+            "baffle_spacing_m": "0.916667",
+            "tube_length_m": "5.5"
+          },
+          "failure_stage": "V08_LADDER_FILTER",
+          "reason_codes": [
+            "UNAUTHORIZED_TUBE_BAFFLE_PAIR"
           ]
         }
       ],

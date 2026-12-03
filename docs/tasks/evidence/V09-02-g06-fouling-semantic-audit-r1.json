@@ -1,18 +1,71 @@
 {
-  "audit_id": "V09-02-G06-FOULING-SEMANTIC-AUDIT-R1",
+  "G06_ACTUAL_SOLVE_VERIFICATION": false,
   "G06_STATUS": "PARTIAL",
-  "root_cause": [
-    "rate_candidate_engineering_kernel_v09 always calls evaluate_binding_task037(..., fouling_scenario='CLEAN')",
-    "ThermalResistanceBreakdown.u_clean_outer_w_m2_k aggregates r_fi and r_fo from the active Task037 scenario into denominator",
-    "No distinct U_fouled / fouling_scenario field on KernelThermalRatingResult DTO",
-    "No FOULED rating path wired to bisection Q loop"
+  "audit_id": "V09-02-G06-FOULING-ACTUAL-SOLVE-R1",
+  "bench_rows": [
+    {
+      "blockers": [],
+      "checks": {
+        "clean_fouled_verification_pass": true,
+        "clean_kernel_converged": true,
+        "fouled_kernel_converged": true,
+        "fouled_q_le_clean_q": true,
+        "zero_fouling_matches_clean_u": true
+      },
+      "fouling_scenarios_solved": [
+        "CLEAN",
+        "FOULED"
+      ],
+      "g06_row_verified": true,
+      "iec_id": "IEC-BENCH-001",
+      "q_clean_w": "223909.8345897821",
+      "q_fouled_w": "205320.13722691545",
+      "status": "RATING_COMPUTATION_VALID",
+      "u_clean_outer_w_m2_k": "314.5856833172986081108275255",
+      "u_fouled_outer_w_m2_k": "285.7357908442602600576619756"
+    },
+    {
+      "blockers": [
+        "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED",
+        "PRODUCER:TUBE_SIDE_REPLAY_FAILED"
+      ],
+      "checks": {
+        "clean_fouled_verification_pass": false,
+        "clean_kernel_converged": false,
+        "fouled_kernel_converged": false,
+        "fouled_q_le_clean_q": false,
+        "zero_fouling_matches_clean_u": false
+      },
+      "fouling_scenarios_solved": [],
+      "g06_row_verified": false,
+      "iec_id": "IEC-BENCH-002",
+      "q_clean_w": null,
+      "q_fouled_w": null,
+      "status": "BLOCKED",
+      "u_clean_outer_w_m2_k": null,
+      "u_fouled_outer_w_m2_k": null
+    },
+    {
+      "blockers": [],
+      "checks": {
+        "clean_fouled_verification_pass": true,
+        "clean_kernel_converged": true,
+        "fouled_kernel_converged": true,
+        "fouled_q_le_clean_q": true,
+        "zero_fouling_matches_clean_u": true
+      },
+      "fouling_scenarios_solved": [
+        "CLEAN",
+        "FOULED"
+      ],
+      "g06_row_verified": true,
+      "iec_id": "IEC-BENCH-003",
+      "q_clean_w": "426563.2602903979",
+      "q_fouled_w": "412554.8016072687",
+      "status": "RATING_COMPUTATION_VALID",
+      "u_clean_outer_w_m2_k": "824.3947163086944980442666996",
+      "u_fouled_outer_w_m2_k": "651.9059718740262268358092395"
+    }
   ],
-  "actual_computation_path": "Task166 shell HTC + Task026 tube HTC + Task037(CLEAN) + _resistance_network + UA\u00b7F\u00b7LMTD scalar Q bisection",
-  "bench_results": [],
-  "dto_proposal_path": "docs/tasks/evidence/V09-02-g06-dto-field-contract-proposal-r1.json",
-  "model_corrections_required_before_g06_close": [
-    "Expose fouling_scenario on provenance",
-    "Split U_clean vs U_fouled naming in ThermalResistanceBreakdown",
-    "Optional FOULED scenario rating only after threshold/authority freeze"
-  ]
+  "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection"
 }

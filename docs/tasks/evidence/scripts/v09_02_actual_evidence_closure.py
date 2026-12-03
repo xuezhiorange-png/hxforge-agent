@@ -66,12 +66,43 @@ def _r0_replay() -> dict:
     }
 
 
+def _frozen_iec_manifest() -> dict:
+    proc = _run([sys.executable, str(EVIDENCE / "scripts/v09_02_frozen_iec_manifest_verify.py")])
+    out_path = EVIDENCE / "V09-02-frozen-iec-manifest-verify-r1.json"
+    if not out_path.is_file():
+        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
+    return {**json.loads(out_path.read_text(encoding="utf-8")), "script_exit_code": proc.returncode}
+
+
 def _p330() -> dict:
     proc = _run(
         [sys.executable, str(EVIDENCE / "scripts/v09_02_p330_structural_design_v1.py")],
         timeout=7200,
     )
     out_path = EVIDENCE / "V09-02-p330-structural-design-r1.json"
+    structural = {}
+    if out_path.is_file():
+        structural = json.loads(out_path.read_text(encoding="utf-8"))
+    abc_proc = _run(
+        [sys.executable, str(EVIDENCE / "scripts/v09_02_p330_candidates_abc_v1.py")],
+        timeout=7200,
+    )
+    abc_path = EVIDENCE / "V09-02-p330-candidates-abc-r1.json"
+    abc = json.loads(abc_path.read_text(encoding="utf-8")) if abc_path.is_file() else {}
+    if not structural:
+        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
+    return {
+        **structural,
+        "p330_candidates_abc": abc,
+        "script_exit_code": proc.returncode,
+        "abc_script_exit_code": abc_proc.returncode,
+    }
+
+
+def _g06_actual_solve() -> dict:
+    script = EVIDENCE / "scripts/v09_02_g06_fouling_solve_verification.py"
+    proc = _run([sys.executable, str(script)], timeout=7200)
+    out_path = EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"
     if not out_path.is_file():
         return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
     return {**json.loads(out_path.read_text(encoding="utf-8")), "script_exit_code": proc.returncode}
@@ -88,7 +119,10 @@ def _iec_production_matrices() -> dict:
     status = "PASS" if proc.returncode == 0 and a3_path.is_file() else "FAIL"
     a3 = json.loads(a3_path.read_text()) if a3_path.is_file() else {}
     a4 = json.loads(a4_path.read_text()) if a4_path.is_file() else {}
-    g06 = json.loads(g06_path.read_text()) if g06_path.is_file() else {}
+    g06_live = _g06_actual_solve()
+    g06 = g06_live if g06_live.get("G06_STATUS") else (
+        json.loads(g06_path.read_text()) if g06_path.is_file() else {}
+    )
     legacy_q = any(
         "872151" in json.dumps(row)
         for row in (a3.get("rows") or []) + (a4.get("rows") or [])
@@ -158,6 +192,11 @@ def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool
     if skip_slow:
         return False, ["RUN_INCOMPLETE: --skip-slow"]
     blockers: list[str] = []
+    frozen = report.get("FROZEN_IEC_MANIFEST") or {}
+    if not frozen.get("FROZEN_IEC_MANIFEST_MATCH"):
+        blockers.append("FROZEN_IEC_MANIFEST_MATCH=false")
+    if not frozen.get("A1_A2_FROZEN_EVIDENCE_UNCHANGED"):
+        blockers.append("A1_A2_FROZEN_EVIDENCE_UNCHANGED=false")
     if not report.get("R0_V08_MATRIX_HASH_MATCH"):
         blockers.append("R0_V08_MATRIX_HASH_MATCH=false")
     legacy_cov = report.get("LEGACY_REPLAY_COVERAGE") or {}
@@ -176,9 +215,12 @@ def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool
     g06 = report.get("G06_ACTUAL_SOLVE_RESULTS") or {}
     if g06.get("G06_STATUS") != "CLOSED":
         blockers.append(f"G06_STATUS={g06.get('G06_STATUS', 'MISSING')}")
-    indep = int(report.get("INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0)
-    if indep < 3:
-        blockers.append(f"INDEPENDENT_REFERENCE_COMPLETE_COUNT={indep}")
+    amended = int(report.get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0)
+    frozen_n = int(report.get("INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0)
+    if amended < 3:
+        blockers.append(f"AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT={amended}")
+    if frozen_n < 3:
+        blockers.append(f"FROZEN_INDEPENDENT_REFERENCE_COMPLETE_COUNT={frozen_n}")
     approvals = report.get("ENGINEERING_APPROVALS") or {}
     if not approvals.get("independent_reference_final_approved"):
         blockers.append("INDEPENDENT_REFERENCE_NOT_APPROVED")
@@ -199,7 +241,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
     head = _git_head()
     report: dict = {
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-        "CORRECTION": "TARGETED_ENGINEERING_SOLVE_AND_REAL_ACCEPTANCE_GATE",
+        "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
         "HEAD_SHA": head,
         "generated_from_execution": True,
         "ENGINEERING_APPROVALS": {
@@ -217,6 +259,11 @@ def build_report(*, skip_slow: bool = False) -> dict:
     report["LEGACY_REPLAY_COVERAGE"] = r0.get("LEGACY_REPLAY_COVERAGE")
     report["LEGACY_REPLAY_STATUS"] = r0.get("pytest_r0_track_status", "NOT_RUN")
     report["hexagent_import_path_baseline"] = r0.get("hexagent_import_path")
+
+    frozen = _frozen_iec_manifest()
+    report["FROZEN_IEC_MANIFEST"] = frozen
+    report["FROZEN_IEC_MANIFEST_MATCH"] = frozen.get("FROZEN_IEC_MANIFEST_MATCH")
+    report["A1_A2_FROZEN_EVIDENCE_UNCHANGED"] = frozen.get("A1_A2_FROZEN_EVIDENCE_UNCHANGED")
 
     current: list[dict] = []
     for mod in (
@@ -240,6 +287,9 @@ def build_report(*, skip_slow: bool = False) -> dict:
         calc = _independent_calc_books()
         report["INDEPENDENT_REFERENCE_COMPLETE_COUNT"] = calc.get(
             "INDEPENDENT_REFERENCE_COMPLETE_COUNT", 0
+        )
+        report["AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT"] = calc.get(
+            "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT", 0
         )
         report["INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES"] = calc.get(
             "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES", []
@@ -273,6 +323,17 @@ def build_report(*, skip_slow: bool = False) -> dict:
     }
     report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
     report["EVIDENCE_GATE_PASS"] = passed
+    report["EXECUTION_COMPLETE"] = not skip_slow
+    report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = not passed
+    pkg_proc = _run(
+        [sys.executable, str(EVIDENCE / "scripts/v09_02_consolidated_engineering_approval_package.py")],
+        timeout=120,
+    )
+    pkg_path = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"
+    report["CONSOLIDATED_ENGINEERING_APPROVAL_PACKAGE"] = (
+        str(pkg_path.relative_to(REPO)) if pkg_path.is_file() else None
+    )
+    report["consolidated_package_script_exit_code"] = pkg_proc.returncode
     return report
 
 

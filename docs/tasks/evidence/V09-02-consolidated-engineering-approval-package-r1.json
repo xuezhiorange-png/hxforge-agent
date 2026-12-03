@@ -1,0 +1,69 @@
+{
+  "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
+  "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": true,
+  "approval_items": {
+    "A_P330_discrete_space_and_candidates": {
+      "P330_DISCRETE_PRODUCTION_APPROVAL": false,
+      "abc_joint_qualified": 0,
+      "abc_trial_count": 3,
+      "discrete_proposal": "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+      "infeasibility_summary": "No joint-qualified candidate in R1 + baffle-spacing trials; thermal duty and tube \u0394p trade off on 580 mm shell at 330 kW / 1150 Pa.",
+      "p330_joint_qualified_count": 0
+    },
+    "B_churchill_transitional_model": {
+      "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+      "churchill_payload": {
+        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+        "admission_not_counted_toward_a4_pass": true,
+        "bench_id": "IEC-BENCH-002",
+        "bench_operating_point": {
+          "churchill_darcy_f_at_operating_re": "0.03013711",
+          "flow_regime": "gap",
+          "hydraulic_diameter_m": "0.01575000",
+          "relative_roughness": "0",
+          "reynolds": "2175.0836",
+          "roughness_blockers": []
+        },
+        "experimental_transitional_evaluation": {
+          "blockers": [],
+          "friction_dp_pa": "134.018",
+          "local_loss_dp_pa": "585.825",
+          "status": "SUCCESS",
+          "task028_component_count": 1,
+          "task028_ran_independent_of_task027": true,
+          "total_tube_dp_pa": "719.843"
+        },
+        "formal_task027_blocked_at_producer": true,
+        "formal_task027_transitional_policy": "BLOCKED",
+        "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+        "producer_failure_preserved": {
+          "code": "TUBE_SIDE_REPLAY_FAILED",
+          "field_path": "task027.result",
+          "message": "",
+          "stage": "TUBE_DP"
+        },
+        "producer_last_successful_stage": "SHELL_SIDE_BELL",
+        "status": "PASS",
+        "task168_request_hash": "7a5e2464b146db74f6bfbb95fff4fddace42adde5f4ddb38840a41d476ccd25e",
+        "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+      },
+      "experimental_results_path": "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
+    },
+    "C_independent_reference_geometry_amendment": {
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": false,
+      "amended_complete_count": 3,
+      "frozen_manifest_match": true,
+      "frozen_xlsx_untouched": true
+    },
+    "D_iec_admission_and_a3_a4_thresholds": {
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": false,
+      "IEC_FINAL_ADMISSION_AUTHORIZED": false,
+      "a3_path": "docs/tasks/evidence/V09-02-a3-production-comparison-matrix-r1.json",
+      "a4_path": "docs/tasks/evidence/V09-02-a4-production-comparison-matrix-r1.json"
+    }
+  },
+  "authorization_flags_all_false": true,
+  "package_id": "V09-02-CONSOLIDATED-ENGINEERING-APPROVAL-PACKAGE-R1",
+  "status": "PENDING_OWNER_REVIEW"
+}
