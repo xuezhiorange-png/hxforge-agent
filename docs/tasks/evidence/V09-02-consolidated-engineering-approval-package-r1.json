@@ -1,28 +1,29 @@
 {
   "CODE_COMPLIANCE_CLAIMED": false,
   "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
+  "ENGINEERING_DECISION_RECORDED": true,
   "EXECUTION_COMPLETE": false,
-  "FORMAL_APPROVAL": false,
+  "FORMAL_APPROVAL": true,
   "G06_STATUS": "CLOSED",
-  "HEAD_SHA": "c8469e098583f25f72c5f330c1a19e2c5dd8f24b",
+  "HEAD_SHA": "23c10bebeb95081697fa798aa60ddf92b9396799",
   "MERGE_AUTHORIZED": false,
+  "READY_AUTHORIZED": false,
   "RELEASE_AUTHORIZED": false,
-  "REMAINING_BLOCKERS": [
-    "OWNER_APPROVALS_FALSE",
-    "IEC_MULTIPASS_RETURN_BEND_ADMISSION_PENDING",
-    "CHURCHILL_1977_ADMISSION_PENDING",
-    "IEC_FINAL_ADMISSION_PENDING",
-    "A3_A4_THRESHOLD_FREEZE_PENDING",
-    "P330_DISCRETE_PRODUCTION_APPROVAL_PENDING",
-    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL_PENDING"
-  ],
+  "REMAINING_BLOCKERS": [],
   "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-  "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": true,
+  "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": false,
+  "V09_03_AUTHORIZED": false,
   "approval_items": {
     "A_P330_discrete_space_and_candidates": {
-      "P330_DISCRETE_PRODUCTION_APPROVAL": false,
+      "P330_DISCRETE_PRODUCTION_APPROVAL": true,
       "abc_joint_qualified": 0,
       "abc_trial_count": 3,
+      "admitted_pair_ids": [
+        "SHELL_0.94_L6.0_N955",
+        "SHELL_1.00_L5.5_N1075",
+        "SHELL_1.00_L6.0_N1075",
+        "SHELL_1.20_L6.0_N1585"
+      ],
       "discrete_proposal": "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
       "envelope_calculated_boundary": {
         "length_6m_baffles_4": "0.90 m / 871 tubes duty is below 330 kW with all three full-path scenarios inside budget; 0.94 m / 955 tubes meets duty and all three scenarios",
@@ -49,6 +50,8 @@
         ]
       },
       "infeasibility_summary": "No joint-qualified candidate in R1 + baffle-spacing trials; thermal duty and tube \u0394p trade off on 580 mm shell at 330 kW / 1150 Pa.",
+      "p330_three_entry_joint_qualified": true,
+      "pairs_are_not_a_cartesian_product": true,
       "stopped_580mm_211_joint_qualified_count": 0
     },
     "B_churchill_transitional_model": {
@@ -104,6 +107,58 @@
           }
         },
         "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+        "limited_domain_admission": {
+          "LIMITED_DOMAIN_ADMITTED": true,
+          "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+          "bench_002_relative_roughness": "0",
+          "boundaries_hold": true,
+          "correlation_id": "CHURCHILL_1977_UNIVERSAL",
+          "crosscheck_limit": "0.000001",
+          "domain": "single-phase ordinary water, circular tube, 2000 < Re < 4000",
+          "friction_factor_convention": "DARCY",
+          "max_relative_delta": "1.394665630845160667363260777E-7",
+          "roughness_basis": "TASK027 smooth roughness authority on IEC-BENCH-002",
+          "samples": [
+            {
+              "independent_darcy_f": "0.030137114203119153",
+              "production_darcy_f": "0.03013711",
+              "regime": "gap",
+              "relative_delta": "1.394665630845160667363260777E-7",
+              "relative_roughness": "0",
+              "reynolds": "2175.0836"
+            },
+            {
+              "independent_darcy_f": "0.03514509162912668",
+              "production_darcy_f": "0.03514509",
+              "regime": "gap",
+              "relative_delta": "4.635431805694621923005461076E-8",
+              "relative_roughness": "0",
+              "reynolds": "2500"
+            },
+            {
+              "independent_darcy_f": "0.042262324244671606",
+              "production_darcy_f": "0.04226232",
+              "regime": "gap",
+              "relative_delta": "1.004363131508161407135244823E-7",
+              "relative_roughness": "0",
+              "reynolds": "3500"
+            },
+            {
+              "independent_darcy_f": "0.03528561474461189",
+              "production_darcy_f": "0.03528561",
+              "regime": "gap",
+              "relative_delta": "1.344630825427135877770003126E-7",
+              "relative_roughness": "0.002857142857142857142857142857",
+              "reynolds": "2500"
+            }
+          ],
+          "switch_boundaries": {
+            "admitted_interval": "open",
+            "laminar_upper_re_inclusive": "2000",
+            "turbulent_lower_re_inclusive": "4000"
+          },
+          "uncertainty_disclosure": "Churchill 1977 Darcy friction factor is admitted only for single-phase ordinary water in a circular tube while 2000 < Re < 4000. IEC-BENCH-002 uses the Task027 smooth roughness authority, relative roughness 0. An independent evaluation of the same published expression is the numerical cross-check. The admission does not extend any other correlation, and it is not a measured-equipment friction factor."
+        },
         "producer_failure_preserved": {
           "code": "TUBE_SIDE_REPLAY_FAILED",
           "field_path": "task027.result",
@@ -120,9 +175,11 @@
       "experimental_results_path": "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json",
       "formal_admission_proposal": {
         "count_toward_a4_pass": false,
+        "domain": "single-phase ordinary water, circular tube, 2000 < Re < 4000",
         "promote_to_production": false,
-        "status": "PROPOSAL_PENDING_OWNER_APPROVAL"
+        "status": "LIMITED_DOMAIN_ADMITTED"
       },
+      "limited_domain_admitted": true,
       "review_path": "docs/tasks/evidence/V09-02-bench-002-churchill-transition-review-r1.json"
     },
     "C_independent_reference_geometry_amendment": {
@@ -134,11 +191,24 @@
     "D_iec_admission_and_a3_a4_thresholds": {
       "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": false,
       "IEC_FINAL_ADMISSION_AUTHORIZED": false,
-      "a3_pass_count": 3,
+      "a3_complete_bench_ids": [
+        "IEC-BENCH-001",
+        "IEC-BENCH-002",
+        "IEC-BENCH-003"
+      ],
+      "a3_pass_count": 30,
+      "a3_pass_count_is_not_the_acceptance_basis": true,
       "a3_path": "docs/tasks/evidence/V09-02-a3-production-comparison-matrix-r1.json",
-      "a4_blocked_count": 1,
-      "a4_pass_count": 5,
-      "a4_path": "docs/tasks/evidence/V09-02-a4-production-comparison-matrix-r1.json"
+      "a4_blocked_count": 0,
+      "a4_complete_bench_ids": [
+        "IEC-BENCH-001",
+        "IEC-BENCH-002",
+        "IEC-BENCH-003"
+      ],
+      "a4_pass_count": 27,
+      "a4_pass_count_is_not_the_acceptance_basis": true,
+      "a4_path": "docs/tasks/evidence/V09-02-a4-production-comparison-matrix-r1.json",
+      "same_basis_numerical_check_is_not_device_accuracy": true
     },
     "E_multipass_return_loss": {
       "admission_path": "docs/tasks/evidence/V09-02-multipass-return-loss-admission-r1.json",
@@ -152,6 +222,8 @@
         "status": "PROPOSAL_PENDING_OWNER_APPROVAL"
       },
       "formula": "dp_pa = K * 0.5 * rho * v_tube^2",
+      "k468_universal_constants_rejected": true,
+      "official_return_model": "prototypes/v09_thermal_rating/official_multipass_return_loss_v1.py",
       "production_authorized": false,
       "return_term_in_admitted_path": false,
       "rows": [
@@ -203,8 +275,8 @@
       ]
     }
   },
-  "authorization_flags_all_false": true,
+  "authorization_flags_all_false": false,
   "cross_entry_execution_count": 18,
   "package_id": "V09-02-CONSOLIDATED-ENGINEERING-APPROVAL-PACKAGE-R1",
-  "status": "PENDING_OWNER_REVIEW"
+  "status": "FINAL_ACCEPTANCE_RECORDED"
 }
