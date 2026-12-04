@@ -2751,7 +2751,48 @@ def _task166_payload(
     mass_flow_map = cast(dict[str, object], mass_flow)
     mass_flow_map["shell_side_mass_flow_rate_kg_s"] = flow.shell_side_mass_flow_rate_kg_s
     payload["shell_side_flow_state_request"] = flow_request
+    _bind_task166_flow_to_admitted_sm(payload)
     return payload
+
+
+def _bind_task166_flow_to_admitted_sm(payload: dict[str, object]) -> None:
+    """Replace Task032 Kern-area Re and Gs with m/Sm on the Bell area."""
+    from types import SimpleNamespace
+
+    from hexagent.exchangers.shell_tube.bell_delaware.geometry import (
+        admitted_shell_reynolds,
+        derive_geometry,
+    )
+    from hexagent.exchangers.shell_tube.bell_delaware.schema import decimal_value
+
+    geometry = derive_geometry(
+        SimpleNamespace(
+            shell_bundle_geometry=payload["shell_bundle_geometry"],
+            tube_layout=payload["tube_layout"],
+            baffle_geometry=payload["baffle_geometry"],
+            shell_side_hydraulic_geometry=payload["shell_side_hydraulic_geometry"],
+        )
+    )
+    flow_map = cast(dict[str, object], payload["shell_side_flow_state"])
+    flow_request = cast(dict[str, object], payload["shell_side_flow_state_request"])
+    snapshot = flow_request.get("property_snapshot")
+    if type(snapshot) is not dict or "dynamic_viscosity_pa_s" not in snapshot:
+        raise _StageFailure(
+            CandidateStage.SHELL_SIDE_BELL,
+            BlockerCode.EVALUATION_AUTHORITY_REQUIRED,
+            "task166_request.property_snapshot.dynamic_viscosity_pa_s",
+        )
+    viscosity = decimal_value(snapshot["dynamic_viscosity_pa_s"], "dynamic_viscosity_pa_s")
+    mass_flow = decimal_value(
+        flow_map["shell_side_mass_flow_rate_kg_s"], "shell_side_mass_flow_rate_kg_s"
+    )
+    mass_velocity, reynolds = admitted_shell_reynolds(
+        geometry,
+        mass_flow_kg_s=mass_flow,
+        dynamic_viscosity_pa_s=viscosity,
+    )
+    flow_map["shell_side_mass_velocity_kg_m2_s"] = format(mass_velocity, "f")
+    flow_map["shell_side_reynolds_number"] = format(reynolds, "f")
 
 
 def _task160_payload(

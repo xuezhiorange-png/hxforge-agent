@@ -23,21 +23,35 @@ def bundle_envelope_from_positions(
     return bundle_od, bundle_od
 
 
+# Task022 IEC producer template allowance (radius). Bell Dotl includes it so Lbb
+# matches the diametral gap the producer passes to Task166.
+BUNDLE_PERIPHERAL_ALLOWANCE_M = 0.005
+
+
+def rating_shell_id_m(supp: dict[str, Any]) -> float:
+    g = supp["geometry_scalars"]
+    amend = supp.get("reference_geometry_amendment_candidate") or {}
+    return float(amend.get("shell_id_m") or g["shell_id_m"])
+
+
 def geometry_validity_from_supplement(supp: dict[str, Any]) -> dict[str, Any]:
     g = supp["geometry_scalars"]
     tube_od = float(g["tube_od_m"])
-    shell_id = float(g["shell_id_m"])
+    shell_id = rating_shell_id_m(supp)
     positions = supp.get("positions") or []
     measured_bundle, measured_envelope = bundle_envelope_from_positions(positions, tube_od)
     book_bundle = float(g["bundle_od_m"]) if g.get("bundle_od_m") else measured_bundle
-    # Bell comparison uses the coordinate bundle (same geometry as Task166), not the book OTL.
+    # Tube-metal OTL from coordinates. Bell Dotl adds the same peripheral allowance
+    # the producer folds into bundle_outer_envelope_diameter_m.
     bundle_od = measured_bundle
-    radial_clear = max((shell_id - bundle_od) / 2.0, 0.0)
+    bell_dotl = measured_bundle + 2.0 * BUNDLE_PERIPHERAL_ALLOWANCE_M
+    radial_clear = max((shell_id - bell_dotl) / 2.0, 0.0)
+    diametral_clear = max(shell_id - bell_dotl, 0.0)
     pitch_m = float(g["pitch_m"])
     tube_count = int(g["tube_count"])
     tube_passes = int(g["tube_passes"])
     tubes_per_pass = tube_count // tube_passes
-    fits = bundle_od + 2.0 * radial_clear <= shell_id + 1e-9
+    fits = bell_dotl + diametral_clear <= shell_id + 1e-9 and diametral_clear > 0.0
     return {
         "tube_count": tube_count,
         "tube_passes": tube_passes,
@@ -49,8 +63,12 @@ def geometry_validity_from_supplement(supp: dict[str, Any]) -> dict[str, Any]:
         "placement_envelope_diameter_m": float(
             g.get("placement_envelope_diameter_m") or measured_envelope
         ),
+        "shell_id_m_rating": shell_id,
+        "bundle_peripheral_allowance_m": BUNDLE_PERIPHERAL_ALLOWANCE_M,
+        "bell_dotl_m": bell_dotl,
         "shell_bundle_clearance_radial_m": radial_clear,
-        "bundle_outer_envelope_diameter_m": bundle_od,
+        "shell_to_bundle_diametral_clearance_m": diametral_clear,
+        "bundle_outer_envelope_diameter_m": bell_dotl,
         "bell_delaware_uses_measured_clearance": True,
         "bundle_plus_clearance_fits_shell_id": fits,
         "pitch_exceeds_od": pitch_m > tube_od,
@@ -60,4 +78,9 @@ def geometry_validity_from_supplement(supp: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-__all__ = ("bundle_envelope_from_positions", "geometry_validity_from_supplement")
+__all__ = (
+    "BUNDLE_PERIPHERAL_ALLOWANCE_M",
+    "bundle_envelope_from_positions",
+    "geometry_validity_from_supplement",
+    "rating_shell_id_m",
+)

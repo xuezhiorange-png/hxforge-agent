@@ -27,11 +27,6 @@ from iec_thermal_rating_v1 import (
     solve_q_coupled_f,
 )
 from iec_v09_02_bench_calculator import (  # noqa: E402
-    CP,
-    K_WALL,
-    MU,
-    PR,
-    RHO,
     Geometry,
     bell_acceptance_checks,
     four_nozzles,
@@ -47,6 +42,14 @@ REPO = Path(__file__).resolve().parents[4]
 OUT = REPO / "docs/tasks/evidence/iec-amended-r3"
 IEC = REPO / "docs/tasks/evidence/iec"
 AUTHORITY = "V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1"
+# Same bulk snapshot Task026/Task032 use (task039 fixture, 298.15 K, 101325 Pa).
+# Wall conductivity is the Task037 authority value, not the legacy 50 W/m·K constant.
+SHARED_RHO = 998.2
+SHARED_MU = 0.001002
+SHARED_CP = 4182.0
+SHARED_K = 0.598
+SHARED_PR = SHARED_CP * SHARED_MU / SHARED_K
+SHARED_K_WALL = 16.0
 
 
 @dataclass
@@ -60,6 +63,9 @@ class AmendedGeometry(Geometry):
     shell_baffle_clearance_m: float = 0.0048
     tube_baffle_clearance_m: float = 0.0004
     area_outer_override_m2: float | None = None
+    inlet_spacing_m: float = 0.0
+    outlet_spacing_m: float = 0.0
+    diametral_clearance_m: float = 0.0
 
     @property
     def area_outer_m2(self) -> float:
@@ -106,8 +112,13 @@ def geometry_from_supplement(iec_id: str) -> AmendedGeometry:
         frozen_reference_path=f"docs/tasks/evidence/iec/{iec_id}-reference.json",
     )
     validity = geometry_validity_from_supplement(supp)
-    geo.bundle_od_m = float(validity["bundle_od_m"])
+    geo.shell_id_m = float(validity["shell_id_m_rating"])
+    geo.bundle_od_m = float(validity["bell_dotl_m"])
     geo.shell_bundle_clearance_radial_m = float(validity["shell_bundle_clearance_radial_m"])
+    geo.diametral_clearance_m = float(validity["shell_to_bundle_diametral_clearance_m"])
+    axial = supp.get("axial_end_zones_m") or {}
+    geo.inlet_spacing_m = float(axial.get("inlet_end_zone_m") or geo.baffle_spacing_m)
+    geo.outlet_spacing_m = float(axial.get("outlet_end_zone_m") or geo.baffle_spacing_m)
     geo.shell_baffle_clearance_m = float(g.get("shell_baffle_clearance_m", 0.0048))
     geo.tube_baffle_clearance_m = float(g.get("tube_baffle_clearance_m", 0.0004))
     geo.area_outer_override_m2 = float(g.get("area_outer_m2")) if g.get("area_outer_m2") else None
@@ -130,6 +141,7 @@ def _nozzles_from_frozen(
         k_tube_out=float(to_["k"]),
         k_shell_in=float(si["k"]),
         k_shell_out=float(so["k"]),
+        rho=SHARED_RHO,
     )
 
 
@@ -143,15 +155,17 @@ def shell_hydraulics_amended(g: AmendedGeometry, m_shell: float) -> tuple[float,
         g.baffle_spacing_m,
         baffle_cut=g.baffle_cut,
         bundle_od_m=g.bundle_od_m,
-        shell_bundle_clearance_m=g.shell_bundle_clearance_radial_m,
+        shell_bundle_clearance_m=g.diametral_clearance_m,
         shell_baffle_clearance_m=g.shell_baffle_clearance_m,
         tube_baffle_clearance_m=g.tube_baffle_clearance_m,
+        inlet_spacing_m=g.inlet_spacing_m,
+        outlet_spacing_m=g.outlet_spacing_m,
     )
     a = bell.central_crossflow_flow_area_m2
     g_s = m_shell / max(a, 1e-9)
-    re = g_s * g.tube_od_m / MU
-    ht = corrected_shell_htc(bell, re, PR, g_s, CP)
-    dp = shell_pressure_drop(bell, re, g_s, RHO, MU)
+    re = g_s * g.tube_od_m / SHARED_MU
+    ht = corrected_shell_htc(bell, re, SHARED_PR, g_s, SHARED_CP)
+    dp = shell_pressure_drop(bell, re, g_s, SHARED_RHO, SHARED_MU)
     geom_proof = {
         "bundle_od_m": bell.bundle_od_m,
         "baffle_cut_fraction_amended": g.baffle_cut,
@@ -181,40 +195,59 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         m_hot = m_tube if hot_side == "tube" else m_shell
         m_cold = m_shell if hot_side == "tube" else m_tube
 
-    r_fi = float((fouling or {}).get("inner", 0) if isinstance(fouling, dict) else 0)
-    r_fo = float((fouling or {}).get("outer", 0) if isinstance(fouling, dict) else 0)
+    # A3 compares the producer CLEAN rating. Frozen fouling stays disclosed, not in U.
+    r_fi = 0.0
+    r_fo = 0.0
+    disclosed_fouling = fouling if isinstance(fouling, dict) else {"inner": 0.0, "outer": 0.0}
 
-    v_t = m_tube / (RHO * math.pi * g.tube_id_m**2 / 4 * g.tubes_per_pass)
-    hi, re_t, _ = gnielinski_hi(v_t, g.tube_id_m)
+    v_t = m_tube / (SHARED_RHO * math.pi * g.tube_id_m**2 / 4 * g.tubes_per_pass)
+    hi, re_t, _ = gnielinski_hi(
+        v_t,
+        g.tube_id_m,
+        rho=SHARED_RHO,
+        mu=SHARED_MU,
+        k=SHARED_K,
+        pr=SHARED_PR,
+        f_lead=0.790,
+    )
     ho, ht_shell, dp_shell, bd_geo = shell_hydraulics_amended(g, m_shell)
-    r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, K_WALL)
+    r_wall = wall_resistance_outer_basis(g.tube_od_m, g.tube_id_m, SHARED_K_WALL)
     u = u_clean_outer(hi, ho, r_fi, r_fo, r_wall, g.tube_od_m / g.tube_id_m)
     ua = u * g.area_outer_m2
 
     arrangement = frozen_ref.get("arrangement", "")
     if g.tube_passes == 1 and "1_shell_1_tube" in arrangement:
-        q, tho, tco, lm = solve_q_counterflow_f1(u, g.area_outer_m2, thi, tci, m_tube, m_shell)
+        q, tho, tco, lm = solve_q_counterflow_f1(
+            u, g.area_outer_m2, thi, tci, m_tube, m_shell, cp=SHARED_CP
+        )
         f, fst = 1.0, "UNITY_1S_1P_COUNTERFLOW"
     else:
         q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(
-            u, g.area_outer_m2, thi, tci, m_shell, m_tube
+            u, g.area_outer_m2, thi, tci, m_shell, m_tube, cp=SHARED_CP
         )
 
-    k_local = 8.0 if g.tube_passes > 1 else 4.0
+    # Task028 IEC producer template: one entrance, K=0.5, reference area of a 0.1 m bore.
+    k_local = 0.5
+    entrance_area_m2 = 0.007854
     tube_h = tube_dp_internals(
         v_t,
         g.tube_id_m,
         g.tube_length_m,
         g.tube_passes,
         k_local,
-        f"IEC-AMENDED-{g.tube_passes}P-LOCAL",
+        "TASK028-ENTRANCE-K0.5",
+        rho=SHARED_RHO,
+        mu=SHARED_MU,
+        friction_model="colebrook_smooth",
+        reference_area_m2=entrance_area_m2,
+        mass_flow_kg_s=m_tube,
     )
     nz = _nozzles_from_frozen(frozen_ref, m_tube=m_tube, m_shell=m_shell)
     dp_t_fp = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
     dp_s_fp = (
         dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     )
-    ebal = abs(q - m_hot * CP * (thi - tho)) / max(q, 1.0)
+    ebal = abs(q - m_hot * SHARED_CP * (thi - tho)) / max(q, 1.0)
     t_chk = thermal_self_check(
         q_w=q,
         u=u,
@@ -271,6 +304,19 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
             "re_tube": re_t,
             "ho_w_m2_k": ho,
             "u_fouled_outer_w_m2_k": u,
+            "fouling_scenario": "CLEAN",
+            "disclosed_frozen_fouling_m2_k_w": disclosed_fouling,
+            "property_snapshot": {
+                "bulk_temperature_k": 298.15,
+                "bulk_pressure_pa": 101325.0,
+                "density_kg_m3": SHARED_RHO,
+                "dynamic_viscosity_pa_s": SHARED_MU,
+                "specific_heat_capacity_j_kg_k": SHARED_CP,
+                "thermal_conductivity_w_m_k": SHARED_K,
+                "prandtl": SHARED_PR,
+                "wall_conductivity_w_m_k": SHARED_K_WALL,
+                "source": "TASK026-FIXTURE-PROVIDER / TASK037 wall conductivity 16 W/mK",
+            },
             "ua_w_per_k": ua,
             "f_factor": f,
             "f_status": fst,

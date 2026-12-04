@@ -18,11 +18,11 @@
       ],
       "g06_row_verified": true,
       "iec_id": "IEC-BENCH-001",
-      "q_clean_w": "223909.8345897821",
-      "q_fouled_w": "205320.13722691545",
+      "q_clean_w": "207006.32949047704",
+      "q_fouled_w": "191016.62628518205",
       "status": "RATING_COMPUTATION_VALID",
-      "u_clean_outer_w_m2_k": "314.5856833172986081108275255",
-      "u_fouled_outer_w_m2_k": "285.7357908442602600576619756"
+      "u_clean_outer_w_m2_k": "288.3300237586787992418373680",
+      "u_fouled_outer_w_m2_k": "263.9079291968149795389621273"
     },
     {
       "blockers": [
@@ -42,11 +42,11 @@
       ],
       "g06_row_verified": true,
       "iec_id": "IEC-BENCH-002",
-      "q_clean_w": "381395.3006790613",
-      "q_fouled_w": "372258.927371826",
+      "q_clean_w": "379824.38342271745",
+      "q_fouled_w": "370760.08716578805",
       "status": "RATING_COMPUTATION_VALID",
-      "u_clean_outer_w_m2_k": "107.7749827554984145567064869",
-      "u_fouled_outer_w_m2_k": "104.1716200278209676171280964"
+      "u_clean_outer_w_m2_k": "107.1500169824790437177917353",
+      "u_fouled_outer_w_m2_k": "103.5876327933596447093973185"
     },
     {
       "blockers": [],
@@ -63,11 +63,11 @@
       ],
       "g06_row_verified": true,
       "iec_id": "IEC-BENCH-003",
-      "q_clean_w": "426563.2602903979",
-      "q_fouled_w": "412554.8016072687",
+      "q_clean_w": "423906.62069224933",
+      "q_fouled_w": "409296.66662803",
       "status": "RATING_COMPUTATION_VALID",
-      "u_clean_outer_w_m2_k": "824.3947163086944980442666996",
-      "u_fouled_outer_w_m2_k": "651.9059718740262268358092395"
+      "u_clean_outer_w_m2_k": "781.1712374081972175346430189",
+      "u_fouled_outer_w_m2_k": "624.5778483811733906293288137"
     }
   ],
   "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection"
