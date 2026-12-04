@@ -22,6 +22,10 @@ from iec_bell_delaware_v1 import (
 )
 from iec_excel_workbook import build_calculation_book
 from iec_geometry_from_supplement_v1 import geometry_validity_from_supplement  # noqa: E402
+import iec_epsilon_ntu_v1 as eps_ntu
+import iec_thermal_rating_v1 as thermal_rating
+import iec_v09_02_bench_calculator as bench_calc
+from iec_amended_same_basis_v1 import gnielinski_hi, tube_dp_internals_same_basis
 from iec_thermal_rating_v1 import (
     solve_q_counterflow_f1,
     solve_q_coupled_f,
@@ -30,10 +34,8 @@ from iec_v09_02_bench_calculator import (  # noqa: E402
     Geometry,
     bell_acceptance_checks,
     four_nozzles,
-    gnielinski_hi,
     hydraulic_self_check,
     thermal_self_check,
-    tube_dp_internals,
     u_clean_outer,
     wall_resistance_outer_basis,
 )
@@ -132,6 +134,7 @@ def _nozzles_from_frozen(
     fn = (frozen_ref.get("hydraulic_results") or {}).get("four_nozzles") or {}
     ti, to_ = fn["tube_inlet"], fn["tube_outlet"]
     si, so = fn["shell_inlet"], fn["shell_outlet"]
+    bench_calc.RHO = SHARED_RHO
     return four_nozzles(
         m_tube=m_tube,
         m_shell=m_shell,
@@ -141,7 +144,6 @@ def _nozzles_from_frozen(
         k_tube_out=float(to_["k"]),
         k_shell_in=float(si["k"]),
         k_shell_out=float(so["k"]),
-        rho=SHARED_RHO,
     )
 
 
@@ -216,20 +218,19 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
     ua = u * g.area_outer_m2
 
     arrangement = frozen_ref.get("arrangement", "")
+    thermal_rating.CP = SHARED_CP
     if g.tube_passes == 1 and "1_shell_1_tube" in arrangement:
-        q, tho, tco, lm = solve_q_counterflow_f1(
-            u, g.area_outer_m2, thi, tci, m_tube, m_shell, cp=SHARED_CP
-        )
+        q, tho, tco, lm = solve_q_counterflow_f1(u, g.area_outer_m2, thi, tci, m_tube, m_shell)
         f, fst = 1.0, "UNITY_1S_1P_COUNTERFLOW"
     else:
         q, tho, tco, f, fst, p, r, lm = solve_q_coupled_f(
-            u, g.area_outer_m2, thi, tci, m_shell, m_tube, cp=SHARED_CP
+            u, g.area_outer_m2, thi, tci, m_shell, m_tube
         )
 
     # Task028 IEC producer template: one entrance, K=0.5, reference area of a 0.1 m bore.
     k_local = 0.5
     entrance_area_m2 = 0.007854
-    tube_h = tube_dp_internals(
+    tube_h = tube_dp_internals_same_basis(
         v_t,
         g.tube_id_m,
         g.tube_length_m,
@@ -238,7 +239,6 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         "TASK028-ENTRANCE-K0.5",
         rho=SHARED_RHO,
         mu=SHARED_MU,
-        friction_model="colebrook_smooth",
         reference_area_m2=entrance_area_m2,
         mass_flow_kg_s=m_tube,
     )
@@ -248,6 +248,12 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     )
     ebal = abs(q - m_hot * SHARED_CP * (thi - tho)) / max(q, 1.0)
+    if g.tube_passes == 1:
+        q_eps = eps_ntu.q_counterflow_epsilon_ntu(ua, thi, tci, m_hot, m_cold, cp=SHARED_CP)
+        eps_method = "1S1P_COUNTERFLOW_EPSILON_NTU"
+    else:
+        q_eps = eps_ntu.q_1s_even_multipass_epsilon_ntu(ua, thi, tci, m_hot, m_cold, cp=SHARED_CP)
+        eps_method = "1S_EVEN_NP_UNIFIED_EPSILON_NTU"
     t_chk = thermal_self_check(
         q_w=q,
         u=u,
@@ -263,6 +269,9 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         tco=tco,
         ebal=ebal,
     )
+    t_chk["epsilon_ntu_arrangement_accept"] = abs(q_eps - q) <= eps_ntu.Q_EPS_MATCH_W
+    t_chk["q_epsilon_ntu_arrangement_w"] = q_eps
+    t_chk["epsilon_ntu_arrangement_method"] = eps_method
     h_chk = hydraulic_self_check(
         nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_fp, dp_s_fp
     )

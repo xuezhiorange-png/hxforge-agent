@@ -11,9 +11,9 @@ from pathlib import Path
 _SCRIPTS = Path(__file__).resolve().parents[2] / "docs/tasks/evidence/scripts"
 sys.path.insert(0, str(_SCRIPTS))
 
+from iec_amended_same_basis_v1 import tube_dp_internals_same_basis
 from iec_bell_delaware_measured_bundle_v1 import derive_bell_geometry_measured
 from iec_geometry_from_supplement_v1 import geometry_validity_from_supplement
-from iec_v09_02_bench_calculator import tube_dp_internals
 
 
 def test_bench_001_lbb_is_diametral_and_sm_is_admitted() -> None:
@@ -59,7 +59,7 @@ def test_tube_local_loss_uses_task028_entrance_area_not_lumped_tube_k() -> None:
     bore = 0.007854
     mass = 13.88
     rho = 998.2
-    row = tube_dp_internals(
+    row = tube_dp_internals_same_basis(
         0.8,
         0.01575,
         3.048,
@@ -68,7 +68,6 @@ def test_tube_local_loss_uses_task028_entrance_area_not_lumped_tube_k() -> None:
         "TASK028-ENTRANCE-K0.5",
         rho=rho,
         mu=0.001002,
-        friction_model="colebrook_smooth",
         reference_area_m2=bore,
         mass_flow_kg_s=mass,
     )

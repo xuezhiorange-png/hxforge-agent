@@ -37,39 +37,39 @@
     },
     {
       "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-calculation-book.xlsx",
-      "calculation_book_sha256": "74cacb7ffe315c375fa31eb4e1b0cd6967847af9ad8622c143f43504f6c3c6f5",
+      "calculation_book_sha256": "ec57b6f87e79fbd88e4ecdc9f2a199c5586b84f7afb1d4c6d09c06ff5f7f1077",
       "differs_from_frozen_reference_json": true,
       "iec_id": "IEC-BENCH-001",
       "independent_reference_complete": true,
       "layer": "AMENDED_R3",
       "missing_acceptance_items": [],
       "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-reference.json",
-      "reference_json_sha256": "51136e4196dccc72854bc8a946ea908aea41e0af2f3cbdc80061a73f237c8240",
-      "thermal_q_w": 510958.516559419
+      "reference_json_sha256": "c02458dd9849a25827e7be738c4b8983f5c7874f8f317df511199ff125c025c7",
+      "thermal_q_w": 207251.96603482612
     },
     {
       "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-calculation-book.xlsx",
-      "calculation_book_sha256": "3ca5da8190d8b56fe823d62929fba108c970a289263ed215b8d664ee7117397e",
+      "calculation_book_sha256": "d55752bfe6932d75132ddb6612bf6cf1dd22b1f979b8917f6be593789f21bfb2",
       "differs_from_frozen_reference_json": true,
       "iec_id": "IEC-BENCH-002",
       "independent_reference_complete": true,
       "layer": "AMENDED_R3",
       "missing_acceptance_items": [],
       "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-reference.json",
-      "reference_json_sha256": "887d01ee14b726d0253f3beb89ac5bf60082864eae6f3fe860673b20e26a9ffb",
-      "thermal_q_w": 779192.9024813175
+      "reference_json_sha256": "62e23901edc3240eb26db0cc6022b0d13338dcede960ab0b677c780bce4e28d0",
+      "thermal_q_w": 380102.9151075393
     },
     {
       "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-calculation-book.xlsx",
-      "calculation_book_sha256": "54ff7f70834a2c6025cad78cb113401dc6a50eb82e1800484bc38e14e60f0d08",
+      "calculation_book_sha256": "0b032ea99e3888036fbd663d5fcdf6d698e368842b52781be81dc17bdc666a18",
       "differs_from_frozen_reference_json": true,
       "iec_id": "IEC-BENCH-003",
       "independent_reference_complete": true,
       "layer": "AMENDED_R3",
       "missing_acceptance_items": [],
       "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-reference.json",
-      "reference_json_sha256": "f461e291eb92b395b4f07dea9fb7a4c274daec58f159b7d32c5e54f3679f0821",
-      "thermal_q_w": 437143.76422749466
+      "reference_json_sha256": "17255a478369984061f340c7c1193f98a81ca9e3f9fae7cbdfc51144759d88a9",
+      "thermal_q_w": 424622.1032477966
     }
   ],
   "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,

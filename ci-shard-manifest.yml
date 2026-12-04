@@ -193,6 +193,7 @@ shards:
   - tests/exchangers/shell_tube/test_fakheri_v09_a1_a2.py
   - tests/exchangers/shell_tube/test_fakheri_v09_production_a1_a2_closure.py
   - tests/exchangers/shell_tube/test_task166_bell_delaware.py
+  - tests/exchangers/shell_tube/test_task171_area_ownership_split.py
   - tests/exchangers/shell_tube/test_task167_engineering_screening.py
   - tests/exchangers/shell_tube/segmented_thermal_state_topology/test_engine.py
   - tests/exchangers/shell_tube/test_task169_selection_release.py
@@ -609,6 +610,7 @@ shards:
   - tests/prototypes/test_v09_02_physical_layout_task021_v1.py
   - tests/prototypes/test_v09_02_task024_baffle_closure_v1.py
   - tests/prototypes/test_v09_02_task025_multipass_geometry_v1.py
+  - tests/prototypes/test_v09_02_bell_diametral_clearance_v1.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

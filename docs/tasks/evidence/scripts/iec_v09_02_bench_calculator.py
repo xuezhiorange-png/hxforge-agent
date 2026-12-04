@@ -102,29 +102,20 @@ def bell_acceptance_checks() -> dict[str, Any]:
     }
 
 
-def gnielinski_hi(
-    v_t: float,
-    d_i: float,
-    *,
-    rho: float = RHO,
-    mu: float = MU,
-    k: float = K_W,
-    pr: float = PR,
-    f_lead: float = 0.79,
-) -> tuple[float, float, str]:
-    re = rho * v_t * d_i / mu
+def gnielinski_hi(v_t: float, d_i: float) -> tuple[float, float, str]:
+    re = RHO * v_t * d_i / MU
     if re < 2300:
-        return 3.66 * k / d_i, re, "IEC-LAMINAR-CONSTANT-3.66"
+        return 3.66 * K_W / d_i, re, "IEC-LAMINAR-CONSTANT-3.66"
     if re > 1.0e6:
         return 0.0, re, "CORRELATION_RE_OUT_OF_RANGE"
-    f = (f_lead * math.log(re) - 1.64) ** -2
+    f = (0.79 * math.log(re) - 1.64) ** -2
     nu = (
         (f / 8.0)
         * (re - 1000.0)
-        * pr
-        / (1.0 + 12.7 * math.sqrt(f / 8.0) * (pr ** (2.0 / 3.0) - 1.0))
+        * PR
+        / (1.0 + 12.7 * math.sqrt(f / 8.0) * (PR ** (2.0 / 3.0) - 1.0))
     )
-    return nu * k / d_i, re, "Gnielinski-Petukhov-2300-1e6"
+    return nu * K_W / d_i, re, "Gnielinski-Petukhov-2300-1e6"
 
 
 def wall_resistance_outer_basis(do_m: float, di_m: float, k_wall: float) -> float:
@@ -138,47 +129,14 @@ def u_clean_outer(
     return 1.0 / denom
 
 
-def _darcy_friction_factor(re: float, model: str) -> float:
-    if re <= 2300.0:
-        return 64.0 / re
-    if model == "blasius":
-        return 0.316 / re**0.25
-    if model == "colebrook_smooth":
-        # Smooth Colebrook–White, Darcy f. Same limit Task027 uses at epsilon/D = 0.
-        friction = 0.02
-        for _ in range(50):
-            inv_sqrt = -2.0 * math.log10(2.51 / (re * math.sqrt(friction)))
-            updated = 1.0 / inv_sqrt**2
-            if abs(updated - friction) < 1e-14:
-                return updated
-            friction = updated
-        return friction
-    raise ValueError(model)
-
-
 def tube_dp_internals(
-    v: float,
-    d_i: float,
-    length_per_pass_m: float,
-    n_passes: int,
-    k_local: float,
-    k_src: str,
-    *,
-    rho: float = RHO,
-    mu: float = MU,
-    friction_model: str = "blasius",
-    reference_area_m2: float | None = None,
-    mass_flow_kg_s: float | None = None,
+    v: float, d_i: float, length_per_pass_m: float, n_passes: int, k_local: float, k_src: str
 ) -> dict[str, Any]:
-    re = rho * v * d_i / mu
-    ff = _darcy_friction_factor(re, friction_model)
+    re = RHO * v * d_i / MU
+    ff = 0.316 / re**0.25 if re > 2300 else 64.0 / re
     l_total = length_per_pass_m * n_passes
-    dp_f = ff * (l_total / d_i) * 0.5 * rho * v**2
-    if reference_area_m2 is not None and mass_flow_kg_s is not None:
-        v_ref = mass_flow_kg_s / (rho * reference_area_m2)
-    else:
-        v_ref = v
-    dp_loc = k_local * 0.5 * rho * v_ref**2
+    dp_f = ff * (l_total / d_i) * 0.5 * RHO * v**2
+    dp_loc = k_local * 0.5 * RHO * v**2
     return {
         "re_tube": re,
         "length_serpentine_m": l_total,
@@ -192,22 +150,16 @@ def tube_dp_internals(
 
 
 def nozzle_segment(
-    role: str,
-    d_inner_m: float,
-    m_kg_s: float,
-    k: float,
-    k_source: str,
-    *,
-    rho: float = RHO,
+    role: str, d_inner_m: float, m_kg_s: float, k: float, k_source: str
 ) -> dict[str, Any]:
     area = math.pi * d_inner_m**2 / 4.0
-    v = m_kg_s / (rho * area)
-    dp = k * 0.5 * rho * v**2
+    v = m_kg_s / (RHO * area)
+    dp = k * 0.5 * RHO * v**2
     return {
         "role": role,
         "d_inner_m": d_inner_m,
         "m_kg_s": m_kg_s,
-        "rho_kg_m3": rho,
+        "rho_kg_m3": RHO,
         "v_m_s": v,
         "k": k,
         "k_source": k_source,
@@ -225,25 +177,19 @@ def four_nozzles(
     k_tube_out: float,
     k_shell_in: float,
     k_shell_out: float,
-    rho: float = RHO,
 ) -> dict[str, Any]:
     return {
         "tube_inlet": nozzle_segment(
-            "tube_inlet", d_tube_noz_m, m_tube, k_tube_in, "IEC-ASSUMED-TEMA-INLET", rho=rho
+            "tube_inlet", d_tube_noz_m, m_tube, k_tube_in, "IEC-ASSUMED-TEMA-INLET"
         ),
         "tube_outlet": nozzle_segment(
-            "tube_outlet", d_tube_noz_m, m_tube, k_tube_out, "IEC-ASSUMED-TEMA-OUTLET", rho=rho
+            "tube_outlet", d_tube_noz_m, m_tube, k_tube_out, "IEC-ASSUMED-TEMA-OUTLET"
         ),
         "shell_inlet": nozzle_segment(
-            "shell_inlet", d_shell_noz_m, m_shell, k_shell_in, "IEC-ASSUMED-SHELL-INLET", rho=rho
+            "shell_inlet", d_shell_noz_m, m_shell, k_shell_in, "IEC-ASSUMED-SHELL-INLET"
         ),
         "shell_outlet": nozzle_segment(
-            "shell_outlet",
-            d_shell_noz_m,
-            m_shell,
-            k_shell_out,
-            "IEC-ASSUMED-SHELL-OUTLET",
-            rho=rho,
+            "shell_outlet", d_shell_noz_m, m_shell, k_shell_out, "IEC-ASSUMED-SHELL-OUTLET"
         ),
     }
 

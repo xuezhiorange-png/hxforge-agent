@@ -99,14 +99,13 @@ def solve_q_coupled_f(
     m_cold: float,
     *,
     n_shell: int = 1,
-    cp: float = CP,
 ) -> tuple[float, float, float, float, str, float, float | None, float]:
-    qmax = min(m_hot, m_cold) * cp * (thi - tci) * 0.999
+    qmax = min(m_hot, m_cold) * CP * (thi - tci) * 0.999
     lo, hi = 0.0, qmax
     for _ in range(200):
         q = (lo + hi) / 2.0
-        tho = thi - q / (m_hot * cp)
-        tco = tci + q / (m_cold * cp)
+        tho = thi - q / (m_hot * CP)
+        tco = tci + q / (m_cold * CP)
         fst, f, p, r = fakheri_f(
             thi, tho, tci, tco, n_shell=n_shell, enforce_even_multipass_domain=True
         )
@@ -122,8 +121,8 @@ def solve_q_coupled_f(
         else:
             hi = q
     q = (lo + hi) / 2.0
-    tho = thi - q / (m_hot * cp)
-    tco = tci + q / (m_cold * cp)
+    tho = thi - q / (m_hot * CP)
+    tco = tci + q / (m_cold * CP)
     fst, f, p, r = fakheri_f(
         thi, tho, tci, tco, n_shell=n_shell, enforce_even_multipass_domain=True
     )
@@ -134,21 +133,14 @@ def solve_q_coupled_f(
 
 
 def solve_q_counterflow_f1(
-    u: float,
-    area: float,
-    thi: float,
-    tci: float,
-    m_hot: float,
-    m_cold: float,
-    *,
-    cp: float = CP,
+    u: float, area: float, thi: float, tci: float, m_hot: float, m_cold: float
 ) -> tuple[float, float, float, float]:
-    qmax = min(m_hot, m_cold) * cp * (thi - tci) * 0.999
+    qmax = min(m_hot, m_cold) * CP * (thi - tci) * 0.999
     lo, hi = 0.0, qmax
     for _ in range(200):
         q = (lo + hi) / 2.0
-        tho = thi - q / (m_hot * cp)
-        tco = tci + q / (m_cold * cp)
+        tho = thi - q / (m_hot * CP)
+        tco = tci + q / (m_cold * CP)
         lm = lmtd_counterflow(thi, tho, tci, tco)
         q_model = u * area * lm
         if abs(q_model - q) < THERMAL_RESIDUAL_MAX_W:
@@ -158,6 +150,6 @@ def solve_q_counterflow_f1(
         else:
             hi = q
     q = (lo + hi) / 2.0
-    tho = thi - q / (m_hot * cp)
-    tco = tci + q / (m_cold * cp)
+    tho = thi - q / (m_hot * CP)
+    tco = tci + q / (m_cold * CP)
     return q, tho, tco, lmtd_counterflow(thi, tho, tci, tco)
