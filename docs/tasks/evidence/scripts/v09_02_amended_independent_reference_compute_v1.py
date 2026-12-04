@@ -252,7 +252,9 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
     nz = _nozzles_from_frozen(frozen_ref, m_tube=m_tube, m_shell=m_shell)
     turn_count = max(g.tube_passes - 1, 0)
     dp_return = turn_count * DISCLOSED_RETURN_K_PER_TURN * 0.5 * SHARED_RHO * v_t**2
-    dp_t_nozzles = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
+    dp_t_nozzles = (
+        tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
+    )
     dp_t_fp = dp_t_nozzles + dp_return
     dp_s_fp = (
         dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]

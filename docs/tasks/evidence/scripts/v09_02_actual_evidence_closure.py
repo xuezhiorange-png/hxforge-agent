@@ -204,7 +204,9 @@ def _cross_entry_18() -> dict:
         matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
         p330_rows = (matrix.get("rows_by_slot") or {}).get("P330") or {}
         for entry in ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API"):
-            p330_joint[entry] = str((p330_rows.get(entry) or {}).get("engineering_feasibility_class"))
+            p330_joint[entry] = str(
+                (p330_rows.get(entry) or {}).get("engineering_feasibility_class")
+            )
     return {
         "REGRESSION_18_OF_18": proc.returncode == 0,
         "status": "PASS" if proc.returncode == 0 else "FAIL",

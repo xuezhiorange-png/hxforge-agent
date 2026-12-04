@@ -58,8 +58,7 @@ def assert_positive_engineering(slot: str, eng: dict[str, Any]) -> None:
             assert str(geometry.get("physical_tube_count")) in approved_tube_counts
         provenance = eng.get("provenance") or {}
         assert provenance.get("admitted_p330_pair_ids") == (
-            "SHELL_0.94_L6.0_N955,SHELL_1.00_L5.5_N1075,"
-            "SHELL_1.00_L6.0_N1075,SHELL_1.20_L6.0_N1585"
+            "SHELL_0.94_L6.0_N955,SHELL_1.00_L5.5_N1075,SHELL_1.00_L6.0_N1075,SHELL_1.20_L6.0_N1585"
         )
 
 
