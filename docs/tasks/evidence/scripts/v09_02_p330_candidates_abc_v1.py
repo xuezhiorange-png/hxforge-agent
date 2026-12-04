@@ -113,6 +113,50 @@ def _serialize_rejection(record) -> dict:
     }
 
 
+def _task174_block_record(candidate, bundle) -> dict:
+    from hexagent.exchangers.shell_tube.task173_integrated_sizing.candidate_materialization import (
+        materialize_candidate_task171,
+    )
+    from hexagent.exchangers.shell_tube.task173_integrated_sizing.service import (
+        _candidate_request_for_task174,
+    )
+    from hexagent.exchangers.shell_tube.task174_hydraulic_orchestration import (
+        Task174NativeOutputs,
+    )
+    from hexagent.exchangers.shell_tube.task174_hydraulic_orchestration import (
+        validate_candidate_request as validate_task174_candidate,
+    )
+
+    try:
+        topology = materialize_candidate_task171(
+            candidate=candidate,
+            configuration=bundle.task020_configuration,
+            layout=bundle.task021_layout,
+            bundle_geometry=bundle.task022_geometry,
+            baffle_geometry=bundle.task024_geometry,
+            task025_result=bundle.task025_result,
+            task024_request=bundle.task024_request,
+            task025_request=bundle.task025_request,
+        )
+    except ValueError as exc:
+        return {"task171_error": str(exc)}
+    t174 = validate_task174_candidate(
+        _candidate_request_for_task174(candidate, bundle, topology),
+        Task174NativeOutputs(
+            task029=bundle.task029_result,
+            task034=None,
+            task166=bundle.task166_result,
+        ),
+    )
+    return {
+        "task174_status": getattr(t174, "status", None),
+        "task174_blockers": [
+            {"code": item.code, "scope": item.scope, "consumer": item.consumer}
+            for item in getattr(t174, "blockers", ())
+        ],
+    }
+
+
 def run_candidate(spec: dict) -> dict:
     provider = CoolPropProvider()
     normalized, handoff, _ = load_case_bindings(FIXTURE_330, provider=provider)
@@ -200,9 +244,11 @@ def run_candidate(spec: dict) -> dict:
         geometry_projection_hash=geom_hash,
     )
     if bindings is None:
+        blocked = _task174_block_record(candidate, struct.bundle)
         return {
             "spec": spec,
             "status": "RATING_BINDING_BLOCKED",
+            **blocked,
             "rejections": rejections,
             "joint_qualified": False,
         }
@@ -210,9 +256,30 @@ def run_candidate(spec: dict) -> dict:
         bindings, normalized, provider=provider, rating_engine=OFFICIAL_RATING_ENGINE_KEY
     )
     hyd = evaluate_kernel_joint_hydraulics(bindings, thermal, provider=provider)
-    t174 = hyd.hydraulic_report.task174_partial if hyd.hydraulic_report else None
+    report = hyd.hydraulic_report
+    t174 = report.task174_partial if report else None
     tube_dp = Decimal(str(t174.tube_dp_pa)) if t174 else None
     shell_dp = Decimal(str(t174.shell_dp_pa)) if t174 else None
+    full_path = []
+    if report is not None:
+        for scenario in report.scenarios:
+            full_path.append(
+                {
+                    "scenario_key": scenario.scenario_key,
+                    "tube_full_path_dp_pa": scenario.tube_full_path_dp_pa,
+                    "shell_full_path_dp_pa": scenario.shell_full_path_dp_pa,
+                    "tube_margin_pa": scenario.tube_margin_pa,
+                    "shell_margin_pa": scenario.shell_margin_pa,
+                    "full_path_feasible": scenario.full_path_feasible,
+                    "shell_breakdown": dict(scenario.shell_breakdown),
+                    "tube_breakdown": dict(scenario.tube_breakdown),
+                }
+            )
+    nozzle = {
+        "tube_inside_diameter_m": str(hyd.nozzle.tube_inside_diameter_m),
+        "shell_inside_diameter_m": str(hyd.nozzle.shell_inside_diameter_m),
+        "strict_velocity": hyd.nozzle.strict_velocity,
+    }
     q_w = Decimal(str(thermal.q_w or 0))
     br = thermal.resistance
     joint = (
@@ -242,6 +309,8 @@ def run_candidate(spec: dict) -> dict:
         },
         "tube_dp_pa": str(tube_dp) if tube_dp is not None else None,
         "shell_dp_pa": str(shell_dp) if shell_dp is not None else None,
+        "full_path_scenarios": full_path,
+        "nozzle": nozzle,
         "hydraulic_joint_class": hyd.joint_class,
         "hydraulic_blockers": list(hyd.blockers),
         "joint_qualified": joint,

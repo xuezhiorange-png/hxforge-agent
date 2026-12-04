@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from decimal import Decimal, localcontext
+from decimal import Decimal
+from fractions import Fraction
 from typing import Any
 
 from hexagent.exchangers.shell_tube.manufacturable_candidates.models import CandidateSpec
@@ -47,6 +48,51 @@ def _binding(source_hash: str, authority_id: str, evidence: str) -> Binding:
     )
 
 
+def _split_owned_area(total: Fraction, boundaries: list[Fraction]) -> tuple[Fraction, ...]:
+    """Allocate a native area across baffle intervals so the Fraction sum is exact.
+
+    Non-final intervals are floored to the total's terminating quantum. The final
+    interval keeps the remainder. This is ownership bookkeeping of the already
+    admitted TASK025 area, not a new heat-transfer area equation.
+    """
+    span = boundaries[-1] - boundaries[0]
+    if span <= 0 or len(boundaries) < 2:
+        raise ValueError("candidate TASK024 physical intervals must have positive length")
+    quantum = Fraction(1, 10 ** _terminating_places(total))
+    shares: list[Fraction] = []
+    used = Fraction(0)
+    last = len(boundaries) - 2
+    for index, (left, right) in enumerate(zip(boundaries, boundaries[1:], strict=False)):
+        if right <= left:
+            raise ValueError("candidate TASK024 physical intervals must have positive length")
+        if index == last:
+            share = total - used
+        else:
+            raw = total * (right - left) / span
+            share = Fraction(int(raw / quantum), 1) * quantum
+            used += share
+        if share <= 0:
+            raise ValueError("candidate TASK171 interval area must stay positive")
+        shares.append(share)
+    if sum(shares, Fraction(0)) != total:
+        raise ValueError("candidate TASK171 area ownership does not close the native total")
+    return tuple(shares)
+
+
+def _terminating_places(value: Fraction) -> int:
+    denominator = value.denominator
+    twos = fives = 0
+    while denominator % 2 == 0:
+        twos += 1
+        denominator //= 2
+    while denominator % 5 == 0:
+        fives += 1
+        denominator //= 5
+    if denominator != 1:
+        raise ValueError("candidate TASK171 native area is not a terminating decimal")
+    return max(twos, fives)
+
+
 def materialize_candidate_task171(
     *,
     candidate: CandidateSpec,
@@ -68,40 +114,34 @@ def materialize_candidate_task171(
     if len(boundaries) < 4 or boundaries[0] != span_start or boundaries[-1] != span_end:
         raise ValueError("candidate TASK024 did not provide the reviewed native baffle boundaries")
 
-    total_inside = Decimal(task025_result.internal_heat_transfer_surface_area_m2)
+    total_inside = number(str(task025_result.internal_heat_transfer_surface_area_m2))
     ratio = compute_outer_to_inner_area_ratio(
         task025_result.hydraulic_diameter_m,
         Decimal(baffle_geometry.tube_outer_diameter_m),
     )
-    total_outside = total_inside * ratio
-    total_span = span_end - span_start
-    intervals: list[Interval] = []
-    inside_used = Decimal(0)
-    outside_used = Decimal(0)
+    # Same product the TASK171 replay checks: admitted inside area times the
+    # quantized outer/inner ratio, not a second Decimal multiplication.
+    total_outside = total_inside * number(str(ratio))
+    inside_shares = _split_owned_area(total_inside, boundaries)
+    outside_shares = _split_owned_area(total_outside, boundaries)
     interval_count = len(boundaries) - 1
-    for index, (left, right) in enumerate(zip(boundaries, boundaries[1:], strict=False)):
-        if right <= left:
-            raise ValueError("candidate TASK024 physical intervals must have positive length")
-        if index == interval_count - 1:
-            inside_area = total_inside - inside_used
-            outside_area = total_outside - outside_used
-        else:
-            with localcontext() as context:
-                context.prec = 80
-                fraction = Decimal(decimal_text(right - left)) / Decimal(decimal_text(total_span))
-                inside_area = total_inside * fraction
-                outside_area = total_outside * fraction
-            inside_used += inside_area
-            outside_used += outside_area
-        intervals.append(
-            Interval(
-                physical_segment_id=f"urn:hxforge:task171:candidate:{candidate.candidate_hash}:support:{index}",
-                start_m=decimal_text(left),
-                end_m=decimal_text(right),
-                inside_area_m2=str(inside_area),
-                outside_area_m2=str(outside_area),
+    intervals = [
+        Interval(
+            physical_segment_id=f"urn:hxforge:task171:candidate:{candidate.candidate_hash}:support:{index}",
+            start_m=decimal_text(left),
+            end_m=decimal_text(right),
+            inside_area_m2=decimal_text(inside_share),
+            outside_area_m2=decimal_text(outside_share),
+        )
+        for index, ((left, right), inside_share, outside_share) in enumerate(
+            zip(
+                zip(boundaries, boundaries[1:], strict=False),
+                inside_shares,
+                outside_shares,
+                strict=True,
             )
         )
+    ]
 
     active_positions = tuple(layout_position.position_id for layout_position in layout.positions)
     tube_path_id = f"urn:hxforge:task171:candidate:{candidate.candidate_hash}:path:TUBE"
