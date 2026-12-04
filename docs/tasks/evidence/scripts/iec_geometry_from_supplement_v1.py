@@ -29,10 +29,10 @@ def geometry_validity_from_supplement(supp: dict[str, Any]) -> dict[str, Any]:
     shell_id = float(g["shell_id_m"])
     positions = supp.get("positions") or []
     measured_bundle, measured_envelope = bundle_envelope_from_positions(positions, tube_od)
-    bundle_od = float(g.get("bundle_od_m") or measured_bundle)
-    radial_clear = float(
-        g.get("shell_bundle_clearance_radial_m") or max((shell_id - bundle_od) / 2.0, 0.0)
-    )
+    book_bundle = float(g["bundle_od_m"]) if g.get("bundle_od_m") else measured_bundle
+    # Bell comparison uses the coordinate bundle (same geometry as Task166), not the book OTL.
+    bundle_od = measured_bundle
+    radial_clear = max((shell_id - bundle_od) / 2.0, 0.0)
     pitch_m = float(g["pitch_m"])
     tube_count = int(g["tube_count"])
     tube_passes = int(g["tube_passes"])
@@ -44,6 +44,7 @@ def geometry_validity_from_supplement(supp: dict[str, Any]) -> dict[str, Any]:
         "tubes_per_pass": tubes_per_pass,
         "partition_basis": f"{tubes_per_pass} tubes/pass × {tube_passes} passes = {tube_count}",
         "bundle_od_m": bundle_od,
+        "bundle_od_book_scalar_m": book_bundle,
         "bundle_od_measured_from_positions_m": measured_bundle,
         "placement_envelope_diameter_m": float(
             g.get("placement_envelope_diameter_m") or measured_envelope

@@ -137,7 +137,12 @@ def run_bench_full_rating(
         iec_id, spec, normalized=pipeline.normalized, handoff=pipeline.handoff, provider=active
     )
     blockers = list(binding.identity.blockers)
-    if produced.producer.failure is not None:
+    experimental_gap = (
+        produced.producer.failure is not None
+        and produced.structural is not None
+        and produced.producer.failure.field_path == "task027.result"
+    )
+    if produced.producer.failure is not None and not experimental_gap:
         fail = produced.producer.failure
         blockers.append(f"PRODUCER:{fail.code}")
         return FullRatingOutcome(
@@ -238,6 +243,8 @@ def run_bench_full_rating(
         kernel_tube_outlet_t_k=kernel_clean.tube_outlet_t_k if kernel_clean else None,
         kernel_shell_outlet_t_k=kernel_clean.shell_outlet_t_k if kernel_clean else None,
     )
+    if experimental_gap:
+        blockers.append("TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027")
 
     area_outer = (
         kernel_clean.resistance.area_outer_m2 if kernel_clean and kernel_clean.resistance else None

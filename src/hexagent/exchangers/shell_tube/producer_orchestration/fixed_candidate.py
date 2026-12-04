@@ -137,7 +137,7 @@ def execute_producer_chain_for_validated_layout(
     )
     if failure is not None:
         return ProducerChainOutcome(
-            bundle=None,
+            bundle=bundle,
             failure=ProducerChainStageFailure(
                 stage=failure.stage,
                 code=str(failure.code),

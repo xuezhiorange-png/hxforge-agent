@@ -228,10 +228,13 @@ def _search_kernel_nozzle_pair(
             eps_fail = tuple(
                 f for f in failures if not all(_ports_in_band_eps(r.velocity_m_s) for r in records)
             )
-            if not eps_fail and all(_ports_in_band_eps(r.velocity_m_s) for r in records):
+            strict_ok = bool(records) and all(
+                Decimal("1") <= r.velocity_m_s <= Decimal("3") for r in records
+            )
+            if strict_ok:
                 candidates.append((t_d, s_d, ()))
-            elif not failures:
-                candidates.append((t_d, s_d, failures))
+            elif not eps_fail and all(_ports_in_band_eps(r.velocity_m_s) for r in records):
+                candidates.append((t_d, s_d, ("EDGE_EPS_ONLY",)))
     if not candidates:
         return KernelNozzleSelection(
             tube_inside_diameter_m=tb.common_feasible_upper_m,
@@ -241,13 +244,16 @@ def _search_kernel_nozzle_pair(
             strict_velocity="BLOCKED",
             velocity_failures=("NO_STRICT_FOUR_PORT_GRID_POINT",),
         )
-    best = max(candidates, key=lambda c: c[0] + c[1])
+    strict_hits = [c for c in candidates if not c[2]]
+    pool = strict_hits or candidates
+    # Largest strict-band diameter keeps nozzle loss inside the pressure budget.
+    best = max(pool, key=lambda c: (c[0] + c[1],))
     return KernelNozzleSelection(
         tube_inside_diameter_m=best[0],
         shell_inside_diameter_m=best[1],
         tube_bounds_feasible=True,
         shell_bounds_feasible=True,
-        strict_velocity="PASS",
+        strict_velocity="PASS" if not best[2] else "BLOCKED",
         velocity_failures=best[2],
     )
 

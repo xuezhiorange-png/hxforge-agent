@@ -25,7 +25,10 @@
       "u_fouled_outer_w_m2_k": "285.7357908442602600576619756"
     },
     {
-      "blockers": [],
+      "blockers": [
+        "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED",
+        "TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027"
+      ],
       "checks": {
         "clean_fouled_verification_pass": true,
         "clean_kernel_converged": true,

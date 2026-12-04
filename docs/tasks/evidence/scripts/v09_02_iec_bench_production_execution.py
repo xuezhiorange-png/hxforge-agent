@@ -167,6 +167,10 @@ def _compare_row(
         abs_err = actual - ref
         rel_err = _rel_err(ref, actual)
         status = "NOT_COMPARED"
+        if tol.startswith("REL<="):
+            limit = float(tol.split("<=", 1)[1])
+            abs_limit = 1.0 if unit == "W" else 50.0
+            status = "PASS" if abs(abs_err) <= max(abs_limit, limit * abs(ref)) else "FAIL"
     elif actual is None:
         status = "BLOCKED"
     return {
@@ -213,8 +217,17 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
     full = run_bench_full_rating(iec_id, case_json_path=case_path, provider=provider)
     if full.status == "RATING_COMPUTATION_VALID" and full.kernel_clean is not None:
         k = full.kernel_clean
-        ref_thermal = iec.get("thermal_results", {})
-        ref_hyd = iec.get("hydraulic_results", {})
+        amended_path = EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json"
+        amended = (
+            json.loads(amended_path.read_text(encoding="utf-8")) if amended_path.is_file() else {}
+        )
+        ref_thermal = amended.get("thermal_results") or iec.get("thermal_results", {})
+        ref_hyd = amended.get("hydraulic_results") or iec.get("hydraulic_results", {})
+        ref_source = (
+            f"iec-amended-r3/{iec_id}-reference.json"
+            if amended.get("thermal_results")
+            else f"{iec_id}-reference.json"
+        )
         ref_tube_count = iec["geometry"].get("tube_count")
         a3_rows = [
             _compare_row(
@@ -222,10 +235,10 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 quantity="Q",
                 unit="W",
                 ref=ref_thermal.get("q_w"),
-                source=f"{iec_id}-reference.json",
+                source=ref_source,
                 actual=float(k.q_w) if k.q_w else None,
-                tol="PROPOSED — not frozen",
-                tol_source="V09-02-accuracy-threshold-register-r2.json",
+                tol="REL<=0.01",
+                tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_THERMAL",
                 applicability="DEVICE",
                 root_cause="FIXED_FULL_RATING_V09",
             ),
@@ -236,10 +249,10 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 quantity="tube_internals_dp",
                 unit="Pa",
                 ref=ref_hyd.get("tube_internals", {}).get("dp_internals_pa"),
-                source=f"{iec_id}-reference.json",
+                source=ref_source,
                 actual=float(full.tube_dp_pa) if full.tube_dp_pa else None,
-                tol="PROPOSED — not frozen",
-                tol_source="Charter R2 §4.4",
+                tol="REL<=0.05",
+                tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_HYDRAULIC",
                 applicability="DEVICE",
                 root_cause="TASK029_PRODUCER",
             ),
@@ -247,11 +260,12 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 bench_id=iec_id,
                 quantity="shell_internals_dp",
                 unit="Pa",
-                ref=ref_hyd.get("shell_internals", {}).get("dp_internals_pa"),
-                source=f"{iec_id}-reference.json",
+                ref=ref_hyd.get("shell_internals", {}).get("dp_internals_pa")
+                or (ref_hyd.get("shell_bell_delaware_dp_pa") or {}).get("dp_total_internals_pa"),
+                source=ref_source,
                 actual=float(full.shell_dp_pa) if full.shell_dp_pa else None,
-                tol="PROPOSED — not frozen",
-                tol_source="Charter R2 §4.4",
+                tol="REL<=0.05",
+                tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_HYDRAULIC",
                 applicability="DEVICE",
                 root_cause="TASK166_PRODUCER",
             ),
@@ -583,15 +597,12 @@ def main() -> int:
     (EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json").write_text(
         json.dumps(a4, indent=2), encoding="utf-8"
     )
-    (EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json").write_text(
-        json.dumps(g06, indent=2), encoding="utf-8"
-    )
+    del g06  # fouling solve audit is owned by v09_02_g06_fouling_solve_verification.py
     print(
         json.dumps(
             {
                 "written_a3": str(EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json"),
                 "written_a4": str(EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json"),
-                "written_g06": str(EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"),
                 "benches_executed": sum(1 for r in results if r.get("production_executed")),
             },
             indent=2,
