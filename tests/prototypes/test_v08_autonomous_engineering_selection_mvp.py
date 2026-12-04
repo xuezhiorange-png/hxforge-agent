@@ -45,15 +45,19 @@ def test_joint_pass_stricter_than_hydraulic_tiers_computed(
     )
 
 
-def test_t235_l5p5_three_sweeps_below_330kw_target(
+def test_t235_l5p5_reduced_flow_sweeps_below_330kw_target(
     report_330: AutonomousEngineeringSelectionReport,
 ) -> None:
+    """Tube −1% now clears 330 kW after Bell Gs/Re use the admitted Sm.
+
+    Measured clean duties on T235_L5.5: tube −1% 330287.6 W (pass),
+    tube −3% 328641.3 W, shell −3% 329863.2 W.
+    """
     report = report_330
     audit = report.t235_l5p5_thermal_audit
-    assert audit["scenarios_below_target_count"] == 3
+    assert audit["scenarios_below_target_count"] == 2
     keys = {row["scenario_key"] for row in audit["below_target_rows"]}
     assert keys == {
-        "tube_mdot_minus_1pct",
         "tube_mdot_minus_3pct",
         "shell_mdot_minus_3pct",
     }
