@@ -84,9 +84,13 @@ def test_v09_acceptance_is_not_a_frozen_historical_suite() -> None:
     official = _Item("tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py")
     historical = _Item("tests/prototypes/test_r14_live_thermal_hydraulic_postpass.py")
     recovered = _Item("tests/prototypes/test_recovered_shell_052_pareto_joint_v08.py")
+    shortlist = _Item("tests/prototypes/test_engineering_shortlist_robustness_v08.py")
+    nozzle = _Item("tests/prototypes/test_autonomous_nozzle_full_path_hydraulics_v08.py")
     assert historical_frozen_suite(official) is False  # type: ignore[arg-type]
     assert historical_frozen_suite(historical) is True  # type: ignore[arg-type]
     assert historical_frozen_suite(recovered) is True  # type: ignore[arg-type]
+    assert historical_frozen_suite(shortlist) is True  # type: ignore[arg-type]
+    assert historical_frozen_suite(nozzle) is True  # type: ignore[arg-type]
 
 
 def test_return_turns_and_churchill_crosscheck() -> None:

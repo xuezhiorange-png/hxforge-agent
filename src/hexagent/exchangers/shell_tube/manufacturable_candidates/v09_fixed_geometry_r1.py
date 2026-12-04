@@ -22,11 +22,14 @@ def r0_v08_legacy_stage14_classification(evidence_refs: tuple[str, ...]) -> bool
     """Sealed R0 replay keeps the historical Stage-14 classifier.
 
     The geometry kernel must not read the process environment itself.
+    Unbound callers still follow ``V09_R0_V08_REPLAY_ACTIVE`` through the
+    execution identity. A nested official identity wins over that variable.
     """
-    import os
+    from hexagent.execution_identity import ExecutionIdentity, current_execution_identity
 
-    replay = os.environ.get(V09_R0_V08_REPLAY_ACTIVE_ENV, "").strip() == "1"
-    return replay or V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1 in evidence_refs
+    if V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1 in evidence_refs:
+        return True
+    return current_execution_identity() is ExecutionIdentity.FROZEN_R0_V08
 
 
 __all__ = (
