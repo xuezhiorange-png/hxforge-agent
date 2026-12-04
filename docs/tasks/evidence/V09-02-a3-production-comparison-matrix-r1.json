@@ -118,7 +118,27 @@
           "ROOT_CAUSE": "TASK166_PRODUCER"
         }
       ],
-      "fixed_full_rating_blockers": []
+      "fixed_full_rating_blockers": [],
+      "fixed_geometry_identity": {
+        "iec_id": "IEC-BENCH-001",
+        "geometry_match": true,
+        "operating_condition_match": true,
+        "flow_path_match": true,
+        "area_basis_match": true,
+        "property_basis_disclosed": true,
+        "correlation_applicability": "TASK166_APPLICABLE",
+        "fields": {
+          "binding_authority": "V09-02-FIXED-GEOMETRY-DIRECT-RATING-BINDING-R1",
+          "tube_count_ref": 87,
+          "tube_passes_ref": 1,
+          "baffle_count_ref": 10,
+          "shell_id_m_ref": "0.438",
+          "structural_generation": "FORBIDDEN",
+          "task166_ho_w_m2_k": "1116.7131660767757261863364724980214749799261603426"
+        },
+        "blockers": []
+      },
+      "blocker": null
     },
     {
       "iec_id": "IEC-BENCH-002",
@@ -192,7 +212,29 @@
       "fixed_full_rating_blockers": [
         "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED",
         "TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027"
-      ]
+      ],
+      "fixed_geometry_identity": {
+        "iec_id": "IEC-BENCH-002",
+        "geometry_match": true,
+        "operating_condition_match": true,
+        "flow_path_match": true,
+        "area_basis_match": true,
+        "property_basis_disclosed": true,
+        "correlation_applicability": "TASK166_APPLICABLE",
+        "fields": {
+          "binding_authority": "V09-02-FIXED-GEOMETRY-DIRECT-RATING-BINDING-R1",
+          "tube_count_ref": 892,
+          "tube_passes_ref": 2,
+          "baffle_count_ref": 4,
+          "shell_id_m_ref": "0.787",
+          "structural_generation": "FORBIDDEN",
+          "task166_ho_w_m2_k": "2084.3294908453010389730432467265172612214805742775"
+        },
+        "blockers": [
+          "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED"
+        ]
+      },
+      "blocker": "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED,TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027"
     },
     {
       "iec_id": "IEC-BENCH-003",
@@ -263,7 +305,27 @@
           "ROOT_CAUSE": "TASK166_PRODUCER"
         }
       ],
-      "fixed_full_rating_blockers": []
+      "fixed_full_rating_blockers": [],
+      "fixed_geometry_identity": {
+        "iec_id": "IEC-BENCH-003",
+        "geometry_match": true,
+        "operating_condition_match": true,
+        "flow_path_match": true,
+        "area_basis_match": true,
+        "property_basis_disclosed": true,
+        "correlation_applicability": "TASK166_APPLICABLE",
+        "fields": {
+          "binding_authority": "V09-02-FIXED-GEOMETRY-DIRECT-RATING-BINDING-R1",
+          "tube_count_ref": 400,
+          "tube_passes_ref": 4,
+          "baffle_count_ref": 6,
+          "shell_id_m_ref": "0.52",
+          "structural_generation": "FORBIDDEN",
+          "task166_ho_w_m2_k": "2260.9185195338959463680675583924029944761245923243"
+        },
+        "blockers": []
+      },
+      "blocker": null
     }
   ]
 }

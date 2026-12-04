@@ -1365,18 +1365,19 @@ def _process_one_baffle(
 
     sorted_positions = sorted(parsed_positions, key=lambda item: item[0])
 
-    import os
-
     from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
-        V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1,
+        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
+        r0_v08_legacy_stage14_classification,
     )
 
-    r0_replay = os.environ.get("V09_R0_V08_REPLAY_ACTIVE", "").strip() == "1"
-    use_legacy_stage14 = r0_replay or (
-        V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1
-        in request.design_authority.evidence_refs
+    evidence_refs = request.design_authority.evidence_refs
+    # Symmetric hole/cut audit stays on for official V09 requests that carry
+    # the orientation-sequence authority. Sealed historical requests, and
+    # R0 replay, keep the classifier that produced the frozen result hash.
+    symmetric_hole_cut_boundary = (
+        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1 in evidence_refs
+        and not r0_v08_legacy_stage14_classification(evidence_refs)
     )
-    symmetric_hole_cut_boundary = not use_legacy_stage14
 
     for position_id, x_m, y_m in sorted_positions:
         (

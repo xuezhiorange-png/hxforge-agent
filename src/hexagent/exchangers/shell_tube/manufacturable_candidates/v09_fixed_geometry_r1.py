@@ -11,10 +11,23 @@ V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 = (
 V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1 = (
     "V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1"
 )
+V09_R0_V08_REPLAY_ACTIVE_ENV = "V09_R0_V08_REPLAY_ACTIVE"
 # IEC-BENCH-002 pinned operating point (Re≈2175): Churchill 1977 in 2000<Re<4000 band only.
 V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1 = (
     "V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1"
 )
+
+
+def r0_v08_legacy_stage14_classification(evidence_refs: tuple[str, ...]) -> bool:
+    """Sealed R0 replay keeps the historical Stage-14 classifier.
+
+    The geometry kernel must not read the process environment itself.
+    """
+    import os
+
+    replay = os.environ.get(V09_R0_V08_REPLAY_ACTIVE_ENV, "").strip() == "1"
+    return replay or V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1 in evidence_refs
+
 
 __all__ = (
     "V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1",
@@ -24,5 +37,7 @@ __all__ = (
     "V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1",
     "V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1",
     "V09_R0_V08_TASK024_LEGACY_STAGE14_CLASSIFICATION_R1",
+    "V09_R0_V08_REPLAY_ACTIVE_ENV",
     "V09_02_IEC_BENCH_002_CHURCHILL_TRANSITIONAL_GAP_R1",
+    "r0_v08_legacy_stage14_classification",
 )

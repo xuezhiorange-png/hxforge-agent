@@ -250,15 +250,7 @@ def _real_request(
     task021 = task039._build_task021_request(chain["task020_config"], pattern_family="TRIANGULAR")
     task025 = task039._build_task025_request(chain["task021_layout"], chain["task020_config"])
     task022 = task022_builders.make_request(shell_diameter="0.8", minimum_clearance="0")
-    task024 = task024_builders.make_request(
-        shell_to_baffle_diametral_clearance_m="0.0048",
-        tube_to_baffle_hole_diametral_clearance_m="0.0004",
-        evidence_refs=(
-            "task024-request-evidence",
-            "V09-02-MANUFACTURING_BAFFLE_CLEARANCE_TASK168_TEMPLATE-R1",
-        ),
-        design_authority_evidence_refs=("task024-design-evidence",),
-    )
+    task024 = task024_builders.make_request()
     roughness = task027_tests._make_smooth_roughness_authority()
     task028 = task028_tests._build_pipeline_raw_request(
         component_authorities=[

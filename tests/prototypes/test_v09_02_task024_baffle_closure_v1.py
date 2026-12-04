@@ -116,6 +116,43 @@ def _task024_orchestration_payload(iec_id: str) -> dict[str, object]:
     )
 
 
+def test_official_v09_requests_admitted_sm_and_sealed_task168_does_not() -> None:
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.service import (
+        _official_v09_admitted_sm,
+    )
+    from tests.exchangers.shell_tube.test_task168_manufacturable_candidates import (
+        _real_request,
+    )
+
+    bench = iec_task168("IEC-BENCH-001")
+    assert _official_v09_admitted_sm(bench.evaluation_input_authority) is True
+    assert _official_v09_admitted_sm(_real_request().evaluation_input_authority) is False
+
+
+def iec_task168(iec_id: str):
+    bench = iec_id.split("-")[-1]
+    supplement = load_geometry_supplement(iec_id)
+    case = load_general_user_design_case_json(
+        Path(f"tests/fixtures/v09_iec_bench_{bench}_pinned_case.json").read_text(encoding="utf-8")
+    )
+    pipe = validate_and_build_solver_handoff(case, provider=CoolPropProvider())
+    spec = load_iec_fixed_geometry_spec(iec_id)
+    axial = supplement.get("axial_end_zones_m") or {}
+    space = load_v08_discrete_space(_discrete_path(iec_id))
+    t168 = build_v08_task168_request(pipe.normalized, pipe.handoff, space)
+    t168 = _patch_task024_axial_end_zones(
+        t168,
+        baffle_count=spec.baffle_count,
+        tube_length_m=spec.tube_length_m,
+        central_spacing_m=Decimal(
+            str(axial.get("central_baffle_spacing_m", spec.baffle_spacing_m))
+        ),
+        inlet_spacing_m=Decimal(str(axial.get("inlet_end_zone_m", spec.baffle_spacing_m))),
+        outlet_spacing_m=Decimal(str(axial.get("outlet_end_zone_m", spec.baffle_spacing_m))),
+    )
+    return _patch_task024_baffle_orientations(t168, baffle_count=spec.baffle_count)
+
+
 def test_bench_001_task024_independent_cut_passes() -> None:
     payload = _task024_orchestration_payload("IEC-BENCH-001")
     design = payload["design_authority"]

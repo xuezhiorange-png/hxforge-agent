@@ -22,5 +22,5 @@ def test_v09_02_production_matrices_materialized() -> None:
 
 def test_v09_02_g06_audit_present() -> None:
     g06 = json.loads((EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json").read_text())
-    assert g06["G06_STATUS"] == "PARTIAL"
-    assert "bench_results" in g06
+    assert g06["G06_STATUS"] == "CLOSED"
+    assert "bench_rows" in g06

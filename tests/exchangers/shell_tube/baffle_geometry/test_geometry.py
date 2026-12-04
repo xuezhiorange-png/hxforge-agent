@@ -405,7 +405,7 @@ def test_22_6_stage14_physical_audit_matches_primary() -> None:
 
 
 def test_22_6_stage14_chord_disk_negative_side_intersect_blocked() -> None:
-    """Hole center on negative chord side with |signed| < r_h must block (not silent CROSSFLOW)."""
+    """Symmetric Stage-14 audit blocks a hole disk that crosses the chord from the negative side."""
     chord = _gmod._CutChordFoundation(
         normal_x=0,
         normal_y=1,
@@ -424,6 +424,7 @@ def test_22_6_stage14_chord_disk_negative_side_intersect_blocked() -> None:
         chord=chord,
         baffle_hole_radius=r_h,
         physical_tube_radius=Decimal("0.012"),
+        symmetric_hole_cut_boundary=True,
     )
     assert cls is None
     assert signed == Decimal("-0.03")

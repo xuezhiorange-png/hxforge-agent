@@ -294,6 +294,8 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
             "a3_rows": a3_rows,
             "a4_rows": a4_rows,
             "fixed_full_rating_blockers": list(full.blockers),
+            "fixed_geometry_identity": dataclasses.asdict(fixed.identity),
+            "blocker": ",".join(full.blockers) if full.blockers else None,
         }
     if bindings is None:
         stage_detail = [
