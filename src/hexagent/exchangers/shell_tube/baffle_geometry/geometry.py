@@ -1365,19 +1365,12 @@ def _process_one_baffle(
 
     sorted_positions = sorted(parsed_positions, key=lambda item: item[0])
 
-    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
-        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
-        r0_v08_legacy_stage14_classification,
-    )
+    from hexagent.execution_identity import official_v09_active
 
-    evidence_refs = request.design_authority.evidence_refs
-    # Symmetric hole/cut audit stays on for official V09 requests that carry
-    # the orientation-sequence authority. Sealed historical requests, and
-    # R0 replay, keep the classifier that produced the frozen result hash.
-    symmetric_hole_cut_boundary = (
-        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1 in evidence_refs
-        and not r0_v08_legacy_stage14_classification(evidence_refs)
-    )
+    # Official V09 audits both sides of the cut. Frozen R0-V08 replay keeps
+    # the sealed classifier. The choice is the execution identity, not a
+    # per-request clearance or orientation token.
+    symmetric_hole_cut_boundary = official_v09_active()
 
     for position_id, x_m, y_m in sorted_positions:
         (

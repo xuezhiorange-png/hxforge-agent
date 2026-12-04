@@ -33,6 +33,7 @@ from hexagent.engineering_compute.prototype_adapter import (
     load_parsed_user_design_case,
     run_kernel_matrix_for_pipeline,
 )
+from hexagent.execution_identity import official_v09_execution
 from hexagent.properties.coolprop_provider import CoolPropProvider
 
 SERVICE_TASK_ID = "V09-01"
@@ -202,6 +203,15 @@ def run_official_engineering_compute(
     provider: CoolPropProvider | None = None,
 ) -> OfficialComputeResponse:
     """Single official engineering compute entry for CLI, sync API, and stream API."""
+    with official_v09_execution():
+        return _execute_official_engineering_compute(request, provider=provider)
+
+
+def _execute_official_engineering_compute(
+    request: OfficialComputeRequest,
+    *,
+    provider: CoolPropProvider | None = None,
+) -> OfficialComputeResponse:
     active = provider or CoolPropProvider()
     cfg = {
         "max_candidates": request.config.max_candidates,

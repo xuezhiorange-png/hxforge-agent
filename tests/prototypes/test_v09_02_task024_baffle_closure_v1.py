@@ -116,17 +116,39 @@ def _task024_orchestration_payload(iec_id: str) -> dict[str, object]:
     )
 
 
-def test_official_v09_requests_admitted_sm_and_sealed_task168_does_not() -> None:
+_SEALED_TASK168_SHELL_DP_PA = "21432.745056594260080080062812081605952703880503725"
+
+
+def test_official_identity_uses_admitted_sm_on_any_task168_request() -> None:
+    """Bell Sm follows the official identity, not an IEC-only evidence token."""
+    from hexagent.exchangers.shell_tube.manufacturable_candidates import (
+        validate_request as validate_task168,
+    )
     from hexagent.exchangers.shell_tube.manufacturable_candidates.service import (
         _official_v09_admitted_sm,
     )
+    from hexagent.execution_identity import frozen_r0_v08_execution
     from tests.exchangers.shell_tube.test_task168_manufacturable_candidates import (
         _real_request,
     )
 
-    bench = iec_task168("IEC-BENCH-001")
-    assert _official_v09_admitted_sm(bench.evaluation_input_authority) is True
-    assert _official_v09_admitted_sm(_real_request().evaluation_input_authority) is False
+    request = _real_request()
+    assert _official_v09_admitted_sm() is True
+    official = validate_task168(request)
+    assert official.valid is not None
+    official_record = official.valid.candidate_records[0]
+    assert official_record.stage.value == "BAFFLE_GEOMETRY"
+    assert any(
+        "BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY" in blocker.message
+        for blocker in official_record.blockers
+    )
+    assert "shell_dp_pa" not in dict(official_record.metrics)
+    with frozen_r0_v08_execution():
+        assert _official_v09_admitted_sm() is False
+        frozen = validate_task168(request)
+    assert frozen.valid is not None
+    frozen_dp = dict(frozen.valid.candidate_records[0].metrics)["shell_dp_pa"]
+    assert frozen_dp == _SEALED_TASK168_SHELL_DP_PA
 
 
 def iec_task168(iec_id: str):

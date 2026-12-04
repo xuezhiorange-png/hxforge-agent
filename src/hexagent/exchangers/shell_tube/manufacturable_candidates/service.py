@@ -2751,27 +2751,20 @@ def _task166_payload(
     mass_flow_map = cast(dict[str, object], mass_flow)
     mass_flow_map["shell_side_mass_flow_rate_kg_s"] = flow.shell_side_mass_flow_rate_kg_s
     payload["shell_side_flow_state_request"] = flow_request
-    if _official_v09_admitted_sm(authority):
+    if _official_v09_admitted_sm():
         _bind_task166_flow_to_admitted_sm(payload)
     return payload
 
 
-def _official_v09_admitted_sm(authority: Task168EvaluationInputAuthority) -> bool:
-    """Admitted Bell Sm applies on the official V09 geometry authority.
+def _official_v09_admitted_sm() -> bool:
+    """Official V09 replaces Kern-area Gs and Re with m/Sm.
 
-    Sealed Task168 replay keeps the Task032 shell velocity recorded in the
-    frozen result. Official V09 requests carry the physical baffle
-    orientation authority on the Task024 design, and that path replaces
-    Kern-area Gs and Re with m/Sm.
+    Frozen R0-V08 replay keeps the Task032 shell velocity in the sealed result.
+    The request contents do not select the algorithm.
     """
-    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
-        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
-    )
+    from hexagent.execution_identity import official_v09_active
 
-    template = authority.task024_request_template
-    design = getattr(template, "design_authority", None)
-    refs = getattr(design, "evidence_refs", ())
-    return isinstance(refs, tuple) and V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1 in refs
+    return official_v09_active()
 
 
 def _bind_task166_flow_to_admitted_sm(payload: dict[str, object]) -> None:

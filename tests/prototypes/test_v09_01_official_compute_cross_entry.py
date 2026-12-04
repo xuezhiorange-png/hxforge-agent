@@ -231,9 +231,12 @@ def test_v09_01_r0_v08_exact_kernel_byte_replay() -> None:
         run_kernel_case_engineering_matrix,
     )
 
-    payload = run_v08_06_kernel_version_acceptance()
-    assert payload["R0_STATUS"] == "REGRESSION_PASS"
-    current = run_kernel_case_engineering_matrix(FIXTURE_330, max_candidates=64).report_hash
+    from hexagent.execution_identity import frozen_r0_v08_execution
+
+    with frozen_r0_v08_execution():
+        payload = run_v08_06_kernel_version_acceptance()
+        assert payload["R0_STATUS"] == "REGRESSION_PASS"
+        current = run_kernel_case_engineering_matrix(FIXTURE_330, max_candidates=64).report_hash
     assert current == witness["historical_kernel_matrix_report_hash_at_baseline_commit"]
     from hexagent.engineering_compute.service import run_official_engineering_compute_from_json
 
