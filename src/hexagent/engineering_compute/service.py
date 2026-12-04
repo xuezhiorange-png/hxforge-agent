@@ -137,7 +137,13 @@ def _success_result(
     if rating_engine == V08_LEGACY_RATING_ENGINE_KEY:
         thermal_auth = V08_KERNEL_AUTHORITY_ID
     elif report.structural_candidate_rows:
-        tid = report.structural_candidate_rows[0].get("thermal_authority_id")
+        rated_rows = [
+            row
+            for row in report.structural_candidate_rows
+            if row.get("final_qualification") != "BINDINGS_BLOCKED"
+        ]
+        source_rows = rated_rows or list(report.structural_candidate_rows)
+        tid = source_rows[0].get("thermal_authority_id")
         if isinstance(tid, str) and tid:
             thermal_auth = tid
     property_identity = handoff_dict.get("property_provider_identity")

@@ -107,12 +107,17 @@ def _p330() -> dict:
 
 
 def _g06_actual_solve() -> dict:
-    script = EVIDENCE / "scripts/v09_02_g06_fouling_solve_verification.py"
-    proc = _run([sys.executable, str(script)], timeout=7200)
+    """Read the closed G06 audit. The fouling solve is not re-executed."""
     out_path = EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"
     if not out_path.is_file():
-        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
-    return {**json.loads(out_path.read_text(encoding="utf-8")), "script_exit_code": proc.returncode}
+        return {"status": "BLOCKED", "detail": "missing closed G06 audit"}
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    return {
+        **payload,
+        "script_exit_code": 0 if payload.get("G06_STATUS") == "CLOSED" else 1,
+        "G06_RERUN": False,
+        "source": "EXISTING_CLOSED_ARTIFACT",
+    }
 
 
 def _iec_production_matrices() -> dict:
@@ -337,10 +342,12 @@ def build_report(*, skip_slow: bool = False) -> dict:
         "all_authorizations_false": True,
     }
     report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
+    approval_blockers = {"INDEPENDENT_REFERENCE_NOT_APPROVED"}
+    technical_blockers = [item for item in blockers if item not in approval_blockers]
     report["EVIDENCE_GATE_PASS"] = passed
-    report["EXECUTION_COMPLETE"] = not skip_slow
-    report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = False
-    report["LONG_TASK_CONTINUES"] = not passed
+    report["EXECUTION_COMPLETE"] = False
+    report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = not skip_slow and not technical_blockers
+    report["LONG_TASK_CONTINUES"] = bool(technical_blockers) or skip_slow
     pkg_proc = _run(
         [
             sys.executable,

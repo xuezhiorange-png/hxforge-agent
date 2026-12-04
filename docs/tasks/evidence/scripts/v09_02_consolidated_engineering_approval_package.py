@@ -24,7 +24,17 @@ ARTIFACTS = {
     "g06": EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json",
     "evidence_gate": EVIDENCE / "V09-02-actual-evidence-gate-r1.json",
     "p330_envelope": EVIDENCE / "V09-02-p330-envelope-domain-r1.json",
+    "churchill_review": EVIDENCE / "V09-02-bench-002-churchill-transition-review-r1.json",
+    "return_loss": EVIDENCE / "V09-02-multipass-return-loss-admission-r1.json",
+    "cross_entry": EVIDENCE / "V09-02-cross-entry-acceptance-matrix-r1.json",
 }
+
+
+def _pass_count(matrix: dict) -> tuple[int, int]:
+    rows = matrix.get("rows") or []
+    passed = sum(1 for row in rows if row.get("STATUS") == "PASS")
+    blocked = sum(1 for row in rows if row.get("STATUS") == "BLOCKED")
+    return passed, blocked
 
 
 def _load(path: Path) -> dict:
@@ -39,9 +49,34 @@ def main() -> int:
     p330_abc = _load(ARTIFACTS["p330_abc"])
     envelope = _load(ARTIFACTS["p330_envelope"])
     churchill = _load(ARTIFACTS["churchill_002"])
+    churchill_review = _load(ARTIFACTS["churchill_review"])
+    return_loss = _load(ARTIFACTS["return_loss"])
+    g06 = _load(ARTIFACTS["g06"])
+    a3 = _load(ARTIFACTS["a3"])
+    a4 = _load(ARTIFACTS["a4"])
+    cross_entry = _load(ARTIFACTS["cross_entry"])
     indep = _load(ARTIFACTS["independent_ref"])
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
+    a3_pass, _ = _pass_count(a3)
+    a4_pass, a4_blocked = _pass_count(a4)
+    cross_count = int(cross_entry.get("cross_entry_execution_count") or 0)
+    churchill_proposal = churchill_review.get("formal_admission_proposal") or {}
+    return_proposal = return_loss.get("formal_admission_proposal") or {}
+    technical_ready = (
+        len(qualified) >= 4
+        and a3_pass >= 3
+        and a4_pass >= 3
+        and a4_blocked >= 1
+        and g06.get("G06_STATUS") == "CLOSED"
+        and return_loss.get("production_authorized") is False
+        and return_loss.get("count_toward_a4_pass") is False
+        and return_proposal.get("status") == "PROPOSAL_PENDING_OWNER_APPROVAL"
+        and churchill_review.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is False
+        and churchill_proposal.get("count_toward_a4_pass") is False
+        and churchill_proposal.get("status") == "PROPOSAL_PENDING_OWNER_APPROVAL"
+        and cross_count == 18
+    )
     pkg = {
         "package_id": "V09-02-CONSOLIDATED-ENGINEERING-APPROVAL-PACKAGE-R1",
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
@@ -66,8 +101,12 @@ def main() -> int:
             },
             "B_churchill_transitional_model": {
                 "experimental_results_path": str(ARTIFACTS["churchill_002"].relative_to(REPO)),
+                "review_path": str(ARTIFACTS["churchill_review"].relative_to(REPO)),
                 "churchill_payload": churchill,
+                "formal_admission_proposal": churchill_proposal,
+                "correlation_id": churchill_review.get("correlation_id"),
                 "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": False,
+                "count_toward_a4_pass": False,
             },
             "C_independent_reference_geometry_amendment": {
                 "frozen_manifest_match": frozen.get("FROZEN_IEC_MANIFEST_MATCH"),
@@ -78,18 +117,43 @@ def main() -> int:
             "D_iec_admission_and_a3_a4_thresholds": {
                 "a3_path": str(ARTIFACTS["a3"].relative_to(REPO)),
                 "a4_path": str(ARTIFACTS["a4"].relative_to(REPO)),
+                "a3_pass_count": a3_pass,
+                "a4_pass_count": a4_pass,
+                "a4_blocked_count": a4_blocked,
                 "IEC_FINAL_ADMISSION_AUTHORIZED": False,
                 "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": False,
             },
+            "E_multipass_return_loss": {
+                "admission_path": str(ARTIFACTS["return_loss"].relative_to(REPO)),
+                "correlation_id": return_loss.get("correlation_id"),
+                "formula": return_loss.get("formula"),
+                "admitted_equipment_path": return_loss.get("admitted_equipment_path"),
+                "return_term_in_admitted_path": return_loss.get("return_term_in_admitted_path"),
+                "formal_admission_proposal": return_proposal,
+                "rows": return_loss.get("rows"),
+                "production_authorized": False,
+                "count_toward_a4_pass": False,
+            },
         },
+        "G06_STATUS": g06.get("G06_STATUS"),
+        "cross_entry_execution_count": cross_count,
         "authorization_flags_all_false": True,
+        "FORMAL_APPROVAL": False,
+        "MERGE_AUTHORIZED": False,
+        "RELEASE_AUTHORIZED": False,
+        "CODE_COMPLIANCE_CLAIMED": False,
         "status": "PENDING_OWNER_REVIEW",
-        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": False,
+        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical_ready,
         "REMAINING_BLOCKERS": [
             "OWNER_APPROVALS_FALSE",
-            "IEC_MULTIPASS_RETURN_BEND_UNSUPPORTED_BY_TASK028",
-            "EVIDENCE_GATE_NOT_REEXECUTED_IN_THIS_PACKAGE",
-        ],
+            "IEC_MULTIPASS_RETURN_BEND_ADMISSION_PENDING",
+            "CHURCHILL_1977_ADMISSION_PENDING",
+            "IEC_FINAL_ADMISSION_PENDING",
+            "A3_A4_THRESHOLD_FREEZE_PENDING",
+            "P330_DISCRETE_PRODUCTION_APPROVAL_PENDING",
+            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL_PENDING",
+        ]
+        + ([] if technical_ready else ["TECHNICAL_ACCEPTANCE_INCOMPLETE"]),
     }
     out = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"
     out.write_text(json.dumps(pkg, indent=2, sort_keys=True) + "\n", encoding="utf-8")

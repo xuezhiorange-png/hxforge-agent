@@ -17,6 +17,7 @@ from fastapi.testclient import TestClient
 from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from hexagent.engineering_compute.input_protocol import DEFAULT_MAX_CANDIDATES
 from hexagent.engineering_compute.service import parity_engineering_subset
+from hexagent.execution_identity import frozen_r0_v08_execution
 from hexagent.properties.coolprop_provider import CoolPropProvider
 from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
 from prototypes.v08_general_user_case.pipeline import (
@@ -230,8 +231,6 @@ def test_v09_01_r0_v08_exact_kernel_byte_replay() -> None:
     from prototypes.v08_thermal_rating.v08_kernel_engineering_report_v1 import (
         run_kernel_case_engineering_matrix,
     )
-
-    from hexagent.execution_identity import frozen_r0_v08_execution
 
     with frozen_r0_v08_execution():
         payload = run_v08_06_kernel_version_acceptance()

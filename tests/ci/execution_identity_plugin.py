@@ -18,7 +18,7 @@ _FROZEN_RELATIVE_PREFIXES = (
     "tests/exchangers/shell_tube/baffle_geometry/",
     "tests/exchangers/shell_tube/test_task168_manufacturable_candidates.py",
     "tests/exchangers/shell_tube/test_task169_selection_release.py",
-    "tests/prototypes/test_r2",
+    "tests/prototypes/test_r",
     "tests/prototypes/test_v07",
     "tests/prototypes/test_v08",
 )

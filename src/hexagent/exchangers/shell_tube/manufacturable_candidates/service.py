@@ -2070,7 +2070,11 @@ def _task021_payload(
             explicit_diameter = None
             if isinstance(template_pe, dict):
                 explicit_diameter = template_pe.get("tube_center_envelope_diameter_m")
-            if not explicit_diameter:
+            from hexagent.execution_identity import official_v09_active
+
+            # Official V09 keeps an explicit template envelope (IEC fixed geometry).
+            # Frozen R0-V08 replay always uses the sealed 0.9 shell-ID rule.
+            if not (official_v09_active() and explicit_diameter):
                 shell_m = candidate.shell_inside_diameter_m
                 env_d = (shell_m * Decimal("0.9")).quantize(Decimal("0.0000000001"))
                 cast(dict[str, object], envelope)["tube_center_envelope_diameter_m"] = str(env_d)
