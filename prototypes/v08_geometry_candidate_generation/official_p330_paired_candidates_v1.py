@@ -2,8 +2,8 @@
 
 The four pairs were jointly calculated and are not a cartesian product of
 their shells and lengths. Official enumeration of the verified P330 basis
-rates the first pair whose rebuilt tube count matches the approved layout.
-The other pairs stay in this catalog and are not recombined.
+rates each intact pair whose rebuilt tube count matches the approved layout.
+Pairs are not recombined with other shells or lengths.
 """
 
 from __future__ import annotations
@@ -214,37 +214,37 @@ def official_paired_enumeration(
     normalized: NormalizedUserDesignCase,
     handoff: V08SolverHandoffV1,
 ) -> tuple[str, str, tuple[V08StructuralGeometryBundle, ...], dict[str, str]] | None:
-    """Return the first rebuilt approved pair for the verified P330 basis.
+    """Return every rebuilt approved pair for the verified P330 basis.
 
-    Later pairs stay in ``APPROVED_P330_PAIRS`` and are not crossed with other
-    lengths. Returning the first matching pair keeps the official entry on the
-    jointly calculated layout without repeating the closed shell search.
+    Each pair stays intact. Shells and lengths are not crossed into a new
+    combination, and a pair whose rebuilt tube count does not match is omitted.
     """
     if not verified_p330_basis(normalized):
         return None
+    bundles: list[V08StructuralGeometryBundle] = []
+    geometry_by_id: dict[str, str] = {}
+    rated_ids: list[str] = []
+    digests: list[str] = []
     for pair in APPROVED_P330_PAIRS:
         built = build_approved_pair_bundle(pair, normalized, handoff)
         if built is None:
             continue
         bundle, geom_hash = built
-        space_hash = canonical_sha256(
+        bundles.append(bundle)
+        geometry_by_id[bundle.candidate.candidate_id] = geom_hash
+        rated_ids.append(pair.pair_id)
+        digests.append(bundle.task168_request_hash_digest)
+    return (
+        canonical_sha256(
             {
                 "authority_id": AUTHORITY_ID,
-                "rated_pair_id": pair.pair_id,
+                "rated_pair_ids": rated_ids,
                 "admitted_pair_ids": admitted_pair_ids(),
             }
-        )
-        return (
-            space_hash,
-            bundle.task168_request_hash_digest,
-            (bundle,),
-            {bundle.candidate.candidate_id: geom_hash},
-        )
-    return (
-        canonical_sha256({"authority_id": AUTHORITY_ID, "rated_pair_id": None}),
-        "",
-        (),
-        {},
+        ),
+        canonical_sha256({"task168_request_hash_digests": digests}),
+        tuple(bundles),
+        geometry_by_id,
     )
 
 
