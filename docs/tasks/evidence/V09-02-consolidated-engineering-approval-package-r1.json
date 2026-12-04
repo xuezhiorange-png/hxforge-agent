@@ -1,15 +1,46 @@
 {
   "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
+  "EXECUTION_COMPLETE": false,
+  "HEAD_SHA": "277f218a97b04b6483b248b048afec06e4639a63",
+  "REMAINING_BLOCKERS": [
+    "OWNER_APPROVALS_FALSE",
+    "IEC_MULTIPASS_RETURN_BEND_UNSUPPORTED_BY_TASK028",
+    "EVIDENCE_GATE_NOT_REEXECUTED_IN_THIS_PACKAGE"
+  ],
   "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-  "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": true,
+  "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": false,
   "approval_items": {
     "A_P330_discrete_space_and_candidates": {
       "P330_DISCRETE_PRODUCTION_APPROVAL": false,
       "abc_joint_qualified": 0,
       "abc_trial_count": 3,
       "discrete_proposal": "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+      "envelope_calculated_boundary": {
+        "length_6m_baffles_4": "0.90 m / 871 tubes duty is below 330 kW with all three full-path scenarios inside budget; 0.94 m / 955 tubes meets duty and all three scenarios",
+        "shell_0p85_length_6m": "duty below 330 kW and high_loss_sensitivity shell margin is negative",
+        "shell_1m_baffles_4": "5.0 m duty is below 330 kW with all three full-path scenarios inside budget; 5.5 m meets duty and all three scenarios"
+      },
+      "envelope_execution_identity": "OFFICIAL_V09",
+      "envelope_joint_qualified_count": 4,
+      "envelope_joint_qualified_ids": [
+        "SHELL_0.94_L6.0_N955",
+        "SHELL_1.00_L5.5_N1075",
+        "SHELL_1.00_L6.0_N1075",
+        "SHELL_1.20_L6.0_N1585"
+      ],
+      "envelope_return_loss": {
+        "admitted_return_coefficient": null,
+        "return_member_in_screened_path": false,
+        "screened_tube_pass_count": 1,
+        "task028_unsupported_component_tokens": [
+          "PASS_PARTITION",
+          "RETURN_HEADER",
+          "RETURN_BEND",
+          "U_BEND"
+        ]
+      },
       "infeasibility_summary": "No joint-qualified candidate in R1 + baffle-spacing trials; thermal duty and tube \u0394p trade off on 580 mm shell at 330 kW / 1150 Pa.",
-      "p330_joint_qualified_count": 0
+      "stopped_580mm_211_joint_qualified_count": 0
     },
     "B_churchill_transitional_model": {
       "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
