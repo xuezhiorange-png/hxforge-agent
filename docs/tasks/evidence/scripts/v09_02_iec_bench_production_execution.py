@@ -594,10 +594,10 @@ def main() -> int:
         ],
     }
     (EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json").write_text(
-        json.dumps(a3, indent=2), encoding="utf-8"
+        json.dumps(a3, indent=2) + "\n", encoding="utf-8"
     )
     (EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json").write_text(
-        json.dumps(a4, indent=2), encoding="utf-8"
+        json.dumps(a4, indent=2) + "\n", encoding="utf-8"
     )
     del g06  # fouling solve audit is owned by v09_02_g06_fouling_solve_verification.py
     print(

@@ -4,9 +4,11 @@
 
 from __future__ import annotations
 
+import io
 import json
 import math
 import sys
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -353,6 +355,26 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
     }
 
 
+def _sheet_members(data: bytes) -> dict[str, bytes]:
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        return {
+            info.filename: archive.read(info.filename)
+            for info in archive.infolist()
+            if info.filename != "docProps/core.xml"
+        }
+
+
+def _write_book_if_sheets_changed(path: Path, build) -> None:
+    """Keep the existing workbook when only the spreadsheet timestamp changed."""
+    temporary = path.with_suffix(".tmp.xlsx")
+    build(temporary)
+    new_bytes = temporary.read_bytes()
+    temporary.unlink()
+    if path.is_file() and _sheet_members(path.read_bytes()) == _sheet_members(new_bytes):
+        return
+    path.write_bytes(new_bytes)
+
+
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     results = []
@@ -363,7 +385,10 @@ def main() -> int:
         ref_path.write_text(json.dumps(bench, indent=2) + "\n", encoding="utf-8")
         differs = ref_path.read_bytes() != frozen.read_bytes()
         xlsx = OUT / f"{iec_id}-calculation-book.xlsx"
-        build_calculation_book(xlsx, bench)
+        _write_book_if_sheets_changed(
+            xlsx,
+            lambda target, current=bench: build_calculation_book(target, current),
+        )
         results.append(
             {
                 "iec_id": iec_id,
