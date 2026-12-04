@@ -16,7 +16,9 @@ _FROZEN_CONTEXT: pytest.StashKey[object] = pytest.StashKey()
 
 _FROZEN_RELATIVE_PREFIXES = (
     "tests/exchangers/shell_tube/baffle_geometry/",
-    "tests/exchangers/shell_tube/test_task168_manufacturable_candidates.py",
+    # Task168 candidate tests assert the official symmetric cut. The sealed
+    # result hash is replayed by the Task024 closure test under an explicit
+    # frozen context, not by freezing this file.
     "tests/exchangers/shell_tube/test_task169_selection_release.py",
     "tests/prototypes/test_r",
     "tests/prototypes/test_v07",

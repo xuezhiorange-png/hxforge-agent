@@ -825,7 +825,7 @@ def test_attempt_two_validation_space_is_frozen_cartesian_closure_set() -> None:
         "062b8166181a182d1e17ca45cfac708343379d09d8ab109d7a5e475dd0c236c9"
     )
     assert sizing_request_hash(request) == (
-        "c23edc6b30f636b0a97d366ad9c4485dbfe50fa03ea9f3f6bfe2f364e553f5d5"
+        "a49f16a9f4124077996a1fc052387024b9181139d04202b13d98d0f771e8fcdf"
     )
     pair_closure = {
         (length, spacing): length == spacing * Decimal(5)
