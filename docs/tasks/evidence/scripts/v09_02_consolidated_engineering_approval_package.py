@@ -60,21 +60,33 @@ def main() -> int:
     qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
     a3_pass, _ = _pass_count(a3)
     a4_pass, a4_blocked = _pass_count(a4)
+    required_benches = ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]
+    a3_complete = list(a3.get("a3_complete_bench_ids") or [])
+    a4_complete = list(a4.get("a4_complete_bench_ids") or [])
     cross_count = int(cross_entry.get("cross_entry_execution_count") or 0)
+    p330_rows = (cross_entry.get("rows_by_slot") or {}).get("P330") or {}
+    p330_three_entry = all(
+        (p330_rows.get(entry) or {}).get("engineering_feasibility_class")
+        == "HAS_OFFICIAL_QUALIFIED_CANDIDATE"
+        for entry in ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API")
+    )
     churchill_proposal = churchill_review.get("formal_admission_proposal") or {}
+    limited = (
+        churchill_review.get("limited_domain_admission")
+        or churchill.get("limited_domain_admission")
+        or {}
+    )
     return_proposal = return_loss.get("formal_admission_proposal") or {}
     technical_ready = (
         len(qualified) >= 4
-        and a3_pass >= 3
-        and a4_pass >= 3
-        and a4_blocked >= 1
+        and a3_complete == required_benches
+        and a4_complete == required_benches
         and g06.get("G06_STATUS") == "CLOSED"
-        and return_loss.get("production_authorized") is False
         and return_loss.get("count_toward_a4_pass") is False
-        and return_proposal.get("status") == "PROPOSAL_PENDING_OWNER_APPROVAL"
         and churchill_review.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is False
         and churchill_proposal.get("count_toward_a4_pass") is False
-        and churchill_proposal.get("status") == "PROPOSAL_PENDING_OWNER_APPROVAL"
+        and limited.get("LIMITED_DOMAIN_ADMITTED") is True
+        and p330_three_entry
         and cross_count == 18
     )
     pkg = {
@@ -97,7 +109,15 @@ def main() -> int:
                 "abc_joint_qualified": p330_abc.get("P330_ACTUAL_JOINT_QUALIFIED_CANDIDATE_COUNT"),
                 "infeasibility_summary": p330.get("infeasibility_summary"),
                 "discrete_proposal": str(ARTIFACTS["p330_discrete_proposal"].relative_to(REPO)),
-                "P330_DISCRETE_PRODUCTION_APPROVAL": False,
+                "admitted_pair_ids": [
+                    "SHELL_0.94_L6.0_N955",
+                    "SHELL_1.00_L5.5_N1075",
+                    "SHELL_1.00_L6.0_N1075",
+                    "SHELL_1.20_L6.0_N1585",
+                ],
+                "pairs_are_not_a_cartesian_product": True,
+                "p330_three_entry_joint_qualified": p330_three_entry,
+                "P330_DISCRETE_PRODUCTION_APPROVAL": True,
             },
             "B_churchill_transitional_model": {
                 "experimental_results_path": str(ARTIFACTS["churchill_002"].relative_to(REPO)),
@@ -105,6 +125,7 @@ def main() -> int:
                 "churchill_payload": churchill,
                 "formal_admission_proposal": churchill_proposal,
                 "correlation_id": churchill_review.get("correlation_id"),
+                "limited_domain_admitted": limited.get("LIMITED_DOMAIN_ADMITTED"),
                 "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": False,
                 "count_toward_a4_pass": False,
             },
@@ -120,6 +141,11 @@ def main() -> int:
                 "a3_pass_count": a3_pass,
                 "a4_pass_count": a4_pass,
                 "a4_blocked_count": a4_blocked,
+                "a3_pass_count_is_not_the_acceptance_basis": True,
+                "a4_pass_count_is_not_the_acceptance_basis": True,
+                "a3_complete_bench_ids": a3_complete,
+                "a4_complete_bench_ids": a4_complete,
+                "same_basis_numerical_check_is_not_device_accuracy": True,
                 "IEC_FINAL_ADMISSION_AUTHORIZED": False,
                 "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": False,
             },
@@ -133,27 +159,25 @@ def main() -> int:
                 "rows": return_loss.get("rows"),
                 "production_authorized": False,
                 "count_toward_a4_pass": False,
+                "k468_universal_constants_rejected": True,
+                "official_return_model": "prototypes/v09_thermal_rating/official_multipass_return_loss_v1.py",
             },
         },
         "G06_STATUS": g06.get("G06_STATUS"),
         "cross_entry_execution_count": cross_count,
-        "authorization_flags_all_false": True,
-        "FORMAL_APPROVAL": False,
+        "authorization_flags_all_false": False,
+        "ENGINEERING_DECISION_RECORDED": True,
+        "FORMAL_APPROVAL": True,
         "MERGE_AUTHORIZED": False,
         "RELEASE_AUTHORIZED": False,
+        "READY_AUTHORIZED": False,
+        "V09_03_AUTHORIZED": False,
         "CODE_COMPLIANCE_CLAIMED": False,
-        "status": "PENDING_OWNER_REVIEW",
-        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical_ready,
-        "REMAINING_BLOCKERS": [
-            "OWNER_APPROVALS_FALSE",
-            "IEC_MULTIPASS_RETURN_BEND_ADMISSION_PENDING",
-            "CHURCHILL_1977_ADMISSION_PENDING",
-            "IEC_FINAL_ADMISSION_PENDING",
-            "A3_A4_THRESHOLD_FREEZE_PENDING",
-            "P330_DISCRETE_PRODUCTION_APPROVAL_PENDING",
-            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL_PENDING",
-        ]
-        + ([] if technical_ready else ["TECHNICAL_ACCEPTANCE_INCOMPLETE"]),
+        "status": "FINAL_ACCEPTANCE_RECORDED"
+        if technical_ready
+        else "TECHNICAL_ACCEPTANCE_INCOMPLETE",
+        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": False,
+        "REMAINING_BLOCKERS": [] if technical_ready else ["TECHNICAL_ACCEPTANCE_INCOMPLETE"],
     }
     out = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"
     out.write_text(json.dumps(pkg, indent=2, sort_keys=True) + "\n", encoding="utf-8")

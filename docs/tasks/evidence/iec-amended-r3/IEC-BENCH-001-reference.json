@@ -68,7 +68,7 @@
     "hi_w_m2_k": 3803.5281979587967,
     "re_tube": 12871.585696276892,
     "ho_w_m2_k": 329.7974521867283,
-    "u_fouled_outer_w_m2_k": 288.73286788501383,
+    "u_fouled_outer_w_m2_k": 287.39045201253884,
     "fouling_scenario": "CLEAN",
     "disclosed_frozen_fouling_m2_k_w": {
       "inner": 0.0,
@@ -82,15 +82,21 @@
       "specific_heat_capacity_j_kg_k": 4182.0,
       "thermal_conductivity_w_m_k": 0.598,
       "prandtl": 7.0072976588628775,
-      "wall_conductivity_w_m_k": 16.0,
-      "source": "TASK026-FIXTURE-PROVIDER / TASK037 wall conductivity 16 W/mK"
+      "wall_conductivity_w_m_k": 14.0,
+      "source": "TASK026-FIXTURE-PROVIDER / TASK-172 stage-2 316L wall conductivity 14 W/mK"
     },
-    "ua_w_per_k": 4582.213205334747,
+    "ua_w_per_k": 4560.90896040079,
     "f_factor": 1.0,
     "f_status": "UNITY_1S_1P_COUNTERFLOW",
-    "lmtd_k": 45.229664072707884,
-    "q_w": 207251.96603482612,
-    "energy_balance_relative_error": 8.004355122764242e-15
+    "lmtd_k": 45.249779723846395,
+    "q_w": 206380.11864789188,
+    "energy_balance_relative_error": 6.063882111506542e-15,
+    "r_wall_m2_k_w": 0.00012942211880483378,
+    "r_fouling_inside_m2_k_w": 0.0,
+    "r_fouling_outside_m2_k_w": 0.0,
+    "u_clean_outer_w_m2_k": 287.39045201253884,
+    "t_out_tube_k": 336.5945517386871,
+    "t_out_shell_k": 296.0743243537843
   },
   "hydraulic_results": {
     "tube_internals": {
@@ -101,6 +107,8 @@
       "dp_local_pa": 782.2031877320791,
       "k_local": 0.5,
       "k_local_source": "TASK028-ENTRANCE-K0.5",
+      "friction_model": "COLEBROOK_SMOOTH",
+      "relative_roughness": null,
       "dp_internals_pa": 2661.6112072054734
     },
     "shell_bell_delaware_dp_pa": {
@@ -166,17 +174,27 @@
         "dp_pa": 230.79299703149402
       }
     },
+    "tube_return": {
+      "turn_count": 0,
+      "tube_pass_count": 1,
+      "velocity_basis": "tube_side_bulk_velocity",
+      "tube_velocity_m_s": 0.8203546617352152,
+      "assumed_k_per_turn": 0.55,
+      "k_source": "R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS mid_band tube_channel_head_k; engineering assumption for a missing return-bend table. Not a measured return coefficient and not the rejected K=4/6/8 values.",
+      "measured_equipment_coefficient": false,
+      "dp_return_pa": 0.0
+    },
     "dp_tube_full_path_pa": 5008.231745202395,
     "dp_shell_full_path_pa": 1000.4924870913629
   },
   "acceptance_checks": {
     "ua_identity_pass": true,
-    "ua_w_per_k": 4582.213205334747,
-    "thermal_equation_residual_w": 0.002048009482678026,
+    "ua_w_per_k": 4560.90896040079,
+    "thermal_equation_residual_w": -0.007150761142838746,
     "thermal_residual_pass": true,
     "epsilon_ntu_arrangement_accept": true,
     "epsilon_ntu_arrangement_method": "1S1P_COUNTERFLOW_EPSILON_NTU",
-    "q_epsilon_ntu_arrangement_w": 207251.96418263763,
+    "q_epsilon_ntu_arrangement_w": 206380.12511782104,
     "f_physical_open_interval": true,
     "energy_balance_pass": true,
     "tube_full_path_sum_pa": 5008.231745202395,
@@ -186,6 +204,7 @@
     "shell_full_path_authoritative_pa": 1000.4924870913629,
     "shell_full_path_sum_pass": true,
     "four_nozzles_complete": true,
+    "tube_return_dp_pa": 0.0,
     "bell_delaware_verification_status": "PARTIAL",
     "bell_delaware_complete": false,
     "bell_delaware_partial_note": "IEC Gon\u00e7alves/Jamil table float port; no independent vendor benchmark on these three cases",

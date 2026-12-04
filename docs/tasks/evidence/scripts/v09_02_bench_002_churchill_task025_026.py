@@ -335,10 +335,19 @@ def run_bench_002_churchill() -> dict:
         ),
         "full_path_device_tube_hydraulics": full_path,
         "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": full_path.get("full_device_path_proven", False),
+        "limited_domain_admission": _limited_domain_admission(),
     }
     path = REPO / "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
     path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return out
+
+
+def _limited_domain_admission() -> dict:
+    from prototypes.v09_thermal_rating.official_limited_churchill_admission_v1 import (
+        verify_limited_churchill_admission,
+    )
+
+    return verify_limited_churchill_admission()
 
 
 def main() -> int:

@@ -4,22 +4,22 @@
 from __future__ import annotations
 
 import json
-import math
 from decimal import Decimal
 from pathlib import Path
 
 from hexagent.exchangers.shell_tube.tube_side.friction_pressure_drop import (
     LAMINAR_UPPER_RE,
     TURBULENT_LOWER_RE,
-    classify_reynolds,
 )
 from prototypes.v07_general_rating_sizing_mvp.experimental_transitional_tube_hydraulic import (
     APPLICABILITY_STATUS,
     EXPERIMENTAL_TRANSITIONAL_TUBE_HYDRAULIC_SCOPE,
     FRICTION_CORRELATION_ID,
     FRICTION_FACTOR_CONVENTION,
+)
+from prototypes.v09_thermal_rating.official_limited_churchill_admission_v1 import (
     UNCERTAINTY_DISCLOSURE,
-    churchill_1977_darcy_friction_factor,
+    verify_limited_churchill_admission,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -36,31 +36,10 @@ def _blausius_turbulent_darcy(re: Decimal) -> Decimal:
     return Decimal(str(0.3164 * (ref**-0.25)))
 
 
-def _independent_churchill_crosscheck(re: float, eps_d: float) -> float:
-    term_inner = (7.0 / re) ** 0.9 + 0.27 * eps_d
-    a = (-2.457 * math.log(term_inner)) ** 16
-    b = (37530.0 / re) ** 16
-    inner = (8.0 / re) ** 12 + (a + b) ** (-1.5)
-    return 8.0 * (inner ** (1.0 / 12.0))
-
-
 def main() -> int:
     out = REPO / "docs/tasks/evidence/V09-02-bench-002-churchill-transition-review-r1.json"
-    rel_rough = Decimal("1.5e-5") / Decimal("0.01575")
-    sample_res: list[dict[str, object]] = []
-    for re in (Decimal("1900"), Decimal("2500"), Decimal("3500"), Decimal("3990")):
-        f_d = churchill_1977_darcy_friction_factor(re, rel_rough)
-        f_x = _independent_churchill_crosscheck(float(re), float(rel_rough))
-        sample_res.append(
-            {
-                "reynolds": str(re),
-                "relative_roughness": str(rel_rough),
-                "darcy_friction_factor": str(f_d),
-                "independent_crosscheck_darcy_f": repr(f_x),
-                "relative_delta_vs_crosscheck": float(abs(f_d - Decimal(str(f_x))) / f_d),
-                "regime_class": classify_reynolds(re),
-            }
-        )
+    admission = verify_limited_churchill_admission()
+    sample_res = list(admission["samples"])
 
     boundary_checks = {
         "laminar_upper_re": str(LAMINAR_UPPER_RE),
@@ -86,10 +65,16 @@ def main() -> int:
         "formal_task027_transitional_policy": "BLOCKED (no 64/Re production extrapolation)",
         "sample_evaluations": sample_res,
         "boundary_verification": boundary_checks,
+        "limited_domain_admission": admission,
         "formal_admission_proposal": {
-            "status": "PROPOSAL_PENDING_OWNER_APPROVAL",
+            "status": (
+                "LIMITED_DOMAIN_ADMITTED"
+                if admission["LIMITED_DOMAIN_ADMITTED"]
+                else "VERIFICATION_FAILED"
+            ),
             "promote_to_production": False,
             "count_toward_a4_pass": False,
+            "domain": admission["domain"],
         },
     }
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

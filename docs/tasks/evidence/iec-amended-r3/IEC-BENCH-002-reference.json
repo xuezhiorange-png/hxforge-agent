@@ -66,7 +66,7 @@
     "hi_w_m2_k": 138.96380952380954,
     "re_tube": 2170.7420857369825,
     "ho_w_m2_k": 1972.3621999163208,
-    "u_fouled_outer_w_m2_k": 107.24864722479349,
+    "u_fouled_outer_w_m2_k": 107.06288846727143,
     "fouling_scenario": "CLEAN",
     "disclosed_frozen_fouling_m2_k_w": {
       "inner": 0.0001,
@@ -81,26 +81,34 @@
       "specific_heat_capacity_j_kg_k": 4182.0,
       "thermal_conductivity_w_m_k": 0.598,
       "prandtl": 7.0072976588628775,
-      "wall_conductivity_w_m_k": 16.0,
-      "source": "TASK026-FIXTURE-PROVIDER / TASK037 wall conductivity 16 W/mK"
+      "wall_conductivity_w_m_k": 14.0,
+      "source": "TASK026-FIXTURE-PROVIDER / TASK-172 stage-2 316L wall conductivity 14 W/mK"
     },
-    "ua_w_per_k": 20946.168332551428,
-    "f_factor": 0.9799819566017066,
+    "ua_w_per_k": 20909.888768146786,
+    "f_factor": 0.9800496298310697,
     "f_status": "OK",
-    "lmtd_k": 18.5173374961318,
-    "q_w": 380102.9151075393,
-    "energy_balance_relative_error": 1.0719560682111434e-15
+    "lmtd_k": 18.525353927539534,
+    "q_w": 379635.0550702214,
+    "energy_balance_relative_error": 5.05973509161087e-15,
+    "r_wall_m2_k_w": 0.00012942211880483378,
+    "r_fouling_inside_m2_k_w": 0.0,
+    "r_fouling_outside_m2_k_w": 0.0,
+    "u_clean_outer_w_m2_k": 107.06288846727143,
+    "t_out_tube_k": 301.7148624077439,
+    "t_out_shell_k": 313.8100971239454
   },
   "hydraulic_results": {
     "tube_internals": {
       "re_tube": 2170.7420857369825,
       "length_serpentine_m": 7.317,
       "length_per_pass_m": 3.6585,
-      "dp_friction_pa": 130.8481126660413,
+      "dp_friction_pa": 133.8245631829291,
       "dp_local_pa": 584.659675737587,
       "k_local": 0.5,
       "k_local_source": "TASK028-ENTRANCE-K0.5",
-      "dp_internals_pa": 715.5077884036283
+      "friction_model": "CHURCHILL_1977_DARCY_SMOOTH_TRANSITION",
+      "relative_roughness": 0.0,
+      "dp_internals_pa": 718.4842389205161
     },
     "shell_bell_delaware_dp_pa": {
       "dp_ideal_crossflow_pa": 133.60092129754082,
@@ -165,26 +173,37 @@
         "dp_pa": 176.00774637929638
       }
     },
-    "dp_tube_full_path_pa": 1339.1476925295783,
+    "tube_return": {
+      "turn_count": 1,
+      "tube_pass_count": 2,
+      "velocity_basis": "tube_side_bulk_velocity",
+      "tube_velocity_m_s": 0.1383495733532076,
+      "assumed_k_per_turn": 0.55,
+      "k_source": "R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS mid_band tube_channel_head_k; engineering assumption for a missing return-bend table. Not a measured return coefficient and not the rejected K=4/6/8 values.",
+      "measured_equipment_coefficient": false,
+      "dp_return_pa": 5.254191623727737
+    },
+    "dp_tube_full_path_pa": 1347.378334670194,
     "dp_shell_full_path_pa": 1280.059275348658
   },
   "acceptance_checks": {
     "ua_identity_pass": true,
-    "ua_w_per_k": 20946.168332551428,
-    "thermal_equation_residual_w": -0.009348204592242837,
+    "ua_w_per_k": 20909.888768146786,
+    "thermal_equation_residual_w": 0.0020904065459035337,
     "thermal_residual_pass": true,
     "epsilon_ntu_arrangement_accept": true,
     "epsilon_ntu_arrangement_method": "1S_EVEN_NP_UNIFIED_EPSILON_NTU",
-    "q_epsilon_ntu_arrangement_w": 380102.9217473965,
+    "q_epsilon_ntu_arrangement_w": 379635.0535845874,
     "f_physical_open_interval": true,
     "energy_balance_pass": true,
-    "tube_full_path_sum_pa": 1339.1476925295783,
-    "tube_full_path_authoritative_pa": 1339.1476925295783,
+    "tube_full_path_sum_pa": 1347.378334670194,
+    "tube_full_path_authoritative_pa": 1347.378334670194,
     "tube_full_path_sum_pass": true,
     "shell_full_path_sum_pa": 1280.059275348658,
     "shell_full_path_authoritative_pa": 1280.059275348658,
     "shell_full_path_sum_pass": true,
     "four_nozzles_complete": true,
+    "tube_return_dp_pa": 5.254191623727737,
     "bell_delaware_verification_status": "PARTIAL",
     "bell_delaware_complete": false,
     "bell_delaware_partial_note": "IEC Gon\u00e7alves/Jamil table float port; no independent vendor benchmark on these three cases",

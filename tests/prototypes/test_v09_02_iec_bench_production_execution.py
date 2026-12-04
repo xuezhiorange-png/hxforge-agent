@@ -27,9 +27,7 @@ def test_v09_02_g06_audit_present() -> None:
 
 
 def test_v09_02_return_loss_admission_is_not_an_a4_pass() -> None:
-    document = json.loads(
-        (EVIDENCE / "V09-02-multipass-return-loss-admission-r1.json").read_text()
-    )
+    document = json.loads((EVIDENCE / "V09-02-multipass-return-loss-admission-r1.json").read_text())
     assert document["production_authorized"] is False
     assert document["count_toward_a4_pass"] is False
     assert document["return_term_in_admitted_path"] is False
@@ -91,6 +89,48 @@ def test_v09_acceptance_is_not_a_frozen_historical_suite() -> None:
     assert historical_frozen_suite(recovered) is True  # type: ignore[arg-type]
 
 
+def test_return_turns_and_churchill_crosscheck() -> None:
+    import importlib.util
+    from decimal import Decimal
+
+    same_basis_path = ROOT / "docs/tasks/evidence/scripts/iec_amended_same_basis_v1.py"
+    spec = importlib.util.spec_from_file_location("iec_amended_same_basis_v1", same_basis_path)
+    assert spec is not None and spec.loader is not None
+    same_basis = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(same_basis)
+    from prototypes.v07_general_rating_sizing_mvp.engineering_hydraulic_path_input_v1 import (
+        R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS,
+    )
+    from prototypes.v09_thermal_rating.official_limited_churchill_admission_v1 import (
+        verify_limited_churchill_admission,
+    )
+    from prototypes.v09_thermal_rating.official_multipass_return_loss_v1 import (
+        ASSUMED_RETURN_K,
+        disclosed_return_loss_pa,
+        tube_pass_turn_count,
+    )
+
+    assert tube_pass_turn_count(1) == 0
+    assert tube_pass_turn_count(2) == 1
+    assert tube_pass_turn_count(4) == 3
+    assert (
+        R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS["mid_band"]["tube_channel_head_k"]
+        == ASSUMED_RETURN_K
+    )
+    assert float(ASSUMED_RETURN_K) == same_basis.DISCLOSED_RETURN_K_PER_TURN
+    one = disclosed_return_loss_pa(
+        tube_pass_count=1,
+        density_kg_m3=Decimal("998.2"),
+        tube_velocity_m_s=Decimal("1"),
+    )
+    assert one["dp_return_pa"] == 0
+    assert one["measured_equipment_coefficient"] is False
+    admission = verify_limited_churchill_admission()
+    assert admission["LIMITED_DOMAIN_ADMITTED"] is True
+    assert admission["TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED"] is False
+    assert Decimal(admission["max_relative_delta"]) <= Decimal("1e-6")
+
+
 def test_v09_02_churchill_admission_is_not_an_a4_pass() -> None:
     review = json.loads(
         (EVIDENCE / "V09-02-bench-002-churchill-transition-review-r1.json").read_text()
@@ -100,4 +140,6 @@ def test_v09_02_churchill_admission_is_not_an_a4_pass() -> None:
     proposal = review["formal_admission_proposal"]
     assert proposal["count_toward_a4_pass"] is False
     assert proposal["promote_to_production"] is False
-    assert proposal["status"] == "PROPOSAL_PENDING_OWNER_APPROVAL"
+    assert proposal["status"] == "LIMITED_DOMAIN_ADMITTED"
+    assert review["limited_domain_admission"]["LIMITED_DOMAIN_ADMITTED"] is True
+    assert review["limited_domain_admission"]["bench_002_relative_roughness"] == "0"

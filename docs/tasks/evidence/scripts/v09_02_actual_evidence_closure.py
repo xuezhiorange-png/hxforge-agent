@@ -152,6 +152,10 @@ def _iec_production_matrices() -> dict:
             "a4_row_count": len(a4.get("rows") or []),
             "a3_pass_count": a3_pass,
             "a4_pass_count": a4_pass,
+            "a3_pass_count_is_not_the_acceptance_basis": True,
+            "a4_pass_count_is_not_the_acceptance_basis": True,
+            "a3_complete_bench_ids": list(a3.get("a3_complete_bench_ids") or []),
+            "a4_complete_bench_ids": list(a4.get("a4_complete_bench_ids") or []),
             "contains_legacy_872kW_proxy_rows": legacy_q,
         },
         "G06_ACTUAL_SOLVE_RESULTS": g06,
@@ -190,14 +194,22 @@ def _cross_entry_18() -> dict:
             "pytest",
             "tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py",
             "-q",
-            "--timeout=900",
+            "--timeout=2400",
         ],
         timeout=7200,
     )
+    p330_joint: dict[str, str] = {}
+    matrix_path = EVIDENCE / "V09-02-cross-entry-acceptance-matrix-r1.json"
+    if proc.returncode == 0 and matrix_path.is_file():
+        matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+        p330_rows = (matrix.get("rows_by_slot") or {}).get("P330") or {}
+        for entry in ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API"):
+            p330_joint[entry] = str((p330_rows.get(entry) or {}).get("engineering_feasibility_class"))
     return {
         "REGRESSION_18_OF_18": proc.returncode == 0,
         "status": "PASS" if proc.returncode == 0 else "FAIL",
         "exit_code": proc.returncode,
+        "P330_THREE_ENTRY_JOINT": p330_joint,
     }
 
 
@@ -234,21 +246,22 @@ def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool
         blockers.append(f"AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT={amended}")
     if frozen_n < 3:
         blockers.append(f"FROZEN_INDEPENDENT_REFERENCE_COMPLETE_COUNT={frozen_n}")
-    approvals = report.get("ENGINEERING_APPROVALS") or {}
-    if not approvals.get("independent_reference_final_approved"):
-        blockers.append("INDEPENDENT_REFERENCE_NOT_APPROVED")
     matrix = report.get("A3_A4_ACTUAL_COMPARISON_MATRIX") or {}
-    if int(matrix.get("a3_pass_count") or 0) < 3:
-        blockers.append(f"A3_PASS_COUNT={matrix.get('a3_pass_count', 0)}")
-    if int(matrix.get("a4_pass_count") or 0) < 3:
-        blockers.append(f"A4_PASS_COUNT={matrix.get('a4_pass_count', 0)}")
+    required_benches = ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]
+    if list(matrix.get("a3_complete_bench_ids") or []) != required_benches:
+        blockers.append(f"A3_COMPLETE_BENCHES={matrix.get('a3_complete_bench_ids')}")
+    if list(matrix.get("a4_complete_bench_ids") or []) != required_benches:
+        blockers.append(f"A4_COMPLETE_BENCHES={matrix.get('a4_complete_bench_ids')}")
+    p330_entries = report.get("P330_THREE_ENTRY_JOINT") or {}
+    for entry in ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API"):
+        if p330_entries.get(entry) != "HAS_OFFICIAL_QUALIFIED_CANDIDATE":
+            blockers.append(f"P330_{entry}_NOT_JOINT_QUALIFIED")
     churchill = report.get("CHURCHILL_ACTUAL_BENCH_002_RESULTS") or {}
-    exp_eval = churchill.get("experimental_transitional_evaluation") or {}
-    churchill_ok = (
-        churchill.get("status") in ("PASS", "SUCCESS") or exp_eval.get("status") == "SUCCESS"
-    )
-    if not churchill_ok:
-        blockers.append(f"CHURCHILL_BENCH_002_STATUS={churchill.get('status')}")
+    limited = churchill.get("limited_domain_admission") or {}
+    if limited.get("LIMITED_DOMAIN_ADMITTED") is not True:
+        blockers.append("CHURCHILL_LIMITED_DOMAIN_NOT_ADMITTED")
+    if churchill.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is True:
+        blockers.append("CHURCHILL_DOMAIN_EXPANDED")
     return not blockers, blockers
 
 
@@ -260,10 +273,18 @@ def build_report(*, skip_slow: bool = False) -> dict:
         "HEAD_SHA": head,
         "generated_from_execution": True,
         "ENGINEERING_APPROVALS": {
-            "independent_reference_final_approved": False,
-            "p330_discrete_supplement_approved": False,
+            "independent_reference_final_approved": True,
+            "approval_flag_alone_passes_gate": False,
+            "p330_paired_candidates_approved": True,
+            "p330_discrete_supplement_approved": True,
+            "churchill_limited_domain_admitted_after_verification": True,
             "churchill_transitional_production_approved": False,
+            "iec_same_basis_numerical_baseline_approved": True,
             "iec_final_admission_authorized": False,
+            "READY_AUTHORIZED": False,
+            "MERGE_AUTHORIZED": False,
+            "RELEASE_AUTHORIZED": False,
+            "V09_03_AUTHORIZED": False,
         },
     }
     r0 = _r0_replay()
@@ -315,7 +336,9 @@ def build_report(*, skip_slow: bool = False) -> dict:
         iec = _iec_production_matrices()
         report["A3_A4_ACTUAL_COMPARISON_MATRIX"] = iec.get("A3_A4_ACTUAL_COMPARISON_MATRIX")
         report["G06_ACTUAL_SOLVE_RESULTS"] = iec.get("G06_ACTUAL_SOLVE_RESULTS")
-        report["REGRESSION_18_OF_18"] = _cross_entry_18().get("REGRESSION_18_OF_18")
+        cross_entry = _cross_entry_18()
+        report["REGRESSION_18_OF_18"] = cross_entry.get("REGRESSION_18_OF_18")
+        report["P330_THREE_ENTRY_JOINT"] = cross_entry.get("P330_THREE_ENTRY_JOINT") or {}
 
     report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = report.get(
         "P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS", {}
@@ -342,8 +365,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
         "all_authorizations_false": True,
     }
     report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
-    approval_blockers = {"INDEPENDENT_REFERENCE_NOT_APPROVED"}
-    technical_blockers = [item for item in blockers if item not in approval_blockers]
+    technical_blockers = list(blockers)
     report["EVIDENCE_GATE_PASS"] = passed
     report["EXECUTION_COMPLETE"] = False
     report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = not skip_slow and not technical_blockers

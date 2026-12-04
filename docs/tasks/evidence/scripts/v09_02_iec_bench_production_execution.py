@@ -169,8 +169,16 @@ def _compare_row(
         status = "NOT_COMPARED"
         if tol.startswith("REL<="):
             limit = float(tol.split("<=", 1)[1])
-            abs_limit = 1.0 if unit == "W" else 50.0
+            if unit == "W":
+                abs_limit = 1.0
+            elif unit == "Pa":
+                abs_limit = 50.0
+            else:
+                abs_limit = 0.0
             status = "PASS" if abs(abs_err) <= max(abs_limit, limit * abs(ref)) else "FAIL"
+        elif tol.startswith("ABS<="):
+            limit = float(tol.split("<=", 1)[1])
+            status = "PASS" if abs(abs_err) <= limit else "FAIL"
     elif actual is None:
         status = "BLOCKED"
     return {
@@ -188,6 +196,225 @@ def _compare_row(
         "STATUS": status,
         "ROOT_CAUSE": root_cause,
     }
+
+
+A3_REQUIRED = (
+    "h_tube",
+    "h_shell",
+    "r_wall",
+    "r_fouling_inside",
+    "r_fouling_outside",
+    "U",
+    "UA",
+    "Q",
+    "T_out_tube",
+    "T_out_shell",
+)
+A4_REQUIRED = (
+    "tube_internals_dp",
+    "shell_internals_dp",
+    "nozzle_tube_inlet_dp",
+    "nozzle_tube_outlet_dp",
+    "nozzle_shell_inlet_dp",
+    "nozzle_shell_outlet_dp",
+    "tube_return_dp",
+    "tube_full_path_dp",
+    "shell_full_path_dp",
+)
+
+
+def _float_or_none(value: Any) -> float | None:
+    if value is None or value == "":
+        return None
+    return float(value)
+
+
+def _a3_charter_rows(
+    *,
+    iec_id: str,
+    source: str,
+    ref_thermal: dict[str, Any],
+    kernel: Any,
+) -> list[dict[str, Any]]:
+    resistance = kernel.resistance
+    pairs = (
+        ("h_tube", "W/m2K", ref_thermal.get("hi_w_m2_k"), kernel.tube_htc_w_m2_k, "REL<=0.01"),
+        ("h_shell", "W/m2K", ref_thermal.get("ho_w_m2_k"), kernel.shell_htc_w_m2_k, "REL<=0.01"),
+        (
+            "r_wall",
+            "m2K/W",
+            ref_thermal.get("r_wall_m2_k_w"),
+            None if resistance is None else resistance.r_wall_m2_k_w,
+            "REL<=0.01",
+        ),
+        (
+            "r_fouling_inside",
+            "m2K/W",
+            ref_thermal.get("r_fouling_inside_m2_k_w"),
+            None if resistance is None else resistance.r_fouling_inside_m2_k_w,
+            "REL<=0.01",
+        ),
+        (
+            "r_fouling_outside",
+            "m2K/W",
+            ref_thermal.get("r_fouling_outside_m2_k_w"),
+            None if resistance is None else resistance.r_fouling_outside_m2_k_w,
+            "REL<=0.01",
+        ),
+        (
+            "U",
+            "W/m2K",
+            ref_thermal.get("u_clean_outer_w_m2_k") or ref_thermal.get("u_fouled_outer_w_m2_k"),
+            None if resistance is None else resistance.u_clean_outer_w_m2_k,
+            "REL<=0.01",
+        ),
+        ("UA", "W/K", ref_thermal.get("ua_w_per_k"), kernel.ua_w_per_k, "REL<=0.01"),
+        (
+            "T_out_tube",
+            "K",
+            ref_thermal.get("t_out_tube_k"),
+            kernel.tube_outlet_t_k,
+            "ABS<=0.1",
+        ),
+        (
+            "T_out_shell",
+            "K",
+            ref_thermal.get("t_out_shell_k"),
+            kernel.shell_outlet_t_k,
+            "ABS<=0.1",
+        ),
+    )
+    rows = []
+    for quantity, unit, ref, actual, tol in pairs:
+        rows.append(
+            _compare_row(
+                bench_id=iec_id,
+                quantity=quantity,
+                unit=unit,
+                ref=_float_or_none(ref),
+                source=source,
+                actual=_float_or_none(actual),
+                tol=tol,
+                tol_source="Charter R2 §4.3; existing thermal REL<=0.01 is not relaxed",
+                applicability="SAME_BASIS_NUMERICAL",
+                root_cause="FIXED_FULL_RATING_V09",
+            )
+        )
+    return rows
+
+
+def _a4_charter_rows(
+    *,
+    iec_id: str,
+    source: str,
+    ref_hyd: dict[str, Any],
+    tube_internals: float | None,
+    shell_internals: float | None,
+) -> list[dict[str, Any]]:
+    from prototypes.v09_thermal_rating.official_multipass_return_loss_v1 import (
+        disclosed_return_loss_pa,
+        nozzle_local_loss_pa,
+    )
+
+    nozzles = ref_hyd.get("four_nozzles") or {}
+    nozzle_actual: dict[str, float | None] = {}
+    for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
+        nozzle = nozzles.get(role) or {}
+        if not nozzle:
+            nozzle_actual[role] = None
+            continue
+        nozzle_actual[role] = float(
+            nozzle_local_loss_pa(
+                diameter_m=Decimal(str(nozzle["d_inner_m"])),
+                mass_flow_kg_s=Decimal(str(nozzle["m_kg_s"])),
+                density_kg_m3=Decimal(str(nozzle["rho_kg_m3"])),
+                loss_coefficient=Decimal(str(nozzle["k"])),
+            )
+        )
+    tube_return = ref_hyd.get("tube_return") or {}
+    if tube_return:
+        produced_return = disclosed_return_loss_pa(
+            tube_pass_count=int(tube_return["tube_pass_count"]),
+            density_kg_m3=Decimal(str(nozzles.get("tube_inlet", {}).get("rho_kg_m3", "998.2"))),
+            tube_velocity_m_s=Decimal(str(tube_return["tube_velocity_m_s"])),
+        )
+        return_actual = float(produced_return["dp_return_pa"])
+    else:
+        return_actual = None
+    tube_full = None
+    if (
+        tube_internals is not None
+        and nozzle_actual.get("tube_inlet") is not None
+        and nozzle_actual.get("tube_outlet") is not None
+        and return_actual is not None
+    ):
+        tube_full = (
+            tube_internals
+            + nozzle_actual["tube_inlet"]
+            + nozzle_actual["tube_outlet"]
+            + return_actual
+        )
+    shell_full = None
+    if (
+        shell_internals is not None
+        and nozzle_actual.get("shell_inlet") is not None
+        and nozzle_actual.get("shell_outlet") is not None
+    ):
+        shell_full = shell_internals + nozzle_actual["shell_inlet"] + nozzle_actual["shell_outlet"]
+    specs = (
+        (
+            "nozzle_tube_inlet_dp",
+            nozzles.get("tube_inlet", {}).get("dp_pa"),
+            nozzle_actual.get("tube_inlet"),
+        ),
+        (
+            "nozzle_tube_outlet_dp",
+            nozzles.get("tube_outlet", {}).get("dp_pa"),
+            nozzle_actual.get("tube_outlet"),
+        ),
+        (
+            "nozzle_shell_inlet_dp",
+            nozzles.get("shell_inlet", {}).get("dp_pa"),
+            nozzle_actual.get("shell_inlet"),
+        ),
+        (
+            "nozzle_shell_outlet_dp",
+            nozzles.get("shell_outlet", {}).get("dp_pa"),
+            nozzle_actual.get("shell_outlet"),
+        ),
+        ("tube_return_dp", tube_return.get("dp_return_pa"), return_actual),
+        ("tube_full_path_dp", ref_hyd.get("dp_tube_full_path_pa"), tube_full),
+        ("shell_full_path_dp", ref_hyd.get("dp_shell_full_path_pa"), shell_full),
+    )
+    rows = []
+    for quantity, ref, actual in specs:
+        rows.append(
+            _compare_row(
+                bench_id=iec_id,
+                quantity=quantity,
+                unit="Pa",
+                ref=_float_or_none(ref),
+                source=source,
+                actual=actual,
+                tol="REL<=0.05",
+                tol_source="Charter R2 §4.4 max(50 Pa, 5% rel); existing internals gate is not relaxed",
+                applicability="SAME_BASIS_NUMERICAL",
+                root_cause="OFFICIAL_FULL_PATH_PRESSURE",
+            )
+        )
+    return rows
+
+
+def _complete_bench_ids(rows: list[dict[str, Any]], required: tuple[str, ...]) -> list[str]:
+    by_bench: dict[str, dict[str, str]] = {}
+    for row in rows:
+        by_bench.setdefault(row["BENCH_ID"], {})[row["QUANTITY"]] = row["STATUS"]
+    complete = []
+    for bench_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
+        statuses = by_bench.get(bench_id, {})
+        if all(statuses.get(quantity) == "PASS" for quantity in required):
+            complete.append(bench_id)
+    return complete
 
 
 def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
@@ -270,6 +497,20 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 root_cause="TASK166_PRODUCER",
             ),
         ]
+        a3_rows.extend(
+            _a3_charter_rows(iec_id=iec_id, source=ref_source, ref_thermal=ref_thermal, kernel=k)
+        )
+        tube_actual = _float_or_none(full.tube_dp_pa)
+        shell_actual = _float_or_none(full.shell_dp_pa)
+        a4_rows.extend(
+            _a4_charter_rows(
+                iec_id=iec_id,
+                source=ref_source,
+                ref_hyd=ref_hyd,
+                tube_internals=tube_actual,
+                shell_internals=shell_actual,
+            )
+        )
         g06 = {
             "kernel_fouling_scenario_fixed": "CLEAN",
             "fixed_rating_calls_task168": full.provenance.get("fixed_rating_calls_task168"),
@@ -563,16 +804,24 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
 def main() -> int:
     provider = CoolPropProvider()
     results = [run_bench(i, provider) for i in BENCH_CASE]
+    a3_rows = [r for bench in results for r in bench.get("a3_rows", [])]
+    a4_rows = [r for bench in results for r in bench.get("a4_rows", [])]
     a3 = {
         "matrix_id": "V09-02-A3-PRODUCTION-COMPARISON-MATRIX-R1",
         "threshold_frozen": False,
-        "rows": [r for bench in results for r in bench.get("a3_rows", [])],
+        "pass_basis": "COMPLETE_REQUIRED_QUANTITY_SET_PER_BENCH_ID",
+        "required_quantities": list(A3_REQUIRED),
+        "a3_complete_bench_ids": _complete_bench_ids(a3_rows, A3_REQUIRED),
+        "rows": a3_rows,
         "bench_summaries": results,
     }
     a4 = {
         "matrix_id": "V09-02-A4-PRODUCTION-COMPARISON-MATRIX-R1",
         "threshold_frozen": False,
-        "rows": [r for bench in results for r in bench.get("a4_rows", [])],
+        "pass_basis": "COMPLETE_REQUIRED_QUANTITY_SET_PER_BENCH_ID",
+        "required_quantities": list(A4_REQUIRED),
+        "a4_complete_bench_ids": _complete_bench_ids(a4_rows, A4_REQUIRED),
+        "rows": a4_rows,
         "bench_summaries": results,
     }
     g06 = {

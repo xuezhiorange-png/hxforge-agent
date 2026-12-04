@@ -66,7 +66,7 @@
     "hi_w_m2_k": 2468.568830835857,
     "re_tube": 8067.924751989118,
     "ho_w_m2_k": 1505.568112375943,
-    "u_fouled_outer_w_m2_k": 789.0074797620879,
+    "u_fouled_outer_w_m2_k": 779.0632227120909,
     "fouling_scenario": "CLEAN",
     "disclosed_frozen_fouling_m2_k_w": {
       "inner": 0.0,
@@ -80,15 +80,21 @@
       "specific_heat_capacity_j_kg_k": 4182.0,
       "thermal_conductivity_w_m_k": 0.598,
       "prandtl": 7.0072976588628775,
-      "wall_conductivity_w_m_k": 16.0,
-      "source": "TASK026-FIXTURE-PROVIDER / TASK037 wall conductivity 16 W/mK"
+      "wall_conductivity_w_m_k": 14.0,
+      "source": "TASK026-FIXTURE-PROVIDER / TASK-172 stage-2 316L wall conductivity 14 W/mK"
     },
-    "ua_w_per_k": 92116.77393998226,
-    "f_factor": 0.5874778656703531,
+    "ua_w_per_k": 90955.78003032775,
+    "f_factor": 0.5928617113785248,
     "f_status": "OK_R_UNITY_ANALYTIC",
-    "lmtd_k": 7.8464346425682265,
-    "q_w": 424622.1032477966,
-    "energy_balance_relative_error": 4.1124327114572635e-16
+    "lmtd_k": 7.862199437566119,
+    "q_w": 423962.8195209856,
+    "energy_balance_relative_error": 1.6475311013140257e-15,
+    "r_wall_m2_k_w": 0.00012942211880483378,
+    "r_fouling_inside_m2_k_w": 0.0,
+    "r_fouling_outside_m2_k_w": 0.0,
+    "u_clean_outer_w_m2_k": 779.0632227120909,
+    "t_out_tube_k": 307.28780056243386,
+    "t_out_shell_k": 305.0121994375661
   },
   "hydraulic_results": {
     "tube_internals": {
@@ -99,6 +105,8 @@
       "dp_local_pa": 406.0136637066577,
       "k_local": 0.5,
       "k_local_source": "TASK028-ENTRANCE-K0.5",
+      "friction_model": "COLEBROOK_SMOOTH",
+      "relative_roughness": null,
       "dp_internals_pa": 5752.9539008120655
     },
     "shell_bell_delaware_dp_pa": {
@@ -164,26 +172,37 @@
         "dp_pa": 160.40120990893777
       }
     },
-    "dp_tube_full_path_pa": 6614.483836846399,
+    "tube_return": {
+      "turn_count": 3,
+      "tube_pass_count": 4,
+      "velocity_basis": "tube_side_bulk_velocity",
+      "tube_velocity_m_s": 0.5141992476294216,
+      "assumed_k_per_turn": 0.55,
+      "k_source": "R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS mid_band tube_channel_head_k; engineering assumption for a missing return-bend table. Not a measured return coefficient and not the rejected K=4/6/8 values.",
+      "measured_equipment_coefficient": false,
+      "dp_return_pa": 217.73807938029714
+    },
+    "dp_tube_full_path_pa": 6832.221916226696,
     "dp_shell_full_path_pa": 996.5603329171579
   },
   "acceptance_checks": {
     "ua_identity_pass": true,
-    "ua_w_per_k": 92116.77393998226,
-    "thermal_equation_residual_w": 0.007036075054202229,
+    "ua_w_per_k": 90955.78003032775,
+    "thermal_equation_residual_w": 0.009259890299290419,
     "thermal_residual_pass": true,
     "epsilon_ntu_arrangement_accept": true,
     "epsilon_ntu_arrangement_method": "1S_EVEN_NP_UNIFIED_EPSILON_NTU",
-    "q_epsilon_ntu_arrangement_w": 424622.1023981812,
+    "q_epsilon_ntu_arrangement_w": 423962.8183702325,
     "f_physical_open_interval": true,
     "energy_balance_pass": true,
-    "tube_full_path_sum_pa": 6614.483836846399,
-    "tube_full_path_authoritative_pa": 6614.483836846399,
+    "tube_full_path_sum_pa": 6832.221916226696,
+    "tube_full_path_authoritative_pa": 6832.221916226696,
     "tube_full_path_sum_pass": true,
     "shell_full_path_sum_pa": 996.5603329171579,
     "shell_full_path_authoritative_pa": 996.5603329171579,
     "shell_full_path_sum_pass": true,
     "four_nozzles_complete": true,
+    "tube_return_dp_pa": 217.73807938029714,
     "bell_delaware_verification_status": "PARTIAL",
     "bell_delaware_complete": false,
     "bell_delaware_partial_note": "IEC Gon\u00e7alves/Jamil table float port; no independent vendor benchmark on these three cases",

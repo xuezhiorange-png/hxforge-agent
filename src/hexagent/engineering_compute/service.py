@@ -33,7 +33,7 @@ from hexagent.engineering_compute.prototype_adapter import (
     load_parsed_user_design_case,
     run_kernel_matrix_for_pipeline,
 )
-from hexagent.execution_identity import official_v09_execution
+from hexagent.execution_identity import official_v09_active, official_v09_execution
 from hexagent.properties.coolprop_provider import CoolPropProvider
 
 SERVICE_TASK_ID = "V09-01"
@@ -125,6 +125,23 @@ def _qualified_ids(report: KernelMatrixReportView) -> tuple[str, ...]:
     )
 
 
+def _provenance(case_id: str, *, thermal_auth: str, rating_engine: str) -> dict[str, str]:
+    provenance = {
+        "service_task_id": SERVICE_TASK_ID,
+        "service_builder": SERVICE_BUILDER,
+        "thermal_authority_id": thermal_auth,
+        "hydraulic_authority_id": HYDRAULIC_AUTHORITY_ID,
+        "rating_engine": rating_engine,
+    }
+    if official_v09_active() and case_id == "HXFORGE_330KW_STRICT_DP":
+        from prototypes.v08_geometry_candidate_generation.official_p330_paired_candidates_v1 import (
+            admitted_pair_ids,
+        )
+
+        provenance["admitted_p330_pair_ids"] = admitted_pair_ids()
+    return provenance
+
+
 def _success_result(
     report: KernelMatrixReportView,
     *,
@@ -173,13 +190,11 @@ def _success_result(
             "joint_hard_constraint_pass_count": report.joint_hard_constraint_pass_count,
             "first_successful_e2e_candidate_id": report.first_successful_e2e_candidate_id,
         },
-        provenance={
-            "service_task_id": SERVICE_TASK_ID,
-            "service_builder": SERVICE_BUILDER,
-            "thermal_authority_id": thermal_auth,
-            "hydraulic_authority_id": HYDRAULIC_AUTHORITY_ID,
-            "rating_engine": rating_engine,
-        },
+        provenance=_provenance(
+            report.case_id,
+            thermal_auth=thermal_auth,
+            rating_engine=rating_engine,
+        ),
         kernel_report_hash=report.report_hash,
     )
 

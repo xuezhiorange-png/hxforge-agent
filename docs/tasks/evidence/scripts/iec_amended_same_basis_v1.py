@@ -32,6 +32,24 @@ def gnielinski_hi(
     return nu * k / d_i, re, "Gnielinski-Petukhov-2300-1e6"
 
 
+# Engineering assumption for a missing return-bend table. Bound by test to the
+# R27B mid-band tube_channel_head_k. Not K=4/6/8 and not a measured coefficient.
+DISCLOSED_RETURN_K_PER_TURN = 0.55
+DISCLOSED_RETURN_K_SOURCE = (
+    "R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS mid_band tube_channel_head_k; "
+    "engineering assumption for a missing return-bend table. Not a measured "
+    "return coefficient and not the rejected K=4/6/8 values."
+)
+
+
+def _independent_churchill_darcy(re: float, relative_roughness: float) -> float:
+    term_inner = (7.0 / re) ** 0.9 + 0.27 * relative_roughness
+    series_a = (-2.457 * math.log(term_inner)) ** 16
+    series_b = (37530.0 / re) ** 16
+    inner = (8.0 / re) ** 12 + (series_a + series_b) ** (-1.5)
+    return 8.0 * (inner ** (1.0 / 12.0))
+
+
 def _colebrook_smooth_darcy(re: float) -> float:
     if re <= 2300.0:
         return 64.0 / re
@@ -58,9 +76,19 @@ def tube_dp_internals_same_basis(
     reference_area_m2: float,
     mass_flow_kg_s: float,
 ) -> dict[str, Any]:
-    """Smooth Colebrook friction plus one Task028 entrance loss on the reference area."""
+    """Friction plus one Task028 entrance loss on the reference area.
+
+    The open transitional interval uses an independent Churchill 1977 evaluation
+    at the smooth-wall relative roughness. Laminar and turbulent points stay on
+    smooth Colebrook. The entrance loss is not a return loss.
+    """
     re = rho * v * d_i / mu
-    ff = _colebrook_smooth_darcy(re)
+    if 2000.0 < re < 4000.0:
+        ff = _independent_churchill_darcy(re, 0.0)
+        friction_model = "CHURCHILL_1977_DARCY_SMOOTH_TRANSITION"
+    else:
+        ff = _colebrook_smooth_darcy(re)
+        friction_model = "COLEBROOK_SMOOTH"
     l_total = length_per_pass_m * n_passes
     dp_f = ff * (l_total / d_i) * 0.5 * rho * v**2
     v_ref = mass_flow_kg_s / (rho * reference_area_m2)
@@ -73,5 +101,7 @@ def tube_dp_internals_same_basis(
         "dp_local_pa": dp_loc,
         "k_local": k_local,
         "k_local_source": k_src,
+        "friction_model": friction_model,
+        "relative_roughness": 0.0 if friction_model.startswith("CHURCHILL") else None,
         "dp_internals_pa": dp_f + dp_loc,
     }

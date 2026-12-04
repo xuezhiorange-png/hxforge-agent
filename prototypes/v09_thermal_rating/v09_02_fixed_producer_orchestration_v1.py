@@ -62,6 +62,8 @@ class FixedProducerOutcome:
     placement_envelope_m: str | None
     task168_digest: str | None
     disclosure: tuple[str, ...]
+    relative_roughness: str | None = None
+    property_density_kg_m3: str | None = None
 
 
 def _discrete_path(iec_id: str) -> Path:
@@ -352,6 +354,8 @@ def execute_fixed_geometry_producers(
         include_legacy_task168_rating_dependencies=False,
         preserve_baffle_orientation_sequence=True,
     )
+    relative_roughness = _relative_roughness(t168, producer.bundle)
+    property_density = _property_density(t168)
     thermal_without_task027 = (
         producer.failure is not None
         and producer.bundle is not None
@@ -370,6 +374,8 @@ def execute_fixed_geometry_producers(
             placement_envelope_m=str(envelope_m),
             task168_digest=digest,
             disclosure=disclosures,
+            relative_roughness=relative_roughness,
+            property_density_kg_m3=property_density,
         )
     pub = execution_bundle_public(producer.bundle)
     from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.engineering import (
@@ -398,7 +404,35 @@ def execute_fixed_geometry_producers(
         placement_envelope_m=str(envelope_m),
         task168_digest=digest,
         disclosure=disclosures,
+        relative_roughness=relative_roughness,
+        property_density_kg_m3=property_density,
     )
+
+
+def _relative_roughness(t168: Any, bundle: Any) -> str | None:
+    t025 = getattr(bundle, "task025_result", None)
+    authority = getattr(t168, "evaluation_input_authority", None)
+    roughness = getattr(authority, "task027_roughness_authority", None)
+    diameter = getattr(t025, "hydraulic_diameter_m", None)
+    if roughness is None or diameter is None:
+        return None
+    from prototypes.v07_general_rating_sizing_mvp.experimental_transitional_tube_hydraulic import (
+        resolve_relative_roughness,
+    )
+
+    relative, blockers = resolve_relative_roughness(roughness, diameter)
+    if blockers or relative is None:
+        return None
+    return str(relative)
+
+
+def _property_density(t168: Any) -> str | None:
+    authority = getattr(t168, "evaluation_input_authority", None)
+    props = getattr(authority, "task027_property_snapshot", None)
+    density = getattr(props, "density_kg_m3", None)
+    if density is None:
+        return None
+    return str(density)
 
 
 __all__ = (

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from math import pi
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from hexagent.canonical_json import canonical_sha256
 from hexagent.exchangers.shell_tube.bell_delaware.models import Task166Result
@@ -243,8 +243,19 @@ def run_bench_full_rating(
         kernel_tube_outlet_t_k=kernel_clean.tube_outlet_t_k if kernel_clean else None,
         kernel_shell_outlet_t_k=kernel_clean.shell_outlet_t_k if kernel_clean else None,
     )
+    tube_dp_pa = hyd.tube_modeled_dp_pa
     if experimental_gap:
-        blockers.append("TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027")
+        admitted = _admitted_transitional_tube_dp(
+            normalized=pipeline.normalized,
+            t025=t025,
+            t026=t026,
+            relative_roughness=produced.relative_roughness,
+            property_density_kg_m3=produced.property_density_kg_m3,
+        )
+        if admitted is None:
+            blockers.append("TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027")
+        else:
+            tube_dp_pa = str(admitted["dp_internals_pa"])
 
     area_outer = (
         kernel_clean.resistance.area_outer_m2 if kernel_clean and kernel_clean.resistance else None
@@ -351,7 +362,7 @@ def run_bench_full_rating(
         fouling_scenarios=tuple(fouling_list),
         kernel_clean=kernel_clean,
         kernel_fouled=kernel_fouled,
-        tube_dp_pa=hyd.tube_modeled_dp_pa,
+        tube_dp_pa=tube_dp_pa,
         shell_dp_pa=hyd.shell_total_dp_pa,
         physical_tube_count=produced.physical_tube_count,
         area_inner_m2=produced.area_inner_m2,
@@ -389,6 +400,34 @@ def run_bench_full_rating(
         },
         gates=gates,
         accuracy_artifact_path=artifact_path,
+    )
+
+
+def _admitted_transitional_tube_dp(
+    *,
+    normalized: Any,
+    t025: Task025ValidResult,
+    t026: TubeSideThermalResult,
+    relative_roughness: str | None,
+    property_density_kg_m3: str | None,
+) -> dict[str, Any] | None:
+    if relative_roughness is None or property_density_kg_m3 is None:
+        return None
+    from prototypes.v09_thermal_rating.official_limited_churchill_admission_v1 import (
+        transitional_tube_internals_pa,
+    )
+
+    diameter = t025.hydraulic_diameter_m
+    return transitional_tube_internals_pa(
+        fluid=str(normalized.tube_side.fluid),
+        reynolds=t026.reynolds_number,
+        relative_roughness=Decimal(relative_roughness),
+        hydraulic_diameter_m=diameter,
+        tube_inside_diameter_m=diameter,
+        friction_length_m=t025.internal_flow_authority.length_m,
+        density_kg_m3=Decimal(property_density_kg_m3),
+        bulk_velocity_m_s=t026.bulk_velocity_m_s,
+        mass_flow_kg_s=t026.mass_flow_rate_kg_s,
     )
 
 

@@ -27,7 +27,12 @@ from iec_geometry_from_supplement_v1 import geometry_validity_from_supplement  #
 import iec_epsilon_ntu_v1 as eps_ntu
 import iec_thermal_rating_v1 as thermal_rating
 import iec_v09_02_bench_calculator as bench_calc
-from iec_amended_same_basis_v1 import gnielinski_hi, tube_dp_internals_same_basis
+from iec_amended_same_basis_v1 import (
+    DISCLOSED_RETURN_K_PER_TURN,
+    DISCLOSED_RETURN_K_SOURCE,
+    gnielinski_hi,
+    tube_dp_internals_same_basis,
+)
 from iec_thermal_rating_v1 import (
     solve_q_counterflow_f1,
     solve_q_coupled_f,
@@ -47,13 +52,13 @@ OUT = REPO / "docs/tasks/evidence/iec-amended-r3"
 IEC = REPO / "docs/tasks/evidence/iec"
 AUTHORITY = "V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1"
 # Same bulk snapshot Task026/Task032 use (task039 fixture, 298.15 K, 101325 Pa).
-# Wall conductivity is the Task037 authority value, not the legacy 50 W/m·K constant.
+# Wall conductivity is the official Task037 request: 316L at 14 W/(m·K), TASK-172 stage-2.
 SHARED_RHO = 998.2
 SHARED_MU = 0.001002
 SHARED_CP = 4182.0
 SHARED_K = 0.598
 SHARED_PR = SHARED_CP * SHARED_MU / SHARED_K
-SHARED_K_WALL = 16.0
+SHARED_K_WALL = 14.0
 
 
 @dataclass
@@ -245,7 +250,10 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
         mass_flow_kg_s=m_tube,
     )
     nz = _nozzles_from_frozen(frozen_ref, m_tube=m_tube, m_shell=m_shell)
-    dp_t_fp = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
+    turn_count = max(g.tube_passes - 1, 0)
+    dp_return = turn_count * DISCLOSED_RETURN_K_PER_TURN * 0.5 * SHARED_RHO * v_t**2
+    dp_t_nozzles = tube_h["dp_internals_pa"] + nz["tube_inlet"]["dp_pa"] + nz["tube_outlet"]["dp_pa"]
+    dp_t_fp = dp_t_nozzles + dp_return
     dp_s_fp = (
         dp_shell["dp_total_internals_pa"] + nz["shell_inlet"]["dp_pa"] + nz["shell_outlet"]["dp_pa"]
     )
@@ -275,8 +283,12 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
     t_chk["q_epsilon_ntu_arrangement_w"] = q_eps
     t_chk["epsilon_ntu_arrangement_method"] = eps_method
     h_chk = hydraulic_self_check(
-        nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_fp, dp_s_fp
+        nz, tube_h["dp_internals_pa"], dp_shell["dp_total_internals_pa"], dp_t_nozzles, dp_s_fp
     )
+    h_chk["tube_return_dp_pa"] = dp_return
+    h_chk["tube_full_path_sum_pa"] = dp_t_fp
+    h_chk["tube_full_path_authoritative_pa"] = dp_t_fp
+    h_chk["tube_full_path_sum_pass"] = abs(dp_t_fp - (dp_t_nozzles + dp_return)) < 1e-6
 
     return {
         "bench_id": iec_id.replace("IEC-", "BENCH-"),
@@ -326,7 +338,7 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
                 "thermal_conductivity_w_m_k": SHARED_K,
                 "prandtl": SHARED_PR,
                 "wall_conductivity_w_m_k": SHARED_K_WALL,
-                "source": "TASK026-FIXTURE-PROVIDER / TASK037 wall conductivity 16 W/mK",
+                "source": "TASK026-FIXTURE-PROVIDER / TASK-172 stage-2 316L wall conductivity 14 W/mK",
             },
             "ua_w_per_k": ua,
             "f_factor": f,
@@ -334,12 +346,28 @@ def run_amended_bench(iec_id: str) -> dict[str, Any]:
             "lmtd_k": lm,
             "q_w": q,
             "energy_balance_relative_error": ebal,
+            "r_wall_m2_k_w": r_wall,
+            "r_fouling_inside_m2_k_w": r_fi,
+            "r_fouling_outside_m2_k_w": r_fo,
+            "u_clean_outer_w_m2_k": u,
+            "t_out_tube_k": tho if hot_side == "tube" else tco,
+            "t_out_shell_k": tco if hot_side == "tube" else tho,
         },
         "hydraulic_results": {
             "tube_internals": tube_h,
             "shell_bell_delaware_dp_pa": dp_shell,
             "shell_geometry_proof": bd_geo,
             "four_nozzles": nz,
+            "tube_return": {
+                "turn_count": turn_count,
+                "tube_pass_count": g.tube_passes,
+                "velocity_basis": "tube_side_bulk_velocity",
+                "tube_velocity_m_s": v_t,
+                "assumed_k_per_turn": DISCLOSED_RETURN_K_PER_TURN,
+                "k_source": DISCLOSED_RETURN_K_SOURCE,
+                "measured_equipment_coefficient": False,
+                "dp_return_pa": dp_return,
+            },
             "dp_tube_full_path_pa": dp_t_fp,
             "dp_shell_full_path_pa": dp_s_fp,
         },
