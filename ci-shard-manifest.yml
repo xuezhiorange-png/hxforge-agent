@@ -609,6 +609,7 @@ shards:
   - tests/prototypes/test_v09_02_bench_001_geometry_closure_v1.py
   - tests/prototypes/test_v09_02_physical_layout_task021_v1.py
   - tests/prototypes/test_v09_02_task024_baffle_closure_v1.py
+  - tests/prototypes/test_v09_02_p330_envelope_domain_v1.py
   - tests/prototypes/test_v09_02_task025_multipass_geometry_v1.py
   - tests/prototypes/test_v09_02_bell_diametral_clearance_v1.py
   timeout: 7200

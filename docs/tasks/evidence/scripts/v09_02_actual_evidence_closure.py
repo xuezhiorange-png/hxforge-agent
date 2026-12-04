@@ -76,27 +76,33 @@ def _frozen_iec_manifest() -> dict:
 
 
 def _p330() -> dict:
-    proc = _run(
-        [sys.executable, str(EVIDENCE / "scripts/v09_02_p330_structural_design_v1.py")],
-        timeout=7200,
-    )
-    out_path = EVIDENCE / "V09-02-p330-structural-design-r1.json"
-    structural = {}
-    if out_path.is_file():
-        structural = json.loads(out_path.read_text(encoding="utf-8"))
-    abc_proc = _run(
-        [sys.executable, str(EVIDENCE / "scripts/v09_02_p330_candidates_abc_v1.py")],
-        timeout=7200,
-    )
+    """Read the official envelope-domain calculation.
+
+    The 580 mm / 211-tube length and baffle-density scripts stay on disk as the
+    stopped path. They are not re-executed, and their zero joint count does not
+    replace a later official candidate.
+    """
+    structural_path = EVIDENCE / "V09-02-p330-structural-design-r1.json"
     abc_path = EVIDENCE / "V09-02-p330-candidates-abc-r1.json"
+    envelope_path = EVIDENCE / "V09-02-p330-envelope-domain-r1.json"
+    structural = (
+        json.loads(structural_path.read_text(encoding="utf-8")) if structural_path.is_file() else {}
+    )
     abc = json.loads(abc_path.read_text(encoding="utf-8")) if abc_path.is_file() else {}
-    if not structural:
-        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
+    if not envelope_path.is_file():
+        return {"status": "BLOCKED", "detail": "missing envelope-domain evidence"}
+    envelope = json.loads(envelope_path.read_text(encoding="utf-8"))
+    qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
     return {
-        **structural,
+        "P330_ACTUAL_JOINT_QUALIFIED_COUNT": len(qualified),
+        "P330_JOINT_QUALIFIED_IDS": envelope.get("P330_JOINT_QUALIFIED_IDS"),
+        "envelope_domain_path": "docs/tasks/evidence/V09-02-p330-envelope-domain-r1.json",
+        "execution_identity": envelope.get("execution_identity"),
+        "stopped_580mm_211_joint_qualified_count": structural.get(
+            "P330_ACTUAL_JOINT_QUALIFIED_COUNT"
+        ),
         "p330_candidates_abc": abc,
-        "script_exit_code": proc.returncode,
-        "abc_script_exit_code": abc_proc.returncode,
+        "return_loss": envelope.get("return_loss"),
     }
 
 
