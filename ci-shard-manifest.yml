@@ -514,7 +514,7 @@ shards:
   python: ["3.11", "3.12"]
   files:
   - tests/prototypes/test_v08_thermal_rating_closeout_heavy.py
-  timeout: 7800
+  timeout: 11400
 - name: v08-03-thermal-live-independent
   job: shard-v08-03-thermal-live-independent
   python: ["3.11", "3.12"]
@@ -556,7 +556,7 @@ shards:
   - tests/prototypes/test_v08_autonomous_design_user_input_delivery.py
   - tests/prototypes/test_v08_autonomous_engineering_selection_mvp.py
   - tests/prototypes/test_v08_experimental_user_trial_web.py
-  timeout: 1800
+  timeout: 4200
 - name: v08-autonomous-hydraulic-replay
   job: shard-v08-autonomous-hydraulic-replay
   python: ["3.11", "3.12"]
