@@ -32,6 +32,11 @@ from hexagent.domain.quantities import (
     MassFlow,
 )
 
+pytest_plugins = (
+    "tests.ci.dual_track_pytest_plugin",
+    "tests.ci.execution_identity_plugin",
+)
+
 # ---------------------------------------------------------------------------
 # Fixed helpers
 # ---------------------------------------------------------------------------

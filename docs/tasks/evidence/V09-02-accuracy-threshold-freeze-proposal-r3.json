@@ -1,0 +1,21 @@
+{
+  "proposal_id": "V09-02-ACCURACY-THRESHOLD-FREEZE-PROPOSAL-R3",
+  "status": "SUBMITTED_NOT_FROZEN",
+  "authorization_required": "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+  "inherits_from": "docs/tasks/evidence/V09-02-accuracy-threshold-register-r2.json",
+  "device_comparison_defaults": {
+    "U_outer_rel": 0.02,
+    "T_outlet_abs_k": 0.1,
+    "Q": "EPS_BENCH_THERMAL from register R2",
+    "delta_p": "max(50 Pa, 5% reference)"
+  },
+  "classification": [
+    "EPS_SOLVER",
+    "EPS_ENERGY",
+    "EPS_ANL",
+    "EPS_F_MODEL",
+    "EPS_BENCH_THERMAL",
+    "EPS_BENCH_HYDRAULIC"
+  ],
+  "note": "Proposed only; A3/A4 rows remain THRESHOLD_NOT_FROZEN until owner approval."
+}

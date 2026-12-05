@@ -1,0 +1,112 @@
+{
+  "CHURCHILL_TRANSITIONAL_MODEL_REVIEW_READY": true,
+  "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+  "applicability_status": "EXPERIMENTAL_TRANSITIONAL_APPLICABLE",
+  "bench_id": "IEC-BENCH-002",
+  "boundary_verification": {
+    "at_re_2000_laminar_64_over_re": "0.032",
+    "at_re_4000_blausius_proxy_darcy_f": "0.039785193715168074",
+    "laminar_upper_re": "2000",
+    "transitional_band_blocked_by_task027_production": true,
+    "turbulent_lower_re": "4000"
+  },
+  "correlation_id": "CHURCHILL_1977_UNIVERSAL",
+  "formal_admission_proposal": {
+    "count_toward_a4_pass": false,
+    "domain": "single-phase ordinary water, circular tube, 2000 < Re < 4000",
+    "promote_to_production": false,
+    "status": "LIMITED_DOMAIN_ADMITTED"
+  },
+  "formal_task027_transitional_policy": "BLOCKED (no 64/Re production extrapolation)",
+  "friction_factor_convention": "DARCY",
+  "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+  "limited_domain_admission": {
+    "LIMITED_DOMAIN_ADMITTED": true,
+    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+    "bench_002_relative_roughness": "0",
+    "boundaries_hold": true,
+    "correlation_id": "CHURCHILL_1977_UNIVERSAL",
+    "crosscheck_limit": "0.000001",
+    "domain": "single-phase ordinary water, circular tube, 2000 < Re < 4000",
+    "friction_factor_convention": "DARCY",
+    "max_relative_delta": "1.394665630845160667363260777E-7",
+    "roughness_basis": "TASK027 smooth roughness authority on IEC-BENCH-002",
+    "samples": [
+      {
+        "independent_darcy_f": "0.030137114203119153",
+        "production_darcy_f": "0.03013711",
+        "regime": "gap",
+        "relative_delta": "1.394665630845160667363260777E-7",
+        "relative_roughness": "0",
+        "reynolds": "2175.0836"
+      },
+      {
+        "independent_darcy_f": "0.03514509162912668",
+        "production_darcy_f": "0.03514509",
+        "regime": "gap",
+        "relative_delta": "4.635431805694621923005461076E-8",
+        "relative_roughness": "0",
+        "reynolds": "2500"
+      },
+      {
+        "independent_darcy_f": "0.042262324244671606",
+        "production_darcy_f": "0.04226232",
+        "regime": "gap",
+        "relative_delta": "1.004363131508161407135244823E-7",
+        "relative_roughness": "0",
+        "reynolds": "3500"
+      },
+      {
+        "independent_darcy_f": "0.03528561474461189",
+        "production_darcy_f": "0.03528561",
+        "regime": "gap",
+        "relative_delta": "1.344630825427135877770003126E-7",
+        "relative_roughness": "0.002857142857142857142857142857",
+        "reynolds": "2500"
+      }
+    ],
+    "switch_boundaries": {
+      "admitted_interval": "open",
+      "laminar_upper_re_inclusive": "2000",
+      "turbulent_lower_re_inclusive": "4000"
+    },
+    "uncertainty_disclosure": "Churchill 1977 Darcy friction factor is admitted only for single-phase ordinary water in a circular tube while 2000 < Re < 4000. IEC-BENCH-002 uses the Task027 smooth roughness authority, relative roughness 0. An independent evaluation of the same published expression is the numerical cross-check. The admission does not extend any other correlation, and it is not a measured-equipment friction factor."
+  },
+  "sample_evaluations": [
+    {
+      "independent_darcy_f": "0.030137114203119153",
+      "production_darcy_f": "0.03013711",
+      "regime": "gap",
+      "relative_delta": "1.394665630845160667363260777E-7",
+      "relative_roughness": "0",
+      "reynolds": "2175.0836"
+    },
+    {
+      "independent_darcy_f": "0.03514509162912668",
+      "production_darcy_f": "0.03514509",
+      "regime": "gap",
+      "relative_delta": "4.635431805694621923005461076E-8",
+      "relative_roughness": "0",
+      "reynolds": "2500"
+    },
+    {
+      "independent_darcy_f": "0.042262324244671606",
+      "production_darcy_f": "0.04226232",
+      "regime": "gap",
+      "relative_delta": "1.004363131508161407135244823E-7",
+      "relative_roughness": "0",
+      "reynolds": "3500"
+    },
+    {
+      "independent_darcy_f": "0.03528561474461189",
+      "production_darcy_f": "0.03528561",
+      "regime": "gap",
+      "relative_delta": "1.344630825427135877770003126E-7",
+      "relative_roughness": "0.002857142857142857142857142857",
+      "reynolds": "2500"
+    }
+  ],
+  "scope": "EXPERIMENTAL_TRANSITIONAL_TUBE_HYDRAULIC",
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "uncertainty_disclosure": "Churchill 1977 Darcy friction factor is admitted only for single-phase ordinary water in a circular tube while 2000 < Re < 4000. IEC-BENCH-002 uses the Task027 smooth roughness authority, relative roughness 0. An independent evaluation of the same published expression is the numerical cross-check. The admission does not extend any other correlation, and it is not a measured-equipment friction factor."
+}

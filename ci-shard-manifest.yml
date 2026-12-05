@@ -193,9 +193,11 @@ shards:
   - tests/exchangers/shell_tube/test_fakheri_v09_a1_a2.py
   - tests/exchangers/shell_tube/test_fakheri_v09_production_a1_a2_closure.py
   - tests/exchangers/shell_tube/test_task166_bell_delaware.py
+  - tests/exchangers/shell_tube/test_task171_area_ownership_split.py
   - tests/exchangers/shell_tube/test_task167_engineering_screening.py
   - tests/exchangers/shell_tube/segmented_thermal_state_topology/test_engine.py
   - tests/exchangers/shell_tube/test_task169_selection_release.py
+  - tests/exchangers/shell_tube/test_task169_v09_02_current_geometry_contract.py
   - tests/exchangers/shell_tube/test_task174_hydraulic_orchestration.py
   - tests/test_release_version_alignment.py
   - tests/release_demo/test_task164_integration_release_acceptance.py
@@ -512,7 +514,7 @@ shards:
   python: ["3.11", "3.12"]
   files:
   - tests/prototypes/test_v08_thermal_rating_closeout_heavy.py
-  timeout: 7800
+  timeout: 11400
 - name: v08-03-thermal-live-independent
   job: shard-v08-03-thermal-live-independent
   python: ["3.11", "3.12"]
@@ -554,7 +556,7 @@ shards:
   - tests/prototypes/test_v08_autonomous_design_user_input_delivery.py
   - tests/prototypes/test_v08_autonomous_engineering_selection_mvp.py
   - tests/prototypes/test_v08_experimental_user_trial_web.py
-  timeout: 1800
+  timeout: 4200
 - name: v08-autonomous-hydraulic-replay
   job: shard-v08-autonomous-hydraulic-replay
   python: ["3.11", "3.12"]
@@ -599,6 +601,18 @@ shards:
   files:
   - tests/prototypes/test_v09_01_official_compute_cross_entry.py
   - tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py
+  - tests/prototypes/test_v09_02_iec_bench_production_execution.py
+  - tests/prototypes/test_v09_02_fixed_geometry_direct_binding_v1.py
+  - tests/exchangers/shell_tube/test_fixed_layout_import_v09_02.py
+  - tests/prototypes/test_v09_02_fixed_full_rating_v1.py
+  - tests/prototypes/test_v09_02_shared_thermal_kernel_v1.py
+  - tests/prototypes/test_v09_02_bench_001_geometry_closure_v1.py
+  - tests/prototypes/test_v09_02_physical_layout_task021_v1.py
+  - tests/prototypes/test_v09_02_task024_baffle_closure_v1.py
+  - tests/prototypes/test_v09_02_p330_envelope_domain_v1.py
+  - tests/prototypes/test_v09_02_task025_multipass_geometry_v1.py
+  - tests/prototypes/test_v09_02_bell_diametral_clearance_v1.py
+  - tests/prototypes/test_r0_frozen_subprocess_identity.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

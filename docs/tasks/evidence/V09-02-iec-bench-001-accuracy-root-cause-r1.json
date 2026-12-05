@@ -1,0 +1,155 @@
+{
+  "schema_version": "hxforge.v09-02-bench-accuracy-root-cause.v1",
+  "iec_id": "IEC-BENCH-001",
+  "comparison_basis": "frozen IEC reference.json vs current fixed-layout production path",
+  "property_provider": "CoolPropProvider",
+  "retains_frozen_reference": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+  "root_cause_summary": "Production UA and Q are dominated by shell-side ho and Bell bundle geometry (bundle OD, bypass, crossflow area) relative to frozen IEC reference; tube hi is a secondary delta. No target-duty or correlation retuning applied.",
+  "dominant_deltas": [
+    "bundle_od_m production vs IEC reference delta_pct=16.9485%",
+    "bypass_area_ratio production vs IEC reference delta_pct=63.0442%",
+    "ho_w_m2_k production vs IEC reference delta_pct=-69.8612%",
+    "ua_w_per_k production vs IEC reference delta_pct=-65.4469%"
+  ],
+  "quantity_rows": [
+    {
+      "key": "operating.m_tube_kg_s",
+      "reference": "13.88",
+      "production": "13.88",
+      "delta": "0",
+      "delta_pct": "0.0000",
+      "notes": ""
+    },
+    {
+      "key": "operating.m_shell_kg_s",
+      "reference": "8.33",
+      "production": "8.33",
+      "delta": "0",
+      "delta_pct": "0.0000",
+      "notes": ""
+    },
+    {
+      "key": "geometry.tube_count",
+      "reference": "87",
+      "production": "87",
+      "delta": "0",
+      "delta_pct": "0.0000",
+      "notes": ""
+    },
+    {
+      "key": "geometry.bundle_od_m",
+      "reference": "0.22845491420053454",
+      "production": "0.26717449081940314",
+      "delta": "0.0387196",
+      "delta_pct": "16.9485",
+      "notes": "primary shell-side geometry driver"
+    },
+    {
+      "key": "geometry.bypass_area_ratio",
+      "reference": "1.2504182229351088",
+      "production": "2.038733848676416",
+      "delta": "0.788316",
+      "delta_pct": "63.0442",
+      "notes": ""
+    },
+    {
+      "key": "geometry.crossflow_area_m2",
+      "reference": "0.01799096978483229",
+      "production": "0.025539192",
+      "delta": "0.00754822",
+      "delta_pct": "41.9556",
+      "notes": ""
+    },
+    {
+      "key": "supplement.bundle_od_m",
+      "reference": "0.22845491420053454",
+      "production": "0.22845491420053454",
+      "delta": "0",
+      "delta_pct": "0.0000",
+      "notes": "independent supplement design scalar"
+    },
+    {
+      "key": "tube.hi_w_m2_k",
+      "reference": "4809.301249696135",
+      "production": "3811.974601",
+      "delta": "-997.327",
+      "delta_pct": "-20.7375",
+      "notes": ""
+    },
+    {
+      "key": "tube.re_tube",
+      "reference": "19750.886474225797",
+      "production": "12897.3288",
+      "delta": "-6853.56",
+      "delta_pct": "-34.7000",
+      "notes": ""
+    },
+    {
+      "key": "shell.ho_w_m2_k",
+      "reference": "1098.1134321621375",
+      "production": "330.9581668095751",
+      "delta": "-767.155",
+      "delta_pct": "-69.8612",
+      "notes": ""
+    },
+    {
+      "key": "thermal.u_clean_outer_w_m2_k",
+      "reference": "834.4544824276285",
+      "production": "288.3300237586787992418373680",
+      "delta": "-546.124",
+      "delta_pct": "-65.4469",
+      "notes": ""
+    },
+    {
+      "key": "thermal.ua_w_per_k",
+      "reference": "13242.85792829584",
+      "production": "4575.820037544430952481246633",
+      "delta": "-8667.04",
+      "delta_pct": "-65.4469",
+      "notes": ""
+    },
+    {
+      "key": "thermal.area_outer_m2",
+      "reference": "15.870078245333628",
+      "production": "15.8700782453866729147289680",
+      "delta": "5.30438e-11",
+      "delta_pct": "0.0000",
+      "notes": ""
+    },
+    {
+      "key": "thermal.q_w",
+      "reference": "506916.13362752635",
+      "production": "207006.32949047704",
+      "delta": "-299910",
+      "delta_pct": "-59.1636",
+      "notes": ""
+    },
+    {
+      "key": "thermal.lmtd_k",
+      "reference": "38.27845420645401",
+      "production": "45.23917727370506201697498026",
+      "delta": "6.96072",
+      "delta_pct": "18.1844",
+      "notes": "at solved Q not IEC Q"
+    },
+    {
+      "key": "thermal.u_implied_from_Q_FLMTD",
+      "reference": "834.4544824276285",
+      "production": "288.3300176850364",
+      "delta": "-546.124",
+      "delta_pct": "-65.4469",
+      "notes": "production Q/F/LMTD closure check"
+    },
+    {
+      "key": "hydraulic.shell_dp_total_internals_pa",
+      "reference": "1119.1210640631157",
+      "production": "537.9358125237452",
+      "delta": "-581.185",
+      "delta_pct": "-51.9323",
+      "notes": ""
+    }
+  ],
+  "producer_notes": [
+    "Compared quantities taken from Task025/026/166 and V09 kernel CLEAN solve at pinned user-case mass flows and CoolProp provider."
+  ]
+}

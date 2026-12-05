@@ -1096,6 +1096,7 @@ def _classify_position_against_chord(
     chord: _CutChordFoundation,
     baffle_hole_radius: Decimal,
     physical_tube_radius: Decimal,
+    symmetric_hole_cut_boundary: bool = False,
 ) -> tuple[
     _t024.TubeRegionClassification | None,
     Decimal,
@@ -1117,44 +1118,104 @@ def _classify_position_against_chord(
         )
         cut_boundary_margin = signed_window_distance - baffle_hole_radius
 
-        if cut_boundary_margin > _CANONICAL_ZERO:
-            classification: _t024.TubeRegionClassification = _t024.TubeRegionClassification.WINDOW
-        elif cut_boundary_margin < -baffle_hole_radius:
+        if not symmetric_hole_cut_boundary:
+            if cut_boundary_margin > _CANONICAL_ZERO:
+                classification: _t024.TubeRegionClassification = (
+                    _t024.TubeRegionClassification.WINDOW
+                )
+            elif cut_boundary_margin < -baffle_hole_radius:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+            elif cut_boundary_margin == _CANONICAL_ZERO:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+                blockers.append(
+                    _rank_blocker(
+                        _STAGE_14_RANK,
+                        _make_message(
+                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
+                            field_path=f"tube_hole_classifications[position_id={position_id}]",
+                            message_key="baffle_hole_disk_tangent_to_cut_boundary_positive_side",
+                            details=(
+                                ("position_id", position_id),
+                                (
+                                    "cut_boundary_margin_m",
+                                    _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                ),
+                            ),
+                        ),
+                    )
+                )
+                return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
+            elif cut_boundary_margin == -baffle_hole_radius:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+                blockers.append(
+                    _rank_blocker(
+                        _STAGE_14_RANK,
+                        _make_message(
+                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
+                            field_path=f"tube_hole_classifications[position_id={position_id}]",
+                            message_key="baffle_hole_disk_tangent_to_cut_boundary_negative_side",
+                            details=(
+                                ("position_id", position_id),
+                                (
+                                    "cut_boundary_margin_m",
+                                    _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                ),
+                            ),
+                        ),
+                    )
+                )
+                return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
+            else:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+                blockers.append(
+                    _rank_blocker(
+                        _STAGE_14_RANK,
+                        _make_message(
+                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY.value,
+                            field_path=f"tube_hole_classifications[position_id={position_id}]",
+                            message_key="baffle_hole_disk_intersects_cut_boundary",
+                            details=(
+                                ("position_id", position_id),
+                                (
+                                    "cut_boundary_margin_m",
+                                    _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                ),
+                            ),
+                        ),
+                    )
+                )
+                return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
+            return classification, signed_window_distance, cut_boundary_margin, tuple(blockers)
+
+        abs_dist = abs(signed_window_distance)
+        if abs_dist > baffle_hole_radius:
+            if signed_window_distance > _CANONICAL_ZERO:
+                classification = _t024.TubeRegionClassification.WINDOW
+            else:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+        elif abs_dist == baffle_hole_radius:
             classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
-        elif cut_boundary_margin == _CANONICAL_ZERO:
-            classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+            message_key = (
+                "baffle_hole_disk_tangent_to_cut_boundary_positive_side"
+                if signed_window_distance > _CANONICAL_ZERO
+                else "baffle_hole_disk_tangent_to_cut_boundary_negative_side"
+            )
             blockers.append(
                 _rank_blocker(
                     _STAGE_14_RANK,
                     _make_message(
                         _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
                         field_path=f"tube_hole_classifications[position_id={position_id}]",
-                        message_key="baffle_hole_disk_tangent_to_cut_boundary_positive_side",
+                        message_key=message_key,
                         details=(
                             ("position_id", position_id),
                             (
                                 "cut_boundary_margin_m",
                                 _t024_canonical.canonical_decimal_string(cut_boundary_margin),
                             ),
-                        ),
-                    ),
-                )
-            )
-            return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
-        elif cut_boundary_margin == -baffle_hole_radius:
-            classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
-            blockers.append(
-                _rank_blocker(
-                    _STAGE_14_RANK,
-                    _make_message(
-                        _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
-                        field_path=f"tube_hole_classifications[position_id={position_id}]",
-                        message_key="baffle_hole_disk_tangent_to_cut_boundary_negative_side",
-                        details=(
-                            ("position_id", position_id),
                             (
-                                "cut_boundary_margin_m",
-                                _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                "signed_window_distance_m",
+                                _t024_canonical.canonical_decimal_string(signed_window_distance),
                             ),
                         ),
                     ),
@@ -1175,6 +1236,10 @@ def _classify_position_against_chord(
                             (
                                 "cut_boundary_margin_m",
                                 _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                            ),
+                            (
+                                "signed_window_distance_m",
+                                _t024_canonical.canonical_decimal_string(signed_window_distance),
                             ),
                         ),
                     ),
@@ -1300,6 +1365,13 @@ def _process_one_baffle(
 
     sorted_positions = sorted(parsed_positions, key=lambda item: item[0])
 
+    from hexagent.execution_identity import official_v09_active
+
+    # Official V09 audits both sides of the cut. Frozen R0-V08 replay keeps
+    # the sealed classifier. The choice is the execution identity, not a
+    # per-request clearance or orientation token.
+    symmetric_hole_cut_boundary = official_v09_active()
+
     for position_id, x_m, y_m in sorted_positions:
         (
             classification,
@@ -1313,6 +1385,7 @@ def _process_one_baffle(
             chord=chord,
             baffle_hole_radius=baffle_hole_radius,
             physical_tube_radius=physical_tube_radius,
+            symmetric_hole_cut_boundary=symmetric_hole_cut_boundary,
         )
         if pos_blockers:
             blockers.extend(pos_blockers)

@@ -2061,9 +2061,23 @@ def _task021_payload(
     if VARIABLE_SHELL_TASK021_PLACEMENT_ENVELOPE_OPT_IN_R13 in authority.evidence_refs:
         envelope = payload.get("placement_envelope")
         if type(envelope) is dict:
-            shell_m = candidate.shell_inside_diameter_m
-            env_d = (shell_m * Decimal("0.9")).quantize(Decimal("0.0000000001"))
-            cast(dict[str, object], envelope)["tube_center_envelope_diameter_m"] = str(env_d)
+            template_env = authority.task021_request_template
+            template_pe = None
+            if isinstance(template_env, dict):
+                template_pe = template_env.get("placement_envelope")
+            elif hasattr(template_env, "placement_envelope"):
+                template_pe = getattr(template_env, "placement_envelope", None)
+            explicit_diameter = None
+            if isinstance(template_pe, dict):
+                explicit_diameter = template_pe.get("tube_center_envelope_diameter_m")
+            from hexagent.execution_identity import official_v09_active
+
+            # Official V09 keeps an explicit template envelope (IEC fixed geometry).
+            # Frozen R0-V08 replay always uses the sealed 0.9 shell-ID rule.
+            if not (official_v09_active() and explicit_diameter):
+                shell_m = candidate.shell_inside_diameter_m
+                env_d = (shell_m * Decimal("0.9")).quantize(Decimal("0.0000000001"))
+                cast(dict[str, object], envelope)["tube_center_envelope_diameter_m"] = str(env_d)
     return payload
 
 
@@ -2221,14 +2235,46 @@ def _task024_payload(
             BlockerCode.EVALUATION_AUTHORITY_REQUIRED,
             "task024_request_template.axial_span.axial_start_coordinate_m",
         ) from exc
-    expected_span = candidate.baffle_spacing_m * Decimal(candidate.baffle_count + 1)
-    if expected_span != candidate.tube_length_m:
-        raise _StageFailure(
-            CandidateStage.BAFFLE_GEOMETRY,
-            BlockerCode.CANDIDATE_GEOMETRY_INVALID,
-            "tube_length_m",
-            "tube length must exactly close the selected uniform baffle spacing",
-        )
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1,
+    )
+
+    v09_spacing: tuple[str, ...] | None = None
+    template024 = authority.task024_request_template
+    template_design = getattr(template024, "design_authority", None)
+    v09_opt_in = V09_02_FIXED_GEOMETRY_AXIAL_END_ZONES_R1 in authority.evidence_refs
+    if template_design is not None and v09_opt_in:
+        tseq = getattr(template_design, "spacing_sequence_m", None)
+        if type(tseq) is tuple and len(tseq) == candidate.baffle_count + 1:
+            v09_spacing = tseq
+    if v09_spacing is not None:
+        try:
+            total_span = sum(Decimal(str(item)) for item in v09_spacing)
+        except (TypeError, ValueError, InvalidOperation) as exc:
+            raise _StageFailure(
+                CandidateStage.BAFFLE_GEOMETRY,
+                BlockerCode.CANDIDATE_GEOMETRY_INVALID,
+                "spacing_sequence_m",
+                "v09 fixed axial spacing sequence is not numeric",
+            ) from exc
+        if abs(total_span - candidate.tube_length_m) > Decimal("1e-9"):
+            raise _StageFailure(
+                CandidateStage.BAFFLE_GEOMETRY,
+                BlockerCode.CANDIDATE_GEOMETRY_INVALID,
+                "tube_length_m",
+                "v09 fixed axial spacing sequence must close tube_length_m",
+            )
+        spacing = tuple(str(item) for item in v09_spacing)
+    else:
+        expected_span = candidate.baffle_spacing_m * Decimal(candidate.baffle_count + 1)
+        if expected_span != candidate.tube_length_m:
+            raise _StageFailure(
+                CandidateStage.BAFFLE_GEOMETRY,
+                BlockerCode.CANDIDATE_GEOMETRY_INVALID,
+                "tube_length_m",
+                "tube length must exactly close the selected uniform baffle spacing",
+            )
+        spacing = tuple(str(candidate.baffle_spacing_m) for _ in range(candidate.baffle_count + 1))
     axial_map["axial_end_coordinate_m"] = str(start + candidate.tube_length_m)
     axial_map["authority_hash"] = _task024_axial_hash(axial_map)
     try:
@@ -2241,8 +2287,20 @@ def _task024_payload(
             "candidate baffle type is not accepted by TASK-024",
         ) from exc
     design_map["baffle_count"] = candidate.baffle_count
-    design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
-    spacing = tuple(str(candidate.baffle_spacing_m) for _ in range(candidate.baffle_count + 1))
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1,
+    )
+
+    v09_baffle_template = V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1 in authority.evidence_refs
+    template_design_obj = getattr(authority.task024_request_template, "design_authority", None)
+    if v09_baffle_template and template_design_obj is not None:
+        template_cut = getattr(template_design_obj, "baffle_cut_fraction", None)
+        if template_cut is not None:
+            design_map["baffle_cut_fraction"] = str(template_cut)
+        else:
+            design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
+    else:
+        design_map["baffle_cut_fraction"] = str(candidate.baffle_cut_fraction)
     orientations = design_map.get("orientation_sequence")
     if type(orientations) is not list:
         raise _StageFailure(
@@ -2251,7 +2309,7 @@ def _task024_payload(
             "task024_request_template.design_authority.orientation_sequence",
             "a sequence-shaped TASK-024 design template is required",
         )
-    if preserve_template_orientation_sequence:
+    if v09_baffle_template or preserve_template_orientation_sequence:
         if len(orientations) != candidate.baffle_count:
             raise _StageFailure(
                 CandidateStage.BAFFLE_GEOMETRY,
@@ -2697,7 +2755,60 @@ def _task166_payload(
     mass_flow_map = cast(dict[str, object], mass_flow)
     mass_flow_map["shell_side_mass_flow_rate_kg_s"] = flow.shell_side_mass_flow_rate_kg_s
     payload["shell_side_flow_state_request"] = flow_request
+    if _official_v09_admitted_sm():
+        _bind_task166_flow_to_admitted_sm(payload)
     return payload
+
+
+def _official_v09_admitted_sm() -> bool:
+    """Official V09 replaces Kern-area Gs and Re with m/Sm.
+
+    Frozen R0-V08 replay keeps the Task032 shell velocity in the sealed result.
+    The request contents do not select the algorithm.
+    """
+    from hexagent.execution_identity import official_v09_active
+
+    return official_v09_active()
+
+
+def _bind_task166_flow_to_admitted_sm(payload: dict[str, object]) -> None:
+    """Replace Task032 Kern-area Re and Gs with m/Sm on the Bell area."""
+    from types import SimpleNamespace
+
+    from hexagent.exchangers.shell_tube.bell_delaware.geometry import (
+        admitted_shell_reynolds,
+        derive_geometry,
+    )
+    from hexagent.exchangers.shell_tube.bell_delaware.schema import decimal_value
+
+    geometry = derive_geometry(
+        SimpleNamespace(
+            shell_bundle_geometry=payload["shell_bundle_geometry"],
+            tube_layout=payload["tube_layout"],
+            baffle_geometry=payload["baffle_geometry"],
+            shell_side_hydraulic_geometry=payload["shell_side_hydraulic_geometry"],
+        )
+    )
+    flow_map = cast(dict[str, object], payload["shell_side_flow_state"])
+    flow_request = cast(dict[str, object], payload["shell_side_flow_state_request"])
+    snapshot = flow_request.get("property_snapshot")
+    if type(snapshot) is not dict or "dynamic_viscosity_pa_s" not in snapshot:
+        raise _StageFailure(
+            CandidateStage.SHELL_SIDE_BELL,
+            BlockerCode.EVALUATION_AUTHORITY_REQUIRED,
+            "task166_request.property_snapshot.dynamic_viscosity_pa_s",
+        )
+    viscosity = decimal_value(snapshot["dynamic_viscosity_pa_s"], "dynamic_viscosity_pa_s")
+    mass_flow = decimal_value(
+        flow_map["shell_side_mass_flow_rate_kg_s"], "shell_side_mass_flow_rate_kg_s"
+    )
+    mass_velocity, reynolds = admitted_shell_reynolds(
+        geometry,
+        mass_flow_kg_s=mass_flow,
+        dynamic_viscosity_pa_s=viscosity,
+    )
+    flow_map["shell_side_mass_velocity_kg_m2_s"] = format(mass_velocity, "f")
+    flow_map["shell_side_reynolds_number"] = format(reynolds, "f")
 
 
 def _task160_payload(
@@ -2966,18 +3077,21 @@ def _task167_payload(
     }
 
 
-def _execute_candidate_chain(
+def _execute_producer_stages_from_layout(
     request: Task168Request,
     candidate: CandidateSpec,
     record: ShellGeometryRecord,
+    configuration: ShellAndTubeConfiguration,
+    layout: TubeLayout,
+    bundle: _ExecutionBundle,
+    last_successful: CandidateStage | None,
     *,
     include_legacy_task162: bool = True,
     include_legacy_task168_rating_dependencies: bool = True,
     preserve_baffle_orientation_sequence: bool = False,
 ) -> tuple[_ExecutionBundle, _StageFailure | None, CandidateStage | None]:
+    """Task022–Task167 producer stages for an already-validated :class:`TubeLayout`."""
     authority = request.evaluation_input_authority
-    bundle = _ExecutionBundle()
-    last_successful: CandidateStage | None = None
 
     def step(stage: CandidateStage, field_path: str, operation: Any) -> object:
         nonlocal last_successful
@@ -2986,41 +3100,6 @@ def _execute_candidate_chain(
         return value
 
     try:
-        configuration = cast(
-            ShellAndTubeConfiguration,
-            step(
-                CandidateStage.CONFIGURATION,
-                "task020",
-                lambda: _materialize_candidate_configuration(
-                    request.task020_configuration,
-                    candidate,
-                ),
-            ),
-        )
-        bundle.task020_configuration = configuration
-        layout_outcome = step(
-            CandidateStage.TUBE_LAYOUT,
-            "task021",
-            lambda: validate_task021(
-                _task021_payload(authority, candidate, configuration),
-                software_version=TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
-                git_commit="task168-orchestration",
-            ),
-        )
-        bundle.task021_layout = _result_payload(
-            layout_outcome,
-            ("layout",),
-            CandidateStage.TUBE_LAYOUT,
-            "task021",
-        )
-        layout = bundle.task021_layout
-        if type(layout) is not TubeLayout or not layout.layout_id or not layout.layout_hash:
-            raise _StageFailure(
-                CandidateStage.TUBE_LAYOUT,
-                BlockerCode.TASK021_REPLAY_FAILED,
-                "task021.layout",
-            )
-
         geometry_outcome = step(
             CandidateStage.SHELL_BUNDLE_GEOMETRY,
             "task022",
@@ -3702,7 +3781,122 @@ def _execute_candidate_chain(
                 BlockerCode.TASK167_REPLAY_FAILED,
                 "task167.identity",
             )
+
         return bundle, None, CandidateStage.ENGINEERING_SCREENING
+    except _StageFailure as failure:
+        return bundle, failure, last_successful
+
+
+def execute_producer_stages_from_validated_layout(
+    request: Task168Request,
+    candidate: CandidateSpec,
+    record: ShellGeometryRecord,
+    layout: TubeLayout,
+    *,
+    include_legacy_task162: bool = False,
+    include_legacy_task168_rating_dependencies: bool = False,
+    preserve_baffle_orientation_sequence: bool = False,
+) -> tuple[_ExecutionBundle, _StageFailure | None, CandidateStage | None]:
+    """Public entry for fixed-layout import path (skips Task021 enumeration)."""
+    bundle = _ExecutionBundle()
+    bundle.task021_layout = layout
+    last_successful: CandidateStage | None = CandidateStage.TUBE_LAYOUT
+    try:
+        configuration = cast(
+            ShellAndTubeConfiguration,
+            _call_stage(
+                CandidateStage.CONFIGURATION,
+                "task020",
+                lambda: _materialize_candidate_configuration(
+                    request.task020_configuration,
+                    candidate,
+                ),
+            ),
+        )
+    except _StageFailure as failure:
+        return bundle, failure, last_successful
+    bundle.task020_configuration = configuration
+    return _execute_producer_stages_from_layout(
+        request,
+        candidate,
+        record,
+        configuration,
+        layout,
+        bundle,
+        last_successful,
+        include_legacy_task162=include_legacy_task162,
+        include_legacy_task168_rating_dependencies=include_legacy_task168_rating_dependencies,
+        preserve_baffle_orientation_sequence=preserve_baffle_orientation_sequence,
+    )
+
+
+def _execute_candidate_chain(
+    request: Task168Request,
+    candidate: CandidateSpec,
+    record: ShellGeometryRecord,
+    *,
+    include_legacy_task162: bool = True,
+    include_legacy_task168_rating_dependencies: bool = True,
+    preserve_baffle_orientation_sequence: bool = False,
+) -> tuple[_ExecutionBundle, _StageFailure | None, CandidateStage | None]:
+    authority = request.evaluation_input_authority
+    bundle = _ExecutionBundle()
+    last_successful: CandidateStage | None = None
+
+    def step(stage: CandidateStage, field_path: str, operation: Any) -> object:
+        nonlocal last_successful
+        value = _call_stage(stage, field_path, operation)
+        last_successful = stage
+        return value
+
+    try:
+        configuration = cast(
+            ShellAndTubeConfiguration,
+            step(
+                CandidateStage.CONFIGURATION,
+                "task020",
+                lambda: _materialize_candidate_configuration(
+                    request.task020_configuration,
+                    candidate,
+                ),
+            ),
+        )
+        bundle.task020_configuration = configuration
+        layout_outcome = step(
+            CandidateStage.TUBE_LAYOUT,
+            "task021",
+            lambda: validate_task021(
+                _task021_payload(authority, candidate, configuration),
+                software_version=TASK168_IMPLEMENTATION_SOFTWARE_VERSION,
+                git_commit="task168-orchestration",
+            ),
+        )
+        bundle.task021_layout = _result_payload(
+            layout_outcome,
+            ("layout",),
+            CandidateStage.TUBE_LAYOUT,
+            "task021",
+        )
+        layout = bundle.task021_layout
+        if type(layout) is not TubeLayout or not layout.layout_id or not layout.layout_hash:
+            raise _StageFailure(
+                CandidateStage.TUBE_LAYOUT,
+                BlockerCode.TASK021_REPLAY_FAILED,
+                "task021.layout",
+            )
+
+        return _execute_producer_stages_from_layout(
+            request,
+            candidate,
+            record,
+            configuration,
+            layout,
+            bundle,
+            last_successful,
+            include_legacy_task162=include_legacy_task162,
+            include_legacy_task168_rating_dependencies=include_legacy_task168_rating_dependencies,
+            preserve_baffle_orientation_sequence=preserve_baffle_orientation_sequence,
+        )
     except _StageFailure as failure:
         return bundle, failure, last_successful
 
@@ -3773,26 +3967,52 @@ def _task025_payload(
             field_path + ".hydraulic_participation_authority",
         )
 
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1,
+        V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1,
+    )
+    from hexagent.exchangers.shell_tube.tube_side.v09_multipass_contract import (
+        expected_length_binding,
+    )
+
+    raw_evidence = payload.get("evidence_refs")
+    template_evidence: tuple[str, ...]
+    if isinstance(raw_evidence, (list, tuple)):
+        template_evidence = tuple(str(item) for item in raw_evidence)
+    else:
+        template_evidence = ()
+
+    multipass_active = candidate.tube_pass_count > 1 and (
+        V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 in template_evidence
+        or V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1 in template_evidence
+    )
+    flow_length_m = candidate.tube_length_m
+    heat_length_m = candidate.tube_length_m
+    if multipass_active:
+        flow_length_m, heat_length_m = expected_length_binding(
+            single_tube_length_m=candidate.tube_length_m,
+            tube_pass_count=candidate.tube_pass_count,
+        )
     flow_length_hash = internal_flow_authority_length_hash(
-        candidate.tube_length_m,
+        flow_length_m,
         internal.start_plane,
         internal.end_plane,
         internal.authority_mode,
     )
     heat_length_hash = heat_transfer_authority_length_hash(
-        candidate.tube_length_m,
+        heat_length_m,
         heat_transfer.start_plane,
         heat_transfer.end_plane,
         heat_transfer.authority_mode,
     )
     candidate_internal = replace(
         internal,
-        length_m=candidate.tube_length_m,
+        length_m=flow_length_m,
         length_hash=flow_length_hash,
     )
     candidate_heat_transfer = replace(
         heat_transfer,
-        length_m=candidate.tube_length_m,
+        length_m=heat_length_m,
         length_hash=heat_length_hash,
     )
     position_ids = tuple(position.position_id for position in getattr(layout, "positions", ()))
@@ -3820,6 +4040,14 @@ def _task025_payload(
             participation_evidence_refs=participation.evidence_refs,
         ),
     )
+    evidence_refs = source_field("evidence_refs")
+    if type(evidence_refs) is not tuple:
+        evidence_refs = template_evidence
+    evidence_list = list(evidence_refs)
+    if multipass_active and V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1 not in evidence_list:
+        evidence_list.append(V09_02_STRAIGHT_TUBE_EVEN_MULTIPASS_TUBE_SIDE_R1)
+    if multipass_active and V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1 not in evidence_list:
+        evidence_list.append(V09_02_FIXED_GEOMETRY_PRODUCER_ORCHESTRATION_R1)
     payload.update(
         {
             "task020_configuration": configuration,
@@ -3829,7 +4057,7 @@ def _task025_payload(
             "hydraulic_participation_authority": candidate_participation,
             "flow_path_mode": source_field("flow_path_mode"),
             "hydraulic_authority_mode": source_field("hydraulic_authority_mode"),
-            "evidence_refs": source_field("evidence_refs"),
+            "evidence_refs": tuple(evidence_list),
         }
     )
     if type(payload["evidence_refs"]) is not tuple:

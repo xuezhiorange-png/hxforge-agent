@@ -91,6 +91,7 @@ def build_solver_handoff(
     readiness: V08DownstreamReadiness
 
     if feasibility.thermal_binding_ready:
+        physical_side = case.inlet_thermal_role == "PHYSICAL_SIDE_CHANNELS"
         binding: ExperimentalThermalBoundaryBindingV1 = build_experimental_thermal_boundary_v1(
             provider=provider,
             tube_inlet_temperature_k=case.tube_side.inlet_temperature_k,
@@ -99,7 +100,8 @@ def build_solver_handoff(
             shell_mass_flow_kg_s=case.shell_side.mass_flow_kg_s,
             allow_live_variable_tube_mass_flow=True,
             allow_live_variable_shell_mass_flow=True,
-            allow_variable_water_temperature=True,
+            allow_variable_water_temperature=not physical_side,
+            physical_side_channels=physical_side,
             tube_property_evaluation_pressure_pa=case.tube_side.inlet_pressure_pa,
             shell_property_evaluation_pressure_pa=case.shell_side.inlet_pressure_pa,
         )

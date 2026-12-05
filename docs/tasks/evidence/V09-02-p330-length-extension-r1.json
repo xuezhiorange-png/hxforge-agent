@@ -1,0 +1,247 @@
+{
+  "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+  "target_q_w": "330000",
+  "tube_dp_limit_pa": "1150",
+  "shell_dp_limit_pa": "1180",
+  "pinned_layout": "P330-580MM-211",
+  "baffle_cut": "0.2524205578947368421052631579",
+  "area_ownership": "exact Fraction split of the admitted TASK025 area",
+  "nozzle_rule": "largest diameter inside the strict 1-3 m/s band",
+  "rows": [
+    {
+      "spec": {
+        "candidate_id": "P330-LENGTH-5.4-B9",
+        "shell_m": "0.58",
+        "tube_length_m": "5.4",
+        "baffle_count": 9,
+        "baffle_spacing_m": "0.54",
+        "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
+        "bell_cut_domain": "0<cut<0.5",
+        "layout_tube_count": 211,
+        "pinned_layout_authority": "P330-580MM-211"
+      },
+      "status": "RATED",
+      "t168_request_hash": "f2a6494aff6245585932569b53365884b46a17e35c49f6dcb21724e33d137b3f",
+      "geometry_projection_hash": "f3d23eb75ca5cfae78ce774c4f8f6be033505ce7570c86e0f5f6f7eed5a45ea7",
+      "physical_tube_count": 211,
+      "thermal_breakdown": {
+        "q_w": "308897.701043605",
+        "hi_w_m2_k": "1404.050811",
+        "ho_w_m2_k": "818.46879856327234956256382581924794458661286176445",
+        "ua_w_per_k": "30818.01438914433162629812441",
+        "f_correction_factor": "1.0",
+        "lmtd_k": "10.02328349957996776057087077",
+        "u_clean_outer_w_m2_k": "451.9429184593575827602203414",
+        "area_outer_m2": "68.1900592539447887512419260"
+      },
+      "tube_dp_pa": "1147.582",
+      "shell_dp_pa": "1024.7226233093462602518414172792806726370908245196",
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "1337.275",
+          "shell_full_path_dp_pa": "1821.111623309346260251841417",
+          "tube_margin_pa": "-187.275",
+          "shell_margin_pa": "-641.111623309346260251841417",
+          "full_path_feasible": false,
+          "shell_breakdown": {
+            "R27B-ASSUMP-SHELL-INLET-NOZZLE": "389.811",
+            "R27B-ASSUMP-SHELL-INLET-TRANSITION": "8.204",
+            "R27B-ASSUMP-SHELL-OUTLET-TRANSITION": "8.211",
+            "R27B-ASSUMP-SHELL-OUTLET-NOZZLE": "390.163"
+          },
+          "tube_breakdown": {
+            "R27B-ASSUMP-TUBE-INLET-NOZZLE": "350.589",
+            "R27B-ASSUMP-TUBE-CHANNEL-HEAD": "15.097",
+            "R27B-ASSUMP-TUBE-BUNDLE-ENTRANCE": "21.445",
+            "R27B-ASSUMP-TUBE-BUNDLE-EXIT": "38.521",
+            "R27B-ASSUMP-TUBE-OUTLET-NOZZLE": "349.866"
+          }
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "1166.025",
+          "shell_full_path_dp_pa": "1660.427623309346260251841417",
+          "tube_margin_pa": "-16.025",
+          "shell_margin_pa": "-480.427623309346260251841417",
+          "full_path_feasible": false,
+          "shell_breakdown": {
+            "R27B-ASSUMP-SHELL-INLET-NOZZLE": "311.849",
+            "R27B-ASSUMP-SHELL-INLET-TRANSITION": "5.860",
+            "R27B-ASSUMP-SHELL-OUTLET-TRANSITION": "5.865",
+            "R27B-ASSUMP-SHELL-OUTLET-NOZZLE": "312.131"
+          },
+          "tube_breakdown": {
+            "R27B-ASSUMP-TUBE-INLET-NOZZLE": "272.681",
+            "R27B-ASSUMP-TUBE-CHANNEL-HEAD": "12.352",
+            "R27B-ASSUMP-TUBE-BUNDLE-ENTRANCE": "17.156",
+            "R27B-ASSUMP-TUBE-BUNDLE-EXIT": "29.961",
+            "R27B-ASSUMP-TUBE-OUTLET-NOZZLE": "272.118"
+          }
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "1508.526",
+          "shell_full_path_dp_pa": "1981.796623309346260251841417",
+          "tube_margin_pa": "-358.526",
+          "shell_margin_pa": "-801.796623309346260251841417",
+          "full_path_feasible": false,
+          "shell_breakdown": {
+            "R27B-ASSUMP-SHELL-INLET-NOZZLE": "467.773",
+            "R27B-ASSUMP-SHELL-INLET-TRANSITION": "10.548",
+            "R27B-ASSUMP-SHELL-OUTLET-TRANSITION": "10.557",
+            "R27B-ASSUMP-SHELL-OUTLET-NOZZLE": "468.196"
+          },
+          "tube_breakdown": {
+            "R27B-ASSUMP-TUBE-INLET-NOZZLE": "428.498",
+            "R27B-ASSUMP-TUBE-CHANNEL-HEAD": "17.842",
+            "R27B-ASSUMP-TUBE-BUNDLE-ENTRANCE": "25.734",
+            "R27B-ASSUMP-TUBE-BUNDLE-EXIT": "47.081",
+            "R27B-ASSUMP-TUBE-OUTLET-NOZZLE": "427.614"
+          }
+        }
+      ],
+      "nozzle": {
+        "tube_inside_diameter_m": "0.1108185211066802974377205659",
+        "shell_inside_diameter_m": "0.1428827541539172912650764107",
+        "strict_velocity": "PASS"
+      },
+      "hydraulic_joint_class": "THERMAL_ONLY",
+      "hydraulic_blockers": [],
+      "joint_qualified": false,
+      "rejections": []
+    },
+    {
+      "spec": {
+        "candidate_id": "P330-LENGTH-5.4-B11",
+        "shell_m": "0.58",
+        "tube_length_m": "5.4",
+        "baffle_count": 11,
+        "baffle_spacing_m": "0.45",
+        "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
+        "bell_cut_domain": "0<cut<0.5",
+        "layout_tube_count": 211,
+        "pinned_layout_authority": "P330-580MM-211"
+      },
+      "status": "RATING_BINDING_BLOCKED",
+      "task174_status": "BLOCKED",
+      "task174_blockers": [
+        {
+          "code": "BLOCKED_PROPERTY_PRESSURE_DOMAIN_EXIT",
+          "scope": "CANDIDATE_PRESSURE_PATH",
+          "consumer": "candidate water-property domain guard"
+        }
+      ],
+      "rejections": [],
+      "joint_qualified": false
+    },
+    {
+      "spec": {
+        "candidate_id": "P330-PINNED-5.0-B9",
+        "shell_m": "0.58",
+        "tube_length_m": "5.0",
+        "baffle_count": 9,
+        "baffle_spacing_m": "0.500",
+        "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
+        "bell_cut_domain": "0<cut<0.5",
+        "layout_tube_count": 211,
+        "pinned_layout_authority": "P330-580MM-211"
+      },
+      "status": "RATED",
+      "t168_request_hash": "93e94207a9019ac187fd4d95999e5343f5fa97ba32bc241ed84a40fa072cac2b",
+      "geometry_projection_hash": "0d81cc0687964baff7a4ebadc9e37696ae50731f71d37df2d7986a4906b162dc",
+      "physical_tube_count": 211,
+      "thermal_breakdown": {
+        "q_w": "297428.84790430183",
+        "hi_w_m2_k": "1404.050811",
+        "ho_w_m2_k": "849.84654072396873474397429879991518067133313021914",
+        "ua_w_per_k": "29129.06550277176731900059219",
+        "f_correction_factor": "1.0",
+        "lmtd_k": "10.21072395713430947312490180",
+        "u_clean_outer_w_m2_k": "461.3486347889433400818184489",
+        "area_outer_m2": "63.1389437536705010483280620"
+      },
+      "tube_dp_pa": "1105.970",
+      "shell_dp_pa": "1086.1544445177331985000838999618304755316036557020",
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "1295.607",
+          "shell_full_path_dp_pa": "1882.539444517733198500083900",
+          "tube_margin_pa": "-145.607",
+          "shell_margin_pa": "-702.539444517733198500083900",
+          "full_path_feasible": false,
+          "shell_breakdown": {
+            "R27B-ASSUMP-SHELL-INLET-NOZZLE": "389.816",
+            "R27B-ASSUMP-SHELL-INLET-TRANSITION": "8.204",
+            "R27B-ASSUMP-SHELL-OUTLET-TRANSITION": "8.211",
+            "R27B-ASSUMP-SHELL-OUTLET-NOZZLE": "390.154"
+          },
+          "tube_breakdown": {
+            "R27B-ASSUMP-TUBE-INLET-NOZZLE": "350.548",
+            "R27B-ASSUMP-TUBE-CHANNEL-HEAD": "15.097",
+            "R27B-ASSUMP-TUBE-BUNDLE-ENTRANCE": "21.445",
+            "R27B-ASSUMP-TUBE-BUNDLE-EXIT": "38.523",
+            "R27B-ASSUMP-TUBE-OUTLET-NOZZLE": "349.849"
+          }
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "1124.369",
+          "shell_full_path_dp_pa": "1721.855444517733198500083900",
+          "tube_margin_pa": "25.631",
+          "shell_margin_pa": "-541.855444517733198500083900",
+          "full_path_feasible": false,
+          "shell_breakdown": {
+            "R27B-ASSUMP-SHELL-INLET-NOZZLE": "311.853",
+            "R27B-ASSUMP-SHELL-INLET-TRANSITION": "5.860",
+            "R27B-ASSUMP-SHELL-OUTLET-TRANSITION": "5.865",
+            "R27B-ASSUMP-SHELL-OUTLET-NOZZLE": "312.123"
+          },
+          "tube_breakdown": {
+            "R27B-ASSUMP-TUBE-INLET-NOZZLE": "272.648",
+            "R27B-ASSUMP-TUBE-CHANNEL-HEAD": "12.352",
+            "R27B-ASSUMP-TUBE-BUNDLE-ENTRANCE": "17.156",
+            "R27B-ASSUMP-TUBE-BUNDLE-EXIT": "29.963",
+            "R27B-ASSUMP-TUBE-OUTLET-NOZZLE": "272.105"
+          }
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "1466.845",
+          "shell_full_path_dp_pa": "2043.223444517733198500083900",
+          "tube_margin_pa": "-316.845",
+          "shell_margin_pa": "-863.223444517733198500083900",
+          "full_path_feasible": false,
+          "shell_breakdown": {
+            "R27B-ASSUMP-SHELL-INLET-NOZZLE": "467.779",
+            "R27B-ASSUMP-SHELL-INLET-TRANSITION": "10.548",
+            "R27B-ASSUMP-SHELL-OUTLET-TRANSITION": "10.557",
+            "R27B-ASSUMP-SHELL-OUTLET-NOZZLE": "468.185"
+          },
+          "tube_breakdown": {
+            "R27B-ASSUMP-TUBE-INLET-NOZZLE": "428.447",
+            "R27B-ASSUMP-TUBE-CHANNEL-HEAD": "17.842",
+            "R27B-ASSUMP-TUBE-BUNDLE-ENTRANCE": "25.734",
+            "R27B-ASSUMP-TUBE-BUNDLE-EXIT": "47.084",
+            "R27B-ASSUMP-TUBE-OUTLET-NOZZLE": "427.593"
+          }
+        }
+      ],
+      "nozzle": {
+        "tube_inside_diameter_m": "0.1108218191736395850184161596",
+        "shell_inside_diameter_m": "0.1428823399461195841141731076",
+        "strict_velocity": "PASS"
+      },
+      "hydraulic_joint_class": "THERMAL_ONLY",
+      "hydraulic_blockers": [],
+      "joint_qualified": false,
+      "rejections": []
+    }
+  ],
+  "production_search_domain_write_authorized": false,
+  "joint_qualified_count": 0,
+  "formal_approval": false,
+  "merge_authorization": false,
+  "release_authorization": false
+}
