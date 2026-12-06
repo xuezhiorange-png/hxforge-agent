@@ -605,6 +605,7 @@ shards:
   - tests/prototypes/test_v09_02_fixed_geometry_direct_binding_v1.py
   - tests/exchangers/shell_tube/test_fixed_layout_import_v09_02.py
   - tests/prototypes/test_v09_02_fixed_full_rating_v1.py
+  - tests/prototypes/test_v09_02_official_hydraulic_closure_v1.py
   - tests/prototypes/test_v09_02_shared_thermal_kernel_v1.py
   - tests/prototypes/test_v09_02_bench_001_geometry_closure_v1.py
   - tests/prototypes/test_v09_02_physical_layout_task021_v1.py

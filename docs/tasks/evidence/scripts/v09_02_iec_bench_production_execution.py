@@ -310,6 +310,7 @@ def _a4_charter_rows(
     ref_hyd: dict[str, Any],
     tube_internals: float | None,
     shell_internals: float | None,
+    produced: dict[str, float | None] | None = None,
 ) -> list[dict[str, Any]]:
     from prototypes.v09_thermal_rating.official_multipass_return_loss_v1 import (
         disclosed_return_loss_pa,
@@ -317,50 +318,59 @@ def _a4_charter_rows(
     )
 
     nozzles = ref_hyd.get("four_nozzles") or {}
-    nozzle_actual: dict[str, float | None] = {}
-    for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
-        nozzle = nozzles.get(role) or {}
-        if not nozzle:
-            nozzle_actual[role] = None
-            continue
-        nozzle_actual[role] = float(
-            nozzle_local_loss_pa(
-                diameter_m=Decimal(str(nozzle["d_inner_m"])),
-                mass_flow_kg_s=Decimal(str(nozzle["m_kg_s"])),
-                density_kg_m3=Decimal(str(nozzle["rho_kg_m3"])),
-                loss_coefficient=Decimal(str(nozzle["k"])),
-            )
-        )
     tube_return = ref_hyd.get("tube_return") or {}
-    if tube_return:
-        produced_return = disclosed_return_loss_pa(
-            tube_pass_count=int(tube_return["tube_pass_count"]),
-            density_kg_m3=Decimal(str(nozzles.get("tube_inlet", {}).get("rho_kg_m3", "998.2"))),
-            tube_velocity_m_s=Decimal(str(tube_return["tube_velocity_m_s"])),
-        )
-        return_actual = float(produced_return["dp_return_pa"])
+    nozzle_actual: dict[str, float | None] = {}
+    if produced is not None:
+        for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
+            nozzle_actual[role] = produced.get(f"nozzle_{role}_dp")
+        return_actual = produced.get("tube_return_dp")
+        tube_full = produced.get("tube_full_path_dp")
+        shell_full = produced.get("shell_full_path_dp")
     else:
-        return_actual = None
-    tube_full = None
-    if (
-        tube_internals is not None
-        and nozzle_actual.get("tube_inlet") is not None
-        and nozzle_actual.get("tube_outlet") is not None
-        and return_actual is not None
-    ):
-        tube_full = (
-            tube_internals
-            + nozzle_actual["tube_inlet"]
-            + nozzle_actual["tube_outlet"]
-            + return_actual
-        )
-    shell_full = None
-    if (
-        shell_internals is not None
-        and nozzle_actual.get("shell_inlet") is not None
-        and nozzle_actual.get("shell_outlet") is not None
-    ):
-        shell_full = shell_internals + nozzle_actual["shell_inlet"] + nozzle_actual["shell_outlet"]
+        for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
+            nozzle = nozzles.get(role) or {}
+            if not nozzle:
+                nozzle_actual[role] = None
+                continue
+            nozzle_actual[role] = float(
+                nozzle_local_loss_pa(
+                    diameter_m=Decimal(str(nozzle["d_inner_m"])),
+                    mass_flow_kg_s=Decimal(str(nozzle["m_kg_s"])),
+                    density_kg_m3=Decimal(str(nozzle["rho_kg_m3"])),
+                    loss_coefficient=Decimal(str(nozzle["k"])),
+                )
+            )
+        if tube_return:
+            produced_return = disclosed_return_loss_pa(
+                tube_pass_count=int(tube_return["tube_pass_count"]),
+                density_kg_m3=Decimal(str(nozzles.get("tube_inlet", {}).get("rho_kg_m3", "998.2"))),
+                tube_velocity_m_s=Decimal(str(tube_return["tube_velocity_m_s"])),
+            )
+            return_actual = float(produced_return["dp_return_pa"])
+        else:
+            return_actual = None
+        tube_full = None
+        if (
+            tube_internals is not None
+            and nozzle_actual.get("tube_inlet") is not None
+            and nozzle_actual.get("tube_outlet") is not None
+            and return_actual is not None
+        ):
+            tube_full = (
+                tube_internals
+                + nozzle_actual["tube_inlet"]
+                + nozzle_actual["tube_outlet"]
+                + return_actual
+            )
+        shell_full = None
+        if (
+            shell_internals is not None
+            and nozzle_actual.get("shell_inlet") is not None
+            and nozzle_actual.get("shell_outlet") is not None
+        ):
+            shell_full = (
+                shell_internals + nozzle_actual["shell_inlet"] + nozzle_actual["shell_outlet"]
+            )
     specs = (
         (
             "nozzle_tube_inlet_dp",
@@ -470,6 +480,17 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 root_cause="FIXED_FULL_RATING_V09",
             ),
         ]
+        produced_hydraulic = None
+        closure = full.hydraulic_closure
+        if closure is not None and closure.full_path_pass:
+            produced_hydraulic = {
+                key: _float_or_none(value) for key, value in closure.breakdown_pa.items()
+            }
+        tube_actual = _float_or_none(full.tube_dp_pa)
+        shell_actual = _float_or_none(full.shell_dp_pa)
+        if produced_hydraulic is not None:
+            tube_actual = produced_hydraulic.get("tube_internals_dp", tube_actual)
+            shell_actual = produced_hydraulic.get("shell_internals_dp", shell_actual)
         a4_rows = [
             _compare_row(
                 bench_id=iec_id,
@@ -477,11 +498,11 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 unit="Pa",
                 ref=ref_hyd.get("tube_internals", {}).get("dp_internals_pa"),
                 source=ref_source,
-                actual=float(full.tube_dp_pa) if full.tube_dp_pa else None,
+                actual=tube_actual,
                 tol="REL<=0.05",
                 tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_HYDRAULIC",
                 applicability="DEVICE",
-                root_cause="TASK029_PRODUCER",
+                root_cause="OFFICIAL_FULL_PATH_PRESSURE",
             ),
             _compare_row(
                 bench_id=iec_id,
@@ -490,7 +511,7 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 ref=ref_hyd.get("shell_internals", {}).get("dp_internals_pa")
                 or (ref_hyd.get("shell_bell_delaware_dp_pa") or {}).get("dp_total_internals_pa"),
                 source=ref_source,
-                actual=float(full.shell_dp_pa) if full.shell_dp_pa else None,
+                actual=shell_actual,
                 tol="REL<=0.05",
                 tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_HYDRAULIC",
                 applicability="DEVICE",
@@ -500,8 +521,6 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
         a3_rows.extend(
             _a3_charter_rows(iec_id=iec_id, source=ref_source, ref_thermal=ref_thermal, kernel=k)
         )
-        tube_actual = _float_or_none(full.tube_dp_pa)
-        shell_actual = _float_or_none(full.shell_dp_pa)
         a4_rows.extend(
             _a4_charter_rows(
                 iec_id=iec_id,
@@ -509,6 +528,7 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 ref_hyd=ref_hyd,
                 tube_internals=tube_actual,
                 shell_internals=shell_actual,
+                produced=produced_hydraulic,
             )
         )
         g06 = {
@@ -534,6 +554,23 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
             "g06_audit": g06,
             "a3_rows": a3_rows,
             "a4_rows": a4_rows,
+            "official_hydraulic_closure": (
+                {
+                    "status": closure.status,
+                    "full_path_pass": closure.full_path_pass,
+                    "friction_source": closure.friction_source,
+                    "limited_churchill_friction_used": closure.limited_churchill_friction_used,
+                    "task029_modeled_internals_used": closure.task029_modeled_internals_used,
+                    "tube_outlet_absolute_pressure_pa": closure.tube_outlet_absolute_pressure_pa,
+                    "shell_outlet_absolute_pressure_pa": closure.shell_outlet_absolute_pressure_pa,
+                    "tube_property_valid": closure.tube_property_valid,
+                    "shell_property_valid": closure.shell_property_valid,
+                    "blockers": list(closure.blockers),
+                    "breakdown_pa": closure.breakdown_pa,
+                }
+                if closure is not None
+                else None
+            ),
             "fixed_full_rating_blockers": list(full.blockers),
             "fixed_geometry_identity": dataclasses.asdict(fixed.identity),
             "blocker": ",".join(full.blockers) if full.blockers else None,

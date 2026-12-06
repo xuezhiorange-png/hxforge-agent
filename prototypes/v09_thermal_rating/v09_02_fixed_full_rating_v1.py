@@ -89,6 +89,7 @@ class FullRatingOutcome:
     provenance: dict[str, str]
     gates: RatingGateReport | None = None
     accuracy_artifact_path: str | None = None
+    hydraulic_closure: Any | None = None
 
 
 def _geometry_identity_pass(
@@ -235,15 +236,7 @@ def run_bench_full_rating(
 
     kernel_clean = kernels.get("CLEAN")
     kernel_fouled = kernels.get("FOULED")
-    hyd = verify_fixed_path_hydraulics(
-        bundle=bundle,
-        candidate=struct.candidate,
-        normalized=pipeline.normalized,
-        provider=active,
-        kernel_tube_outlet_t_k=kernel_clean.tube_outlet_t_k if kernel_clean else None,
-        kernel_shell_outlet_t_k=kernel_clean.shell_outlet_t_k if kernel_clean else None,
-    )
-    tube_dp_pa = hyd.tube_modeled_dp_pa
+    admitted = None
     if experimental_gap:
         admitted = _admitted_transitional_tube_dp(
             normalized=pipeline.normalized,
@@ -254,8 +247,19 @@ def run_bench_full_rating(
         )
         if admitted is None:
             blockers.append("TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027")
-        else:
-            tube_dp_pa = str(admitted["dp_internals_pa"])
+    hyd = verify_fixed_path_hydraulics(
+        bundle=bundle,
+        candidate=struct.candidate,
+        normalized=pipeline.normalized,
+        provider=active,
+        kernel_tube_outlet_t_k=kernel_clean.tube_outlet_t_k if kernel_clean else None,
+        kernel_shell_outlet_t_k=kernel_clean.shell_outlet_t_k if kernel_clean else None,
+        iec_id=iec_id,
+        admitted_transitional=admitted,
+    )
+    tube_dp_pa = hyd.tube_modeled_dp_pa
+    if admitted is not None:
+        tube_dp_pa = str(admitted["dp_internals_pa"])
 
     area_outer = (
         kernel_clean.resistance.area_outer_m2 if kernel_clean and kernel_clean.resistance else None
@@ -384,6 +388,12 @@ def run_bench_full_rating(
             "engineering_hydraulic_closure_pass": str(
                 hyd.engineering_hydraulic_closure_pass
             ).lower(),
+            "official_full_path_hydraulic_pass": str(
+                hyd.official_closure.full_path_pass if hyd.official_closure else False
+            ).lower(),
+            "official_friction_source": (
+                hyd.official_closure.friction_source if hyd.official_closure else ""
+            ),
             **(
                 {
                     "matched_geometry_reference_artifact": geometry_audit_path,
@@ -400,6 +410,7 @@ def run_bench_full_rating(
         },
         gates=gates,
         accuracy_artifact_path=artifact_path,
+        hydraulic_closure=hyd.official_closure,
     )
 
 
