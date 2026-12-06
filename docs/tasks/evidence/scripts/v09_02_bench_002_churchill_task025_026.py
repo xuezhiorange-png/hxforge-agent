@@ -241,11 +241,29 @@ def run_bench_002_churchill() -> dict:
     exp_total = str(exp.total_tube_dp_pa) if exp.total_tube_dp_pa else None
     friction = str(exp.friction_dp_pa) if exp.friction_dp_pa else supplemental_friction_dp
     local = str(exp.local_loss_dp_pa) if exp.local_loss_dp_pa else local_only
+    from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import (
+        run_bench_full_rating,
+    )
+
+    production_rating = run_bench_full_rating(
+        iec_id,
+        provider=provider,
+        emit_accuracy_artifact=False,
+    )
+    production_closure = production_rating.hydraulic_closure
+    official_proven = production_closure is not None and production_closure.full_path_pass is True
+    official_payload = _closure_payload(production_closure)
     if bnd_bundle is not None:
         full_path = {
-            "status": "PARTIAL"
-            if hyd_verify is None or hyd_verify.task174_status != "SUCCESS"
-            else "DECOMPOSED",
+            "status": (
+                "COMPLETE"
+                if official_proven
+                else (
+                    "PARTIAL"
+                    if hyd_verify is None or hyd_verify.task174_status != "SUCCESS"
+                    else "DECOMPOSED"
+                )
+            ),
             "task174_status": hyd_verify.task174_status if hyd_verify else "NOT_RUN",
             "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
             "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
@@ -271,12 +289,9 @@ def run_bench_002_churchill() -> dict:
                 ),
             },
             "formal_task027_available": t027_partial is not None,
-            "full_device_path_proven": bool(
-                hyd_verify
-                and hyd_verify.tube_modeled_dp_pa
-                and type(t029).__name__ == "Task029SuccessResult"
-                and hyd_verify.hydraulic_full_path_pass
-            ),
+            "full_device_path_proven": official_proven,
+            "official_hydraulic_closure": official_payload,
+            "production_rating_status": production_rating.status,
             "partial_producer_task029_available": type(partial_t029).__name__
             == "Task029SuccessResult",
             "partial_producer_task029_dp_pa": (
@@ -285,8 +300,15 @@ def run_bench_002_churchill() -> dict:
                 else None
             ),
             "gap_note": (
-                "719.843 Pa covers Churchill stub friction + Task028 local only; "
-                "device path needs Task029 modeled total and Task174 closure."
+                "Official fixed-rating closure proved the equipment path from the "
+                "admitted Churchill friction, admitted entrance, disclosed return, "
+                "shell end zones, and four nozzle losses. Task027 stays blocked in "
+                "the transitional gap, and Task029 success is not claimed."
+                if official_proven
+                else (
+                    "719.843 Pa covers Churchill stub friction + Task028 local only; "
+                    "device path needs the official full-path closure."
+                )
             ),
             "fixed_producer_blockers": (
                 [str(producer_fix.producer.failure.code)]
@@ -340,6 +362,26 @@ def run_bench_002_churchill() -> dict:
     path = REPO / "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
     path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return out
+
+
+def _closure_payload(closure: Any) -> dict[str, Any] | None:
+    if closure is None:
+        return None
+    return {
+        "status": closure.status,
+        "full_path_pass": closure.full_path_pass,
+        "friction_source": closure.friction_source,
+        "limited_churchill_friction_used": closure.limited_churchill_friction_used,
+        "task029_modeled_internals_used": closure.task029_modeled_internals_used,
+        "tube_total_dp_pa": closure.tube_total_dp_pa,
+        "shell_total_dp_pa": closure.shell_total_dp_pa,
+        "tube_outlet_absolute_pressure_pa": closure.tube_outlet_absolute_pressure_pa,
+        "shell_outlet_absolute_pressure_pa": closure.shell_outlet_absolute_pressure_pa,
+        "tube_property_valid": closure.tube_property_valid,
+        "shell_property_valid": closure.shell_property_valid,
+        "blockers": list(closure.blockers),
+        "breakdown_pa": dict(closure.breakdown_pa),
+    }
 
 
 def _limited_domain_admission() -> dict:
