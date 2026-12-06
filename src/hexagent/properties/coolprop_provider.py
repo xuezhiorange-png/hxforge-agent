@@ -60,14 +60,28 @@ def _invalidate_coolprop_probe_caches() -> None:
         _PROBE_GENERATION += 1
 
 
-def _set_reference_state_and_invalidate(*args: object, **kwargs: object) -> object:
-    result = _ORIGINAL_SET_REFERENCE_STATE(*args, **kwargs)
+def _set_reference_state_and_invalidate(
+    fluid: str,
+    reference_or_t0: str | float,
+    rho0: float = 0.0,
+    h0: float = 0.0,
+    s0: float = 0.0,
+) -> None:
+    """Forward CoolProp's reference-state call and drop memoized probes.
+
+    CoolProp accepts either ``(fluid, reference_name)`` or
+    ``(fluid, T0, rho0, h0, s0)``. Both forms change enthalpies, so both
+    invalidate the probe cache.
+    """
+    if isinstance(reference_or_t0, str):
+        _ORIGINAL_SET_REFERENCE_STATE(fluid, reference_or_t0)
+    else:
+        _ORIGINAL_SET_REFERENCE_STATE(fluid, reference_or_t0, rho0, h0, s0)
     _invalidate_coolprop_probe_caches()
-    return result
 
 
 _ORIGINAL_SET_REFERENCE_STATE = CP.set_reference_state
-CP.set_reference_state = _set_reference_state_and_invalidate  # type: ignore[method-assign]
+CP.set_reference_state = _set_reference_state_and_invalidate
 
 # ---------------------------------------------------------------------------
 # Reference-sensitive fluids and verification state points
