@@ -67,6 +67,28 @@ class TestConfigurationGuard:
         assert info.misses == 2
         assert info.hits == 0
 
+    def test_repeated_identical_tp_does_not_reprobe_reference_fluids(self) -> None:
+        """A cache hit must not repeat the Water/R134a/R717 configuration probes."""
+        import CoolProp.CoolProp as CP
+
+        provider = CoolPropProvider(cache_size=4)
+        first = provider.state_tp("Water", 300.0, 101_325.0)
+        calls = {"n": 0}
+        original = CP.PropsSI
+
+        def counting(*args: object, **kwargs: object) -> object:
+            calls["n"] += 1
+            return original(*args, **kwargs)
+
+        CP.PropsSI = counting  # type: ignore[method-assign]
+        try:
+            second = provider.state_tp("Water", 300.0, 101_325.0)
+        finally:
+            CP.PropsSI = original
+        assert second == first
+        assert calls["n"] == 0
+        assert provider.cache_info().hits == 1
+
     def test_configuration_changed_clears_cache_and_raises(self) -> None:
         """Item 1: mutating CoolProp after provider creation triggers
         CONFIGURATION_CHANGED on the next query."""

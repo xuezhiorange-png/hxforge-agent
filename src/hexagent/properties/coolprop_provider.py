@@ -1,9 +1,11 @@
 """CoolProp HEOS property provider — deterministic, cache-safe, reference-state-aware.
 
 v0.1 reference-state policy: ``DEF`` (CoolProp default).
-Configuration fingerprint is recomputed before every query to detect
-external mutations and fail closed.  A process-level lock protects
-the combined "verify + evaluate" operation as one atomic action.
+The configuration fingerprint function runs before every query so a
+replaced fingerprint still fails closed.  The CoolProp probes that
+produce that fingerprint and the DEF enthalpy baseline are memoized
+until ``CoolProp.set_reference_state`` runs.  A process-level lock
+protects the combined "verify + evaluate" operation as one atomic action.
 """
 
 from __future__ import annotations
@@ -38,6 +40,34 @@ from hexagent.properties.errors import PropertyErrorCode, PropertyServiceError
 # ---------------------------------------------------------------------------
 
 _COOLPROP_STATE_LOCK = threading.Lock()
+_PROBE_CACHE_LOCK = threading.Lock()
+_FINGERPRINT_CACHE: dict[str, str] = {}
+_DEF_PROBE_CACHE: dict[str, float] = {}
+_MOLAR_MASS_CACHE: dict[str, float] = {}
+_PROBE_GENERATION = 0
+
+
+def _invalidate_coolprop_probe_caches() -> None:
+    """Drop memoized CoolProp probes after a reference-state mutation.
+
+    Must not acquire ``_COOLPROP_STATE_LOCK``. Provider construction already
+    holds that lock while it forces the DEF reference state.
+    """
+    global _PROBE_GENERATION
+    with _PROBE_CACHE_LOCK:
+        _FINGERPRINT_CACHE.clear()
+        _DEF_PROBE_CACHE.clear()
+        _PROBE_GENERATION += 1
+
+
+def _set_reference_state_and_invalidate(*args: object, **kwargs: object) -> object:
+    result = _ORIGINAL_SET_REFERENCE_STATE(*args, **kwargs)
+    _invalidate_coolprop_probe_caches()
+    return result
+
+
+_ORIGINAL_SET_REFERENCE_STATE = CP.set_reference_state
+CP.set_reference_state = _set_reference_state_and_invalidate  # type: ignore[method-assign]
 
 # ---------------------------------------------------------------------------
 # Reference-sensitive fluids and verification state points
@@ -56,13 +86,8 @@ _REF_VERIFY_STATE_POINTS: dict[str, tuple[float, float]] = {
 # ---------------------------------------------------------------------------
 
 
-def _coolprop_configuration_fingerprint() -> str:
-    """Capture a hash of CoolProp configuration state.
-
-    Probes all reference-sensitive fluids (Water, R134a, R717) at known
-    state points.  Any change in reference state or backend configuration
-    changes the fingerprint.
-    """
+def _compute_coolprop_configuration_fingerprint() -> str:
+    """Probe CoolProp once and hash the reference-sensitive enthalpies."""
     parts: list[str] = []
     parts.append(f"version={CP.get_global_param_string('version')}")
     parts.append(f"git={CP.get_global_param_string('gitrevision')}")
@@ -74,6 +99,59 @@ def _coolprop_configuration_fingerprint() -> str:
             parts.append(f"{fluid}_{t}_{p}=err")
     blob = "|".join(parts)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def _coolprop_configuration_fingerprint() -> str:
+    """Return the CoolProp configuration fingerprint.
+
+    Called before every query. Repeated calls reuse the last probe until
+    ``set_reference_state`` invalidates it. Replacing this function still
+    fails closed, because callers look the name up on each query.
+    """
+    with _PROBE_CACHE_LOCK:
+        cached = _FINGERPRINT_CACHE.get("digest")
+        generation = _PROBE_GENERATION
+    if cached is not None:
+        return cached
+    digest = _compute_coolprop_configuration_fingerprint()
+    with _PROBE_CACHE_LOCK:
+        if generation == _PROBE_GENERATION:
+            _FINGERPRINT_CACHE["digest"] = digest
+    return digest
+
+
+def _cached_molar_mass(coolprop_fluid: str) -> float:
+    """Molar mass is independent of the reference state, so it is memoized."""
+    with _PROBE_CACHE_LOCK:
+        cached = _MOLAR_MASS_CACHE.get(coolprop_fluid)
+    if cached is not None:
+        return cached
+    molar_mass = float(CP.PropsSI("M", coolprop_fluid))
+    if math.isfinite(molar_mass) and molar_mass > 0.0:
+        with _PROBE_CACHE_LOCK:
+            _MOLAR_MASS_CACHE[coolprop_fluid] = molar_mass
+    return molar_mass
+
+
+def _cached_def_probe_enthalpy(fluid_name: str) -> float | None:
+    """Return the DEF probe enthalpy, recomputing only after invalidation."""
+    with _PROBE_CACHE_LOCK:
+        cached = _DEF_PROBE_CACHE.get(fluid_name)
+        generation = _PROBE_GENERATION
+    if cached is not None:
+        return cached
+    point = _REF_VERIFY_STATE_POINTS.get(fluid_name)
+    if point is None:
+        return None
+    temperature_k, pressure_pa = point
+    try:
+        enthalpy = float(CP.PropsSI("Hmass", "T", temperature_k, "P", pressure_pa, fluid_name))
+    except Exception:
+        return None
+    with _PROBE_CACHE_LOCK:
+        if generation == _PROBE_GENERATION and math.isfinite(enthalpy):
+            _DEF_PROBE_CACHE[fluid_name] = enthalpy
+    return enthalpy
 
 
 # ---------------------------------------------------------------------------
@@ -172,6 +250,8 @@ class CoolPropProvider:
         values form the known-DEF baseline that runtime verification
         checks against.
         """
+        with _PROBE_CACHE_LOCK:
+            generation = _PROBE_GENERATION
         baseline: dict[str, float] = {}
         for fluid, (t, p) in _REF_VERIFY_STATE_POINTS.items():
             try:
@@ -179,6 +259,11 @@ class CoolPropProvider:
                 baseline[fluid] = h
             except Exception:
                 baseline[fluid] = float("nan")
+        with _PROBE_CACHE_LOCK:
+            if generation == _PROBE_GENERATION:
+                for fluid, enthalpy in baseline.items():
+                    if math.isfinite(enthalpy):
+                        _DEF_PROBE_CACHE[fluid] = enthalpy
         return baseline
 
     def _verify_def_baseline(self, fluid_name: str) -> None:
@@ -193,10 +278,8 @@ class CoolPropProvider:
         expected = self._def_baseline.get(fluid_name)
         if expected is None or math.isnan(expected):
             return
-        t, p = _REF_VERIFY_STATE_POINTS[fluid_name]
-        try:
-            h = float(CP.PropsSI("Hmass", "T", t, "P", p, fluid_name))
-        except Exception:
+        h = _cached_def_probe_enthalpy(fluid_name)
+        if h is None:
             return  # Let the actual query handle the error
         if not math.isclose(h, expected, rel_tol=1e-6, abs_tol=1.0):
             raise PropertyServiceError(
@@ -742,7 +825,7 @@ class CoolPropProvider:
 
     def _assert_fluid_exists(self, fluid: FluidIdentifier) -> None:
         try:
-            molar_mass = float(CP.PropsSI("M", fluid.coolprop_fluid))
+            molar_mass = _cached_molar_mass(fluid.coolprop_fluid)
         except Exception as exc:
             raise PropertyServiceError(
                 PropertyErrorCode.INVALID_FLUID,
