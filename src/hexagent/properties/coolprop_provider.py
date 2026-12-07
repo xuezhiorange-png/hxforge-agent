@@ -6,6 +6,11 @@ replaced fingerprint still fails closed.  The CoolProp probes that
 produce that fingerprint and the DEF enthalpy baseline are memoized
 until ``CoolProp.set_reference_state`` runs.  A process-level lock
 protects the combined "verify + evaluate" operation as one atomic action.
+
+Temperature-pressure, pressure-enthalpy, temperature-quality, and
+pressure-quality reads reuse one ``AbstractState`` per fluid.  Specified
+inputs are returned as given, matching ``PropsSI`` echo behavior, and the
+other outputs match ``PropsSI`` for those pairs.
 """
 
 from __future__ import annotations
@@ -44,7 +49,24 @@ _PROBE_CACHE_LOCK = threading.Lock()
 _FINGERPRINT_CACHE: dict[str, str] = {}
 _DEF_PROBE_CACHE: dict[str, float] = {}
 _MOLAR_MASS_CACHE: dict[str, float] = {}
+_ABSTRACT_STATES: dict[str, CP.AbstractState] = {}
 _PROBE_GENERATION = 0
+
+# (input1, input2) -> (CoolProp pair, swapped). Swapped updates as (value2, value1).
+_FAST_INPUT_PAIRS: dict[tuple[str, str], tuple[CP.input_pairs, bool]] = {
+    ("T", "P"): (CP.PT_INPUTS, True),
+    ("P", "Hmass"): (CP.HmassP_INPUTS, True),
+    ("T", "Q"): (CP.QT_INPUTS, True),
+    ("P", "Q"): (CP.PQ_INPUTS, False),
+}
+_PHASE_TEXT_BY_INDEX: dict[int, str] = {
+    int(CP.iphase_liquid): "liquid",
+    int(CP.iphase_supercritical): "supercritical",
+    int(CP.iphase_supercritical_gas): "supercritical_gas",
+    int(CP.iphase_supercritical_liquid): "supercritical_liquid",
+    int(CP.iphase_gas): "gas",
+    int(CP.iphase_twophase): "twophase",
+}
 
 
 def _invalidate_coolprop_probe_caches() -> None:
@@ -57,7 +79,124 @@ def _invalidate_coolprop_probe_caches() -> None:
     with _PROBE_CACHE_LOCK:
         _FINGERPRINT_CACHE.clear()
         _DEF_PROBE_CACHE.clear()
+        _ABSTRACT_STATES.clear()
         _PROBE_GENERATION += 1
+
+
+def _split_coolprop_fluid(coolprop_fluid: str) -> tuple[str, str] | None:
+    """Split ``HEOS::Water`` into backend and pure-fluid name."""
+    backend, separator, name = coolprop_fluid.partition("::")
+    if separator != "::" or not backend or not name or "&" in name:
+        return None
+    return backend, name
+
+
+def _reused_abstract_state(coolprop_fluid: str) -> CP.AbstractState | None:
+    """Return the process-wide AbstractState for one pure fluid.
+
+    Caller must hold ``_COOLPROP_STATE_LOCK``. A failed update drops the
+    cached object so the next query constructs a fresh state.
+    """
+    parsed = _split_coolprop_fluid(coolprop_fluid)
+    if parsed is None:
+        return None
+    cached = _ABSTRACT_STATES.get(coolprop_fluid)
+    if cached is not None:
+        return cached
+    backend, name = parsed
+    try:
+        state = CP.AbstractState(backend, name)
+    except Exception:
+        return None
+    _ABSTRACT_STATES[coolprop_fluid] = state
+    return state
+
+
+def _read_abstract_output(state: CP.AbstractState, output: str) -> float:
+    if output == "T":
+        return state.T()
+    if output == "P":
+        return state.p()
+    if output == "Dmass":
+        return state.rhomass()
+    if output == "Cpmass":
+        return state.cpmass()
+    if output == "VISCOSITY":
+        return state.viscosity()
+    if output == "CONDUCTIVITY":
+        return state.conductivity()
+    if output == "Hmass":
+        return state.hmass()
+    if output == "Smass":
+        return state.smass()
+    if output == "Q":
+        return state.Q()
+    raise KeyError(output)
+
+
+def _try_fast_properties(
+    coolprop_fluid: str,
+    input1_name: str,
+    input1_value: float,
+    input2_name: str,
+    input2_value: float,
+    outputs: tuple[str, ...],
+) -> dict[str, float] | None:
+    """Evaluate a supported input pair, or return None to use PropsSI.
+
+    Specified inputs are echoed. ``PropsSI`` returns those inputs unchanged,
+    while ``AbstractState`` can perturb an echoed pressure.
+    """
+    pair = _FAST_INPUT_PAIRS.get((input1_name, input2_name))
+    if pair is None:
+        return None
+    state = _reused_abstract_state(coolprop_fluid)
+    if state is None:
+        return None
+    kind, swapped = pair
+    try:
+        if swapped:
+            state.update(kind, input2_value, input1_value)
+        else:
+            state.update(kind, input1_value, input2_value)
+        values: dict[str, float] = {}
+        for output in outputs:
+            if output == input1_name:
+                values[output] = float(input1_value)
+            elif output == input2_name:
+                values[output] = float(input2_value)
+            else:
+                values[output] = float(_read_abstract_output(state, output))
+    except Exception:
+        _ABSTRACT_STATES.pop(coolprop_fluid, None)
+        return None
+    return values
+
+
+def _try_fast_phase(
+    coolprop_fluid: str,
+    input1_name: str,
+    input1_value: float,
+    input2_name: str,
+    input2_value: float,
+) -> str | None:
+    """Return a PhaseSI-equivalent label, or None when the fast path cannot."""
+    pair = _FAST_INPUT_PAIRS.get((input1_name, input2_name))
+    if pair is None:
+        return None
+    state = _reused_abstract_state(coolprop_fluid)
+    if state is None:
+        return None
+    kind, swapped = pair
+    try:
+        if swapped:
+            state.update(kind, input2_value, input1_value)
+        else:
+            state.update(kind, input1_value, input2_value)
+        return _PHASE_TEXT_BY_INDEX.get(int(state.phase()))
+    except Exception:
+        _ABSTRACT_STATES.pop(coolprop_fluid, None)
+        return None
 
 
 def _set_reference_state_and_invalidate(
@@ -739,15 +878,35 @@ class CoolPropProvider:
             (self._input_context_name(input2_name), input2_value),
         )
         query = (input1_name, input1_value, input2_name, input2_value)
+        output_names = (
+            "T",
+            "P",
+            "Dmass",
+            "Cpmass",
+            "VISCOSITY",
+            "CONDUCTIVITY",
+            "Hmass",
+            "Smass",
+        )
+        fast = _try_fast_properties(
+            fluid.coolprop_fluid,
+            input1_name,
+            input1_value,
+            input2_name,
+            input2_value,
+            output_names,
+        )
+        if fast is None:
+            fast = {name: self._props(name, fluid, query_type, query) for name in output_names}
         values = {
-            "temperature_k": self._props("T", fluid, query_type, query),
-            "pressure_pa": self._props("P", fluid, query_type, query),
-            "density_kg_m3": self._props("Dmass", fluid, query_type, query),
-            "cp_j_kg_k": self._props("Cpmass", fluid, query_type, query),
-            "viscosity_pa_s": self._props("VISCOSITY", fluid, query_type, query),
-            "conductivity_w_m_k": self._props("CONDUCTIVITY", fluid, query_type, query),
-            "enthalpy_j_kg": self._props("Hmass", fluid, query_type, query),
-            "entropy_j_kg_k": self._props("Smass", fluid, query_type, query),
+            "temperature_k": fast["T"],
+            "pressure_pa": fast["P"],
+            "density_kg_m3": fast["Dmass"],
+            "cp_j_kg_k": fast["Cpmass"],
+            "viscosity_pa_s": fast["VISCOSITY"],
+            "conductivity_w_m_k": fast["CONDUCTIVITY"],
+            "enthalpy_j_kg": fast["Hmass"],
+            "entropy_j_kg_k": fast["Smass"],
         }
         self._validate_outputs(values, fluid, query_type)
         return FluidState(
@@ -943,16 +1102,27 @@ class CoolPropProvider:
         values: list[float] = []
         for quality in (0.0, 1.0):
             try:
-                value = float(
-                    CP.PropsSI(
-                        output,
-                        fixed_input,
-                        fixed_value,
-                        "Q",
-                        quality,
-                        fluid.coolprop_fluid,
-                    )
+                fast = _try_fast_properties(
+                    fluid.coolprop_fluid,
+                    fixed_input,
+                    fixed_value,
+                    "Q",
+                    quality,
+                    (output,),
                 )
+                if fast is None:
+                    value = float(
+                        CP.PropsSI(
+                            output,
+                            fixed_input,
+                            fixed_value,
+                            "Q",
+                            quality,
+                            fluid.coolprop_fluid,
+                        )
+                    )
+                else:
+                    value = fast[output]
             except Exception:
                 return []
             if math.isfinite(value):
@@ -972,18 +1142,26 @@ class CoolPropProvider:
         input2_value: float,
         query_type: PropertyQueryType,
     ) -> PhaseRegion:
-        try:
-            phase_text = str(
-                CP.PhaseSI(
-                    input1_name,
-                    input1_value,
-                    input2_name,
-                    input2_value,
-                    fluid.coolprop_fluid,
+        phase_text = _try_fast_phase(
+            fluid.coolprop_fluid,
+            input1_name,
+            input1_value,
+            input2_name,
+            input2_value,
+        )
+        if phase_text is None:
+            try:
+                phase_text = str(
+                    CP.PhaseSI(
+                        input1_name,
+                        input1_value,
+                        input2_name,
+                        input2_value,
+                        fluid.coolprop_fluid,
+                    )
                 )
-            )
-        except Exception as exc:
-            self._raise_backend_error(exc, fluid, query_type)
+            except Exception as exc:
+                self._raise_backend_error(exc, fluid, query_type)
 
         phase_map = {
             "liquid": PhaseRegion.LIQUID,
