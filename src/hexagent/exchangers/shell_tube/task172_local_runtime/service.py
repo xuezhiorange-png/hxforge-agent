@@ -7,8 +7,9 @@ import math
 import os
 import struct
 import sys
+from collections import OrderedDict
 from dataclasses import asdict, dataclass, fields
-from decimal import Decimal, localcontext
+from decimal import Decimal, getcontext, localcontext
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -1055,10 +1056,19 @@ def _result_projection(fields: dict[str, Any]) -> dict[str, Any]:
 
 
 def recompute_task172_request_hash(request: Task172Request) -> str:
-    """Replay the exact canonical request identity without invoking producers."""
+    """Replay the exact canonical request identity without invoking producers.
+
+    The request models are frozen, so the digest is stored on the instance.
+    A later call replays that digest instead of rebuilding the projection.
+    """
     if type(request) not in (Task172LocalRequest, CandidateTask172LocalRequest):
         raise TypeError("request hash replay requires an exact TASK172 request model")
-    return canonical_sha256(_request_projection(request))
+    cached = request.__dict__.get("_hx_request_hash")
+    if type(cached) is str:
+        return cached
+    digest = canonical_sha256(_request_projection(request))
+    request.__dict__["_hx_request_hash"] = digest
+    return digest
 
 
 def recompute_task172_support_id(request: Task172Request) -> str:
@@ -1529,12 +1539,30 @@ def _shell_base_htc(
     )
 
 
+_DECIMAL_POWER_CACHE: OrderedDict[tuple[Decimal, Decimal, str], Decimal] = OrderedDict()
+_DECIMAL_POWER_CACHE_MAX = 16384
+
+
 def _decimal_power(value: Decimal, exponent: Decimal) -> Decimal:
+    """Raise ``value`` to ``exponent`` at precision 80.
+
+    Repeated identical pairs reuse the first result. Precision stays 80 and
+    the active rounding is part of the cache key, matching ``localcontext``
+    with ``prec = 80``.
+    """
+    cache_key = (value, exponent, getcontext().rounding)
+    cached = _DECIMAL_POWER_CACHE.get(cache_key)
+    if cached is not None:
+        _DECIMAL_POWER_CACHE.move_to_end(cache_key)
+        return cached
     with localcontext() as context:
         context.prec = 80
         result = value.__pow__(exponent)
     if not result.is_finite() or result <= 0:
         raise _RuntimeFailure("BLOCKED_CORRELATION_NONFINITE", "wall_correction")
+    _DECIMAL_POWER_CACHE[cache_key] = result
+    if len(_DECIMAL_POWER_CACHE) > _DECIMAL_POWER_CACHE_MAX:
+        _DECIMAL_POWER_CACHE.popitem(last=False)
     return result
 
 
@@ -2123,6 +2151,8 @@ def _solve_once(
         q_hc: float,
         wall_inner: float,
         wall_outer: float,
+        *,
+        compute_identity: bool = True,
     ) -> dict[str, Any]:
         callback_acc[0] += 1
         if callback_acc[0] > budget.callback_cap:
@@ -2139,6 +2169,21 @@ def _solve_once(
             wall_inner,
             wall_outer,
             apply_c3_wall_pr_correction=tube_apply_c3,
+            compute_identity=compute_identity,
+        )
+
+    def _search_eval_trial(
+        q_hc: float,
+        wall_inner: float,
+        wall_outer: float,
+    ) -> dict[str, Any]:
+        # Search steps keep the callback count and the residual. The accepted
+        # trial is hashed again by ``_accept_solution``.
+        return _counted_eval_trial(
+            q_hc,
+            wall_inner,
+            wall_outer,
+            compute_identity=False,
         )
 
     if budget.wide_experimental:
@@ -2155,7 +2200,7 @@ def _solve_once(
                 shell_bulk_k=shell_bulk_k,
                 wall_inner_seed=wall_inner_seed,
                 wall_outer_seed=wall_outer_seed,
-                evaluate_trial=_counted_eval_trial,
+                evaluate_trial=_search_eval_trial,
                 accept_solution=_accept_solution,
                 accept_context=None,
                 callback_budget=budget.callback_cap,
