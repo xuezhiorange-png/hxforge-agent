@@ -1275,6 +1275,43 @@ def _outer_containment_check(
         return d_squared <= available_squared, outer_margin_squared
 
 
+def _pair_center_distance_squared(
+    lower_x: Decimal,
+    lower_y: Decimal,
+    higher_x: Decimal,
+    higher_y: Decimal,
+) -> Decimal:
+    """Center-to-center squared distance. Caller holds the frozen context."""
+    dx = lower_x - higher_x
+    dy = lower_y - higher_y
+    return dx * dx + dy * dy
+
+
+def _minimum_center_distance_squared(baffle_hole_radius: Decimal) -> Decimal:
+    """``(2 * r_h)^2``. Caller holds the frozen context."""
+    minimum_center_distance = _TWO * baffle_hole_radius
+    return minimum_center_distance * minimum_center_distance
+
+
+def _frozen_decimal_context_active() -> bool:
+    """True when the thread already uses the frozen precision and rounding."""
+    current = decimal.getcontext()
+    return current.prec == _DECIMAL_PRECISION and current.rounding == decimal.ROUND_HALF_EVEN
+
+
+def _pair_separation(
+    lower_x: Decimal,
+    lower_y: Decimal,
+    higher_x: Decimal,
+    higher_y: Decimal,
+    baffle_hole_radius: Decimal,
+) -> tuple[bool, Decimal]:
+    """``(d2 >= (2*r_h)^2, d2)``. Caller holds the frozen context."""
+    d_squared = _pair_center_distance_squared(lower_x, lower_y, higher_x, higher_y)
+    minimum_center_distance_squared = _minimum_center_distance_squared(baffle_hole_radius)
+    return d_squared >= minimum_center_distance_squared, d_squared
+
+
 def _covered_pair_overlap_check(
     *,
     lower_position_id: str,
@@ -1290,13 +1327,11 @@ def _covered_pair_overlap_check(
     Returns ``(separable, d2_ij)``. ``separable`` is ``True`` iff the
     center-to-center squared distance is ``>= (2 * r_h)^2``.
     """
+    del lower_position_id, higher_position_id
+    if _frozen_decimal_context_active():
+        return _pair_separation(lower_x, lower_y, higher_x, higher_y, baffle_hole_radius)
     with decimal.localcontext(_local_decimal_context()):
-        dx = lower_x - higher_x
-        dy = lower_y - higher_y
-        d_squared = dx * dx + dy * dy
-        minimum_center_distance = _TWO * baffle_hole_radius
-        minimum_center_distance_squared = minimum_center_distance * minimum_center_distance
-        return d_squared >= minimum_center_distance_squared, d_squared
+        return _pair_separation(lower_x, lower_y, higher_x, higher_y, baffle_hole_radius)
 
 
 def _process_one_baffle(
@@ -1579,45 +1614,42 @@ def _process_one_baffle(
         item.position_id: (item.x_m, item.y_m) for item in stage15_intermediates
     }
 
-    for i in range(len(crossflow_sorted)):
-        for j in range(i + 1, len(crossflow_sorted)):
-            lower_id = crossflow_sorted[i]
-            higher_id = crossflow_sorted[j]
-            lower_x, lower_y = position_xy[lower_id]
-            higher_x, higher_y = position_xy[higher_id]
-            separable, _d2 = _covered_pair_overlap_check(
-                lower_position_id=lower_id,
-                lower_x=lower_x,
-                lower_y=lower_y,
-                higher_position_id=higher_id,
-                higher_x=higher_x,
-                higher_y=higher_y,
-                baffle_hole_radius=baffle_hole_radius,
-            )
-            if not separable:
-                overlap_blockers.append(
-                    _rank_blocker(
-                        _STAGE_16_RANK,
-                        _make_message(
-                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISKS_OVERLAP.value,
-                            field_path="pairwise_tangent_position_pairs",
-                            message_key="baffle_hole_disks_overlap",
-                            details=(
-                                ("lower_position_id", lower_id),
-                                ("higher_position_id", higher_id),
-                            ),
-                        ),
-                    )
+    # One precision-50 half-even context for every pair. Each helper call
+    # then reuses that context instead of building another one, and the
+    # returned distance is the tangency comparison.
+    with decimal.localcontext(_local_decimal_context()):
+        minimum_squared = _minimum_center_distance_squared(baffle_hole_radius)
+        for i in range(len(crossflow_sorted)):
+            for j in range(i + 1, len(crossflow_sorted)):
+                lower_id = crossflow_sorted[i]
+                higher_id = crossflow_sorted[j]
+                lower_x, lower_y = position_xy[lower_id]
+                higher_x, higher_y = position_xy[higher_id]
+                separable, d2 = _covered_pair_overlap_check(
+                    lower_position_id=lower_id,
+                    lower_x=lower_x,
+                    lower_y=lower_y,
+                    higher_position_id=higher_id,
+                    higher_x=higher_x,
+                    higher_y=higher_y,
+                    baffle_hole_radius=baffle_hole_radius,
                 )
-            else:
-                # Tangency case: re-check exact equality under Decimal.
-                with decimal.localcontext(_local_decimal_context()):
-                    dx = lower_x - higher_x
-                    dy = lower_y - higher_y
-                    d2 = dx * dx + dy * dy
-                    minimum_center_distance = _TWO * baffle_hole_radius
-                    minimum_squared = minimum_center_distance * minimum_center_distance
-                if d2 == minimum_squared:
+                if not separable:
+                    overlap_blockers.append(
+                        _rank_blocker(
+                            _STAGE_16_RANK,
+                            _make_message(
+                                _t024.BlockerCode.BFG_BAFFLE_HOLE_DISKS_OVERLAP.value,
+                                field_path="pairwise_tangent_position_pairs",
+                                message_key="baffle_hole_disks_overlap",
+                                details=(
+                                    ("lower_position_id", lower_id),
+                                    ("higher_position_id", higher_id),
+                                ),
+                            ),
+                        )
+                    )
+                elif d2 == minimum_squared:
                     pairwise_tangent_pairs.append((lower_id, higher_id))
 
     if overlap_blockers:
