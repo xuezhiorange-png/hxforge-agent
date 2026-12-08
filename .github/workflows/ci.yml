@@ -175,8 +175,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -466,8 +480,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -966,8 +994,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -1266,8 +1308,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -1541,8 +1597,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
