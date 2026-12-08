@@ -67,6 +67,28 @@ class TestConfigurationGuard:
         assert info.misses == 2
         assert info.hits == 0
 
+    def test_repeated_identical_tp_does_not_reprobe_reference_fluids(self) -> None:
+        """A cache hit must not repeat the Water/R134a/R717 configuration probes."""
+        import CoolProp.CoolProp as CP
+
+        provider = CoolPropProvider(cache_size=4)
+        first = provider.state_tp("Water", 300.0, 101_325.0)
+        calls = {"n": 0}
+        original = CP.PropsSI
+
+        def counting(*args: object, **kwargs: object) -> object:
+            calls["n"] += 1
+            return original(*args, **kwargs)
+
+        CP.PropsSI = counting  # type: ignore[method-assign]
+        try:
+            second = provider.state_tp("Water", 300.0, 101_325.0)
+        finally:
+            CP.PropsSI = original
+        assert second == first
+        assert calls["n"] == 0
+        assert provider.cache_info().hits == 1
+
     def test_configuration_changed_clears_cache_and_raises(self) -> None:
         """Item 1: mutating CoolProp after provider creation triggers
         CONFIGURATION_CHANGED on the next query."""
@@ -547,6 +569,96 @@ class TestCache:
 # ======================================================================
 # Item 1: DEF baseline guard (replaces old reference-state verification)
 # ======================================================================
+
+
+class TestReusedAbstractStateMatchesPropsSI:
+    """TP and saturation reads may reuse AbstractState, but published values stay PropsSI bits."""
+
+    def test_water_tp_matches_props_si_bits(self) -> None:
+        import CoolProp.CoolProp as CP
+
+        temperature_k = 320.0
+        pressure_pa = 250_000.0
+        fluid = "HEOS::Water"
+        provider = CoolPropProvider()
+        state = provider.state_tp("Water", temperature_k, pressure_pa)
+        assert state.temperature_k == temperature_k
+        assert state.pressure_pa == pressure_pa
+        assert state.phase is PhaseRegion.LIQUID
+        assert state.density_kg_m3 == float(
+            CP.PropsSI("Dmass", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+        assert state.cp_j_kg_k == float(
+            CP.PropsSI("Cpmass", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+        assert state.viscosity_pa_s == float(
+            CP.PropsSI("VISCOSITY", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+        assert state.conductivity_w_m_k == float(
+            CP.PropsSI("CONDUCTIVITY", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+        assert state.enthalpy_j_kg == float(
+            CP.PropsSI("Hmass", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+        assert state.entropy_j_kg_k == float(
+            CP.PropsSI("Smass", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+
+    def test_r134a_tp_matches_props_si_bits(self) -> None:
+        import CoolProp.CoolProp as CP
+
+        temperature_k = 300.0
+        pressure_pa = 500_000.0
+        fluid = "HEOS::R134a"
+        provider = CoolPropProvider()
+        state = provider.state_tp("R134a", temperature_k, pressure_pa)
+        assert state.temperature_k == temperature_k
+        assert state.pressure_pa == pressure_pa
+        assert state.density_kg_m3 == float(
+            CP.PropsSI("Dmass", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+        assert state.enthalpy_j_kg == float(
+            CP.PropsSI("Hmass", "T", temperature_k, "P", pressure_pa, fluid)
+        )
+
+    def test_saturation_liquid_matches_props_si_bits(self) -> None:
+        import CoolProp.CoolProp as CP
+
+        pressure_pa = 101_325.0
+        fluid = "HEOS::Water"
+        provider = CoolPropProvider()
+        saturation = provider.saturation_at_pressure("Water", pressure_pa)
+        assert saturation.liquid.pressure_pa == pressure_pa
+        assert saturation.liquid.density_kg_m3 == float(
+            CP.PropsSI("Dmass", "P", pressure_pa, "Q", 0.0, fluid)
+        )
+        assert saturation.liquid.enthalpy_j_kg == float(
+            CP.PropsSI("Hmass", "P", pressure_pa, "Q", 0.0, fluid)
+        )
+        assert saturation.vapor.enthalpy_j_kg == float(
+            CP.PropsSI("Hmass", "P", pressure_pa, "Q", 1.0, fluid)
+        )
+
+    def test_ph_matches_props_si_bits(self) -> None:
+        import CoolProp.CoolProp as CP
+
+        pressure_pa = 101_325.0
+        fluid = "HEOS::Water"
+        enthalpy_j_kg = float(CP.PropsSI("Hmass", "T", 300.0, "P", pressure_pa, fluid))
+        provider = CoolPropProvider()
+        state = provider.state_ph(
+            "Water",
+            pressure_pa,
+            enthalpy_j_kg,
+            reference_state=ReferenceStatePolicy.DEF,
+        )
+        assert state.enthalpy_j_kg == enthalpy_j_kg
+        assert state.temperature_k == float(
+            CP.PropsSI("T", "P", pressure_pa, "Hmass", enthalpy_j_kg, fluid)
+        )
+        assert state.density_kg_m3 == float(
+            CP.PropsSI("Dmass", "P", pressure_pa, "Hmass", enthalpy_j_kg, fluid)
+        )
 
 
 class TestDEFBaselineGuard:

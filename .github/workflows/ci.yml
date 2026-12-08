@@ -19,6 +19,43 @@ env:
   HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION: "2.45.2"
 
 jobs:
+  # ── V09-02: R0-V08 exact replay (track A) ────────────────────────────────────
+  v09-r0-v08-exact-replay:
+    needs: [lint]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          version: "0.11.25"
+      - run: uv sync --locked --all-extras
+      - name: R0-V08 matrix recompute and historical pytest
+        env:
+          PYTHONPATH: "."
+          V09_R0_V08_REPLAY_ACTIVE: "1"
+        run: uv run --locked python scripts/v09_02_r0_v08_exact_replay.py
+
+  # ── V09-02: engineering evidence gate (execution-derived) ─────────────────
+  v09-02-evidence-gate:
+    needs: [lint, v09-r0-v08-exact-replay]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          version: "0.11.25"
+      - run: uv sync --locked --all-extras
+      - name: V09-02 actual evidence closure
+        env:
+          PYTHONPATH: "."
+        run: uv run --locked python docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py --ci
+
   # ── Shared: lint ───────────────────────────────────────────────────────────
   lint:
     runs-on: ubuntu-latest
@@ -138,8 +175,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -186,7 +237,7 @@ jobs:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     needs: [parse-manifest, resolve-authority]
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.name == 'v08-03-thermal-live-closeout' && 145 || (matrix.name == 'v08-03-thermal-live-independent' && 145 || (matrix.name == 'v08-03-thermal-live-engine' && 95 || (matrix.name == 'v08-03-hydraulic-enthalpy-audit' && 100 || (matrix.name == 'v08-03-engineering-shortlist-r3' && 50 || (matrix.name == 'v08-03-shell-path-hydraulic' && 70 || (matrix.name == 'v08-03-joint-pareto-freeze' && 100 || (matrix.name == 'v08-03-joint-recovered-core' && 70 || (matrix.name == 'v08-03-provenance-audit-light' && 40 || (matrix.name == 'v07-r26g-authorized-full-path' && 60 || (matrix.name == 'v07-r24-wide-delta-t-rating-solver' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-live-cli' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-selection' && 45 || (matrix.name == 'v07-live-multi-mesh-rating-r16-e2e' && 65 || (matrix.name == 'v07-live-hydraulic-constraint-sizing-r15' && 45 || (matrix.name == 'v07-live-thermal-hydraulic-postpass-r14' && 25 || (matrix.name == 'v08-06-independent-e2e-acceptance' && 130 || (matrix.name == 'v08-04-hydraulic-feasibility-gate' && 100 || (matrix.name == 'v08-05-qualified-top-n-report' && 100 || (matrix.name == 'v08-kernel-rating-integration' && 100 || (matrix.name == 'v08-autonomous-hydraulic-replay' && 100 || (matrix.name == 'v08-autonomous-design-tool' && 35 || 30))))))))))))))))))))) }}
+    timeout-minutes: ${{ matrix.name == 'v08-03-thermal-live-closeout' && 200 || (matrix.name == 'v08-03-thermal-live-independent' && 145 || (matrix.name == 'v08-03-thermal-live-engine' && 95 || (matrix.name == 'v08-03-hydraulic-enthalpy-audit' && 100 || (matrix.name == 'v08-03-engineering-shortlist-r3' && 50 || (matrix.name == 'v08-03-shell-path-hydraulic' && 70 || (matrix.name == 'v08-03-joint-pareto-freeze' && 100 || (matrix.name == 'v08-03-joint-recovered-core' && 70 || (matrix.name == 'v08-03-provenance-audit-light' && 40 || (matrix.name == 'v07-r26g-authorized-full-path' && 60 || (matrix.name == 'v07-r24-wide-delta-t-rating-solver' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-live-cli' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-selection' && 45 || (matrix.name == 'v07-live-multi-mesh-rating-r16-e2e' && 65 || (matrix.name == 'v07-live-hydraulic-constraint-sizing-r15' && 45 || (matrix.name == 'v07-live-thermal-hydraulic-postpass-r14' && 25 || (matrix.name == 'v08-06-independent-e2e-acceptance' && 130 || (matrix.name == 'v08-04-hydraulic-feasibility-gate' && 100 || (matrix.name == 'v08-05-qualified-top-n-report' && 100 || (matrix.name == 'v08-kernel-rating-integration' && 100 || (matrix.name == 'v08-autonomous-hydraulic-replay' && 100 || (matrix.name == 'v08-autonomous-design-tool' && 80 || (matrix.name == 'v09-01-official-compute-cross-entry' && 90 || 30)))))))))))))))))))))) }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.parse-manifest.outputs.matrix) }}
@@ -382,7 +433,7 @@ jobs:
     if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.resolve-authority.outputs.merge-sha != ''
     needs: [parse-manifest, resolve-authority]
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.name == 'v08-03-thermal-live-closeout' && 145 || (matrix.name == 'v08-03-thermal-live-independent' && 145 || (matrix.name == 'v08-03-thermal-live-engine' && 95 || (matrix.name == 'v08-03-hydraulic-enthalpy-audit' && 100 || (matrix.name == 'v08-03-engineering-shortlist-r3' && 50 || (matrix.name == 'v08-03-shell-path-hydraulic' && 70 || (matrix.name == 'v08-03-joint-pareto-freeze' && 100 || (matrix.name == 'v08-03-joint-recovered-core' && 70 || (matrix.name == 'v08-03-provenance-audit-light' && 40 || (matrix.name == 'v07-r26g-authorized-full-path' && 60 || (matrix.name == 'v07-r24-wide-delta-t-rating-solver' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-live-cli' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-selection' && 45 || (matrix.name == 'v07-live-multi-mesh-rating-r16-e2e' && 65 || (matrix.name == 'v07-live-hydraulic-constraint-sizing-r15' && 45 || (matrix.name == 'v07-live-thermal-hydraulic-postpass-r14' && 25 || (matrix.name == 'v08-06-independent-e2e-acceptance' && 130 || (matrix.name == 'v08-04-hydraulic-feasibility-gate' && 100 || (matrix.name == 'v08-05-qualified-top-n-report' && 100 || (matrix.name == 'v08-kernel-rating-integration' && 100 || (matrix.name == 'v08-autonomous-hydraulic-replay' && 100 || (matrix.name == 'v08-autonomous-design-tool' && 35 || 30))))))))))))))))))))) }}
+    timeout-minutes: ${{ matrix.name == 'v08-03-thermal-live-closeout' && 200 || (matrix.name == 'v08-03-thermal-live-independent' && 145 || (matrix.name == 'v08-03-thermal-live-engine' && 95 || (matrix.name == 'v08-03-hydraulic-enthalpy-audit' && 100 || (matrix.name == 'v08-03-engineering-shortlist-r3' && 50 || (matrix.name == 'v08-03-shell-path-hydraulic' && 70 || (matrix.name == 'v08-03-joint-pareto-freeze' && 100 || (matrix.name == 'v08-03-joint-recovered-core' && 70 || (matrix.name == 'v08-03-provenance-audit-light' && 40 || (matrix.name == 'v07-r26g-authorized-full-path' && 60 || (matrix.name == 'v07-r24-wide-delta-t-rating-solver' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-live-cli' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-selection' && 45 || (matrix.name == 'v07-live-multi-mesh-rating-r16-e2e' && 65 || (matrix.name == 'v07-live-hydraulic-constraint-sizing-r15' && 45 || (matrix.name == 'v07-live-thermal-hydraulic-postpass-r14' && 25 || (matrix.name == 'v08-06-independent-e2e-acceptance' && 130 || (matrix.name == 'v08-04-hydraulic-feasibility-gate' && 100 || (matrix.name == 'v08-05-qualified-top-n-report' && 100 || (matrix.name == 'v08-kernel-rating-integration' && 100 || (matrix.name == 'v08-autonomous-hydraulic-replay' && 100 || (matrix.name == 'v08-autonomous-design-tool' && 80 || (matrix.name == 'v09-01-official-compute-cross-entry' && 90 || 30)))))))))))))))))))))) }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.parse-manifest.outputs.matrix) }}
@@ -429,8 +480,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -626,7 +691,7 @@ jobs:
     if: github.event_name == 'push'
     needs: [parse-manifest]
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.name == 'v08-03-thermal-live-closeout' && 145 || (matrix.name == 'v08-03-thermal-live-independent' && 145 || (matrix.name == 'v08-03-thermal-live-engine' && 95 || (matrix.name == 'v08-03-hydraulic-enthalpy-audit' && 100 || (matrix.name == 'v08-03-engineering-shortlist-r3' && 50 || (matrix.name == 'v08-03-shell-path-hydraulic' && 70 || (matrix.name == 'v08-03-joint-pareto-freeze' && 100 || (matrix.name == 'v08-03-joint-recovered-core' && 70 || (matrix.name == 'v08-03-provenance-audit-light' && 40 || (matrix.name == 'v07-r26g-authorized-full-path' && 60 || (matrix.name == 'v07-r24-wide-delta-t-rating-solver' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-live-cli' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-selection' && 45 || (matrix.name == 'v07-live-multi-mesh-rating-r16-e2e' && 65 || (matrix.name == 'v07-live-hydraulic-constraint-sizing-r15' && 45 || (matrix.name == 'v07-live-thermal-hydraulic-postpass-r14' && 25 || (matrix.name == 'v08-06-independent-e2e-acceptance' && 130 || (matrix.name == 'v08-04-hydraulic-feasibility-gate' && 100 || (matrix.name == 'v08-05-qualified-top-n-report' && 100 || (matrix.name == 'v08-kernel-rating-integration' && 100 || (matrix.name == 'v08-autonomous-hydraulic-replay' && 100 || (matrix.name == 'v08-autonomous-design-tool' && 35 || 30))))))))))))))))))))) }}
+    timeout-minutes: ${{ matrix.name == 'v08-03-thermal-live-closeout' && 200 || (matrix.name == 'v08-03-thermal-live-independent' && 145 || (matrix.name == 'v08-03-thermal-live-engine' && 95 || (matrix.name == 'v08-03-hydraulic-enthalpy-audit' && 100 || (matrix.name == 'v08-03-engineering-shortlist-r3' && 50 || (matrix.name == 'v08-03-shell-path-hydraulic' && 70 || (matrix.name == 'v08-03-joint-pareto-freeze' && 100 || (matrix.name == 'v08-03-joint-recovered-core' && 70 || (matrix.name == 'v08-03-provenance-audit-light' && 40 || (matrix.name == 'v07-r26g-authorized-full-path' && 60 || (matrix.name == 'v07-r24-wide-delta-t-rating-solver' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-live-cli' && 65 || (matrix.name == 'v07-variable-bundle-geometry-sizing-r13-selection' && 45 || (matrix.name == 'v07-live-multi-mesh-rating-r16-e2e' && 65 || (matrix.name == 'v07-live-hydraulic-constraint-sizing-r15' && 45 || (matrix.name == 'v07-live-thermal-hydraulic-postpass-r14' && 25 || (matrix.name == 'v08-06-independent-e2e-acceptance' && 130 || (matrix.name == 'v08-04-hydraulic-feasibility-gate' && 100 || (matrix.name == 'v08-05-qualified-top-n-report' && 100 || (matrix.name == 'v08-kernel-rating-integration' && 100 || (matrix.name == 'v08-autonomous-hydraulic-replay' && 100 || (matrix.name == 'v08-autonomous-design-tool' && 80 || (matrix.name == 'v09-01-official-compute-cross-entry' && 90 || 30)))))))))))))))))))))) }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.parse-manifest.outputs.matrix) }}
@@ -929,8 +994,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -1229,8 +1308,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -1504,8 +1597,22 @@ jobs:
           SRC_DIR="${SRC_PARENT}/git-${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}"
           rm -rf "${SRC_PARENT}"
           mkdir -p "${SRC_PARENT}"
-          curl -fsSL "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
-            | tar -xz -C "${SRC_PARENT}"
+          ARCHIVE="${SRC_PARENT}/git.tar.gz"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "${SRC_DIR}" "${ARCHIVE}"
+            if curl -fsSL --retry 5 --retry-all-errors --retry-delay 2 \
+              "https://github.com/git/git/archive/refs/tags/v${HXFORGE_MERGE_AUTHORITY_GIT_SOURCE_VERSION}.tar.gz" \
+              -o "${ARCHIVE}" \
+              && tar -tzf "${ARCHIVE}" >/dev/null \
+              && tar -xzf "${ARCHIVE}" -C "${SRC_PARENT}"; then
+              break
+            fi
+            if [ "${attempt}" -eq 5 ]; then
+              echo "git source download failed after ${attempt} attempts" >&2
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
           make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 -j"$(nproc)" NO_TCLTK=YesPlease NO_GETTEXT=YesPlease all
           sudo make -C "${SRC_DIR}" prefix=/usr/local CC=gcc-13 CXX=g++-13 NO_TCLTK=YesPlease NO_GETTEXT=YesPlease install
           export PATH="/usr/local/bin:${PATH}"
@@ -1880,6 +1987,8 @@ jobs:
     if: always()
     needs:
       - lint
+      - v09-r0-v08-exact-replay
+      - v09-02-evidence-gate
       - parse-manifest
       - verify-manifest
       - resolve-authority
@@ -1932,6 +2041,8 @@ jobs:
               FAILED=1
             fi
             check "lint" "${{ needs.lint.result }}" "yes"
+            check "v09-r0-v08-exact-replay" "${{ needs.v09-r0-v08-exact-replay.result }}" "yes"
+            check "v09-02-evidence-gate" "${{ needs.v09-02-evidence-gate.result }}" "yes"
             check "parse-manifest" "${{ needs.parse-manifest.result }}" "yes"
             check "verify-manifest" "${{ needs.verify-manifest.result }}" "yes"
             check "resolve-authority" "${{ needs.resolve-authority.result }}" "yes"

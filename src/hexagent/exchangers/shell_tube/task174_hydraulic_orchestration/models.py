@@ -277,6 +277,7 @@ class CandidateTask174Request(StrictModel):
     pressure_property_bindings: tuple[PressurePropertyBinding, ...] = Field(min_length=2)
     fiv_requirement_mode: Literal["DIAGNOSTIC_SCREENING_ONLY"] = FIV_REQUIREMENT_MODE
     fiv_array_specific_critical_velocity_limit_m_s: Decimal | None = None
+    disclosed_relaxation_authorities: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def candidate_identity_and_coverage(self) -> CandidateTask174Request:

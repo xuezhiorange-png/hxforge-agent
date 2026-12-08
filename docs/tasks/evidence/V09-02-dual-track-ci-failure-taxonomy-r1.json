@@ -1,0 +1,33 @@
+{
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "correction": "DUAL_TRACK_REGRESSION_ISOLATION_AND_ACCURACY_CLOSURE",
+  "reviewed_ci_run": "46951864327",
+  "approximate_failed_jobs": 71,
+  "classification": {
+    "A_HISTORICAL_EXACT_REPLAY": {
+      "description": "Byte-stable v0.8.0-rc.1 replay; V07/V08 Golden immutable",
+      "root_causes": [
+        "Task024 Stage-14 chord-disk audit invalidates historical chord-permissive baffle cuts",
+        "Task169 golden release paths assume Task024 VALID on frozen G-02/G-03/G-04 layouts",
+        "V07/V08 prototype golden hashes tied to pre-audit geometry semantics"
+      ],
+      "remediation": "Run marked r0_v08_exact_replay tests at cdd48e3 via scripts/v09_02_r0_v08_exact_replay.py"
+    },
+    "B_COMMON_MODULE_REGRESSION": {
+      "description": "Shared kernel modules must pass on HEAD",
+      "root_causes": [
+        "Task168 legacy 0.12 m fixture blocked at Task024 — replaced with Attempt-3 admissible geometry tests",
+        "Task173 sizing requires BAFFLE_CUT 0.30 under chord audit"
+      ],
+      "remediation": "Real geometry alignment + dedicated current-geometry contract tests"
+    },
+    "C_V09_FORMAL_ENGINEERING": {
+      "description": "P*, N*, IEC benches, G06, A3/A4 on official kernel_v09_fakheri",
+      "root_causes": [
+        "P330 duty shortfall (~244–268 kW) under strict dp envelope",
+        "BENCH-002/003 production path incomplete vs transitional block"
+      ],
+      "remediation": "Engineering acceptance on HEAD; owner decision if design envelope unsolvable"
+    }
+  }
+}

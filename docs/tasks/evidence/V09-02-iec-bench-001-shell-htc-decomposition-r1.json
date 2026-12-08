@@ -1,0 +1,60 @@
+{
+  "iec_id": "IEC-BENCH-001",
+  "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
+  "production_task166_decomposition": {
+    "Sm_m2": "0.02553919200000000000000000000000000000000000000000",
+    "Sw_m2": "0.027394385955239371745335927978943806866609629764744",
+    "Sb_m2": "0.052067615198245929523354074526503495366295988568046",
+    "Ssb_m2": "0.0022272302909344647309729125490547866336001663037465",
+    "Stb_m2": "0.0010380499254623845726602461651270756219049004596289",
+    "bypass_area_ratio": "2.0387338486764158209607443542655341393062078302260",
+    "re_shell": 5754.228851817169,
+    "pr_shell": 7.628656595894652,
+    "mass_velocity_kg_m2_s": 326.16536967966726,
+    "ideal_crossflow_h_w_m2_k": "4078.1522221206692488704148459428155670467689231824",
+    "j_c": "1.2505315337301525417018304794335705520736084662537",
+    "j_l": "0.78911395971304016517650755678390636410950462372588",
+    "j_b": "0.078205342852285836540346738647255356874415866885398",
+    "j_s": "1.0515716566510398082347259801306445238681283542978",
+    "j_r": "1",
+    "ho_w_m2_k": "330.95816680957509233900540340790601234223165386273",
+    "shell_property_eval_t_k": 290.15,
+    "shell_property_eval_p_pa": 101325.0
+  },
+  "iec_frozen_reference_scalars": {
+    "bundle_od_m_tema_estimate": "0.228454914201",
+    "ho_w_m2_k": 1098.1134321621375,
+    "bypass_area_ratio": "1.25041822294",
+    "central_crossflow_flow_area_m2": "0.0179909697848",
+    "independent_bell_ho_w_m2_k": "744.342356987"
+  },
+  "amendment_candidate_independent_recalc": {
+    "coordinate_bare_bundle_od_m_basis": {
+      "bundle_od_basis_m": "0.257174490819",
+      "shell_bundle_clearance_radial_m": "0.0904127545905",
+      "central_crossflow_flow_area_m2": "0.0188663424802",
+      "window_flow_area_m2": "0.0267394939239",
+      "bundle_bypass_area_m2": "0.0203575366115",
+      "bypass_area_ratio": "1.07903991634",
+      "leakage_area_ratio": "0.122893038037",
+      "pure_crossflow_fraction": "0.780826234299"
+    },
+    "coordinate_outer_envelope_with_5mm_allowance_basis": {
+      "bundle_od_basis_m": "0.267174490819",
+      "shell_bundle_clearance_radial_m": "0.0854127545905",
+      "central_crossflow_flow_area_m2": "0.0191711424802",
+      "window_flow_area_m2": "0.0266212061679",
+      "bundle_bypass_area_m2": "0.0195424285461",
+      "bypass_area_ratio": "1.01936692434",
+      "leakage_area_ratio": "0.122696492403",
+      "pure_crossflow_fraction": "0.771285743994"
+    }
+  },
+  "bypass_ratio_delta_disclosure": {
+    "production_bypass_area_ratio": "2.0387338486764158209607443542655341393062078302260",
+    "amendment_bare_basis_bypass_area_ratio": "1.07903991634",
+    "iec_frozen_bypass_area_ratio": "1.25041822294",
+    "notes": "Bypass area ratio S_b/S_m uses production Task166 Sm/Sb definitions; independent script uses Gon\u00e7alves-style S_b = baffle_spacing*(shell_id - D_otl). Do not infer a single root cause from percentage deltas alone."
+  },
+  "retains_frozen_iec_reference": true
+}
