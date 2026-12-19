@@ -266,6 +266,7 @@ def run_bench_002_churchill() -> dict:
             ),
             "task174_status": hyd_verify.task174_status if hyd_verify else "NOT_RUN",
             "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
+            "task174_exception_message": None,
             "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
             "shell_modeled_total_dp_pa": hyd_verify.shell_total_dp_pa if hyd_verify else None,
             "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass

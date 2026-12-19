@@ -84,8 +84,8 @@ def main() -> int:
     g06 = _current_execution("V09-02-g06-fouling-actual-solve.json")
     a3 = _current_execution("V09-02-a3-production-comparison-matrix-r1.json")
     a4 = _current_execution("V09-02-a4-production-comparison-matrix-r1.json")
-    cross_entry = _load(ARTIFACTS["cross_entry"])
-    indep = _load(ARTIFACTS["independent_ref"])
+    cross_entry = _current_execution("V09-02-cross-entry-acceptance-matrix-r1.json")
+    indep = _current_execution("V09-02-independent-reference-execution-r1.json")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
     a3_pass, _ = _pass_count(a3)
@@ -106,11 +106,46 @@ def main() -> int:
         or {}
     )
     return_proposal = return_loss.get("formal_admission_proposal") or {}
-    a3_independent = (a3.get("INDEPENDENT_GATE") or {}).get("PASS") is True
-    a4_independent = (a4.get("INDEPENDENT_GATE") or {}).get("PASS") is True
-    g06_independent = g06.get("G06_THERMAL_VERIFICATION_PASS") is True and bool(
-        g06.get("EXECUTION_ID")
+    from v09_02_acceptance_integrity import (
+        A3_ACTUAL_FIELDS,
+        A3_REFERENCE_FIELDS,
+        A3_REQUIRED,
+        A3_UNITS,
+        A4_REFERENCE_FIELDS,
+        A4_REQUIRED,
+        A4_UNITS,
+        evaluate_matrix_against_authority,
+        verify_g06_actual,
     )
+
+    production = _current_execution("V09-02-iec-production-actual-results-r1.json")
+    execution_for_gate = os.environ.get("HX_EVIDENCE_EXECUTION_ID") or ""
+    a3_gate = evaluate_matrix_against_authority(
+        matrix=a3,
+        required=A3_REQUIRED,
+        units=A3_UNITS,
+        reference_fields=A3_REFERENCE_FIELDS,
+        actual_fields=A3_ACTUAL_FIELDS,
+        repo=REPO,
+        execution_id=execution_for_gate,
+        production=None if production.get("missing") else production,
+        label="A3",
+    )
+    a4_gate = evaluate_matrix_against_authority(
+        matrix=a4,
+        required=A4_REQUIRED,
+        units=A4_UNITS,
+        reference_fields=A4_REFERENCE_FIELDS,
+        actual_fields=None,
+        repo=REPO,
+        execution_id=execution_for_gate,
+        production=None if production.get("missing") else production,
+        label="A4",
+    )
+    g06_gate = verify_g06_actual(g06, execution_id=execution_for_gate)
+    a3_independent = a3_gate["PASS"] is True
+    a4_independent = a4_gate["PASS"] is True
+    g06_independent = g06_gate["PASS"] is True
     technical_ready = (
         len(qualified) >= 4
         and a3_independent
@@ -124,6 +159,8 @@ def main() -> int:
         and cross_count == 18
     )
     from v09_02_acceptance_integrity import (
+        approval_receipt_path,
+        bind_engineering_evidence,
         execution_id_from_env,
         load_receipt,
         scope_digest,
@@ -131,7 +168,7 @@ def main() -> int:
         verify_approval_receipt,
     )
 
-    receipt_path = EVIDENCE / "approvals" / "V09-02-engineering-approval-receipt.json"
+    receipt_path = approval_receipt_path(REPO)
     receipt = load_receipt(receipt_path)
     if isinstance(receipt, dict) and receipt.get("_unreadable"):
         receipt = None
@@ -140,7 +177,10 @@ def main() -> int:
         receipt_blocker = None
     threshold_path = EVIDENCE / "candidate" / "V09-02-accuracy-threshold-register-candidate-r1.json"
     reference_path = EVIDENCE / "V09-02-iec-review-and-sha256-manifest-r4.json"
-    evidence_digest = sha256_file(ARTIFACTS["a3"]) or ""
+    output_dir = Path(os.environ.get("HX_EVIDENCE_OUTPUT_DIR") or EVIDENCE)
+    execution_id = execution_id_from_env() or ""
+    binding = bind_engineering_evidence(repo=REPO, output_dir=output_dir, execution_id=execution_id)
+    evidence_digest = binding["APPROVED_EVIDENCE_DIGEST"]
     approval = verify_approval_receipt(
         None if receipt_blocker else receipt,
         task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
@@ -268,6 +308,17 @@ def main() -> int:
         "V09_03_AUTHORIZED": approval["grants"]["V09_03_AUTHORIZED"],
         "CODE_COMPLIANCE_CLAIMED": False,
         "APPROVAL_BLOCKER": approval.get("BLOCKER_CODE"),
+        "EVIDENCE_BINDING": {
+            "RUNTIME_EVIDENCE_DIGEST": binding["RUNTIME_EVIDENCE_DIGEST"],
+            "STABLE_NUMERICAL_PAYLOAD_DIGEST": binding["STABLE_NUMERICAL_PAYLOAD_DIGEST"],
+            "SOURCE_AND_AUTHORITY_DIGEST": binding["SOURCE_AND_AUTHORITY_DIGEST"],
+            "APPROVED_EVIDENCE_DIGEST": binding["APPROVED_EVIDENCE_DIGEST"],
+            "COMPLETE": binding["COMPLETE"],
+            "missing": binding["missing"],
+        },
+        "OBTAINED_AUTHORIZATIONS": approval.get("OBTAINED_AUTHORIZATIONS") or [],
+        "MISSING_AUTHORIZATIONS": approval.get("MISSING_AUTHORIZATIONS") or [],
+        "APPROVAL_SCOPE": approval.get("APPROVAL_SCOPE"),
         "EXECUTION_ID": execution_id_from_env(),
         "status": "TECHNICAL_ACCEPTANCE_PASS"
         if technical_pass

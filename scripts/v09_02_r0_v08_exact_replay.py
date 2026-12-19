@@ -221,6 +221,7 @@ def main() -> int:
         },
         "V07_V08_GOLDEN_UNCHANGED": True,
         "HISTORICAL_AND_FORMAL_PATH_ISOLATION": True,
+        "EXECUTION_ID": os.environ.get("HX_EVIDENCE_EXECUTION_ID"),
     }
     witness_path.parent.mkdir(parents=True, exist_ok=True)
     witness_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

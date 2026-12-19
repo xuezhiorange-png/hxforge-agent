@@ -615,6 +615,7 @@ shards:
   - tests/prototypes/test_v09_02_bell_diametral_clearance_v1.py
   - tests/prototypes/test_r0_frozen_subprocess_identity.py
   - tests/evidence/test_v09_02_acceptance_integrity.py
+  - tests/evidence/test_v09_02_end_to_end_gate.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

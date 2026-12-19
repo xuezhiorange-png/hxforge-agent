@@ -15,7 +15,11 @@ if str(_SCRIPTS) not in sys.path:
 
 from hexagent.properties.coolprop_provider import CoolPropProvider  # noqa: E402
 from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import (  # noqa: E402
+    _PINNED,
     run_bench_full_rating,
+)
+from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (  # noqa: E402
+    load_iec_fixed_geometry_spec,
 )
 
 REPO = Path(__file__).resolve().parents[4]
@@ -80,6 +84,38 @@ def main() -> int:
             gap = (Decimal(1) / u_foul) - (Decimal(1) / u_clean)
             area_basis = abs(gap - (r_fi + r_fo)) <= Decimal("1e-9")
         scenarios = tuple(outcome.fouling_scenarios)
+        from v09_02_acceptance_integrity import g06_identity_snapshot, same_geometry_and_boundary
+
+        spec = load_iec_fixed_geometry_spec(iec_id)
+        case_path = _PINNED[iec_id]
+        case = json.loads(case_path.read_text(encoding="utf-8"))
+        amended_identity = json.loads(
+            (EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json").read_text(encoding="utf-8")
+        )
+        geometry_identity = (outcome.provenance or {}).get("geometry_identity_hash")
+        provider_name = (outcome.provenance or {}).get("property_provider") or type(
+            provider
+        ).__name__
+        clean_identity = g06_identity_snapshot(
+            scenario="CLEAN",
+            geometry_identity=geometry_identity,
+            area_outer_m2=outcome.area_outer_m2,
+            physical_tube_count=outcome.physical_tube_count,
+            spec=spec,
+            case=case,
+            arrangement=amended_identity.get("arrangement"),
+            property_provider=provider_name,
+        )
+        fouled_identity = g06_identity_snapshot(
+            scenario="FOULED",
+            geometry_identity=geometry_identity,
+            area_outer_m2=outcome.area_outer_m2,
+            physical_tube_count=outcome.physical_tube_count,
+            spec=spec,
+            case=case,
+            arrangement=amended_identity.get("arrangement"),
+            property_provider=provider_name,
+        )
         checks = {
             "clean_solve_success": clean is not None
             and outcome.status == "RATING_COMPUTATION_VALID",
@@ -88,7 +124,9 @@ def main() -> int:
             "fouled_energy_balance_pass": bool(foul and foul.energy_balance_pass),
             "clean_converged": bool(clean and clean.converged),
             "fouled_converged": bool(foul and foul.converged),
-            "same_geometry_and_boundary": True,
+            "same_geometry_and_boundary": same_geometry_and_boundary(
+                clean_identity, fouled_identity
+            ),
             "scenario_identity_correct": (
                 clean_resistance is not None
                 and foul_resistance is not None
@@ -171,6 +209,7 @@ def main() -> int:
                         if scenario == "CLEAN"
                         else "G06_SENSITIVITY_SUPPLEMENT"
                     ),
+                    "identity": clean_identity if scenario == "CLEAN" else fouled_identity,
                 }
             )
         rows.append(
@@ -186,6 +225,8 @@ def main() -> int:
                 "g06_row_verified": row_ok,
                 "blockers": list(outcome.blockers),
                 "scenario_records": scenario_rows,
+                "clean_identity": clean_identity,
+                "fouled_identity": fouled_identity,
                 "original_bench_fouling_m2_k_w": disclosed,
                 "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,
             }

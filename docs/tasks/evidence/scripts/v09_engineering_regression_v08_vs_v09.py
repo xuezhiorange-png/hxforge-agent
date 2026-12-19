@@ -97,6 +97,7 @@ def main() -> int:
         else ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
     )
     dest.parent.mkdir(parents=True, exist_ok=True)
+    out["EXECUTION_ID"] = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
     dest.write_text(json.dumps(out, indent=2))
     print(json.dumps({"written": str(dest), "P1_P3_ENGINEERING_REGRESSION": True}, indent=2))
     return 0

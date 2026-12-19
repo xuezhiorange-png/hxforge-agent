@@ -551,6 +551,41 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
             "g06_audit": g06,
             "a3_rows": a3_rows,
             "a4_rows": a4_rows,
+            "formal_actuals": {
+                "kernel_clean": {
+                    "q_w": None if k.q_w is None else float(k.q_w),
+                    "tube_htc_w_m2_k": None
+                    if k.tube_htc_w_m2_k is None
+                    else float(k.tube_htc_w_m2_k),
+                    "shell_htc_w_m2_k": None
+                    if k.shell_htc_w_m2_k is None
+                    else float(k.shell_htc_w_m2_k),
+                    "ua_w_per_k": None if k.ua_w_per_k is None else float(k.ua_w_per_k),
+                    "tube_outlet_t_k": None
+                    if k.tube_outlet_t_k is None
+                    else float(k.tube_outlet_t_k),
+                    "shell_outlet_t_k": None
+                    if k.shell_outlet_t_k is None
+                    else float(k.shell_outlet_t_k),
+                    "resistance": None
+                    if k.resistance is None
+                    else {
+                        "r_wall_m2_k_w": _float_or_none(k.resistance.r_wall_m2_k_w),
+                        "r_fouling_inside_m2_k_w": _float_or_none(
+                            k.resistance.r_fouling_inside_m2_k_w
+                        ),
+                        "r_fouling_outside_m2_k_w": _float_or_none(
+                            k.resistance.r_fouling_outside_m2_k_w
+                        ),
+                        "u_clean_outer_w_m2_k": _float_or_none(k.resistance.u_clean_outer_w_m2_k),
+                    },
+                },
+                "official_hydraulic_closure": {
+                    "breakdown_pa": None
+                    if produced_hydraulic is None
+                    else dict(produced_hydraulic),
+                },
+            },
             "official_hydraulic_closure": (
                 {
                     "status": closure.status,
@@ -901,18 +936,18 @@ def main() -> int:
             row["ACTUAL_EXECUTION_ID"] = execution_id
             if row.get("ACTUAL_VALUE") is not None and not row.get("ACTUAL_PRODUCER"):
                 row["ACTUAL_PRODUCER"] = "run_bench_full_rating"
-            thermal_fields = {
-                "h_tube": "kernel_clean.tube_htc_w_m2_k",
-                "h_shell": "kernel_clean.shell_htc_w_m2_k",
-                "r_wall": "kernel_clean.resistance.r_wall_m2_k_w",
-                "r_fouling_inside": "kernel_clean.resistance.r_fouling_inside_m2_k_w",
-                "r_fouling_outside": "kernel_clean.resistance.r_fouling_outside_m2_k_w",
-                "U": "kernel_clean.resistance.u_clean_outer_w_m2_k",
-                "UA": "kernel_clean.ua_w_per_k",
-                "T_out_tube": "kernel_clean.tube_outlet_t_k",
-                "T_out_shell": "kernel_clean.shell_outlet_t_k",
-            }
+            from v09_02_acceptance_integrity import (
+                A3_ACTUAL_FIELDS,
+                A3_REFERENCE_FIELDS,
+                A4_REFERENCE_FIELDS,
+            )
+
+            thermal_fields = dict(A3_ACTUAL_FIELDS)
             quantity = str(row.get("QUANTITY") or "")
+            if quantity in A3_REFERENCE_FIELDS:
+                row["REFERENCE_SOURCE_FIELD"] = A3_REFERENCE_FIELDS[quantity]
+            elif quantity in A4_REFERENCE_FIELDS:
+                row["REFERENCE_SOURCE_FIELD"] = A4_REFERENCE_FIELDS[quantity]
             if quantity in thermal_fields and not row.get("ACTUAL_SOURCE_FIELD"):
                 row["ACTUAL_SOURCE_FIELD"] = thermal_fields[quantity]
             if quantity.endswith("_dp") and not row.get("ACTUAL_SOURCE_FIELD"):
@@ -931,6 +966,20 @@ def main() -> int:
     a4_path = evidence_output_path("V09-02-a4-production-comparison-matrix-r1.json", EVIDENCE)
     a3_path.write_text(json.dumps(a3, indent=2) + "\n", encoding="utf-8")
     a4_path.write_text(json.dumps(a4, indent=2) + "\n", encoding="utf-8")
+    production_snapshot = {
+        "EXECUTION_ID": execution_id,
+        "producer": "run_bench_full_rating",
+        "benches": {},
+    }
+    for bench in results:
+        iec_id = str(bench.get("iec_id") or "")
+        formal = bench.get("formal_actuals")
+        if not isinstance(formal, dict):
+            production_snapshot["benches"][iec_id] = {}
+            continue
+        production_snapshot["benches"][iec_id] = formal
+    snapshot_path = evidence_output_path("V09-02-iec-production-actual-results-r1.json", EVIDENCE)
+    snapshot_path.write_text(json.dumps(production_snapshot, indent=2) + "\n", encoding="utf-8")
     del g06  # fouling solve audit is owned by v09_02_g06_fouling_solve_verification.py
     print(
         json.dumps(
