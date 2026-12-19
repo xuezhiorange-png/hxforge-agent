@@ -29,6 +29,8 @@ from prototypes.v08_general_user_case.envelope import (
     V08_INLET_TEMPERATURE_MIN_K,
 )
 
+InletThermalRole = Literal["LEGACY_TUBE_MUST_BE_HOTTER", "PHYSICAL_SIDE_CHANNELS"]
+
 GENERAL_USER_DESIGN_CASE_SCHEMA_V1 = "hxforge.general-user-design-case.v1"
 
 
@@ -177,6 +179,7 @@ class GeneralUserDesignCaseV1(BaseModel):
     max_shell_side_pressure_drop: PressureDifference | None = None
     design_envelope: OptionalDesignEnvelopeConstraints | None = None
     solver_budget: SolverBudgetSpec = Field(default_factory=SolverBudgetSpec)
+    inlet_thermal_role: InletThermalRole = "LEGACY_TUBE_MUST_BE_HOTTER"
     notes: str = ""
 
     @model_validator(mode="after")
@@ -210,13 +213,17 @@ class GeneralUserDesignCaseV1(BaseModel):
             raise ValueError(
                 "max_shell_side_pressure_drop or max_shell_side_pressure_drop_pa is required"
             )
-        if (
-            self.tube_side.to_fluid_side_spec().inlet_temperature_k
-            <= self.shell_side.to_fluid_side_spec().inlet_temperature_k
-        ):
+        t_t = self.tube_side.to_fluid_side_spec().inlet_temperature_k
+        t_s = self.shell_side.to_fluid_side_spec().inlet_temperature_k
+        if self.inlet_thermal_role == "LEGACY_TUBE_MUST_BE_HOTTER":
+            if t_t <= t_s:
+                raise ValueError(
+                    "tube_side inlet temperature must exceed shell_side inlet temperature "
+                    "(TUBE_HOT_SHELL_COLD equipment convention)"
+                )
+        elif t_t == t_s:
             raise ValueError(
-                "tube_side inlet temperature must exceed shell_side inlet temperature "
-                "(TUBE_HOT_SHELL_COLD equipment convention)"
+                "inlet temperatures must differ when inlet_thermal_role=PHYSICAL_SIDE_CHANNELS"
             )
         return self
 
@@ -269,6 +276,7 @@ class NormalizedUserDesignCase(BaseModel):
     max_shell_side_pressure_drop_pa: Decimal
     design_envelope: OptionalDesignEnvelopeConstraints | None
     solver_budget: SolverBudgetSpec
+    inlet_thermal_role: InletThermalRole = "LEGACY_TUBE_MUST_BE_HOTTER"
     notes: str
 
     @classmethod
@@ -284,6 +292,7 @@ class NormalizedUserDesignCase(BaseModel):
             max_shell_side_pressure_drop_pa=case.normalized_max_shell_side_pressure_drop_pa(),
             design_envelope=case.design_envelope,
             solver_budget=case.solver_budget,
+            inlet_thermal_role=case.inlet_thermal_role,
             notes=case.notes,
         )
 

@@ -1,0 +1,153 @@
+{
+  "APPROVED_EVIDENCE_DIGEST": "24d2ce27646388019bc5a746d038520ec7ef5d04d09e80051ee8542e0bce8c7c",
+  "COMPLETE": true,
+  "EXECUTION_ID": "r3-full-gate-20261219c",
+  "RUNTIME_EVIDENCE_DIGEST": "ea0331f474642da13a126e7dd6fe9579e1a95010cb317b4be684f17a55a51314",
+  "SOURCE_AND_AUTHORITY_DIGEST": "e07b7ba055e7f2b3742786da31dd729e044bf8bc403fe2f25092c072127d1411",
+  "STABLE_NUMERICAL_PAYLOAD_DIGEST": "09479118f28922ffdb4d1db6f1147aca5bb27d90e3bd56b7de335c24f9801503",
+  "authority_files": [
+    {
+      "path": "src/hexagent/properties/coolprop_provider.py",
+      "sha256": "278aee85a4d0f02b47868880ced0d94728b8f66d4a9a75976e2afeb1bc9bdad6"
+    },
+    {
+      "path": "src/hexagent/exchangers/shell_tube/baffle_geometry/geometry.py",
+      "sha256": "86d3a39801b48a126a334e9b526fa810378118af2b0ea5048728c5b4e025262f"
+    },
+    {
+      "path": "src/hexagent/exchangers/shell_tube/task172_local_runtime/service.py",
+      "sha256": "e39b078aad948c90442646e9b7065ae104e0d0f470c3f8dd4b70580e530b1f6a"
+    },
+    {
+      "path": "src/hexagent/exchangers/shell_tube/task173_integrated_sizing/service.py",
+      "sha256": "e735e2050b10c51a87f60c54adfae2f45fea7824f2dd13ed4073d65046364092"
+    },
+    {
+      "path": "prototypes/v09_thermal_rating/official_full_path_hydraulic_closure_v1.py",
+      "sha256": "ceb5ef3b1ebe0b3a91f40cdf176d1c70d8bf280bf245a90a48d6d963a5e94674"
+    },
+    {
+      "path": "prototypes/v09_thermal_rating/v09_02_fixed_full_rating_v1.py",
+      "sha256": "9081f8fa162799c8e84579ec6419c5e17bd4a81129a74aab8f48b786a842720e"
+    },
+    {
+      "path": "prototypes/v09_thermal_rating/v09_02_fixed_hydraulic_verification_v1.py",
+      "sha256": "5905a277e59f741570a334190251d5ef05b1f5fea750dcd05b724f0e42493a8d"
+    },
+    {
+      "path": "prototypes/v09_thermal_rating/v09_independent_engineering_rating_kernel_v1.py",
+      "sha256": "5d5c0454f58ecf1a6d39383b7549602d30bf232f75d506fa8b2ff4f05bbf440a"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py",
+      "sha256": "d4bc879728cfc8cf1903de636fcaf61ad0e52c3414fa4ba65272efd50aa7b16f"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py",
+      "sha256": "2b079df93f777cb345ccf4193f8f5426bd6d02820e8c27d36656f4aa049b269e"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py",
+      "sha256": "089e1abf66b6ca14b56ca7140043679eaf56f35bd24bc8e385c2c9631a768e8e"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/v09_02_iec_bench_production_execution.py",
+      "sha256": "4c8557c289d01627cafff4c73585c97766e9064138c8648868448650c0e4b8b1"
+    },
+    {
+      "path": "docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py",
+      "sha256": "66f09a6b94e8dd4ea4013c22e33c4196d6e15bd9b54e7eb3ab872b411373452a"
+    },
+    {
+      "path": "docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json",
+      "sha256": "9642faffafa3c1f46c287a87e0fe97229ed08cbdc6647a13c33a5a395e33543c"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-iec-review-and-sha256-manifest-r4.json",
+      "sha256": "0adedf967fc4d88c536f30383ced81d7e9604ea2504e34b56b1fba1eafc1f728"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-a1-analytic-epsilon-ntu-reference-r2.json",
+      "sha256": "1d9c088836f9e49f635c4f8ab98fcf299f4cf0fe2f37b3e049941bd1616b4628"
+    },
+    {
+      "path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
+      "sha256": "e03b39f04195ab19342a66f92d7340345fcf41a3474faa8bd585f5dc41be4db1"
+    },
+    {
+      "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-reference.json",
+      "sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271"
+    },
+    {
+      "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-reference.json",
+      "sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757"
+    },
+    {
+      "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-reference.json",
+      "sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92"
+    }
+  ],
+  "missing": [],
+  "runtime_files": [
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-r0-v08-exact-replay-witness-r1.json",
+      "present": true,
+      "sha256": "7f8bc718c5ceb966ec35097b0f044f504dd4c7198685cfff7d45b621a8ee7306"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-frozen-iec-manifest-verify-r1.json",
+      "present": true,
+      "sha256": "c09f4b4bced7226115ff2684927182575080c1428b669985107db139d42e24d8"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-independent-reference-execution-r1.json",
+      "present": true,
+      "sha256": "7dc51150bbc62e2bebe593bdc1056db2e44df7bda11a7242a3aa5c1a1ba3f1a1"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-a3-production-comparison-matrix-r1.json",
+      "present": true,
+      "sha256": "e67fb5ff419702a28e58d368be72044f0e6e89cde7648b0db83410064e1114c1"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-a4-production-comparison-matrix-r1.json",
+      "present": true,
+      "sha256": "937fbe50ef6b6042e4dbca1a86510f79e71e58112e4f8e4c4d059bc377669bf4"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-iec-production-actual-results-r1.json",
+      "present": true,
+      "sha256": "103cd4d82cb7591c1011ffa6e6f63ce8cf8cd82a5aaca716f19d81ca8d4f83c4"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-g06-fouling-actual-solve.json",
+      "present": true,
+      "sha256": "42d363a0f62ed1e61d8bcac2c23daa0ae69fb722d66eeb14b9cff68153dc3604"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-bench-002-churchill-actual-results-r1.json",
+      "present": true,
+      "sha256": "53fb721c9161a06903401596b011dd017d14fdc475e860e24e2a882637aa3cd4"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-cross-entry-acceptance-matrix-r1.json",
+      "present": true,
+      "sha256": "90a38e69b5910a54a315842c3d4d19d3f08063a24da5fcb8cf58d75c0c9422a6"
+    },
+    {
+      "EXECUTION_ID": "r3-full-gate-20261219c",
+      "name": "V09-02-engineering-regression-v08-vs-v09-r1.json",
+      "present": true,
+      "sha256": "a8d43fb455538c916f5072445c46e33e04737a488684169511f0b6be8dd974ef"
+    }
+  ]
+}

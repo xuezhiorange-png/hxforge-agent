@@ -1,0 +1,34 @@
+{
+  "schema_version": "hxforge.v08-general-geometry-discrete-space.v1",
+  "authority_id": "V09-02-P330-SUPPLEMENT-DISCRETE-SPACE-CUT035-R1",
+  "authority_version": "proposal-only-not-production",
+  "source_class": "OWNER_PROPOSAL_UNAUTHORIZED",
+  "approval_status": "PENDING",
+  "authorization_disclosure": "Unauthorized P330 feasibility supplement — not in production search until owner approval.",
+  "evidence_refs": ["docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json"],
+  "tube_geometry_catalog_binding": {
+    "catalog_path": "docs/tasks/evidence/TASK-172-r117-approved-tube-geometry-catalog-r1.json",
+    "record_geometry_id": "tube/v07-t172-engineering-reference/od01905-id01575/r1",
+    "tube_layout": "LAYOUT_30_DEG",
+    "tube_pass_counts": [1, 2],
+    "tube_pitch_rule_id": "V08-TRIANGULAR-PITCH-FOUR_THIRDS-OD-R1",
+    "tube_pitch_m": "0.0254",
+    "tube_pitch_rule": "tube_pitch_m must equal tube_outer_diameter_m * 4/3"
+  },
+  "shell_and_ladder_authority_path": "docs/tasks/evidence/V08-02-shell-and-ladder-discrete-authority-r1.json",
+  "tube_geometry": {
+    "tube_outer_diameter_m": "0.01905",
+    "tube_wall_thickness_m": "0.00165",
+    "tube_pitch_m": "0.0254",
+    "tube_layout": "LAYOUT_30_DEG",
+    "tube_pass_counts": [1, 2]
+  },
+  "shell_inside_diameters_m": ["0.65", "0.80", "1.0", "1.2"],
+  "tube_baffle_ladder": [
+    {"tube_length_m": "5.5", "baffle_spacing_m": "1.1", "baffle_count": 4},
+    {"tube_length_m": "6.0", "baffle_spacing_m": "1.2", "baffle_count": 4}
+  ],
+  "baffle_type": "SINGLE_SEGMENTAL",
+  "baffle_cut": "0.35",
+  "construction_family": "FIXED_TUBESHEET"
+}

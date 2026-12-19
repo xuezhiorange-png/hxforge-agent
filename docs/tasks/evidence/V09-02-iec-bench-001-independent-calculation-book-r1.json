@@ -1,0 +1,60 @@
+{
+  "iec_id": "IEC-BENCH-001",
+  "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
+  "retains_frozen_reference": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+  "frozen_reference_q_w": 506916.13362752635,
+  "geometry_basis": {
+    "tube_center_envelope_diameter_m": 0.23812449081940312,
+    "bare_bundle_od_m": 0.25717449081940313,
+    "structural_bundle_od_m": 0.26717449081940314,
+    "shell_id_m": 0.438,
+    "shell_to_bundle_diametral_clearance_m": 0.17082550918059686,
+    "shell_to_bundle_radial_gap_m": 0.08541275459029843,
+    "bell_D_otl_m": 0.26717449081940314,
+    "bell_D_ctl_m": 0.24812449081940313,
+    "task166_clearance_contract": "shell_to_bundle_diametral_clearance_m subtracted once in D_otl/D_ctl"
+  },
+  "shell_side_operating": {
+    "m_shell_kg_s": 8.33,
+    "t_eval_k": 290.15,
+    "p_eval_pa": 101325.0,
+    "re_shell": 7665.602381833304,
+    "pr_shell": 7.628656595894652,
+    "g_s_kg_m2_s": 434.50722921776475,
+    "property_source": "CoolProp.Water"
+  },
+  "shell_side_areas_and_j_factors": {
+    "Sm_m2": 0.0191711424801754,
+    "bypass_area_ratio": 1.0193669243382082,
+    "h_ideal_w_m2_k": 4713.703475700373,
+    "ho_w_m2_k": 1157.4534948552375,
+    "j_c": 1.1053257356751085,
+    "j_l": 0.7943882239325414,
+    "j_b": 0.2796521819194082,
+    "j_s": 1.0,
+    "j_r": 1.0,
+    "parameter_row": "LAYOUT_30_DEG:10000"
+  },
+  "shell_pressure_drop_pa": {
+    "dp_ideal_crossflow_pa": 517.7102893983894,
+    "dp_crossflow_pa": 52.073729726550525,
+    "dp_window_pa": 1101.6714278048712,
+    "dp_end_zone_pa": 28.814096063319948,
+    "dp_entrance_zone_pa": 14.407048031659974,
+    "dp_exit_zone_pa": 14.407048031659974,
+    "dp_total_internals_pa": 1182.5592535947417,
+    "r_l": 0.4856232494936475,
+    "r_b": 0.023013883377529396,
+    "r_s": 2.0
+  },
+  "thermal_closure_outer_basis": {
+    "hi_w_m2_k": 4809.301249696135,
+    "ho_w_m2_k": 1157.4534948552375,
+    "u_clean_outer_w_m2_k": 921.5526653599707,
+    "area_outer_m2": 15.870078245333628,
+    "ua_w_per_k": 14625.112906458491,
+    "lmtd_k": 38.27845420645401,
+    "q_w_independent": 559826.7146540908,
+    "disclosure": "Independent Q uses hi from frozen reference and ho from independent Bell only; not production Task166 backfill."
+  }
+}

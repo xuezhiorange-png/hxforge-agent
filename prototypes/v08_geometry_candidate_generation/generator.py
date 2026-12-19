@@ -79,6 +79,63 @@ class _EnumerateGeometryOutcome:
     rejections: tuple[V08GeometryRejectionRecord, ...]
 
 
+def _resolve_official_cut(t168: Task168Request, candidate: Any, record: Any) -> Any:
+    """Task024-valid cut for the official identity. Frozen replay does not call this."""
+    from prototypes.v08_geometry_candidate_generation.p330_task024_cut_from_coordinates_v08 import (
+        layout_for_candidate,
+        resolve_baffle_cut_from_coordinates,
+    )
+
+    try:
+        layout, tube_geometry = layout_for_candidate(t168, candidate, record)
+    except RuntimeError:
+        return None
+    return resolve_baffle_cut_from_coordinates(
+        t168,
+        candidate,
+        record,
+        layout=layout,
+        tube_geometry=tube_geometry,
+    )
+
+
+def _official_retry_with_legal_cut(
+    t168: Task168Request,
+    candidate: Any,
+    record: Any,
+    stage_failure: Any,
+    cache: dict[str, Any],
+) -> tuple[Any, Any, Any]:
+    from dataclasses import replace
+
+    from hexagent.execution_identity import official_v09_active
+
+    if not official_v09_active():
+        return None, stage_failure, candidate
+    shell_key = "|".join(
+        (
+            str(record.shell_inside_diameter_m),
+            str(getattr(candidate, "tube_pass_count", "")),
+            str(getattr(candidate, "tube_pitch_m", "")),
+        )
+    )
+    if shell_key not in cache:
+        cache[shell_key] = _resolve_official_cut(t168, candidate, record)
+    resolved = cache[shell_key]
+    if resolved is None or resolved == candidate.baffle_cut_fraction:
+        return None, stage_failure, candidate
+    patched = replace(candidate, baffle_cut_fraction=resolved)
+    bundle, failure, _ = task168._execute_candidate_chain(
+        t168,
+        patched,
+        record,
+        include_legacy_task162=False,
+        include_legacy_task168_rating_dependencies=False,
+        preserve_baffle_orientation_sequence=False,
+    )
+    return bundle, failure, patched
+
+
 def enumerate_structural_geometry(
     t168: Task168Request,
     filtered_space: Any,
@@ -106,6 +163,7 @@ def enumerate_structural_geometry(
     rejections: list[V08GeometryRejectionRecord] = []
     seen_geometry: set[str] = set()
     evaluated = 0
+    official_cut_by_shell: dict[str, Any] = {}
     for combination in itertools.product(t168.shell_geometry_catalog.records, *dimensions):
         if evaluated >= max_combinations:
             rejections.append(
@@ -158,6 +216,14 @@ def enumerate_structural_geometry(
             include_legacy_task168_rating_dependencies=False,
             preserve_baffle_orientation_sequence=False,
         )
+        if stage_failure is not None and str(stage_failure.stage.value) == "BAFFLE_GEOMETRY":
+            bundle, stage_failure, candidate = _official_retry_with_legal_cut(
+                t168,
+                candidate,
+                combination[0],
+                stage_failure,
+                official_cut_by_shell,
+            )
         if stage_failure is not None:
             rejections.append(
                 V08GeometryRejectionRecord(

@@ -1,0 +1,27 @@
+{
+  "TASK_ID": "V09-02-R2-GITHUB-EVIDENCE-DELIVERY",
+  "PREFLIGHT_COMMAND": "uv run --locked --with openpyxl==3.1.5 python docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py --ci",
+  "EXECUTION_ID": "r2-github-preflight-20261219",
+  "HEAD_SHA_AT_PREFLIGHT": "4f7cdc1d9823d2234d91306698bf4ac06da554fe",
+  "EXIT_CODE": 0,
+  "TECHNICAL_EVIDENCE_GATE_PASS": true,
+  "NUMERICAL_COMPARISON_PASS": true,
+  "ENGINEERING_APPROVAL_GATE_PASS": false,
+  "FINAL_ACCEPTANCE_GATE_PASS": false,
+  "TECHNICAL_BLOCKERS": [],
+  "ENGINEERING_APPROVAL_BLOCKERS": [
+    "APPROVAL_RECORD_MISSING"
+  ],
+  "KNOWN_CAPABILITY_LIMITATIONS": [
+    "TASK027_TRANSITIONAL_POLICY=BLOCKED",
+    "TASK029_FORMAL_SUCCESS=false",
+    "TASK174_UNSUPPORTED_TOPOLOGY_CONFIGURATION"
+  ],
+  "G06_STATUS": "CLOSED",
+  "A3_PASS_COUNT": 30,
+  "A4_PASS_COUNT": 27,
+  "R0_V08_MATRIX_HASH_MATCH": true,
+  "CROSS_ENTRY_STATUS": "PASS",
+  "REGRESSION_18_OF_18": true,
+  "note": "This preflight used the same openpyxl --with invocation planned for GitHub Actions. It is not a substitute for exact-head remote CI."
+}

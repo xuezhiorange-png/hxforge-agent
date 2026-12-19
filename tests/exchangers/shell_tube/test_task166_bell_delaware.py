@@ -11,6 +11,7 @@ from __future__ import annotations
 from copy import deepcopy
 from decimal import Decimal, getcontext, localcontext
 from enum import Enum
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
@@ -18,6 +19,10 @@ import pytest
 from hexagent.exchangers.shell_tube.bell_delaware import authority, validate_request
 from hexagent.exchangers.shell_tube.bell_delaware.decimal_math import engineering_context
 from hexagent.exchangers.shell_tube.bell_delaware.errors import BlockerCode
+from hexagent.exchangers.shell_tube.bell_delaware.geometry import (
+    admitted_shell_reynolds,
+    derive_geometry,
+)
 from hexagent.exchangers.shell_tube.bell_delaware.models import Task166Result, ValidationStatus
 from hexagent.exchangers.shell_tube.bell_delaware.raw_projection import (
     RawProjectionFailure,
@@ -127,6 +132,28 @@ def _reverse_records(value: object) -> object:
     if type(value) is tuple:
         return tuple(_reverse_records(item) for item in value)
     return value
+
+
+def test_admitted_shell_reynolds_uses_bell_sm_not_a_supplied_kern_area() -> None:
+    raw = _request()
+    geometry = derive_geometry(
+        SimpleNamespace(
+            shell_bundle_geometry=raw["shell_bundle_geometry"],
+            tube_layout=raw["tube_layout"],
+            baffle_geometry=raw["baffle_geometry"],
+            shell_side_hydraulic_geometry=raw["shell_side_hydraulic_geometry"],
+        )
+    )
+    mass = Decimal(str(raw["shell_side_flow_state"]["shell_side_mass_flow_rate_kg_s"]))
+    viscosity = Decimal("0.001")
+    velocity, reynolds = admitted_shell_reynolds(
+        geometry, mass_flow_kg_s=mass, dynamic_viscosity_pa_s=viscosity
+    )
+    sm = geometry.central_crossflow_flow_area_m2
+    assert velocity == mass / sm
+    assert reynolds == velocity * geometry.tube_outer_diameter_m / viscosity
+    kern_velocity = Decimal(str(raw["shell_side_flow_state"]["shell_side_mass_velocity_kg_m2_s"]))
+    assert velocity != kern_velocity
 
 
 def test_valid_result_contains_full_heat_transfer_and_pressure_surfaces() -> None:

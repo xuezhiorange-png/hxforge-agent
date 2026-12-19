@@ -63,7 +63,6 @@ from .canonical import (
     sort_messages,
 )
 from .enumeration import (
-    Candidate,
     EnumerationFailure,
     enumerate_candidates,
     verify_envelope_shape_and_radius,
@@ -1110,7 +1109,69 @@ def validate_request(
             },
         )
 
-    candidates: tuple[Candidate, ...] = enumerate_candidates(plan)
+    from .fixed_layout_import import (
+        FIXED_LAYOUT_IMPORT_EVIDENCE_REF,
+        candidates_from_imported_positions,
+        expected_import_tube_count,
+        import_positions_token,
+    )
+
+    fixed_positions = import_positions_token()
+    if fixed_positions is not None:
+        if FIXED_LAYOUT_IMPORT_EVIDENCE_REF not in evidence_refs:
+            return build_stage_blocked(
+                failure_stage=12,
+                blockers=(
+                    MessageEntry(
+                        code=BlockerCode.STL_FIXED_IMPORT_EVIDENCE_MISSING.value,
+                        field_path="evidence_refs",
+                        message_key="fixed_layout_import_evidence_missing",
+                        evidence_refs=evidence_refs,
+                    ),
+                ),
+                verified_request_context=request,
+                raw_failing_field=evidence_refs,
+                normalized_context={
+                    "configuration": configuration,
+                    "layout_rule_authority": layout_rule_authority,
+                    "tube_geometry": tube_geometry,
+                    "placement_envelope": placement_envelope,
+                    "origin_mode": origin_mode.value,
+                    "axis_orientation": axis_orientation.value,
+                    "exclusion_zones": zones,
+                },
+            )
+        expected = expected_import_tube_count()
+        if expected is not None and len(fixed_positions) != expected:
+            return build_stage_blocked(
+                failure_stage=12,
+                blockers=(
+                    MessageEntry(
+                        code=BlockerCode.STL_FIXED_IMPORT_COUNT_MISMATCH.value,
+                        field_path="positions",
+                        message_key="fixed_layout_import_count_mismatch",
+                        evidence_refs=evidence_refs,
+                        details={
+                            "expected": expected,
+                            "actual": len(fixed_positions),
+                        },
+                    ),
+                ),
+                verified_request_context=request,
+                raw_failing_field=None,
+                normalized_context={
+                    "configuration": configuration,
+                    "layout_rule_authority": layout_rule_authority,
+                    "tube_geometry": tube_geometry,
+                    "placement_envelope": placement_envelope,
+                    "origin_mode": origin_mode.value,
+                    "axis_orientation": axis_orientation.value,
+                    "exclusion_zones": zones,
+                },
+            )
+        candidates = candidates_from_imported_positions(fixed_positions)
+    else:
+        candidates = enumerate_candidates(plan)
 
     # --- Stage 13 — envelope filtering ---
     inside_13, boundary_rejection_count_13 = enumeration_envelope_filter(candidates, plan)

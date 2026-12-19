@@ -1,0 +1,29 @@
+{
+  "proposal_id": "V09-02-P330-UNAUTHORIZED-DISCRETE-SUPPLEMENT-PROPOSAL-R1",
+  "authorization_status": "PENDING_OWNER_APPROVAL",
+  "production_search_domain_write_authorized": false,
+  "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+  "user_envelope": {
+    "max_shell_inside_diameter_m": "1.2",
+    "max_tube_length_m": "6.0"
+  },
+  "process_unchanged": {
+    "target_duty_w": "330000",
+    "max_tube_side_pressure_drop_pa": "1150",
+    "max_shell_side_pressure_drop_pa": "1180"
+  },
+  "baseline_authorized_r1_discrete_path": "docs/tasks/evidence/V08-02-general-geometry-discrete-space-r1.json",
+  "baseline_envelope_filtered_note": "R1 ladder shells 0.45–0.58 m and tube lengths 4.5–5.5 m only after envelope filter",
+  "proposed_supplement_variants": [
+    {
+      "variant_id": "P330-SUPP-A",
+      "path": "docs/tasks/evidence/V09-02-p330-supplement-discrete-space-cut030-r1.json",
+      "rationale": "Larger shells to 1.0 m, 6.0 m tube, Task024-admissible baffle cut 0.30"
+    },
+    {
+      "variant_id": "P330-SUPP-B",
+      "path": "docs/tasks/evidence/V09-02-p330-supplement-discrete-space-cut035-r1.json",
+      "rationale": "Shells to 1.2 m, 6.0 m tube, baffle cut 0.35 within chord audit envelope"
+    }
+  ]
+}

@@ -259,11 +259,17 @@ def test_legacy_mesh_budget_ipc_observables_not_marshalled_parent_gets_mesh_fiel
     assert mesh.get("schema_version") == "hxforge.low-mesh-result.v1"
 
 
+# PropsSI completes this mesh in about 152 s and returns this hash. The historical
+# 90 s wall killed that run and reported BLOCKED_RESOURCE_BUDGET. Reused CoolProp
+# state finishes the same mesh inside the wall. The pin is that PropsSI hash.
+_R23_PRIMARY_MESH_HASH = "c08643f64d8f728fc34949345ed975e5897985cb9370955ffee159cd95eb73f0"
+_R23_PRIMARY_DUTY_W = "331524.25921622762"
+_R23_PRIMARY_MESH_BUDGET_S = 180.0
+
+
 @pytest.mark.timeout(300)
 def test_r23_primary_310_295_k_reports_honest_outcome() -> None:
     from prototypes.v07_general_rating_sizing_mvp.positive_duty_cell import (
-        DEFAULT_LEGACY_LOW_MESH_CI_RESOURCE_BUDGET_S,
-        LEGACY_LOW_MESH_RESOURCE_BUDGET_FAILURE,
         build_native_cell_context,
         run_mesh_numeric_with_profile,
     )
@@ -275,15 +281,14 @@ def test_r23_primary_310_295_k_reports_honest_outcome() -> None:
         subdivisions=1,
         case=case,
         enable_live_thermal_boundary=True,
-        resource_budget_wall_s=DEFAULT_LEGACY_LOW_MESH_CI_RESOURCE_BUDGET_S,
+        resource_budget_wall_s=_R23_PRIMARY_MESH_BUDGET_S,
     )
-    assert mesh.get("status") == "BLOCKED"
-    assert mesh.get("failure_code") in {
-        LEGACY_LOW_MESH_RESOURCE_BUDGET_FAILURE,
-        "PRECISION_FLOOR_UNRESOLVED",
-        "BLOCKED_CELL_VALID_EVALUATION_BRACKET_UNRESOLVED",
-        "BLOCKED_CELL_VALID_POINT_BRACKET_SIGN_INVALID",
-    }
+    assert mesh.get("status") == "NUMERIC_VALID"
+    assert mesh.get("failure_code") is None
+    assert mesh.get("mesh_result_hash") == _R23_PRIMARY_MESH_HASH
+    assert mesh.get("total_duty_w") == _R23_PRIMARY_DUTY_W
+    assert Decimal(str(mesh.get("energy_balance_residual_w"))) < Decimal("1e-6")
+    assert Decimal(str(mesh.get("terminal_boundary_residual_k"))) == 0
 
 
 @pytest.mark.timeout(3600)

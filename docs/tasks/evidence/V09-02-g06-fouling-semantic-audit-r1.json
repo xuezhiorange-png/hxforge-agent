@@ -1,0 +1,74 @@
+{
+  "G06_ACTUAL_SOLVE_VERIFICATION": true,
+  "G06_STATUS": "CLOSED",
+  "audit_id": "V09-02-G06-FOULING-ACTUAL-SOLVE-R1",
+  "bench_rows": [
+    {
+      "blockers": [],
+      "checks": {
+        "clean_fouled_verification_pass": true,
+        "clean_kernel_converged": true,
+        "fouled_kernel_converged": true,
+        "fouled_q_le_clean_q": true,
+        "zero_fouling_matches_clean_u": true
+      },
+      "fouling_scenarios_solved": [
+        "CLEAN",
+        "FOULED"
+      ],
+      "g06_row_verified": true,
+      "iec_id": "IEC-BENCH-001",
+      "q_clean_w": "207006.32949047704",
+      "q_fouled_w": "191016.62628518205",
+      "status": "RATING_COMPUTATION_VALID",
+      "u_clean_outer_w_m2_k": "288.3300237586787992418373680",
+      "u_fouled_outer_w_m2_k": "263.9079291968149795389621273"
+    },
+    {
+      "blockers": [
+        "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED",
+        "TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027"
+      ],
+      "checks": {
+        "clean_fouled_verification_pass": true,
+        "clean_kernel_converged": true,
+        "fouled_kernel_converged": true,
+        "fouled_q_le_clean_q": true,
+        "zero_fouling_matches_clean_u": true
+      },
+      "fouling_scenarios_solved": [
+        "CLEAN",
+        "FOULED"
+      ],
+      "g06_row_verified": true,
+      "iec_id": "IEC-BENCH-002",
+      "q_clean_w": "379824.38342271745",
+      "q_fouled_w": "370760.08716578805",
+      "status": "RATING_COMPUTATION_VALID",
+      "u_clean_outer_w_m2_k": "107.1500169824790437177917353",
+      "u_fouled_outer_w_m2_k": "103.5876327933596447093973185"
+    },
+    {
+      "blockers": [],
+      "checks": {
+        "clean_fouled_verification_pass": true,
+        "clean_kernel_converged": true,
+        "fouled_kernel_converged": true,
+        "fouled_q_le_clean_q": true,
+        "zero_fouling_matches_clean_u": true
+      },
+      "fouling_scenarios_solved": [
+        "CLEAN",
+        "FOULED"
+      ],
+      "g06_row_verified": true,
+      "iec_id": "IEC-BENCH-003",
+      "q_clean_w": "423906.62069224933",
+      "q_fouled_w": "409296.66662803",
+      "status": "RATING_COMPUTATION_VALID",
+      "u_clean_outer_w_m2_k": "781.1712374081972175346430189",
+      "u_fouled_outer_w_m2_k": "624.5778483811733906293288137"
+    }
+  ],
+  "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection"
+}

@@ -548,13 +548,22 @@ def _parse_request_with_collector(
                 failure.add(_BFG_DECIMAL_LEXICAL_INVALID, ipath, item)
                 seq_ok = False
                 continue
-            if prev_ssm is not None and list(ssm) != sorted(ssm):
-                failure.add(_BFG_UNKNOWN_FIELD, ".design_authority.spacing_sequence_m", ssm)
-                seq_ok = False
-                break
             prev_ssm = item
+        physical_order_opt_in = (
+            "V09_02_PHYSICAL_BAFFLE_SPACING_ORDER_R1" in da.get("evidence_refs", ())
+            if _is_exact_list(da.get("evidence_refs"))
+            else False
+        )
+        if (
+            seq_ok
+            and not physical_order_opt_in
+            and prev_ssm is not None
+            and list(ssm) != sorted(ssm)
+        ):
+            failure.add(_BFG_UNKNOWN_FIELD, ".design_authority.spacing_sequence_m", ssm)
+            seq_ok = False
         # Sort-order assertion repeated exactly once for closure.
-        if seq_ok and list(ssm) != sorted(ssm):
+        if seq_ok and not physical_order_opt_in and list(ssm) != sorted(ssm):
             failure.add(_BFG_UNKNOWN_FIELD, ".design_authority.spacing_sequence_m", ssm)
     # orientation_sequence: tuple of exact BaffleOrientation, length == baffle_count
     oseq = da.get("orientation_sequence")

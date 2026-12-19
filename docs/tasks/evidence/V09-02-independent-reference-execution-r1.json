@@ -1,0 +1,80 @@
+{
+  "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "FROZEN_IEC_XLSX_UNTOUCHED": true,
+  "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": [
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "e14cc86cf0ee71df51607f3b271dd15efd940e8fc5af2966159eac66b82091cb"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "fe5fbe1a79cd59add4c7cbf07a7464efd8d1ef0ac10fd18a4985dd14c795a928"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "6e216c1fc053ca9d60c974f4a9def444542e30ea07a5efe313014e744d76219d"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "da81dac988efac846a55c006d17ccafe05853c13d785a649f5ed6d27b45c88bc",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271",
+      "thermal_q_w": 206380.11864789188
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "8af5624961739a5aeb3b25279285ec73c7fbebc99c0f9edebc95e1ee3d883100",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757",
+      "thermal_q_w": 379635.0550702214
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "058f86971af73c69b721ee334dd2f7a6f2eb533cbbd00d3dc50db9d0ab3ed640",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92",
+      "thermal_q_w": 423962.8195209856
+    }
+  ],
+  "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "amended_output_dir": "docs/tasks/evidence/iec-amended-r3",
+  "calculator_exit_code": 0,
+  "note": "Amended books must differ from frozen iec/*-reference.json; output iec-amended-r3/.",
+  "status": "PASS"
+}

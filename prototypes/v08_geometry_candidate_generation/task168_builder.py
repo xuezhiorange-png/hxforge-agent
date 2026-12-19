@@ -260,7 +260,9 @@ def _apply_v08_discrete_authorities(
         DiscreteDimensionRole.BAFFLE_TYPE: (space.baffle_type,),
         DiscreteDimensionRole.BAFFLE_CUT: (space.baffle_cut,),
         DiscreteDimensionRole.BAFFLE_SPACING: space.baffle_spacings_m,
-        DiscreteDimensionRole.BAFFLE_COUNT: (space.tube_baffle_ladder[0].baffle_count,),
+        DiscreteDimensionRole.BAFFLE_COUNT: tuple(
+            sorted({step.baffle_count for step in space.tube_baffle_ladder})
+        ),
     }
     authorities: list[DiscreteCandidateSetAuthority] = []
     for authority in request.discrete_candidate_set_authorities:

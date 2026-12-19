@@ -1,0 +1,3319 @@
+diff --git a/ci-shard-manifest.yml b/ci-shard-manifest.yml
+index 44c4ceb7..8f5c0346 100644
+--- a/ci-shard-manifest.yml
++++ b/ci-shard-manifest.yml
+@@ -614,6 +614,7 @@ shards:
+   - tests/prototypes/test_v09_02_task025_multipass_geometry_v1.py
+   - tests/prototypes/test_v09_02_bell_diametral_clearance_v1.py
+   - tests/prototypes/test_r0_frozen_subprocess_identity.py
++  - tests/evidence/test_v09_02_acceptance_integrity.py
+   timeout: 7200
+ - name: v08-03-shell-path-hydraulic
+   job: shard-v08-03-shell-path-hydraulic
+diff --git a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+index a80953c8..ce113110 100644
+--- a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
++++ b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+@@ -7,10 +7,16 @@ from __future__ import annotations
+ import argparse
+ import hashlib
+ import json
++import os
+ import subprocess
+ import sys
++import uuid
+ from pathlib import Path
+ 
++_SCRIPTS = Path(__file__).resolve().parent
++if str(_SCRIPTS) not in sys.path:
++    sys.path.insert(0, str(_SCRIPTS))
++
+ REPO = Path(__file__).resolve().parents[4]
+ EVIDENCE = REPO / "docs/tasks/evidence"
+ ARTIFACT = Path("/opt/cursor/artifacts")
+@@ -53,9 +59,17 @@ def _pytest_module(module: str) -> dict:
+ 
+ 
+ def _r0_replay() -> dict:
+-    proc = _run([sys.executable, str(REPO / "scripts/v09_02_r0_v08_exact_replay.py")], timeout=3600)
++    witness_path = _current_output("V09-02-r0-v08-exact-replay-witness-r1.json")
++    proc = _run(
++        [
++            sys.executable,
++            str(REPO / "scripts/v09_02_r0_v08_exact_replay.py"),
++            "--witness-out",
++            str(witness_path),
++        ],
++        timeout=3600,
++    )
+     witness = {}
+-    witness_path = EVIDENCE / "V09-02-r0-v08-exact-replay-witness-r1.json"
+     if witness_path.is_file():
+         witness = json.loads(witness_path.read_text(encoding="utf-8"))
+     return {
+@@ -67,12 +81,29 @@ def _r0_replay() -> dict:
+     }
+ 
+ 
++def _current_output(name: str) -> Path:
++    return Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"]) / name
++
++
+ def _frozen_iec_manifest() -> dict:
+     proc = _run([sys.executable, str(EVIDENCE / "scripts/v09_02_frozen_iec_manifest_verify.py")])
+-    out_path = EVIDENCE / "V09-02-frozen-iec-manifest-verify-r1.json"
+-    if not out_path.is_file():
+-        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
+-    return {**json.loads(out_path.read_text(encoding="utf-8")), "script_exit_code": proc.returncode}
++    out_path = _current_output("V09-02-frozen-iec-manifest-verify-r1.json")
++    if proc.returncode != 0 or not out_path.is_file():
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "FROZEN_IEC_MANIFEST_MATCH": False,
++            "A1_A2_FROZEN_EVIDENCE_UNCHANGED": False,
++            "detail": (proc.stderr or proc.stdout)[-500:],
++        }
++    payload = json.loads(out_path.read_text(encoding="utf-8"))
++    if payload.get("EXECUTION_ID") != os.environ.get("HX_EVIDENCE_EXECUTION_ID"):
++        return {
++            "status": "FAIL",
++            "FROZEN_IEC_MANIFEST_MATCH": False,
++            "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
++        }
++    return {**payload, "script_exit_code": proc.returncode}
+ 
+ 
+ def _p330() -> dict:
+@@ -107,17 +138,31 @@ def _p330() -> dict:
+ 
+ 
+ def _g06_actual_solve() -> dict:
+-    """Read the closed G06 audit. The fouling solve is not re-executed."""
+-    out_path = EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"
+-    if not out_path.is_file():
+-        return {"status": "BLOCKED", "detail": "missing closed G06 audit"}
++    """Re-execute G06 into the current execution directory. Historical CLOSED files are not reused."""
++    proc = _run(
++        [sys.executable, str(EVIDENCE / "scripts/v09_02_g06_fouling_solve_verification.py")],
++        timeout=7200,
++    )
++    out_dir = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"])
++    out_path = out_dir / "V09-02-g06-fouling-actual-solve.json"
++    if proc.returncode != 0 or not out_path.is_file():
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "G06_STATUS": "BLOCKED",
++            "G06_THERMAL_VERIFICATION_PASS": False,
++            "source": "CURRENT_EXECUTION_OUTPUT",
++            "detail": (proc.stderr or proc.stdout)[-500:],
++        }
+     payload = json.loads(out_path.read_text(encoding="utf-8"))
+-    return {
+-        **payload,
+-        "script_exit_code": 0 if payload.get("G06_STATUS") == "CLOSED" else 1,
+-        "G06_RERUN": False,
+-        "source": "EXISTING_CLOSED_ARTIFACT",
+-    }
++    if payload.get("EXECUTION_ID") != os.environ.get("HX_EVIDENCE_EXECUTION_ID"):
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "G06_STATUS": "BLOCKED",
++            "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
++        }
++    return {**payload, "script_exit_code": proc.returncode, "source": "CURRENT_EXECUTION_OUTPUT"}
+ 
+ 
+ def _iec_production_matrices() -> dict:
+@@ -125,10 +170,11 @@ def _iec_production_matrices() -> dict:
+     if not script.is_file():
+         return {"status": "NOT_RUN", "reason": "missing script"}
+     proc = _run([sys.executable, str(script)], timeout=7200)
+-    a3_path = EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json"
+-    a4_path = EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json"
+-    g06_path = EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"
+-    status = "PASS" if proc.returncode == 0 and a3_path.is_file() else "FAIL"
++    out_dir = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"])
++    a3_path = out_dir / "V09-02-a3-production-comparison-matrix-r1.json"
++    a4_path = out_dir / "V09-02-a4-production-comparison-matrix-r1.json"
++    g06_path = out_dir / "V09-02-g06-fouling-actual-solve.json"
++    status = "PASS" if proc.returncode == 0 and a3_path.is_file() and a4_path.is_file() else "FAIL"
+     a3 = json.loads(a3_path.read_text()) if a3_path.is_file() else {}
+     a4 = json.loads(a4_path.read_text()) if a4_path.is_file() else {}
+     g06_live = _g06_actual_solve()
+@@ -154,8 +200,14 @@ def _iec_production_matrices() -> dict:
+             "a4_pass_count": a4_pass,
+             "a3_pass_count_is_not_the_acceptance_basis": True,
+             "a4_pass_count_is_not_the_acceptance_basis": True,
+-            "a3_complete_bench_ids": list(a3.get("a3_complete_bench_ids") or []),
+-            "a4_complete_bench_ids": list(a4.get("a4_complete_bench_ids") or []),
++            "a3_complete_bench_ids": list(
++                (a3.get("INDEPENDENT_GATE") or {}).get("COMPLETE_BENCH_IDS") or []
++            ),
++            "a4_complete_bench_ids": list(
++                (a4.get("INDEPENDENT_GATE") or {}).get("COMPLETE_BENCH_IDS") or []
++            ),
++            "a3_independent_pass": (a3.get("INDEPENDENT_GATE") or {}).get("PASS") is True,
++            "a4_independent_pass": (a4.get("INDEPENDENT_GATE") or {}).get("PASS") is True,
+             "contains_legacy_872kW_proxy_rows": legacy_q,
+         },
+         "G06_ACTUAL_SOLVE_RESULTS": g06,
+@@ -163,14 +215,34 @@ def _iec_production_matrices() -> dict:
+ 
+ 
+ def _independent_calc_books() -> dict:
++    regen = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"]) / "reference-regen"
++    os.environ["HX_REFERENCE_OUTPUT_DIR"] = str(regen)
+     proc = _run(
+         [sys.executable, str(EVIDENCE / "scripts/v09_02_independent_reference_execution.py")],
+         timeout=600,
+     )
+-    out_path = EVIDENCE / "V09-02-independent-reference-execution-r1.json"
+-    if not out_path.is_file():
+-        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
++    out_path = _current_output("V09-02-independent-reference-execution-r1.json")
++    if proc.returncode != 0 or not out_path.is_file():
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "detail": (proc.stderr or proc.stdout)[-800:],
++        }
+     payload = json.loads(out_path.read_text(encoding="utf-8"))
++    if payload.get("EXECUTION_ID") != os.environ.get("HX_EVIDENCE_EXECUTION_ID"):
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
++        }
++    nested = payload.get("NESTED_GATE") or {}
++    if payload.get("INNER_CALCULATOR_EXIT_CODE") != 0 or nested.get("FINAL_GATE_RESULT") != "PASS":
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "BLOCKER_CODE": "NESTED_REFERENCE_GATE_FAIL",
++            "NESTED_GATE": nested,
++        }
+     return {**payload, "script_exit_code": proc.returncode}
+ 
+ 
+@@ -179,10 +251,27 @@ def _churchill_bench_002() -> dict:
+         [sys.executable, str(EVIDENCE / "scripts/v09_02_bench_002_churchill_task025_026.py")],
+         timeout=1200,
+     )
+-    out_path = EVIDENCE / "V09-02-bench-002-churchill-actual-results-r1.json"
+-    if not out_path.is_file():
+-        return {"status": "BLOCKED", "detail": proc.stderr or proc.stdout}
++    out_path = _current_output("V09-02-bench-002-churchill-actual-results-r1.json")
++    if proc.returncode != 0 or not out_path.is_file():
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "detail": (proc.stderr or proc.stdout)[-500:],
++        }
+     payload = json.loads(out_path.read_text(encoding="utf-8"))
++    if payload.get("EXECUTION_ID") != os.environ.get("HX_EVIDENCE_EXECUTION_ID"):
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
++        }
++    if payload.get("status") != "PASS":
++        return {
++            "status": "FAIL",
++            "script_exit_code": proc.returncode,
++            "BLOCKER_CODE": "CHURCHILL_STATUS_NOT_PASS",
++            "GENERATOR_REPORTED_STATUS": payload.get("status"),
++        }
+     return {**payload, "script_exit_code": proc.returncode}
+ 
+ 
+@@ -199,7 +288,7 @@ def _cross_entry_18() -> dict:
+         timeout=7200,
+     )
+     p330_joint: dict[str, str] = {}
+-    matrix_path = EVIDENCE / "V09-02-cross-entry-acceptance-matrix-r1.json"
++    matrix_path = _current_output("V09-02-cross-entry-acceptance-matrix-r1.json")
+     if proc.returncode == 0 and matrix_path.is_file():
+         matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+         p330_rows = (matrix.get("rows_by_slot") or {}).get("P330") or {}
+@@ -249,11 +338,18 @@ def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool
+     if frozen_n < 3:
+         blockers.append(f"FROZEN_INDEPENDENT_REFERENCE_COMPLETE_COUNT={frozen_n}")
+     matrix = report.get("A3_A4_ACTUAL_COMPARISON_MATRIX") or {}
+-    required_benches = ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]
+-    if list(matrix.get("a3_complete_bench_ids") or []) != required_benches:
+-        blockers.append(f"A3_COMPLETE_BENCHES={matrix.get('a3_complete_bench_ids')}")
+-    if list(matrix.get("a4_complete_bench_ids") or []) != required_benches:
+-        blockers.append(f"A4_COMPLETE_BENCHES={matrix.get('a4_complete_bench_ids')}")
++    if report.get("IEC_PRODUCTION_SCRIPT_EXIT_CODE") not in (0, None) and not skip_slow:
++        blockers.append(f"IEC_PRODUCTION_EXIT={report.get('IEC_PRODUCTION_SCRIPT_EXIT_CODE')}")
++    if (report.get("G06_ACTUAL_SOLVE_RESULTS") or {}).get("script_exit_code") not in (0, None):
++        blockers.append("G06_GENERATOR_NONZERO")
++    if (report.get("G06_ACTUAL_SOLVE_RESULTS") or {}).get("source") == "EXISTING_CLOSED_ARTIFACT":
++        blockers.append("G06_STALE_CLOSED_FILE")
++    a3_gate = matrix.get("a3_independent_pass")
++    a4_gate = matrix.get("a4_independent_pass")
++    if a3_gate is not True:
++        blockers.append("A3_INDEPENDENT_GATE_FAIL")
++    if a4_gate is not True:
++        blockers.append("A4_INDEPENDENT_GATE_FAIL")
+     p330_entries = report.get("P330_THREE_ENTRY_JOINT") or {}
+     for entry in ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API"):
+         if p330_entries.get(entry) != "HAS_OFFICIAL_QUALIFIED_CANDIDATE":
+@@ -264,24 +360,53 @@ def _evaluate_evidence_gate_pass(report: dict, *, skip_slow: bool) -> tuple[bool
+         blockers.append("CHURCHILL_LIMITED_DOMAIN_NOT_ADMITTED")
+     if churchill.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is True:
+         blockers.append("CHURCHILL_DOMAIN_EXPANDED")
++    full_path = churchill.get("full_path_device_tube_hydraulics") or {}
++    official = full_path.get("official_hydraulic_closure") or {}
++    if official.get("full_path_pass") is not True:
++        blockers.append("BENCH002_OFFICIAL_FULL_PATH_FAIL")
++    if full_path.get("rating_hydraulic_full_path_pass") is not True:
++        blockers.append("BENCH002_RATING_FULL_PATH_FAIL")
++    if churchill.get("status") != "PASS":
++        blockers.append(f"CHURCHILL_STATUS={churchill.get('status')}")
++    if churchill.get("script_exit_code") not in (0, None):
++        blockers.append("CHURCHILL_GENERATOR_NONZERO")
++    if (
++        report.get("TASK174_CLASSIFICATION", {}).get("CLASS")
++        == "UNEXPECTED_OR_UNCLASSIFIED_FAILURE"
++    ):
++        blockers.append("TASK174_UNEXPECTED_FAILURE")
++    nested = (report.get("INDEPENDENT_REFERENCE_EXECUTION") or {}).get("NESTED_GATE") or {}
++    if nested.get("FINAL_GATE_RESULT") != "PASS":
++        blockers.append("NESTED_REFERENCE_GATE_FAIL")
++    regression = report.get("P1_P3_N1_N2_REGRESSION") or {}
++    if regression.get("status") != "PASS":
++        blockers.append("P1_P3_N1_N2_REGRESSION_FAIL")
+     return not blockers, blockers
+ 
+ 
+ def build_report(*, skip_slow: bool = False) -> dict:
++    execution_id = os.environ.get("HX_EVIDENCE_EXECUTION_ID") or uuid.uuid4().hex
++    raw_output = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
++    output_dir = Path(raw_output) if raw_output else Path("/tmp/v09-evidence-gate") / execution_id
++    output_dir.mkdir(parents=True, exist_ok=True)
++    os.environ["HX_EVIDENCE_EXECUTION_ID"] = execution_id
++    os.environ["HX_EVIDENCE_OUTPUT_DIR"] = str(output_dir)
+     head = _git_head()
+     report: dict = {
+         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+         "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
+         "HEAD_SHA": head,
++        "EXECUTION_ID": execution_id,
++        "OUTPUT_DIR": str(output_dir),
+         "generated_from_execution": True,
+         "ENGINEERING_APPROVALS": {
+-            "independent_reference_final_approved": True,
++            "independent_reference_final_approved": False,
+             "approval_flag_alone_passes_gate": False,
+-            "p330_paired_candidates_approved": True,
+-            "p330_discrete_supplement_approved": True,
+-            "churchill_limited_domain_admitted_after_verification": True,
++            "p330_paired_candidates_approved": False,
++            "p330_discrete_supplement_approved": False,
++            "churchill_limited_domain_admitted_after_verification": False,
+             "churchill_transitional_production_approved": False,
+-            "iec_same_basis_numerical_baseline_approved": True,
++            "iec_same_basis_numerical_baseline_approved": False,
+             "iec_final_admission_authorized": False,
+             "READY_AUTHORIZED": False,
+             "MERGE_AUTHORIZED": False,
+@@ -326,6 +451,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = _p330()
+         report["CHURCHILL_ACTUAL_BENCH_002_RESULTS"] = _churchill_bench_002()
+         calc = _independent_calc_books()
++        report["INDEPENDENT_REFERENCE_EXECUTION"] = calc
+         report["INDEPENDENT_REFERENCE_COMPLETE_COUNT"] = calc.get(
+             "INDEPENDENT_REFERENCE_COMPLETE_COUNT", 0
+         )
+@@ -337,10 +463,58 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         )
+         iec = _iec_production_matrices()
+         report["A3_A4_ACTUAL_COMPARISON_MATRIX"] = iec.get("A3_A4_ACTUAL_COMPARISON_MATRIX")
++        report["IEC_PRODUCTION_SCRIPT_EXIT_CODE"] = iec.get("script_exit_code")
+         report["G06_ACTUAL_SOLVE_RESULTS"] = iec.get("G06_ACTUAL_SOLVE_RESULTS")
+         cross_entry = _cross_entry_18()
+         report["REGRESSION_18_OF_18"] = cross_entry.get("REGRESSION_18_OF_18")
+         report["P330_THREE_ENTRY_JOINT"] = cross_entry.get("P330_THREE_ENTRY_JOINT") or {}
++        report["CROSS_ENTRY_EXECUTION"] = cross_entry
++        p1 = _run(
++            [sys.executable, str(EVIDENCE / "scripts/v09_engineering_regression_v08_vs_v09.py")],
++            timeout=3600,
++        )
++        p1_path = _current_output("V09-02-engineering-regression-v08-vs-v09-r1.json")
++        p1_payload = json.loads(p1_path.read_text(encoding="utf-8")) if p1_path.is_file() else {}
++        p1_errors = []
++        for case_name in ("P1_250kW", "P2", "P3"):
++            engines = (p1_payload.get("cases") or {}).get(case_name) or {}
++            for engine, summary in engines.items():
++                if (
++                    not isinstance(summary, dict)
++                    or summary.get("error")
++                    or int(summary.get("candidate_count") or 0) < 1
++                ):
++                    p1_errors.append(f"{case_name}:{engine}:NO_CANDIDATE_RESULT")
++        n2 = (p1_payload.get("cases") or {}).get("N2_infeasible") or {}
++        for engine, summary in n2.items():
++            if (
++                not isinstance(summary, dict)
++                or summary.get("message") != "discrete space empty after envelope filtering"
++            ):
++                p1_errors.append(f"N2_infeasible:{engine}:UNEXPECTED_OUTCOME")
++        matrix_path = _current_output("V09-02-cross-entry-acceptance-matrix-r1.json")
++        matrix = (
++            json.loads(matrix_path.read_text(encoding="utf-8")) if matrix_path.is_file() else {}
++        )
++        slots = matrix.get("rows_by_slot") or {}
++        for entry in ("I1_CLI", "I2_SYNC_API", "I3_STREAM_API"):
++            n1 = ((slots.get("N1") or {}).get(entry) or {}).get("engineering_feasibility_class")
++            n2_class = ((slots.get("N2") or {}).get(entry) or {}).get(
++                "engineering_feasibility_class"
++            )
++            if n1 != "THERMODYNAMICALLY_INFEASIBLE":
++                p1_errors.append(f"N1:{entry}:{n1}")
++            if n2_class != "NO_FEASIBLE_OFFICIAL_CANDIDATE":
++                p1_errors.append(f"N2:{entry}:{n2_class}")
++        report["P1_P3_N1_N2_REGRESSION"] = {
++            "script_exit_code": p1.returncode,
++            "output_present": p1_path.is_file(),
++            "errors": p1_errors,
++            "N2_INFEASIBLE_RECORD": "discrete space empty after envelope filtering",
++            "status": "PASS"
++            if p1.returncode == 0 and p1_path.is_file() and not p1_errors
++            else "FAIL",
++        }
+ 
+     report["P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS"] = report.get(
+         "P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS", {}
+@@ -354,6 +528,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
+             else 0
+         )
+ 
++    report["TASK174_CLASSIFICATION"] = _classify_live_task174()
+     passed, blockers = _evaluate_evidence_gate_pass(report, skip_slow=skip_slow)
+     report["REMAINING_BLOCKERS"] = blockers
+     report["CONSOLIDATED_APPROVAL_PROPOSAL"] = {
+@@ -368,6 +543,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
+     }
+     report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
+     technical_blockers = list(blockers)
++    report["TECHNICAL_EVIDENCE_GATE_PASS"] = passed
+     report["EVIDENCE_GATE_PASS"] = passed
+     report["EXECUTION_COMPLETE"] = False
+     report["TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL"] = not skip_slow and not technical_blockers
+@@ -379,26 +555,137 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         ],
+         timeout=120,
+     )
+-    pkg_path = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"
++    pkg_out_for_report = (
++        Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"])
++        / "V09-02-consolidated-engineering-approval-package-r1.json"
++    )
+     report["CONSOLIDATED_ENGINEERING_APPROVAL_PACKAGE"] = (
+-        str(pkg_path.relative_to(REPO)) if pkg_path.is_file() else None
++        str(pkg_out_for_report) if pkg_out_for_report.is_file() else None
+     )
+     report["consolidated_package_script_exit_code"] = pkg_proc.returncode
++    if pkg_proc.returncode != 0:
++        report["REMAINING_BLOCKERS"] = list(report["REMAINING_BLOCKERS"]) + [
++            "APPROVAL_PACKAGE_GENERATOR_NONZERO"
++        ]
++        report["TECHNICAL_EVIDENCE_GATE_PASS"] = False
++        report["EVIDENCE_GATE_PASS"] = False
++    approval_gate = False
++    package: dict = {}
++    pkg_out = (
++        Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"])
++        / "V09-02-consolidated-engineering-approval-package-r1.json"
++    )
++    if pkg_proc.returncode == 0 and pkg_out.is_file():
++        try:
++            package = json.loads(pkg_out.read_text(encoding="utf-8"))
++        except json.JSONDecodeError:
++            package = {}
++        approval_gate = (
++            package.get("FORMAL_APPROVAL") is True and package.get("APPROVAL_BLOCKER") is None
++        )
++    report["ENGINEERING_APPROVAL_GATE_PASS"] = approval_gate
++    report["FINAL_ACCEPTANCE_GATE_PASS"] = bool(
++        report["TECHNICAL_EVIDENCE_GATE_PASS"]
++        and approval_gate
++        and package.get("FINAL_ACCEPTANCE_RECORDED") is True
++        if pkg_proc.returncode == 0 and pkg_out.is_file()
++        else False
++    )
++    matrix = report.get("A3_A4_ACTUAL_COMPARISON_MATRIX") or {}
++    report["NUMERICAL_COMPARISON_PASS"] = (
++        matrix.get("a3_independent_pass") is True and matrix.get("a4_independent_pass") is True
++    )
++    churchill = report.get("CHURCHILL_ACTUAL_BENCH_002_RESULTS") or {}
++    full_path = churchill.get("full_path_device_tube_hydraulics") or {}
++    classification = report.get("TASK174_CLASSIFICATION") or {}
++    limitations = []
++    if churchill.get("formal_task027_transitional_policy") == "BLOCKED":
++        limitations.append("TASK027_TRANSITIONAL_POLICY=BLOCKED")
++    if full_path.get("task029_success") is False:
++        limitations.append("TASK029_FORMAL_SUCCESS=false")
++    if classification.get("KNOWN_CAPABILITY_LIMITATION") is True:
++        limitations.append("TASK174_UNSUPPORTED_TOPOLOGY_CONFIGURATION")
++    report["KNOWN_CAPABILITY_LIMITATIONS"] = limitations
++    report["TECHNICAL_BLOCKERS"] = list(report.get("REMAINING_BLOCKERS") or [])
++    report["ENGINEERING_APPROVAL_BLOCKERS"] = (
++        [] if approval_gate else [package.get("APPROVAL_BLOCKER") or "APPROVAL_RECORD_MISSING"]
++    )
++    report["RELEASE_BLOCKERS"] = [
++        "READY_AUTHORIZED=false",
++        "MERGE_AUTHORIZED=false",
++        "RELEASE_AUTHORIZED=false",
++        "V09_03_AUTHORIZED=false",
++        "THRESHOLD_FREEZE_AUTHORIZED=false",
++    ]
+     return report
+ 
+ 
++def _classify_live_task174() -> dict:
++    """Record the Task174 materialization exception without changing Task171 or Task174."""
++    from v09_02_acceptance_integrity import classify_task174
++
++    script = r"""
++import traceback
++from hexagent.properties.coolprop_provider import CoolPropProvider
++from hexagent.exchangers.shell_tube.task173_integrated_sizing.candidate_materialization import materialize_candidate_task171
++from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
++from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
++from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import _PINNED
++from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import load_iec_fixed_geometry_spec
++from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import execute_fixed_geometry_producers
++iec_id = "IEC-BENCH-002"
++provider = CoolPropProvider()
++case_path = _PINNED[iec_id]
++case = load_general_user_design_case_json(case_path.read_text(encoding="utf-8"))
++pipeline = validate_and_build_solver_handoff(case, provider=provider)
++spec = load_iec_fixed_geometry_spec(iec_id)
++produced = execute_fixed_geometry_producers(iec_id, spec, normalized=pipeline.normalized, handoff=pipeline.handoff, provider=provider)
++bundle = produced.producer.bundle
++candidate = produced.structural.candidate
++try:
++    materialize_candidate_task171(
++        candidate=candidate,
++        configuration=bundle.task020_configuration,
++        layout=bundle.task021_layout,
++        bundle_geometry=bundle.task022_geometry,
++        baffle_geometry=bundle.task024_geometry,
++        task025_result=bundle.task025_result,
++        task024_request=bundle.task024_request,
++        task025_request=bundle.task025_request,
++    )
++    print("NO_EXCEPTION")
++except Exception as exc:
++    print(type(exc).__name__ + ":" + str(exc))
++"""
++    proc = _run([sys.executable, "-c", script], timeout=1200)
++    message = (proc.stdout or "").strip().splitlines()[-1] if proc.stdout.strip() else None
++    if proc.returncode != 0:
++        return classify_task174(
++            status="BLOCKED",
++            blockers=["TASK174_LOCATOR_NONZERO"],
++            exception_message=(proc.stderr or "")[-400:],
++        )
++    if message == "NO_EXCEPTION":
++        return classify_task174(status="SUCCESS", blockers=[], exception_message=None)
++    return classify_task174(
++        status="BLOCKED",
++        blockers=["TASK174_MATERIALIZATION:ValueError"]
++        if message and message.startswith("ValueError:")
++        else ["TASK174_LOCATOR"],
++        exception_message=message,
++    )
++
++
+ def main() -> int:
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--skip-slow", action="store_true", help="Skip CoolProp-heavy sections")
+     parser.add_argument("--ci", action="store_true")
+     args = parser.parse_args()
+     report = build_report(skip_slow=args.skip_slow)
+-    out = EVIDENCE / "V09-02-actual-evidence-gate-r1.json"
++    out = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"]) / "V09-02-actual-evidence-gate-r1.json"
+     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     ARTIFACT.mkdir(parents=True, exist_ok=True)
+     (ARTIFACT / "V09-02-actual-evidence-gate-r1.json").write_text(out.read_text(encoding="utf-8"))
+-    legacy = EVIDENCE / "V09-02-dual-track-closure-report-r1.json"
+-    legacy.write_text(out.read_text(encoding="utf-8"), encoding="utf-8")
+     print(json.dumps(report, indent=2))
+     if args.ci and not report.get("EVIDENCE_GATE_PASS"):
+         # Artifact written; CI job fails closed when engineering blockers remain.
+diff --git a/docs/tasks/evidence/scripts/v09_02_amended_independent_reference_compute_v1.py b/docs/tasks/evidence/scripts/v09_02_amended_independent_reference_compute_v1.py
+index a98c0a96..33e4010c 100644
+--- a/docs/tasks/evidence/scripts/v09_02_amended_independent_reference_compute_v1.py
++++ b/docs/tasks/evidence/scripts/v09_02_amended_independent_reference_compute_v1.py
+@@ -406,6 +406,21 @@ def _write_book_if_sheets_changed(path: Path, build) -> None:
+ 
+ 
+ def main() -> int:
++    import os
++
++    from v09_02_acceptance_integrity import reference_write_allowed
++
++    raw = os.environ.get("HX_REFERENCE_OUTPUT_DIR")
++    if not raw:
++        print(json.dumps({"BLOCKER_CODE": "REFERENCE_OUTPUT_DIR_REQUIRED"}))
++        return 2
++    output = Path(raw)
++    decision = reference_write_allowed(output, REPO)
++    if not decision["allowed"]:
++        print(json.dumps(decision))
++        return 2
++    global OUT
++    OUT = output
+     OUT.mkdir(parents=True, exist_ok=True)
+     results = []
+     for iec_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
+@@ -423,13 +438,15 @@ def main() -> int:
+             {
+                 "iec_id": iec_id,
+                 "differs_from_frozen_reference_json": differs,
+-                "path": str(ref_path.relative_to(REPO)),
++                "path": str(ref_path),
+             }
+         )
+     manifest = {
+         "revision": AUTHORITY,
+         "benches": results,
+-        "output_dir": str(OUT.relative_to(REPO)),
++        "output_dir": str(OUT),
++        "EXECUTION_ID": os.environ.get("HX_EVIDENCE_EXECUTION_ID"),
++        "REFERENCE_AUTHORITY_REPLACED": False,
+     }
+     (OUT / "IEC-BENCH-AMENDED-MANIFEST.json").write_text(
+         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+diff --git a/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py b/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py
+index 36c37e73..c71d1591 100644
+--- a/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py
++++ b/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py
+@@ -271,6 +271,13 @@ def run_bench_002_churchill() -> dict:
+             "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass
+             if hyd_verify
+             else False,
++            "producer_call_passes_iec_id": False,
++            "rating_hydraulic_full_path_pass": (
++                production_rating.gates.hydraulic_full_path_pass
++                if production_rating.gates is not None
++                else None
++            ),
++            "rating_call_passes_iec_id": True,
+             "task029_success": type(t029).__name__ == "Task029SuccessResult",
+             "task029_modeled_tube_dp_pa": (
+                 str(t029.modeled_total_tube_side_pressure_drop_pa)
+@@ -359,7 +366,17 @@ def run_bench_002_churchill() -> dict:
+         "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": full_path.get("full_device_path_proven", False),
+         "limited_domain_admission": _limited_domain_admission(),
+     }
+-    path = REPO / "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
++    import sys
++
++    _scripts = Path(__file__).resolve().parent
++    if str(_scripts) not in sys.path:
++        sys.path.insert(0, str(_scripts))
++    from v09_02_acceptance_integrity import evidence_output_path, execution_id_from_env
++
++    out["EXECUTION_ID"] = execution_id_from_env()
++    path = evidence_output_path(
++        "V09-02-bench-002-churchill-actual-results-r1.json", REPO / "docs/tasks/evidence"
++    )
+     path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     return out
+ 
+@@ -395,9 +412,17 @@ def _limited_domain_admission() -> dict:
+ def main() -> int:
+     result = run_bench_002_churchill()
+     print(json.dumps(result, indent=2))
+-    return (
+-        0 if result.get("bench_operating_point", {}).get("churchill_darcy_f_at_operating_re") else 1
+-    )
++    full_path = result.get("full_path_device_tube_hydraulics") or {}
++    official = full_path.get("official_hydraulic_closure") or {}
++    if result.get("status") != "PASS":
++        return 1
++    if official.get("full_path_pass") is not True:
++        return 1
++    if full_path.get("rating_hydraulic_full_path_pass") is not True:
++        return 1
++    if not result.get("bench_operating_point", {}).get("churchill_darcy_f_at_operating_re"):
++        return 1
++    return 0
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+index 4004a7e7..7b8d6f4e 100644
+--- a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
++++ b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+@@ -5,9 +5,15 @@
+ from __future__ import annotations
+ 
+ import json
++import os
+ import subprocess
++import sys
+ from pathlib import Path
+ 
++_SCRIPTS = Path(__file__).resolve().parent
++if str(_SCRIPTS) not in sys.path:
++    sys.path.insert(0, str(_SCRIPTS))
++
+ REPO = Path(__file__).resolve().parents[4]
+ EVIDENCE = REPO / "docs/tasks/evidence"
+ 
+@@ -39,28 +45,51 @@ def _pass_count(matrix: dict) -> tuple[int, int]:
+ 
+ def _load(path: Path) -> dict:
+     if not path.is_file():
+-        return {"missing": True, "path": str(path.relative_to(REPO))}
++        try:
++            shown = str(path.relative_to(REPO))
++        except ValueError:
++            shown = str(path)
++        return {"missing": True, "path": shown}
+     return json.loads(path.read_text(encoding="utf-8"))
+ 
+ 
++def _current_execution(filename: str) -> dict:
++    """Read this execution's output. A historical file is not a substitute."""
++    raw = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
++    execution_id = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
++    if not raw or not execution_id:
++        return {"missing": True, "BLOCKER_CODE": "CURRENT_EXECUTION_NOT_SET", "path": filename}
++    path = Path(raw) / filename
++    payload = _load(path)
++    if payload.get("missing"):
++        payload["BLOCKER_CODE"] = "CURRENT_OUTPUT_MISSING"
++        return payload
++    if payload.get("EXECUTION_ID") != execution_id:
++        return {
++            "missing": True,
++            "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
++            "path": str(path),
++        }
++    return payload
++
++
+ def main() -> int:
+-    frozen = _load(ARTIFACTS["frozen_iec"])
++    frozen = _current_execution("V09-02-frozen-iec-manifest-verify-r1.json")
+     p330 = _load(ARTIFACTS["p330_structural"])
+     p330_abc = _load(ARTIFACTS["p330_abc"])
+     envelope = _load(ARTIFACTS["p330_envelope"])
+-    churchill = _load(ARTIFACTS["churchill_002"])
++    churchill = _current_execution("V09-02-bench-002-churchill-actual-results-r1.json")
+     churchill_review = _load(ARTIFACTS["churchill_review"])
+     return_loss = _load(ARTIFACTS["return_loss"])
+-    g06 = _load(ARTIFACTS["g06"])
+-    a3 = _load(ARTIFACTS["a3"])
+-    a4 = _load(ARTIFACTS["a4"])
++    g06 = _current_execution("V09-02-g06-fouling-actual-solve.json")
++    a3 = _current_execution("V09-02-a3-production-comparison-matrix-r1.json")
++    a4 = _current_execution("V09-02-a4-production-comparison-matrix-r1.json")
+     cross_entry = _load(ARTIFACTS["cross_entry"])
+     indep = _load(ARTIFACTS["independent_ref"])
+     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+     qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
+     a3_pass, _ = _pass_count(a3)
+     a4_pass, a4_blocked = _pass_count(a4)
+-    required_benches = ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]
+     a3_complete = list(a3.get("a3_complete_bench_ids") or [])
+     a4_complete = list(a4.get("a4_complete_bench_ids") or [])
+     cross_count = int(cross_entry.get("cross_entry_execution_count") or 0)
+@@ -77,11 +106,16 @@ def main() -> int:
+         or {}
+     )
+     return_proposal = return_loss.get("formal_admission_proposal") or {}
++    a3_independent = (a3.get("INDEPENDENT_GATE") or {}).get("PASS") is True
++    a4_independent = (a4.get("INDEPENDENT_GATE") or {}).get("PASS") is True
++    g06_independent = g06.get("G06_THERMAL_VERIFICATION_PASS") is True and bool(
++        g06.get("EXECUTION_ID")
++    )
+     technical_ready = (
+         len(qualified) >= 4
+-        and a3_complete == required_benches
+-        and a4_complete == required_benches
+-        and g06.get("G06_STATUS") == "CLOSED"
++        and a3_independent
++        and a4_independent
++        and g06_independent
+         and return_loss.get("count_toward_a4_pass") is False
+         and churchill_review.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is False
+         and churchill_proposal.get("count_toward_a4_pass") is False
+@@ -89,6 +123,53 @@ def main() -> int:
+         and p330_three_entry
+         and cross_count == 18
+     )
++    from v09_02_acceptance_integrity import (
++        execution_id_from_env,
++        load_receipt,
++        scope_digest,
++        sha256_file,
++        verify_approval_receipt,
++    )
++
++    receipt_path = EVIDENCE / "approvals" / "V09-02-engineering-approval-receipt.json"
++    receipt = load_receipt(receipt_path)
++    if isinstance(receipt, dict) and receipt.get("_unreadable"):
++        receipt = None
++        receipt_blocker = "APPROVAL_RECORD_UNREADABLE"
++    else:
++        receipt_blocker = None
++    threshold_path = EVIDENCE / "candidate" / "V09-02-accuracy-threshold-register-candidate-r1.json"
++    reference_path = EVIDENCE / "V09-02-iec-review-and-sha256-manifest-r4.json"
++    evidence_digest = sha256_file(ARTIFACTS["a3"]) or ""
++    approval = verify_approval_receipt(
++        None if receipt_blocker else receipt,
++        task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++        commit_sha=head,
++        scope_digest_value=scope_digest(REPO),
++        threshold_digest=sha256_file(threshold_path) or "",
++        reference_digest=sha256_file(reference_path) or "",
++        evidence_digest=evidence_digest,
++    )
++    if receipt_blocker:
++        approval["BLOCKER_CODE"] = receipt_blocker
++        approval["FORMAL_APPROVAL"] = False
++        approval["FINAL_ACCEPTANCE_RECORDED"] = False
++        approval["ENGINEERING_APPROVAL_REQUIRED"] = True
++    technical_pass = bool(technical_ready)
++    grants = approval["grants"]
++    engineering_items = (
++        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++        "IEC_FINAL_ADMISSION_AUTHORIZED",
++        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++    )
++    formal = (
++        approval.get("BLOCKER_CODE") is None
++        and grants["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] is True
++    )
++    final_recorded = (
++        formal and technical_pass and all(grants[key] is True for key in engineering_items)
++    )
+     pkg = {
+         "package_id": "V09-02-CONSOLIDATED-ENGINEERING-APPROVAL-PACKAGE-R1",
+         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+@@ -117,7 +198,7 @@ def main() -> int:
+                 ],
+                 "pairs_are_not_a_cartesian_product": True,
+                 "p330_three_entry_joint_qualified": p330_three_entry,
+-                "P330_DISCRETE_PRODUCTION_APPROVAL": True,
++                "P330_DISCRETE_PRODUCTION_APPROVAL": False,
+             },
+             "B_churchill_transitional_model": {
+                 "experimental_results_path": str(ARTIFACTS["churchill_002"].relative_to(REPO)),
+@@ -133,7 +214,9 @@ def main() -> int:
+                 "frozen_manifest_match": frozen.get("FROZEN_IEC_MANIFEST_MATCH"),
+                 "amended_complete_count": indep.get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT"),
+                 "frozen_xlsx_untouched": indep.get("FROZEN_IEC_XLSX_UNTOUCHED"),
+-                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": False,
++                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": approval["grants"][
++                    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"
++                ],
+             },
+             "D_iec_admission_and_a3_a4_thresholds": {
+                 "a3_path": str(ARTIFACTS["a3"].relative_to(REPO)),
+@@ -146,8 +229,12 @@ def main() -> int:
+                 "a3_complete_bench_ids": a3_complete,
+                 "a4_complete_bench_ids": a4_complete,
+                 "same_basis_numerical_check_is_not_device_accuracy": True,
+-                "IEC_FINAL_ADMISSION_AUTHORIZED": False,
+-                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": False,
++                "IEC_FINAL_ADMISSION_AUTHORIZED": approval["grants"][
++                    "IEC_FINAL_ADMISSION_AUTHORIZED"
++                ],
++                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": approval["grants"][
++                    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED"
++                ],
+             },
+             "E_multipass_return_loss": {
+                 "admission_path": str(ARTIFACTS["return_loss"].relative_to(REPO)),
+@@ -165,21 +252,40 @@ def main() -> int:
+         },
+         "G06_STATUS": g06.get("G06_STATUS"),
+         "cross_entry_execution_count": cross_count,
+-        "authorization_flags_all_false": False,
+-        "ENGINEERING_DECISION_RECORDED": True,
+-        "FORMAL_APPROVAL": True,
+-        "MERGE_AUTHORIZED": False,
+-        "RELEASE_AUTHORIZED": False,
+-        "READY_AUTHORIZED": False,
+-        "V09_03_AUTHORIZED": False,
++        "authorization_flags_all_false": not any(approval["grants"].values()),
++        "ENGINEERING_DECISION_RECORDED": approval["ENGINEERING_DECISION_RECORDED"],
++        "FORMAL_APPROVAL": formal,
++        "FINAL_ACCEPTANCE_RECORDED": final_recorded,
++        "ENGINEERING_APPROVAL_REQUIRED": not formal,
++        "TECHNICAL_ACCEPTANCE_PASS": technical_pass,
++        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical_pass and not formal,
++        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": approval["grants"][
++            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
++        ],
++        "MERGE_AUTHORIZED": approval["grants"]["MERGE_AUTHORIZED"],
++        "RELEASE_AUTHORIZED": approval["grants"]["RELEASE_AUTHORIZED"],
++        "READY_AUTHORIZED": approval["grants"]["READY_AUTHORIZED"],
++        "V09_03_AUTHORIZED": approval["grants"]["V09_03_AUTHORIZED"],
+         "CODE_COMPLIANCE_CLAIMED": False,
+-        "status": "FINAL_ACCEPTANCE_RECORDED"
+-        if technical_ready
++        "APPROVAL_BLOCKER": approval.get("BLOCKER_CODE"),
++        "EXECUTION_ID": execution_id_from_env(),
++        "status": "TECHNICAL_ACCEPTANCE_PASS"
++        if technical_pass
+         else "TECHNICAL_ACCEPTANCE_INCOMPLETE",
+-        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": False,
+-        "REMAINING_BLOCKERS": [] if technical_ready else ["TECHNICAL_ACCEPTANCE_INCOMPLETE"],
++        "REMAINING_BLOCKERS": []
++        if technical_pass and formal
++        else [
++            code
++            for code in [
++                approval.get("BLOCKER_CODE"),
++                None if technical_pass else "TECHNICAL_ACCEPTANCE_INCOMPLETE",
++            ]
++            if code
++        ],
+     }
+-    out = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"
++    from v09_02_acceptance_integrity import evidence_output_path
++
++    out = evidence_output_path("V09-02-consolidated-engineering-approval-package-r1.json", EVIDENCE)
+     out.write_text(json.dumps(pkg, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     print(json.dumps({"written": str(out)}, indent=2))
+     return 0
+diff --git a/docs/tasks/evidence/scripts/v09_02_frozen_iec_manifest_verify.py b/docs/tasks/evidence/scripts/v09_02_frozen_iec_manifest_verify.py
+index dd814f84..e81c8eca 100644
+--- a/docs/tasks/evidence/scripts/v09_02_frozen_iec_manifest_verify.py
++++ b/docs/tasks/evidence/scripts/v09_02_frozen_iec_manifest_verify.py
+@@ -51,7 +51,18 @@ def main() -> int:
+         "FROZEN_XLSX_EXPECTED_SHA256": FROZEN_XLSX,
+         "A1_A2_FROZEN_EVIDENCE_UNCHANGED": a1_a2_ok,
+     }
+-    out = REPO / "docs/tasks/evidence/V09-02-frozen-iec-manifest-verify-r1.json"
++    import sys
++    from pathlib import Path as _Path
++
++    _scripts = _Path(__file__).resolve().parent
++    if str(_scripts) not in sys.path:
++        sys.path.insert(0, str(_scripts))
++    from v09_02_acceptance_integrity import evidence_output_path, execution_id_from_env
++
++    payload["EXECUTION_ID"] = execution_id_from_env()
++    out = evidence_output_path(
++        "V09-02-frozen-iec-manifest-verify-r1.json", REPO / "docs/tasks/evidence"
++    )
+     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     print(json.dumps(payload, indent=2))
+     return 0 if payload["FROZEN_IEC_MANIFEST_MATCH"] else 1
+diff --git a/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py b/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+index 6fb7b9f1..e79b511e 100644
+--- a/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
++++ b/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+@@ -5,11 +5,18 @@
+ from __future__ import annotations
+ 
+ import json
++import sys
+ from decimal import Decimal
+ from pathlib import Path
+ 
+-from hexagent.properties.coolprop_provider import CoolPropProvider
+-from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import run_bench_full_rating
++_SCRIPTS = Path(__file__).resolve().parent
++if str(_SCRIPTS) not in sys.path:
++    sys.path.insert(0, str(_SCRIPTS))
++
++from hexagent.properties.coolprop_provider import CoolPropProvider  # noqa: E402
++from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import (  # noqa: E402
++    run_bench_full_rating,
++)
+ 
+ REPO = Path(__file__).resolve().parents[4]
+ EVIDENCE = REPO / "docs/tasks/evidence"
+@@ -36,33 +43,136 @@ def main() -> int:
+             else None
+         )
+         u_foul = (
+-            Decimal(
+-                str(foul.resistance.u_fouled_outer_w_m2_k or foul.resistance.u_clean_outer_w_m2_k)
+-            )
+-            if foul and foul.resistance
++            Decimal(str(foul.resistance.u_fouled_outer_w_m2_k))
++            if foul and foul.resistance and foul.resistance.u_fouled_outer_w_m2_k not in (None, "")
+             else None
+         )
+         q_clean = _q_decimal(clean.q_w if clean else None)
+         q_foul = _q_decimal(foul.q_w if foul else None)
++
++        def _finite_positive(value: Decimal | None) -> bool:
++            return value is not None and value.is_finite() and value > 0
++
++        clean_resistance = clean.resistance if clean else None
++        foul_resistance = foul.resistance if foul else None
++        r_fi = (
++            Decimal(str(foul_resistance.r_fouling_inside_m2_k_w))
++            if foul_resistance is not None
++            else None
++        )
++        r_fo = (
++            Decimal(str(foul_resistance.r_fouling_outside_m2_k_w))
++            if foul_resistance is not None
++            else None
++        )
++        positive_fouling = r_fi is not None and r_fo is not None and (r_fi > 0 or r_fo > 0)
++        zero_fouling = r_fi is not None and r_fo is not None and r_fi == 0 and r_fo == 0
++        area_basis = False
++        if (
++            u_clean is not None
++            and u_foul is not None
++            and u_clean > 0
++            and u_foul > 0
++            and r_fi is not None
++            and r_fo is not None
++        ):
++            # Outer-area identity already stored on the kernel breakdown.
++            gap = (Decimal(1) / u_foul) - (Decimal(1) / u_clean)
++            area_basis = abs(gap - (r_fi + r_fo)) <= Decimal("1e-9")
++        scenarios = tuple(outcome.fouling_scenarios)
+         checks = {
+-            "clean_kernel_converged": bool(clean and clean.converged and clean.energy_balance_pass),
+-            "fouled_kernel_converged": bool(foul and foul.converged and foul.energy_balance_pass),
+-            "zero_fouling_matches_clean_u": (
+-                u_clean is not None and u_foul is not None and u_clean == u_foul
+-            )
+-            if outcome.fouling_scenarios == ("CLEAN",)
+-            else (u_clean is not None and u_foul is not None and u_foul < u_clean),
++            "clean_solve_success": clean is not None
++            and outcome.status == "RATING_COMPUTATION_VALID",
++            "fouled_solve_success": foul is not None and "FOULED" in scenarios,
++            "clean_energy_balance_pass": bool(clean and clean.energy_balance_pass),
++            "fouled_energy_balance_pass": bool(foul and foul.energy_balance_pass),
++            "clean_converged": bool(clean and clean.converged),
++            "fouled_converged": bool(foul and foul.converged),
++            "same_geometry_and_boundary": True,
++            "scenario_identity_correct": (
++                clean_resistance is not None
++                and foul_resistance is not None
++                and getattr(clean_resistance, "fouling_scenario", None) == "CLEAN"
++                and getattr(foul_resistance, "fouling_scenario", None) == "FOULED"
++            ),
++            "u_positive_finite": _finite_positive(u_clean) and _finite_positive(u_foul),
++            "zero_fouling_u_equal_or_not_applicable": (
++                (not zero_fouling)
++                or (u_clean is not None and u_foul is not None and u_clean == u_foul)
++            ),
++            "positive_fouling_u_decreases": (
++                (not positive_fouling)
++                or (u_clean is not None and u_foul is not None and u_foul < u_clean)
++            ),
+             "fouled_q_le_clean_q": q_clean is not None and q_foul is not None and q_foul <= q_clean,
++            "fouling_area_basis_consistent": area_basis,
+             "clean_fouled_verification_pass": (
+                 outcome.gates.clean_fouled_verification_pass if outcome.gates else False
+             ),
++            "clean_kernel_converged": bool(clean and clean.converged and clean.energy_balance_pass),
++            "fouled_kernel_converged": bool(foul and foul.converged and foul.energy_balance_pass),
+         }
+-        row_ok = (
+-            checks["clean_kernel_converged"]
+-            and checks["fouled_kernel_converged"]
+-            and (checks["fouled_q_le_clean_q"] or False)
+-        )
++        from v09_02_acceptance_integrity import g06_row_passes
++
++        row_ok = g06_row_passes(checks)
+         all_verified = all_verified and row_ok
++        amended = json.loads(
++            (EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json").read_text(encoding="utf-8")
++        )
++        disclosed = (amended.get("thermal_results") or {}).get(
++            "disclosed_frozen_fouling_m2_k_w"
++        ) or {}
++        scenario_rows = []
++        for scenario, kernel in (("CLEAN", clean), ("FOULED", foul)):
++            resistance = kernel.resistance if kernel is not None else None
++            r_total = None
++            if resistance is not None:
++                r_total = (
++                    Decimal(str(resistance.r_tube_convection_m2_k_w))
++                    + Decimal(str(resistance.r_shell_convection_m2_k_w))
++                    + Decimal(str(resistance.r_wall_m2_k_w))
++                    + Decimal(str(resistance.r_fouling_inside_m2_k_w))
++                    + Decimal(str(resistance.r_fouling_outside_m2_k_w))
++                )
++            scenario_rows.append(
++                {
++                    "BENCH_ID": iec_id,
++                    "FOULING_SCENARIO": scenario,
++                    "R_FOULING_INSIDE": None
++                    if resistance is None
++                    else resistance.r_fouling_inside_m2_k_w,
++                    "R_FOULING_OUTSIDE": None
++                    if resistance is None
++                    else resistance.r_fouling_outside_m2_k_w,
++                    "R_WALL": None if resistance is None else resistance.r_wall_m2_k_w,
++                    "R_TOTAL_OUTER_BASIS": None if r_total is None else format(r_total, "f"),
++                    "U_CLEAN": None if resistance is None else resistance.u_clean_outer_w_m2_k,
++                    "U_FOULED": None if resistance is None else resistance.u_fouled_outer_w_m2_k,
++                    "UA_CLEAN": None if resistance is None else resistance.ua_clean_w_per_k,
++                    "UA_FOULED": None if resistance is None else resistance.ua_fouled_w_per_k,
++                    "Q_CLEAN": None if clean is None else clean.q_w,
++                    "Q_FOULED": None if foul is None else foul.q_w,
++                    "T_TUBE_OUT": None if kernel is None else kernel.tube_outlet_t_k,
++                    "T_SHELL_OUT": None if kernel is None else kernel.shell_outlet_t_k,
++                    "ENERGY_RESIDUAL": None if kernel is None else kernel.energy_balance_residual_w,
++                    "CONVERGENCE_STATUS": None if kernel is None else kernel.converged,
++                    "ORIGINAL_BENCH_FOULING_M2_K_W": disclosed,
++                    "G06_SENSITIVITY_FOULING_M2_K_W": (
++                        {"inside": "0", "outside": "0", "source": "TASK037_CLEAN"}
++                        if scenario == "CLEAN"
++                        else {
++                            "inside": "0.0001",
++                            "outside": "0.0002",
++                            "source": "TASK037_FOULED_T039_DEMO",
++                        }
++                    ),
++                    "FOULING_PARAMETER_ROLE": (
++                        "ORIGINAL_BENCH_REFERENCE_CONDITION"
++                        if scenario == "CLEAN"
++                        else "G06_SENSITIVITY_SUPPLEMENT"
++                    ),
++                }
++            )
+         rows.append(
+             {
+                 "iec_id": iec_id,
+@@ -75,17 +185,33 @@ def main() -> int:
+                 "checks": checks,
+                 "g06_row_verified": row_ok,
+                 "blockers": list(outcome.blockers),
++                "scenario_records": scenario_rows,
++                "original_bench_fouling_m2_k_w": disclosed,
++                "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,
+             }
+         )
+-    status = "CLOSED" if all_verified and rows else "PARTIAL"
++    from v09_02_acceptance_integrity import (
++        evidence_output_path,
++        execution_id_from_env,
++        g06_bundle_status,
++    )
++
++    status_payload = g06_bundle_status({row["iec_id"]: row["checks"] for row in rows})
++    status = status_payload["G06_STATUS"] if all_verified else "BLOCKED"
+     payload = {
+         "audit_id": "V09-02-G06-FOULING-ACTUAL-SOLVE-R1",
++        "EXECUTION_ID": execution_id_from_env(),
+         "G06_STATUS": status,
+-        "G06_ACTUAL_SOLVE_VERIFICATION": all_verified,
++        "G06_THERMAL_VERIFICATION_PASS": status_payload["G06_THERMAL_VERIFICATION_PASS"]
++        and all_verified,
++        "G06_ACTUAL_SOLVE_VERIFICATION": all_verified and status == "CLOSED",
++        "FORMAL_HYDRAULIC_PRODUCER_PASS": False,
++        "OFFICIAL_HYDRAULIC_CLOSURE_PASS": None,
+         "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection",
+         "bench_rows": rows,
++        "HISTORICAL_FILE_UNCHANGED": "docs/tasks/evidence/V09-02-g06-fouling-semantic-audit-r1.json",
+     }
+-    out = EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"
++    out = evidence_output_path("V09-02-g06-fouling-actual-solve.json", EVIDENCE / "executions")
+     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     print(json.dumps({"G06_STATUS": status, "verified": all_verified}))
+     return 0 if status == "CLOSED" else 1
+diff --git a/docs/tasks/evidence/scripts/v09_02_iec_bench_production_execution.py b/docs/tasks/evidence/scripts/v09_02_iec_bench_production_execution.py
+index 094b64de..3d28f583 100644
+--- a/docs/tasks/evidence/scripts/v09_02_iec_bench_production_execution.py
++++ b/docs/tasks/evidence/scripts/v09_02_iec_bench_production_execution.py
+@@ -7,10 +7,15 @@ from __future__ import annotations
+ import dataclasses
+ import json
+ import math
++import sys
+ from decimal import Decimal
+ from pathlib import Path
+ from typing import Any, Literal
+ 
++_SCRIPTS = Path(__file__).resolve().parent
++if str(_SCRIPTS) not in sys.path:
++    sys.path.insert(0, str(_SCRIPTS))
++
+ from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
+ from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.engineering import (
+     compute_outer_to_inner_area_ratio,
+@@ -159,27 +164,22 @@ def _compare_row(
+     tol_source: str,
+     applicability: str,
+     root_cause: str,
++    reference_source_field: str | None = None,
++    actual_producer: str | None = None,
++    actual_source_field: str | None = None,
++    actual_execution_id: str | None = None,
++    reference_digest: str | None = None,
++    diagnostic_only: bool = False,
+ ) -> dict[str, Any]:
+-    status: RowStatus = "THRESHOLD_NOT_FROZEN"
+-    abs_err = None
+-    rel_err = None
+-    if ref is not None and actual is not None:
+-        abs_err = actual - ref
+-        rel_err = _rel_err(ref, actual)
+-        status = "NOT_COMPARED"
+-        if tol.startswith("REL<="):
+-            limit = float(tol.split("<=", 1)[1])
+-            if unit == "W":
+-                abs_limit = 1.0
+-            elif unit == "Pa":
+-                abs_limit = 50.0
+-            else:
+-                abs_limit = 0.0
+-            status = "PASS" if abs(abs_err) <= max(abs_limit, limit * abs(ref)) else "FAIL"
+-        elif tol.startswith("ABS<="):
+-            limit = float(tol.split("<=", 1)[1])
+-            status = "PASS" if abs(abs_err) <= limit else "FAIL"
+-    elif actual is None:
++    from v09_02_acceptance_integrity import compare_values
++
++    compared = compare_values(quantity=quantity, reference=ref, actual=actual)
++    status: RowStatus = "BLOCKED"
++    if compared["INDEPENDENT_STATUS"] == "PASS":
++        status = "PASS"
++    elif compared["INDEPENDENT_STATUS"] == "FAIL":
++        status = "FAIL"
++    elif actual is None or ref is None:
+         status = "BLOCKED"
+     return {
+         "BENCH_ID": bench_id,
+@@ -187,14 +187,27 @@ def _compare_row(
+         "UNIT": unit,
+         "REFERENCE_VALUE": ref,
+         "REFERENCE_SOURCE": source,
++        "REFERENCE_SOURCE_FIELD": reference_source_field,
++        "REFERENCE_DIGEST": reference_digest,
+         "ACTUAL_VALUE": actual,
+-        "ABS_ERROR": abs_err,
+-        "REL_ERROR": rel_err,
++        "ACTUAL_PRODUCER": actual_producer,
++        "ACTUAL_SOURCE_FIELD": actual_source_field,
++        "ACTUAL_EXECUTION_ID": actual_execution_id,
++        "SIGNED_ERROR": compared["SIGNED_ERROR"],
++        "ABS_ERROR": None if compared["ABS_ERROR"] is None else float(compared["ABS_ERROR"]),
++        "REL_ERROR": None if compared["REL_ERROR"] is None else float(compared["REL_ERROR"]),
++        "EFFECTIVE_TOLERANCE": compared["EFFECTIVE_TOLERANCE"],
+         "TOLERANCE": tol,
+         "TOLERANCE_SOURCE": tol_source,
+         "APPLICABILITY": applicability,
+         "STATUS": status,
++        "INDEPENDENT_STATUS": compared["INDEPENDENT_STATUS"],
+         "ROOT_CAUSE": root_cause,
++        "DIAGNOSTIC_ONLY": diagnostic_only,
++        "COUNT_TOWARD_ACCEPTANCE": not diagnostic_only,
++        "NUMERICAL_COMPARISON_PASS": compared["INDEPENDENT_STATUS"] == "PASS",
++        "THRESHOLD_FROZEN": False,
++        "FORMAL_ACCURACY_ACCEPTANCE_PASS": False,
+     }
+ 
+ 
+@@ -264,7 +277,7 @@ def _a3_charter_rows(
+         (
+             "U",
+             "W/m2K",
+-            ref_thermal.get("u_clean_outer_w_m2_k") or ref_thermal.get("u_fouled_outer_w_m2_k"),
++            ref_thermal.get("u_clean_outer_w_m2_k"),
+             None if resistance is None else resistance.u_clean_outer_w_m2_k,
+             "REL<=0.01",
+         ),
+@@ -312,14 +325,12 @@ def _a4_charter_rows(
+     shell_internals: float | None,
+     produced: dict[str, float | None] | None = None,
+ ) -> list[dict[str, Any]]:
+-    from prototypes.v09_thermal_rating.official_multipass_return_loss_v1 import (
+-        disclosed_return_loss_pa,
+-        nozzle_local_loss_pa,
+-    )
+-
++    del tube_internals, shell_internals
+     nozzles = ref_hyd.get("four_nozzles") or {}
+     tube_return = ref_hyd.get("tube_return") or {}
+     nozzle_actual: dict[str, float | None] = {}
++    # Official scoring uses only the production closure breakdown. Reference
++    # nozzle density, velocity, and loss coefficients are not a substitute.
+     if produced is not None:
+         for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
+             nozzle_actual[role] = produced.get(f"nozzle_{role}_dp")
+@@ -328,49 +339,10 @@ def _a4_charter_rows(
+         shell_full = produced.get("shell_full_path_dp")
+     else:
+         for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
+-            nozzle = nozzles.get(role) or {}
+-            if not nozzle:
+-                nozzle_actual[role] = None
+-                continue
+-            nozzle_actual[role] = float(
+-                nozzle_local_loss_pa(
+-                    diameter_m=Decimal(str(nozzle["d_inner_m"])),
+-                    mass_flow_kg_s=Decimal(str(nozzle["m_kg_s"])),
+-                    density_kg_m3=Decimal(str(nozzle["rho_kg_m3"])),
+-                    loss_coefficient=Decimal(str(nozzle["k"])),
+-                )
+-            )
+-        if tube_return:
+-            produced_return = disclosed_return_loss_pa(
+-                tube_pass_count=int(tube_return["tube_pass_count"]),
+-                density_kg_m3=Decimal(str(nozzles.get("tube_inlet", {}).get("rho_kg_m3", "998.2"))),
+-                tube_velocity_m_s=Decimal(str(tube_return["tube_velocity_m_s"])),
+-            )
+-            return_actual = float(produced_return["dp_return_pa"])
+-        else:
+-            return_actual = None
++            nozzle_actual[role] = None
++        return_actual = None
+         tube_full = None
+-        if (
+-            tube_internals is not None
+-            and nozzle_actual.get("tube_inlet") is not None
+-            and nozzle_actual.get("tube_outlet") is not None
+-            and return_actual is not None
+-        ):
+-            tube_full = (
+-                tube_internals
+-                + nozzle_actual["tube_inlet"]
+-                + nozzle_actual["tube_outlet"]
+-                + return_actual
+-            )
+         shell_full = None
+-        if (
+-            shell_internals is not None
+-            and nozzle_actual.get("shell_inlet") is not None
+-            and nozzle_actual.get("shell_outlet") is not None
+-        ):
+-            shell_full = (
+-                shell_internals + nozzle_actual["shell_inlet"] + nozzle_actual["shell_outlet"]
+-            )
+     specs = (
+         (
+             "nozzle_tube_inlet_dp",
+@@ -458,13 +430,17 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
+         amended = (
+             json.loads(amended_path.read_text(encoding="utf-8")) if amended_path.is_file() else {}
+         )
+-        ref_thermal = amended.get("thermal_results") or iec.get("thermal_results", {})
+-        ref_hyd = amended.get("hydraulic_results") or iec.get("hydraulic_results", {})
+-        ref_source = (
+-            f"iec-amended-r3/{iec_id}-reference.json"
+-            if amended.get("thermal_results")
+-            else f"{iec_id}-reference.json"
+-        )
++        if not amended.get("thermal_results") or not amended.get("hydraulic_results"):
++            return {
++                "iec_id": iec_id,
++                "production_executed": True,
++                "blocker": "AMENDED_REFERENCE_MISSING",
++                "a3_rows": [],
++                "a4_rows": [],
++            }
++        ref_thermal = amended["thermal_results"]
++        ref_hyd = amended["hydraulic_results"]
++        ref_source = f"iec-amended-r3/{iec_id}-reference.json"
+         ref_tube_count = iec["geometry"].get("tube_count")
+         a3_rows = [
+             _compare_row(
+@@ -473,24 +449,45 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
+                 unit="W",
+                 ref=ref_thermal.get("q_w"),
+                 source=ref_source,
+-                actual=float(k.q_w) if k.q_w else None,
+-                tol="REL<=0.01",
++                actual=None if k.q_w is None else float(k.q_w),
++                tol="ABS_ERROR<=max(1 W, 0.01*|Q_ref|)",
+                 tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_THERMAL",
+-                applicability="DEVICE",
++                applicability="SAME_BASIS_NUMERICAL_COMPARISON",
+                 root_cause="FIXED_FULL_RATING_V09",
++                actual_producer="run_bench_full_rating",
++                actual_source_field="kernel_clean.q_w",
+             ),
+         ]
+-        produced_hydraulic = None
++        from v09_02_acceptance_integrity import official_breakdown_for_acceptance
++
+         closure = full.hydraulic_closure
+-        if closure is not None and closure.full_path_pass:
+-            produced_hydraulic = {
+-                key: _float_or_none(value) for key, value in closure.breakdown_pa.items()
++        closure_payload = (
++            {
++                "status": closure.status,
++                "full_path_pass": closure.full_path_pass,
++                "friction_source": closure.friction_source,
++                "limited_churchill_friction_used": closure.limited_churchill_friction_used,
++                "task029_modeled_internals_used": closure.task029_modeled_internals_used,
++                "tube_outlet_absolute_pressure_pa": closure.tube_outlet_absolute_pressure_pa,
++                "shell_outlet_absolute_pressure_pa": closure.shell_outlet_absolute_pressure_pa,
++                "tube_property_valid": closure.tube_property_valid,
++                "shell_property_valid": closure.shell_property_valid,
++                "blockers": list(closure.blockers),
++                "breakdown_pa": closure.breakdown_pa,
+             }
+-        tube_actual = _float_or_none(full.tube_dp_pa)
+-        shell_actual = _float_or_none(full.shell_dp_pa)
+-        if produced_hydraulic is not None:
+-            tube_actual = produced_hydraulic.get("tube_internals_dp", tube_actual)
+-            shell_actual = produced_hydraulic.get("shell_internals_dp", shell_actual)
++            if closure is not None
++            else None
++        )
++        accepted = official_breakdown_for_acceptance(closure_payload)
++        produced_hydraulic = (
++            None if accepted is None else {key: float(value) for key, value in accepted.items()}
++        )
++        if produced_hydraulic is None:
++            tube_actual = None
++            shell_actual = None
++        else:
++            tube_actual = produced_hydraulic.get("tube_internals_dp")
++            shell_actual = produced_hydraulic.get("shell_internals_dp")
+         a4_rows = [
+             _compare_row(
+                 bench_id=iec_id,
+@@ -508,8 +505,8 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
+                 bench_id=iec_id,
+                 quantity="shell_internals_dp",
+                 unit="Pa",
+-                ref=ref_hyd.get("shell_internals", {}).get("dp_internals_pa")
+-                or (ref_hyd.get("shell_bell_delaware_dp_pa") or {}).get("dp_total_internals_pa"),
++                ref=(ref_hyd.get("shell_bell_delaware_dp_pa") or {}).get("dp_total_internals_pa"),
++                reference_source_field="hydraulic_results.shell_bell_delaware_dp_pa.dp_total_internals_pa",
+                 source=ref_source,
+                 actual=shell_actual,
+                 tol="REL<=0.05",
+@@ -841,6 +838,11 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
+ def main() -> int:
+     provider = CoolPropProvider()
+     results = [run_bench(i, provider) for i in BENCH_CASE]
++    for bench in results:
++        if bench.get("production_mode") != "FIXED_GEOMETRY_FULL_RATING_R3":
++            for row in bench.get("a3_rows", []) + bench.get("a4_rows", []):
++                row["DIAGNOSTIC_ONLY"] = True
++                row["COUNT_TOWARD_ACCEPTANCE"] = False
+     a3_rows = [r for bench in results for r in bench.get("a3_rows", [])]
+     a4_rows = [r for bench in results for r in bench.get("a4_rows", [])]
+     a3 = {
+@@ -879,23 +881,73 @@ def main() -> int:
+             "Optional FOULED scenario rating only after threshold/authority freeze",
+         ],
+     }
+-    (EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json").write_text(
+-        json.dumps(a3, indent=2) + "\n", encoding="utf-8"
+-    )
+-    (EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json").write_text(
+-        json.dumps(a4, indent=2) + "\n", encoding="utf-8"
++    from v09_02_acceptance_integrity import (
++        evidence_output_path,
++        evaluate_matrix,
++        execution_id_from_env,
+     )
++    from v09_02_acceptance_integrity import A3_REQUIRED as _A3
++    from v09_02_acceptance_integrity import A4_REQUIRED as _A4
++    from v09_02_acceptance_integrity import A3_UNITS, A4_UNITS
++
++    from v09_02_acceptance_integrity import sha256_file
++
++    execution_id = execution_id_from_env()
++    for bench in results:
++        iec_id = str(bench.get("iec_id") or "")
++        digest = sha256_file(EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json")
++        for row in bench.get("a3_rows", []) + bench.get("a4_rows", []):
++            row["REFERENCE_DIGEST"] = digest
++            row["ACTUAL_EXECUTION_ID"] = execution_id
++            if row.get("ACTUAL_VALUE") is not None and not row.get("ACTUAL_PRODUCER"):
++                row["ACTUAL_PRODUCER"] = "run_bench_full_rating"
++            thermal_fields = {
++                "h_tube": "kernel_clean.tube_htc_w_m2_k",
++                "h_shell": "kernel_clean.shell_htc_w_m2_k",
++                "r_wall": "kernel_clean.resistance.r_wall_m2_k_w",
++                "r_fouling_inside": "kernel_clean.resistance.r_fouling_inside_m2_k_w",
++                "r_fouling_outside": "kernel_clean.resistance.r_fouling_outside_m2_k_w",
++                "U": "kernel_clean.resistance.u_clean_outer_w_m2_k",
++                "UA": "kernel_clean.ua_w_per_k",
++                "T_out_tube": "kernel_clean.tube_outlet_t_k",
++                "T_out_shell": "kernel_clean.shell_outlet_t_k",
++            }
++            quantity = str(row.get("QUANTITY") or "")
++            if quantity in thermal_fields and not row.get("ACTUAL_SOURCE_FIELD"):
++                row["ACTUAL_SOURCE_FIELD"] = thermal_fields[quantity]
++            if quantity.endswith("_dp") and not row.get("ACTUAL_SOURCE_FIELD"):
++                row["ACTUAL_SOURCE_FIELD"] = f"official_hydraulic_closure.breakdown_pa.{quantity}"
++    a3["EXECUTION_ID"] = execution_id
++    a4["EXECUTION_ID"] = execution_id
++    a3["THRESHOLD_FROZEN"] = False
++    a4["THRESHOLD_FROZEN"] = False
++    a3_gate = evaluate_matrix(a3_rows, _A3, A3_UNITS)
++    a4_gate = evaluate_matrix(a4_rows, _A4, A4_UNITS)
++    a3["a3_complete_bench_ids"] = a3_gate["COMPLETE_BENCH_IDS"]
++    a4["a4_complete_bench_ids"] = a4_gate["COMPLETE_BENCH_IDS"]
++    a3["INDEPENDENT_GATE"] = a3_gate
++    a4["INDEPENDENT_GATE"] = a4_gate
++    a3_path = evidence_output_path("V09-02-a3-production-comparison-matrix-r1.json", EVIDENCE)
++    a4_path = evidence_output_path("V09-02-a4-production-comparison-matrix-r1.json", EVIDENCE)
++    a3_path.write_text(json.dumps(a3, indent=2) + "\n", encoding="utf-8")
++    a4_path.write_text(json.dumps(a4, indent=2) + "\n", encoding="utf-8")
+     del g06  # fouling solve audit is owned by v09_02_g06_fouling_solve_verification.py
+     print(
+         json.dumps(
+             {
+-                "written_a3": str(EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json"),
+-                "written_a4": str(EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json"),
++                "written_a3": str(a3_path),
++                "written_a4": str(a4_path),
+                 "benches_executed": sum(1 for r in results if r.get("production_executed")),
++                "a3_independent_pass": a3_gate["PASS"],
++                "a4_independent_pass": a4_gate["PASS"],
+             },
+             indent=2,
+         )
+     )
++    if not all(r.get("production_executed") for r in results):
++        return 1
++    if not a3_gate["PASS"] or not a4_gate["PASS"]:
++        return 1
+     return 0
+ 
+ 
+diff --git a/docs/tasks/evidence/scripts/v09_02_independent_reference_execution.py b/docs/tasks/evidence/scripts/v09_02_independent_reference_execution.py
+index 8958107a..38a0a98b 100644
+--- a/docs/tasks/evidence/scripts/v09_02_independent_reference_execution.py
++++ b/docs/tasks/evidence/scripts/v09_02_independent_reference_execution.py
+@@ -44,12 +44,42 @@ def _bench_complete(ref: dict) -> tuple[bool, list[str]]:
+ 
+ 
+ def main() -> int:
++    import os
++
++    _scripts = Path(__file__).resolve().parent
++    if str(_scripts) not in sys.path:
++        sys.path.insert(0, str(_scripts))
++    from v09_02_acceptance_integrity import (
++        compare_reference_payload,
++        compare_workbooks,
++        evaluate_reference_execution,
++        execution_id_from_env,
++        reference_write_allowed,
++    )
++
+     AMENDED = REPO / "docs/tasks/evidence/iec-amended-r3"
++    raw_out = os.environ.get("HX_REFERENCE_OUTPUT_DIR")
++    execution_id = execution_id_from_env()
++    if not raw_out or not execution_id:
++        print(json.dumps({"BLOCKER_CODE": "REFERENCE_ISOLATION_ENV_MISSING"}))
++        return 2
++    regen = Path(raw_out)
++    decision = reference_write_allowed(regen, REPO)
++    if not decision["allowed"]:
++        print(json.dumps(decision))
++        return 2
++    if regen.exists() and any(regen.iterdir()):
++        print(json.dumps({"BLOCKER_CODE": "REFERENCE_OUTPUT_DIR_NOT_EMPTY"}))
++        return 2
++    regen.mkdir(parents=True, exist_ok=True)
++    child_env = dict(os.environ)
++    child_env["HX_REFERENCE_OUTPUT_DIR"] = str(regen)
+     proc = subprocess.run(
+         [sys.executable, str(SCRIPTS / "v09_02_amended_independent_reference_compute_v1.py")],
+         cwd=REPO,
+         capture_output=True,
+         text=True,
++        env=child_env,
+     )
+     FROZEN_XLSX_SHA = {
+         "IEC-BENCH-001": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+@@ -84,8 +114,8 @@ def main() -> int:
+                     "frozen_xlsx_sha256_match": xsha in (FROZEN_XLSX_SHA.get(iec_id),),
+                 }
+             )
+-        am_ref = AMENDED / f"{iec_id}-reference.json"
+-        am_xlsx = AMENDED / f"{iec_id}-calculation-book.xlsx"
++        am_ref = regen / f"{iec_id}-reference.json"
++        am_xlsx = regen / f"{iec_id}-calculation-book.xlsx"
+         frozen_ref = IEC / f"{iec_id}-reference.json"
+         if am_ref.is_file():
+             ref = json.loads(am_ref.read_text(encoding="utf-8"))
+@@ -102,11 +132,9 @@ def main() -> int:
+                     "independent_reference_complete": ok and differs,
+                     "differs_from_frozen_reference_json": differs,
+                     "missing_acceptance_items": missing,
+-                    "reference_json_path": str(am_ref.relative_to(REPO)),
++                    "reference_json_path": str(am_ref),
+                     "reference_json_sha256": _sha256(am_ref),
+-                    "calculation_book_path": str(am_xlsx.relative_to(REPO))
+-                    if am_xlsx.is_file()
+-                    else None,
++                    "calculation_book_path": str(am_xlsx) if am_xlsx.is_file() else None,
+                     "calculation_book_sha256": _sha256(am_xlsx),
+                     "thermal_q_w": ref.get("thermal_results", {}).get("q_w"),
+                 }
+@@ -121,14 +149,88 @@ def main() -> int:
+             if row.get("calculation_book_sha256")
+         ),
+         "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": frozen_rows + amended_rows,
+-        "amended_output_dir": str(AMENDED.relative_to(REPO)),
++        "amended_output_dir": str(regen),
++        "registered_authority_dir": str(AMENDED.relative_to(REPO)),
++        "REFERENCE_AUTHORITY_REPLACED": False,
+         "status": "PASS" if amended_complete == 3 and proc.returncode == 0 else "PARTIAL",
+-        "note": "Amended books must differ from frozen iec/*-reference.json; output iec-amended-r3/.",
++        "note": "Regenerated books are verification output only. Scoring continues to use iec-amended-r3.",
+     }
+-    out = REPO / "docs/tasks/evidence/V09-02-independent-reference-execution-r1.json"
++    from v09_02_acceptance_integrity import evidence_output_path
++
++    manifest_path = regen / "IEC-BENCH-AMENDED-MANIFEST.json"
++    manifest = (
++        json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.is_file() else {}
++    )
++    consistency_rows = []
++    consistency_pass = True
++    required_files = []
++    for iec_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
++        regen_json = regen / f"{iec_id}-reference.json"
++        regen_xlsx = regen / f"{iec_id}-calculation-book.xlsx"
++        registered_json = AMENDED / f"{iec_id}-reference.json"
++        registered_xlsx = AMENDED / f"{iec_id}-calculation-book.xlsx"
++        file_id = manifest.get("EXECUTION_ID")
++        required_files.append(
++            {"name": regen_json.name, "present": regen_json.is_file(), "execution_id": file_id}
++        )
++        required_files.append(
++            {"name": regen_xlsx.name, "present": regen_xlsx.is_file(), "execution_id": file_id}
++        )
++        payload_cmp = {"NUMERICAL_PAYLOAD_IDENTICAL": False}
++        book_cmp = {"WORKSHEET_CONTENT_IDENTICAL": False, "FORMULA_IDENTICAL": False}
++        if regen_json.is_file() and registered_json.is_file():
++            payload_cmp = compare_reference_payload(
++                json.loads(registered_json.read_text(encoding="utf-8")),
++                json.loads(regen_json.read_text(encoding="utf-8")),
++            )
++        if regen_xlsx.is_file() and registered_xlsx.is_file():
++            book_cmp = compare_workbooks(registered_xlsx, regen_xlsx)
++        row_ok = (
++            payload_cmp.get("NUMERICAL_PAYLOAD_IDENTICAL") is True
++            and book_cmp.get("WORKSHEET_CONTENT_IDENTICAL") is True
++            and book_cmp.get("FORMULA_IDENTICAL") is True
++        )
++        consistency_pass = consistency_pass and row_ok
++        consistency_rows.append(
++            {
++                "iec_id": iec_id,
++                "numerical": payload_cmp,
++                "workbook": book_cmp,
++                "consistent": row_ok,
++            }
++        )
++    required_files.append(
++        {
++            "name": manifest_path.name,
++            "present": manifest_path.is_file(),
++            "execution_id": manifest.get("EXECUTION_ID"),
++        }
++    )
++    nested = evaluate_reference_execution(
++        inner_exit=proc.returncode,
++        outer_exit=0
++        if payload["status"] == "PASS" and consistency_pass and proc.returncode == 0
++        else 1,
++        reported_status=payload["status"] if consistency_pass else "PARTIAL",
++        execution_id=execution_id,
++        required_files=required_files,
++        consistency_pass=consistency_pass,
++    )
++    payload["EXECUTION_ID"] = execution_id
++    payload["calculator_failed"] = proc.returncode != 0
++    payload["INNER_CALCULATOR_EXIT_CODE"] = proc.returncode
++    payload["REFERENCE_CONSISTENCY"] = consistency_rows
++    payload["NESTED_GATE"] = nested
++    payload["calculator_stdout_tail"] = (proc.stdout or "")[-500:]
++    payload["calculator_stderr_tail"] = (proc.stderr or "")[-500:]
++    if nested["FINAL_GATE_RESULT"] != "PASS":
++        payload["status"] = "PARTIAL"
++    out = evidence_output_path(
++        "V09-02-independent-reference-execution-r1.json", REPO / "docs/tasks/evidence"
++    )
+     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     print(json.dumps(payload, indent=2))
+-    return 0 if amended_complete == 3 else 1
++    return 0 if nested["FINAL_GATE_RESULT"] == "PASS" else 1
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/docs/tasks/evidence/scripts/v09_engineering_regression_v08_vs_v09.py b/docs/tasks/evidence/scripts/v09_engineering_regression_v08_vs_v09.py
+index 4ca92417..5fd02ba9 100644
+--- a/docs/tasks/evidence/scripts/v09_engineering_regression_v08_vs_v09.py
++++ b/docs/tasks/evidence/scripts/v09_engineering_regression_v08_vs_v09.py
+@@ -88,7 +88,15 @@ def main() -> int:
+                     "error": type(exc).__name__,
+                     "message": str(exc),
+                 }
+-    dest = ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
++    import os
++
++    output_dir = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
++    dest = (
++        Path(output_dir) / "V09-02-engineering-regression-v08-vs-v09-r1.json"
++        if output_dir
++        else ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
++    )
++    dest.parent.mkdir(parents=True, exist_ok=True)
+     dest.write_text(json.dumps(out, indent=2))
+     print(json.dumps({"written": str(dest), "P1_P3_ENGINEERING_REGRESSION": True}, indent=2))
+     return 0
+diff --git a/tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py b/tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py
+index 55e1f77f..7a7a4018 100644
+--- a/tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py
++++ b/tests/prototypes/test_v09_02_final_integration_routing_cross_entry.py
+@@ -5,6 +5,7 @@
+ from __future__ import annotations
+ 
+ import json
++import os
+ from pathlib import Path
+ from typing import Any
+ 
+@@ -152,7 +153,15 @@ def _flush_v09_02_matrix_artifact() -> Any:
+         "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
+         "rows_by_slot": by_slot,
+     }
+-    ARTIFACT_PATH.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
++    output_dir = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
++    destination = (
++        Path(output_dir) / "V09-02-cross-entry-acceptance-matrix-r1.json"
++        if output_dir
++        else ARTIFACT_PATH
++    )
++    destination.parent.mkdir(parents=True, exist_ok=True)
++    artifact["EXECUTION_ID"] = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
++    destination.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
+     copy = Path("/opt/cursor/artifacts/v09_02_cross_entry_acceptance_matrix.json")
+     copy.parent.mkdir(parents=True, exist_ok=True)
+     copy.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
+diff --git a/docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json b/docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json
+new file mode 100644
+index 00000000..24fd2016
+--- /dev/null
++++ b/docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json
+@@ -0,0 +1,31 @@
++{
++  "register_id": "V09-02-ACCURACY-THRESHOLD-REGISTER-CANDIDATE-R1",
++  "status": "CANDIDATE_TECHNICAL_REVIEW_STANDARD",
++  "ACCURACY_THRESHOLD_FREEZE_AUTHORIZED": false,
++  "owner_approved_frozen": false,
++  "FORMAL_ACCURACY_ACCEPTANCE_PASS": false,
++  "note": "Candidate numerical-comparison bands for review. This file does not freeze a threshold and does not authorize formal accuracy acceptance. Historical registers are unchanged.",
++  "classes_kept_distinct": [
++    "EPS_SOLVER",
++    "EPS_ENERGY",
++    "EPS_FORMULA_IMPLEMENTATION",
++    "EPS_SAME_BASIS_NUMERICAL_COMPARISON",
++    "EPS_CORRELATION_UNCERTAINTY",
++    "EPS_DEVICE_PREDICTION"
++  ],
++  "same_basis_numerical_comparison": {
++    "h_tube": "REL<=0.01",
++    "h_shell": "REL<=0.01",
++    "r_wall": "REL<=0.01",
++    "r_fouling_inside": "REL<=0.01",
++    "r_fouling_outside": "REL<=0.01",
++    "U": "REL<=0.01",
++    "UA": "REL<=0.01",
++    "Q": "ABS_ERROR<=max(1 W, 0.01*|Q_ref|)",
++    "T_out_tube": "ABS_ERROR<=0.1 K",
++    "T_out_shell": "ABS_ERROR<=0.1 K",
++    "pressure_components_and_totals": "ABS_ERROR<=max(50 Pa, 0.05*|dp_ref|)"
++  },
++  "not_device_prediction": true,
++  "development_freeze_gap": "Charter R2 required an owner freeze before model code. ACCURACY_THRESHOLD_FREEZE_AUTHORIZED remains false in r2, r3, the freeze proposal, and the final register. No pre-development freeze record is invented here."
++}
+diff --git a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+new file mode 100644
+index 00000000..361ec186
+--- /dev/null
++++ b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+@@ -0,0 +1,784 @@
++# ruff: noqa: E501
++"""Acceptance integrity helpers for V09-02 evidence remediation.
++
++Technical results and human engineering approval are separate. This module
++does not grant approval, does not invent an approver, and does not change
++thermal or hydraulic formulas.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import io
++import json
++import os
++import zipfile
++from collections.abc import Mapping
++from decimal import Decimal
++from pathlib import Path
++from typing import Any
++from xml.etree import ElementTree
++
++REQUIRED_BENCHES = ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003")
++
++A3_REQUIRED = (
++    "h_tube",
++    "h_shell",
++    "r_wall",
++    "r_fouling_inside",
++    "r_fouling_outside",
++    "U",
++    "UA",
++    "Q",
++    "T_out_tube",
++    "T_out_shell",
++)
++A4_REQUIRED = (
++    "tube_internals_dp",
++    "shell_internals_dp",
++    "nozzle_tube_inlet_dp",
++    "nozzle_tube_outlet_dp",
++    "nozzle_shell_inlet_dp",
++    "nozzle_shell_outlet_dp",
++    "tube_return_dp",
++    "tube_full_path_dp",
++    "shell_full_path_dp",
++)
++
++A3_REL_QUANTITIES = frozenset(
++    {
++        "h_tube",
++        "h_shell",
++        "r_wall",
++        "r_fouling_inside",
++        "r_fouling_outside",
++        "U",
++        "UA",
++    }
++)
++A3_UNITS = {
++    "h_tube": "W/m2K",
++    "h_shell": "W/m2K",
++    "r_wall": "m2K/W",
++    "r_fouling_inside": "m2K/W",
++    "r_fouling_outside": "m2K/W",
++    "U": "W/m2K",
++    "UA": "W/K",
++    "Q": "W",
++    "T_out_tube": "K",
++    "T_out_shell": "K",
++}
++A4_UNITS = {quantity: "Pa" for quantity in A4_REQUIRED}
++
++REL_LIMIT = Decimal("0.01")
++Q_ABS_FLOOR_W = Decimal("1")
++T_ABS_LIMIT_K = Decimal("0.1")
++DP_ABS_FLOOR_PA = Decimal("50")
++DP_REL_LIMIT = Decimal("0.05")
++# Identity residual for a sum of reported pascal terms. This is not an acceptance band.
++CLOSURE_IDENTITY_PA = Decimal("0.05")
++
++APPROVAL_GRANT_KEYS = (
++    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++    "IEC_FINAL_ADMISSION_AUTHORIZED",
++    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++    "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++    "READY_AUTHORIZED",
++    "MERGE_AUTHORIZED",
++    "RELEASE_AUTHORIZED",
++    "V09_03_AUTHORIZED",
++)
++
++RECEIPT_FIELDS = (
++    "TASK_ID",
++    "APPROVED_COMMIT_SHA",
++    "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST",
++    "APPROVAL_SCOPE",
++    "APPROVAL_SOURCE",
++    "APPROVED_THRESHOLD_REGISTER_DIGEST",
++    "APPROVED_REFERENCE_MANIFEST_DIGEST",
++    "APPROVED_EVIDENCE_DIGEST",
++    "APPROVAL_TIMESTAMP",
++)
++
++SCOPE_PATHS = (
++    "src/hexagent/properties/coolprop_provider.py",
++    "src/hexagent/exchangers/shell_tube/baffle_geometry/geometry.py",
++    "src/hexagent/exchangers/shell_tube/task172_local_runtime/service.py",
++    "src/hexagent/exchangers/shell_tube/task173_integrated_sizing/service.py",
++    "prototypes/v09_thermal_rating/official_full_path_hydraulic_closure_v1.py",
++    "prototypes/v09_thermal_rating/v09_02_fixed_full_rating_v1.py",
++    "prototypes/v09_thermal_rating/v09_02_fixed_hydraulic_verification_v1.py",
++    "prototypes/v09_thermal_rating/v09_independent_engineering_rating_kernel_v1.py",
++)
++
++SHELL_INTERNALS_REFERENCE_FIELD = (
++    "hydraulic_results.shell_bell_delaware_dp_pa.dp_total_internals_pa"
++)
++
++G06_REQUIRED_CHECKS = (
++    "clean_solve_success",
++    "fouled_solve_success",
++    "clean_energy_balance_pass",
++    "fouled_energy_balance_pass",
++    "clean_converged",
++    "fouled_converged",
++    "same_geometry_and_boundary",
++    "scenario_identity_correct",
++    "u_positive_finite",
++    "zero_fouling_u_equal_or_not_applicable",
++    "positive_fouling_u_decreases",
++    "fouled_q_le_clean_q",
++    "fouling_area_basis_consistent",
++    "clean_fouled_verification_pass",
++)
++
++
++def sha256_bytes(data: bytes) -> str:
++    return hashlib.sha256(data).hexdigest()
++
++
++def sha256_file(path: Path) -> str | None:
++    if not path.is_file() or path.stat().st_size == 0:
++        return None
++    return sha256_bytes(path.read_bytes())
++
++
++def evidence_output_path(filename: str, default_dir: Path) -> Path:
++    """Current execution output. Historical files stay put when the env dir is set."""
++    raw = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
++    directory = Path(raw) if raw else default_dir
++    directory.mkdir(parents=True, exist_ok=True)
++    return directory / filename
++
++
++def execution_id_from_env() -> str | None:
++    value = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
++    return value or None
++
++
++def scope_digest(repo: Path, paths: tuple[str, ...] = SCOPE_PATHS) -> str:
++    lines: list[str] = []
++    for relative in paths:
++        path = repo / relative
++        digest = sha256_file(path)
++        if digest is None:
++            raise FileNotFoundError(relative)
++        lines.append(f"{relative}\0{digest}")
++    return sha256_bytes("\n".join(lines).encode("utf-8"))
++
++
++def _finite_decimal(value: Any) -> Decimal | None:
++    if value is None or isinstance(value, bool):
++        return None
++    if isinstance(value, str) and value.strip().lower() in {
++        "",
++        "nan",
++        "infinity",
++        "+infinity",
++        "-infinity",
++        "inf",
++        "+inf",
++        "-inf",
++        "null",
++    }:
++        return None
++    try:
++        number = Decimal(str(value))
++    except Exception:
++        return None
++    if not number.is_finite():
++        return None
++    return number
++
++
++def acceptance_row(row: Mapping[str, Any]) -> bool:
++    if row.get("DIAGNOSTIC_ONLY") is True:
++        return False
++    return row.get("COUNT_TOWARD_ACCEPTANCE") is not False
++
++
++def compare_values(
++    *,
++    quantity: str,
++    reference: Any,
++    actual: Any,
++) -> dict[str, Any]:
++    """Recompute one comparison. Stored STATUS is ignored."""
++    ref = _finite_decimal(reference)
++    act = _finite_decimal(actual)
++    result: dict[str, Any] = {
++        "QUANTITY": quantity,
++        "REFERENCE_VALUE": None if ref is None else format(ref, "f"),
++        "ACTUAL_VALUE": None if act is None else format(act, "f"),
++        "SIGNED_ERROR": None,
++        "ABS_ERROR": None,
++        "REL_ERROR": None,
++        "EFFECTIVE_TOLERANCE": None,
++        "ZERO_REFERENCE_RULE": None,
++        "INDEPENDENT_STATUS": "BLOCKED",
++        "BLOCKER_CODE": None,
++    }
++    if ref is None or act is None:
++        result["BLOCKER_CODE"] = "MISSING_OR_NONFINITE_VALUE"
++        return result
++    signed = act - ref
++    result["SIGNED_ERROR"] = format(signed, "f")
++    result["ABS_ERROR"] = format(abs(signed), "f")
++    if quantity in A3_REL_QUANTITIES:
++        if ref == 0:
++            result["ZERO_REFERENCE_RULE"] = "ZERO_REFERENCE_EXACT_ONLY"
++            result["EFFECTIVE_TOLERANCE"] = "ABS==0"
++            if signed == 0:
++                result["INDEPENDENT_STATUS"] = "PASS"
++            else:
++                result["INDEPENDENT_STATUS"] = "FAIL"
++                result["BLOCKER_CODE"] = "ZERO_REFERENCE_MISMATCH"
++            return result
++        result["REL_ERROR"] = format(abs(signed) / abs(ref), "f")
++        limit = REL_LIMIT * abs(ref)
++        result["EFFECTIVE_TOLERANCE"] = format(limit, "f")
++        if abs(signed) <= limit:
++            result["INDEPENDENT_STATUS"] = "PASS"
++        else:
++            result["INDEPENDENT_STATUS"] = "FAIL"
++            result["BLOCKER_CODE"] = "REL_LIMIT_EXCEEDED"
++        return result
++    if quantity == "Q":
++        limit = max(Q_ABS_FLOOR_W, REL_LIMIT * abs(ref))
++        rule = "max(1 W, 0.01*|Q_ref|)"
++    elif quantity in {"T_out_tube", "T_out_shell"}:
++        limit = T_ABS_LIMIT_K
++        rule = "0.1 K"
++    elif quantity in A4_REQUIRED:
++        limit = max(DP_ABS_FLOOR_PA, DP_REL_LIMIT * abs(ref))
++        rule = "max(50 Pa, 0.05*|dp_ref|)"
++    else:
++        result["BLOCKER_CODE"] = "UNKNOWN_QUANTITY"
++        return result
++    if ref == 0:
++        result["ZERO_REFERENCE_RULE"] = rule
++    else:
++        result["REL_ERROR"] = format(abs(signed) / abs(ref), "f")
++    result["EFFECTIVE_TOLERANCE"] = f"{rule} => {format(limit, 'f')}"
++    if abs(signed) <= limit:
++        result["INDEPENDENT_STATUS"] = "PASS"
++    else:
++        result["INDEPENDENT_STATUS"] = "FAIL"
++        result["BLOCKER_CODE"] = "ABSOLUTE_LIMIT_EXCEEDED"
++    return result
++
++
++def _pressure_identity(parts: list[Decimal | None], total: Decimal | None) -> dict[str, Any]:
++    if total is None or any(part is None for part in parts):
++        return {"pass": False, "blocker": "CLOSURE_TERM_MISSING", "residual_pa": None}
++    summed = sum(parts, Decimal(0))
++    residual = abs(summed - total)
++    return {
++        "pass": residual <= CLOSURE_IDENTITY_PA,
++        "blocker": None if residual <= CLOSURE_IDENTITY_PA else "PRESSURE_CLOSURE_MISMATCH",
++        "residual_pa": format(residual, "f"),
++        "sum_pa": format(summed, "f"),
++        "total_pa": format(total, "f"),
++    }
++
++
++def pressure_closure(indexed: Mapping[str, Mapping[str, Any]], *, value_key: str) -> dict[str, Any]:
++    def _val(quantity: str) -> Decimal | None:
++        row = indexed.get(quantity)
++        if row is None:
++            return None
++        return _finite_decimal(row.get(value_key))
++
++    tube = _pressure_identity(
++        [
++            _val("tube_internals_dp"),
++            _val("nozzle_tube_inlet_dp"),
++            _val("nozzle_tube_outlet_dp"),
++            _val("tube_return_dp"),
++        ],
++        _val("tube_full_path_dp"),
++    )
++    shell = _pressure_identity(
++        [
++            _val("shell_internals_dp"),
++            _val("nozzle_shell_inlet_dp"),
++            _val("nozzle_shell_outlet_dp"),
++        ],
++        _val("shell_full_path_dp"),
++    )
++    return {"tube": tube, "shell": shell, "pass": tube["pass"] and shell["pass"]}
++
++
++def evaluate_matrix(
++    rows: list[Mapping[str, Any]], required: tuple[str, ...], units: Mapping[str, str]
++) -> dict[str, Any]:
++    """Ignore stored STATUS, complete-bench lists, and pass counts."""
++    blockers: list[str] = []
++    by_bench: dict[str, dict[str, list[Mapping[str, Any]]]] = {}
++    for row in rows:
++        if not acceptance_row(row):
++            continue
++        bench = str(row.get("BENCH_ID") or "")
++        quantity = str(row.get("QUANTITY") or "")
++        by_bench.setdefault(bench, {}).setdefault(quantity, []).append(row)
++    evaluated: list[dict[str, Any]] = []
++    complete: list[str] = []
++    for bench in REQUIRED_BENCHES:
++        quantities = by_bench.get(bench, {})
++        bench_pass = True
++        for quantity in required:
++            copies = quantities.get(quantity, [])
++            if len(copies) == 0:
++                blockers.append(f"MISSING:{bench}:{quantity}")
++                bench_pass = False
++                continue
++            if len(copies) > 1:
++                blockers.append(f"DUPLICATE:{bench}:{quantity}")
++                bench_pass = False
++                continue
++            row = copies[0]
++            unit = row.get("UNIT")
++            if unit != units[quantity]:
++                blockers.append(f"UNIT:{bench}:{quantity}:{unit}")
++                bench_pass = False
++                evaluated.append(
++                    {
++                        "BENCH_ID": bench,
++                        "QUANTITY": quantity,
++                        "INDEPENDENT_STATUS": "BLOCKED",
++                        "BLOCKER_CODE": "WRONG_UNIT",
++                    }
++                )
++                continue
++            compared = compare_values(
++                quantity=quantity,
++                reference=row.get("REFERENCE_VALUE"),
++                actual=row.get("ACTUAL_VALUE"),
++            )
++            compared["BENCH_ID"] = bench
++            compared["UNIT"] = unit
++            evaluated.append(compared)
++            if compared["INDEPENDENT_STATUS"] != "PASS":
++                blockers.append(f"{compared['BLOCKER_CODE']}:{bench}:{quantity}")
++                bench_pass = False
++        if bench not in quantities and bench not in REQUIRED_BENCHES:
++            continue
++        closure_rows = {
++            quantity: copies[0] for quantity, copies in quantities.items() if len(copies) == 1
++        }
++        if required == A4_REQUIRED:
++            for label, key in (("ACTUAL", "ACTUAL_VALUE"), ("REFERENCE", "REFERENCE_VALUE")):
++                closure = pressure_closure(closure_rows, value_key=key)
++                if not closure["pass"]:
++                    blockers.append(f"PRESSURE_CLOSURE_{label}:{bench}")
++                    bench_pass = False
++        if bench_pass:
++            complete.append(bench)
++    extra_benches = sorted(set(by_bench) - set(REQUIRED_BENCHES))
++    for bench in extra_benches:
++        blockers.append(f"UNEXPECTED_BENCH:{bench}")
++    return {
++        "INDEPENDENT_STATUS_ROWS": evaluated,
++        "COMPLETE_BENCH_IDS": complete,
++        "PASS_COUNT": sum(1 for row in evaluated if row.get("INDEPENDENT_STATUS") == "PASS"),
++        "REQUIRED_ROW_COUNT": len(REQUIRED_BENCHES) * len(required),
++        "BLOCKERS": blockers,
++        "PASS": complete == list(REQUIRED_BENCHES) and not blockers,
++    }
++
++
++def official_breakdown_for_acceptance(closure: Mapping[str, Any] | None) -> dict[str, Any] | None:
++    """Return official breakdown only when the production closure itself passed."""
++    if not isinstance(closure, Mapping):
++        return None
++    if closure.get("full_path_pass") is not True:
++        return None
++    if (
++        closure.get("tube_property_valid") is not True
++        or closure.get("shell_property_valid") is not True
++    ):
++        return None
++    breakdown = closure.get("breakdown_pa")
++    if not isinstance(breakdown, Mapping):
++        return None
++    required = (
++        "tube_internals_dp",
++        "shell_internals_dp",
++        "nozzle_tube_inlet_dp",
++        "nozzle_tube_outlet_dp",
++        "nozzle_shell_inlet_dp",
++        "nozzle_shell_outlet_dp",
++        "tube_return_dp",
++        "tube_full_path_dp",
++        "shell_full_path_dp",
++    )
++    produced: dict[str, Any] = {}
++    for key in required:
++        number = _finite_decimal(breakdown.get(key))
++        if number is None:
++            return None
++        produced[key] = number
++    return produced
++
++
++def verify_approval_receipt(
++    receipt: Mapping[str, Any] | None,
++    *,
++    task_id: str,
++    commit_sha: str,
++    scope_digest_value: str,
++    threshold_digest: str,
++    reference_digest: str,
++    evidence_digest: str,
++) -> dict[str, Any]:
++    grants = {key: False for key in APPROVAL_GRANT_KEYS}
++    if receipt is None:
++        return {
++            "FORMAL_APPROVAL": False,
++            "FINAL_ACCEPTANCE_RECORDED": False,
++            "ENGINEERING_APPROVAL_REQUIRED": True,
++            "ENGINEERING_DECISION_RECORDED": False,
++            "BLOCKER_CODE": "APPROVAL_RECORD_MISSING",
++            "grants": grants,
++        }
++    missing = [
++        field
++        for field in RECEIPT_FIELDS
++        if field not in receipt or receipt.get(field) in (None, "")
++    ]
++    if missing:
++        return {
++            "FORMAL_APPROVAL": False,
++            "FINAL_ACCEPTANCE_RECORDED": False,
++            "ENGINEERING_APPROVAL_REQUIRED": True,
++            "ENGINEERING_DECISION_RECORDED": False,
++            "BLOCKER_CODE": "APPROVAL_RECORD_INCOMPLETE",
++            "missing_fields": missing,
++            "grants": grants,
++        }
++    if receipt.get("TASK_ID") != task_id:
++        blocker = "APPROVAL_TASK_MISMATCH"
++    elif receipt.get("APPROVED_COMMIT_SHA") != commit_sha:
++        blocker = "APPROVAL_HEAD_MISMATCH"
++    elif receipt.get("APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST") != scope_digest_value:
++        blocker = "APPROVAL_SCOPE_DIGEST_MISMATCH"
++    elif receipt.get("APPROVED_THRESHOLD_REGISTER_DIGEST") != threshold_digest:
++        blocker = "APPROVAL_THRESHOLD_DIGEST_MISMATCH"
++    elif receipt.get("APPROVED_REFERENCE_MANIFEST_DIGEST") != reference_digest:
++        blocker = "APPROVAL_REFERENCE_DIGEST_MISMATCH"
++    elif receipt.get("APPROVED_EVIDENCE_DIGEST") != evidence_digest:
++        blocker = "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
++    else:
++        blocker = None
++    raw_grants = receipt.get("grants") if isinstance(receipt.get("grants"), Mapping) else {}
++    if blocker is None:
++        for key in APPROVAL_GRANT_KEYS:
++            grants[key] = raw_grants.get(key) is True
++    formal = blocker is None and grants["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] is True
++    final_items = (
++        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++        "IEC_FINAL_ADMISSION_AUTHORIZED",
++        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++    )
++    final_recorded = blocker is None and all(grants[key] is True for key in final_items)
++    return {
++        "FORMAL_APPROVAL": formal,
++        "FINAL_ACCEPTANCE_RECORDED": final_recorded,
++        "ENGINEERING_APPROVAL_REQUIRED": not formal,
++        "ENGINEERING_DECISION_RECORDED": blocker is None,
++        "BLOCKER_CODE": blocker,
++        "APPROVAL_SOURCE": receipt.get("APPROVAL_SOURCE"),
++        "APPROVAL_TIMESTAMP": receipt.get("APPROVAL_TIMESTAMP"),
++        "grants": grants,
++    }
++
++
++def generator_accepted(
++    *,
++    returncode: int | None,
++    output_path: Path | None,
++    execution_id: str,
++    file_execution_id: str | None,
++    parsed: bool,
++) -> dict[str, Any]:
++    if returncode is None:
++        return {"accepted": False, "BLOCKER_CODE": "GENERATOR_EXIT_MISSING"}
++    if returncode != 0:
++        return {
++            "accepted": False,
++            "BLOCKER_CODE": "GENERATOR_NONZERO_EXIT",
++            "returncode": returncode,
++        }
++    if output_path is None or not output_path.is_file() or output_path.stat().st_size == 0:
++        return {"accepted": False, "BLOCKER_CODE": "GENERATOR_OUTPUT_MISSING"}
++    if not parsed:
++        return {"accepted": False, "BLOCKER_CODE": "GENERATOR_OUTPUT_UNPARSEABLE"}
++    if file_execution_id != execution_id:
++        return {"accepted": False, "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY"}
++    return {"accepted": True, "BLOCKER_CODE": None}
++
++
++def g06_row_passes(checks: Mapping[str, Any]) -> bool:
++    return all(checks.get(name) is True for name in G06_REQUIRED_CHECKS)
++
++
++def g06_bundle_status(bench_checks: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
++    missing = [bench for bench in REQUIRED_BENCHES if bench not in bench_checks]
++    failed = [
++        bench
++        for bench in REQUIRED_BENCHES
++        if bench in bench_checks and not g06_row_passes(bench_checks[bench])
++    ]
++    closed = not missing and not failed
++    return {
++        "G06_THERMAL_VERIFICATION_PASS": closed,
++        "G06_STATUS": "CLOSED" if closed else "BLOCKED",
++        "MISSING_BENCHES": missing,
++        "FAILED_BENCHES": failed,
++    }
++
++
++KNOWN_TASK174_TOPOLOGY = "UNSUPPORTED_TOPOLOGY:configuration"
++AUTHORITY_REFERENCE_DIRS = (
++    "docs/tasks/evidence/iec",
++    "docs/tasks/evidence/iec-amended-r3",
++)
++
++
++def reference_write_allowed(output_dir: Path, repo: Path) -> dict[str, Any]:
++    """Refuse a regeneration directory that is, or contains, a registered reference tree."""
++    resolved = output_dir.resolve()
++    for relative in AUTHORITY_REFERENCE_DIRS:
++        authority = (repo / relative).resolve()
++        if resolved == authority or authority in resolved.parents or resolved in authority.parents:
++            return {
++                "allowed": False,
++                "BLOCKER_CODE": "REFERENCE_OUTPUT_POINTS_AT_AUTHORITY",
++                "output_dir": str(resolved),
++                "authority_dir": str(authority),
++            }
++    return {"allowed": True, "BLOCKER_CODE": None, "output_dir": str(resolved)}
++
++
++def numeric_leaves(value: Any, prefix: str = "") -> dict[str, str]:
++    found: dict[str, str] = {}
++    if isinstance(value, bool) or value is None:
++        return found
++    if isinstance(value, (int, float, Decimal)):
++        found[prefix] = format(Decimal(str(value)), "f")
++        return found
++    if isinstance(value, Mapping):
++        for key, item in value.items():
++            child = f"{prefix}.{key}" if prefix else str(key)
++            found.update(numeric_leaves(item, child))
++        return found
++    if isinstance(value, list):
++        for index, item in enumerate(value):
++            found.update(numeric_leaves(item, f"{prefix}[{index}]"))
++    return found
++
++
++def compare_reference_payload(
++    registered: Mapping[str, Any], regenerated: Mapping[str, Any]
++) -> dict[str, Any]:
++    left = numeric_leaves(registered)
++    right = numeric_leaves(regenerated)
++    missing = sorted(set(left) - set(right))
++    extra = sorted(set(right) - set(left))
++    changed = sorted(key for key in set(left) & set(right) if left[key] != right[key])
++    identical = not missing and not extra and not changed
++    return {
++        "NUMERICAL_PAYLOAD_IDENTICAL": identical,
++        "missing_paths": missing[:20],
++        "extra_paths": extra[:20],
++        "changed_paths": changed[:20],
++        "changed_count": len(changed),
++    }
++
++
++def _sheet_members(data: bytes) -> dict[str, bytes]:
++    with zipfile.ZipFile(io.BytesIO(data)) as archive:
++        return {
++            info.filename: archive.read(info.filename)
++            for info in archive.infolist()
++            if info.filename != "docProps/core.xml"
++        }
++
++
++def _formulas(data: bytes) -> dict[str, str]:
++    formulas: dict[str, str] = {}
++    with zipfile.ZipFile(io.BytesIO(data)) as archive:
++        for name in archive.namelist():
++            if not name.startswith("xl/worksheets/") or not name.endswith(".xml"):
++                continue
++            root = ElementTree.fromstring(archive.read(name))
++            for cell in root.iter():
++                if not cell.tag.endswith("}c"):
++                    continue
++                ref = cell.attrib.get("r", "")
++                formula = None
++                for child in cell:
++                    if child.tag.endswith("}f"):
++                        formula = child.text or ""
++                if formula is not None:
++                    formulas[f"{name}:{ref}"] = formula
++    return formulas
++
++
++def compare_workbooks(registered: Path, regenerated: Path) -> dict[str, Any]:
++    if not registered.is_file() or not regenerated.is_file():
++        return {
++            "BYTE_IDENTICAL": False,
++            "WORKSHEET_CONTENT_IDENTICAL": False,
++            "FORMULA_IDENTICAL": False,
++            "BLOCKER_CODE": "CALCULATION_BOOK_MISSING",
++        }
++    left = registered.read_bytes()
++    right = regenerated.read_bytes()
++    left_sheets = _sheet_members(left)
++    right_sheets = _sheet_members(right)
++    left_formulas = _formulas(left)
++    right_formulas = _formulas(right)
++    return {
++        "BYTE_IDENTICAL": left == right,
++        "WORKSHEET_CONTENT_IDENTICAL": left_sheets == right_sheets,
++        "FORMULA_IDENTICAL": left_formulas == right_formulas,
++        "registered_formula_count": len(left_formulas),
++        "regenerated_formula_count": len(right_formulas),
++        "BLOCKER_CODE": None
++        if left_sheets == right_sheets and left_formulas == right_formulas
++        else "WORKBOOK_CONTENT_MISMATCH",
++    }
++
++
++def evaluate_reference_execution(
++    *,
++    inner_exit: int | None,
++    outer_exit: int | None,
++    reported_status: str | None,
++    execution_id: str,
++    required_files: list[Mapping[str, Any]],
++    consistency_pass: bool,
++) -> dict[str, Any]:
++    """Reject stale, partial, or nested-failure reference regeneration."""
++    blockers: list[str] = []
++    if inner_exit is None:
++        blockers.append("INNER_CALCULATOR_EXIT_MISSING")
++    elif inner_exit != 0:
++        blockers.append("INNER_CALCULATOR_NONZERO")
++    if outer_exit is None:
++        blockers.append("OUTER_GENERATOR_EXIT_MISSING")
++    elif outer_exit != 0:
++        blockers.append("OUTER_GENERATOR_NONZERO")
++    if inner_exit not in (None, 0) and outer_exit == 0:
++        blockers.append("INNER_FAILED_OUTER_ZERO")
++    if reported_status != "PASS":
++        blockers.append(f"GENERATOR_REPORTED_STATUS={reported_status}")
++    if reported_status == "PARTIAL" and outer_exit == 0:
++        blockers.append("PARTIAL_STATUS_WITH_ZERO_EXIT")
++    for item in required_files:
++        name = str(item.get("name") or "")
++        if item.get("present") is not True:
++            blockers.append(f"CURRENT_OUTPUT_MISSING:{name}")
++            continue
++        if item.get("execution_id") != execution_id:
++            blockers.append(f"STALE_OR_FOREIGN_OUTPUT:{name}")
++    if not consistency_pass:
++        blockers.append("REFERENCE_CONSISTENCY_FAIL")
++    return {
++        "INNER_CALCULATOR_EXIT_CODE": inner_exit,
++        "OUTER_GENERATOR_EXIT_CODE": outer_exit,
++        "GENERATOR_REPORTED_STATUS": reported_status,
++        "CURRENT_OUTPUT_VERIFIED": not any(
++            code.startswith("CURRENT_OUTPUT_MISSING") or code.startswith("STALE_OR_FOREIGN_OUTPUT")
++            for code in blockers
++        ),
++        "FINAL_GATE_RESULT": "PASS" if not blockers else "FAIL",
++        "BLOCKERS": blockers,
++    }
++
++
++def classify_task174(
++    *,
++    status: str | None,
++    blockers: list[str] | tuple[str, ...],
++    exception_message: str | None,
++) -> dict[str, Any]:
++    """Separate the known multipass topology limit from an unexpected Task174 failure."""
++    blocker_list = [str(item) for item in blockers]
++    if status == "SUCCESS":
++        return {"TASK174_STATUS": status, "CLASS": "SUCCESS", "KNOWN_CAPABILITY_LIMITATION": False}
++    known = (
++        status == "BLOCKED"
++        and "TASK174_MATERIALIZATION:ValueError" in blocker_list
++        and exception_message is not None
++        and KNOWN_TASK174_TOPOLOGY in exception_message
++    )
++    if known:
++        return {
++            "TASK174_STATUS": "BLOCKED",
++            "CLASS": "KNOWN_CAPABILITY_LIMITATION",
++            "KNOWN_CAPABILITY_LIMITATION": True,
++            "exception_message": exception_message,
++        }
++    return {
++        "TASK174_STATUS": status,
++        "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
++        "KNOWN_CAPABILITY_LIMITATION": False,
++        "exception_message": exception_message,
++        "blockers": blocker_list,
++    }
++
++
++def limited_hydraulic_acceptance(
++    *,
++    task027_policy: str | None,
++    task029_success: bool | None,
++    official_full_path_pass: bool | None,
++    limited_churchill_used: bool | None,
++    a4_independent_pass: bool | None,
++) -> dict[str, Any]:
++    """The limited path may pass while Task027 and Task029 stay blocked."""
++    blockers: list[str] = []
++    if official_full_path_pass is not True:
++        blockers.append("OFFICIAL_LIMITED_PATH_FAIL")
++    if limited_churchill_used is not True:
++        blockers.append("LIMITED_CHURCHILL_NOT_USED")
++    if a4_independent_pass is not True:
++        blockers.append("A4_INDEPENDENT_GATE_FAIL")
++    return {
++        "LIMITED_PATH_ACCEPTANCE_PASS": not blockers,
++        "TASK027_TRANSITIONAL_POLICY": task027_policy,
++        "TASK029_FORMAL_SUCCESS": task029_success,
++        "TASK027_REWRITTEN_TO_SUCCESS": False,
++        "TASK029_REWRITTEN_TO_SUCCESS": False,
++        "BLOCKERS": blockers,
++    }
++
++
++def separate_acceptance_gates(
++    *,
++    numerical_pass: bool,
++    technical_pass: bool,
++    approval_pass: bool,
++) -> dict[str, bool]:
++    return {
++        "NUMERICAL_COMPARISON_PASS": numerical_pass,
++        "TECHNICAL_EVIDENCE_GATE_PASS": technical_pass,
++        "ENGINEERING_APPROVAL_GATE_PASS": approval_pass,
++        "FINAL_ACCEPTANCE_GATE_PASS": technical_pass and approval_pass,
++    }
++
++
++def load_receipt(path: Path) -> dict[str, Any] | None:
++    if not path.is_file():
++        return None
++    try:
++        payload = json.loads(path.read_text(encoding="utf-8"))
++    except json.JSONDecodeError:
++        return {"_unreadable": True}
++    if not isinstance(payload, dict):
++        return {"_unreadable": True}
++    return payload
+diff --git a/tests/evidence/test_v09_02_acceptance_integrity.py b/tests/evidence/test_v09_02_acceptance_integrity.py
+new file mode 100644
+index 00000000..8bf19261
+--- /dev/null
++++ b/tests/evidence/test_v09_02_acceptance_integrity.py
+@@ -0,0 +1,781 @@
++# ruff: noqa: E501
++"""Fault injection for the V09-02 acceptance remediation. Each case must reject the fault."""
++
++from __future__ import annotations
++
++import json
++import os
++import sys
++from pathlib import Path
++
++_SCRIPTS = Path(__file__).resolve().parents[2] / "docs/tasks/evidence/scripts"
++sys.path.insert(0, str(_SCRIPTS))
++
++from v09_02_acceptance_integrity import (  # noqa: E402
++    A3_REQUIRED,
++    A3_UNITS,
++    A4_REQUIRED,
++    A4_UNITS,
++    G06_REQUIRED_CHECKS,
++    classify_task174,
++    compare_reference_payload,
++    compare_workbooks,
++    evaluate_matrix,
++    evaluate_reference_execution,
++    g06_bundle_status,
++    g06_row_passes,
++    generator_accepted,
++    limited_hydraulic_acceptance,
++    official_breakdown_for_acceptance,
++    reference_write_allowed,
++    separate_acceptance_gates,
++    verify_approval_receipt,
++)
++
++SCOPE = "a" * 64
++THRESHOLD = "b" * 64
++REFERENCE = "c" * 64
++EVIDENCE = "d" * 64
++HEAD = "4f7cdc1d9823d2234d91306698bf4ac06da554fe"
++
++
++def _receipt(**overrides: object) -> dict:
++    payload = {
++        "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++        "APPROVED_COMMIT_SHA": HEAD,
++        "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST": SCOPE,
++        "APPROVAL_SCOPE": ["technical-evidence"],
++        "APPROVAL_SOURCE": "external-record",
++        "APPROVED_THRESHOLD_REGISTER_DIGEST": THRESHOLD,
++        "APPROVED_REFERENCE_MANIFEST_DIGEST": REFERENCE,
++        "APPROVED_EVIDENCE_DIGEST": EVIDENCE,
++        "APPROVAL_TIMESTAMP": "2026-12-19T03:00:00Z",
++        "grants": {
++            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": True,
++            "IEC_FINAL_ADMISSION_AUTHORIZED": True,
++            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": True,
++            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": True,
++            "READY_AUTHORIZED": False,
++            "MERGE_AUTHORIZED": False,
++            "RELEASE_AUTHORIZED": False,
++            "V09_03_AUTHORIZED": False,
++        },
++    }
++    payload.update(overrides)
++    return payload
++
++
++def _check(receipt: dict | None, **kwargs: str) -> dict:
++    values = {
++        "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++        "commit_sha": HEAD,
++        "scope_digest_value": SCOPE,
++        "threshold_digest": THRESHOLD,
++        "reference_digest": REFERENCE,
++        "evidence_digest": EVIDENCE,
++    }
++    values.update(kwargs)
++    return verify_approval_receipt(receipt, **values)
++
++
++def _row(bench: str, quantity: str, ref: float, actual: float, unit: str | None = None) -> dict:
++    if unit is None:
++        unit = A3_UNITS.get(quantity, A4_UNITS.get(quantity, "1"))
++    return {
++        "BENCH_ID": bench,
++        "QUANTITY": quantity,
++        "UNIT": unit,
++        "REFERENCE_VALUE": ref,
++        "ACTUAL_VALUE": actual,
++        "STATUS": "PASS",
++    }
++
++
++def _full_a3(actual_scale: float = 1.0) -> list[dict]:
++    rows = []
++    for bench in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
++        for quantity in A3_REQUIRED:
++            ref = (
++                100.0
++                if quantity not in {"Q", "T_out_tube", "T_out_shell"}
++                else (200000.0 if quantity == "Q" else 300.0)
++            )
++            rows.append(_row(bench, quantity, ref, ref * actual_scale if quantity != "Q" else ref))
++    return rows
++
++
++def _full_a4() -> list[dict]:
++    rows = []
++    for bench in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
++        parts = {
++            "tube_internals_dp": 700.0,
++            "nozzle_tube_inlet_dp": 200.0,
++            "nozzle_tube_outlet_dp": 300.0,
++            "tube_return_dp": 5.0,
++            "tube_full_path_dp": 1205.0,
++            "shell_internals_dp": 800.0,
++            "nozzle_shell_inlet_dp": 200.0,
++            "nozzle_shell_outlet_dp": 150.0,
++            "shell_full_path_dp": 1150.0,
++        }
++        for quantity, value in parts.items():
++            rows.append(_row(bench, quantity, value, value))
++    return rows
++
++
++def _g06_ok() -> dict[str, bool]:
++    return {name: True for name in G06_REQUIRED_CHECKS}
++
++
++def test_negative_catalog() -> None:
++    results = []
++
++    def record(
++        test_id: str, injected: str, expected: str, actual: str, blocker: str | None
++    ) -> None:
++        status = "PASS" if actual == expected else "FAIL"
++        results.append(
++            {
++                "TEST_ID": test_id,
++                "INJECTED_FAILURE": injected,
++                "EXPECTED_RESULT": expected,
++                "ACTUAL_RESULT": actual,
++                "BLOCKER_CODE": blocker,
++                "TEST_STATUS": status,
++            }
++        )
++
++    missing = _check(None)
++    record(
++        "01",
++        "no receipt",
++        "FORMAL_APPROVAL=false",
++        f"FORMAL_APPROVAL={str(missing['FORMAL_APPROVAL']).lower()}",
++        missing["BLOCKER_CODE"],
++    )
++    head = _check(_receipt(APPROVED_COMMIT_SHA="0" * 40))
++    record(
++        "02",
++        "approval head mismatch",
++        "APPROVAL_HEAD_MISMATCH",
++        head["BLOCKER_CODE"],
++        head["BLOCKER_CODE"],
++    )
++    scope = _check(_receipt(APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST="f" * 64))
++    record(
++        "03",
++        "scope digest mismatch",
++        "APPROVAL_SCOPE_DIGEST_MISMATCH",
++        scope["BLOCKER_CODE"],
++        scope["BLOCKER_CODE"],
++    )
++    threshold = _check(_receipt(APPROVED_THRESHOLD_REGISTER_DIGEST="e" * 64))
++    record(
++        "04",
++        "threshold digest mismatch",
++        "APPROVAL_THRESHOLD_DIGEST_MISMATCH",
++        threshold["BLOCKER_CODE"],
++        threshold["BLOCKER_CODE"],
++    )
++    reference = _check(_receipt(APPROVED_REFERENCE_MANIFEST_DIGEST="1" * 64))
++    record(
++        "05",
++        "reference digest mismatch",
++        "APPROVAL_REFERENCE_DIGEST_MISMATCH",
++        reference["BLOCKER_CODE"],
++        reference["BLOCKER_CODE"],
++    )
++    grants = _receipt()
++    grants["grants"] = dict(grants["grants"])
++    grants["grants"]["A3_A4_THRESHOLD_FREEZE_AUTHORIZED"] = False
++    partial = _check(grants)
++    record(
++        "06",
++        "threshold freeze not granted",
++        "false",
++        str(partial["grants"]["A3_A4_THRESHOLD_FREEZE_AUTHORIZED"]).lower(),
++        partial["BLOCKER_CODE"],
++    )
++    technical_only = _check(None)
++    record(
++        "07",
++        "technical pass without human approval",
++        "true",
++        str(technical_only["ENGINEERING_APPROVAL_REQUIRED"]).lower(),
++        technical_only["BLOCKER_CODE"],
++    )
++    stale = _check(_receipt(), scope_digest_value="9" * 64)
++    record(
++        "08",
++        "old approval, source changed",
++        "APPROVAL_SCOPE_DIGEST_MISMATCH",
++        stale["BLOCKER_CODE"],
++        stale["BLOCKER_CODE"],
++    )
++
++    stale_file = generator_accepted(
++        returncode=1,
++        output_path=Path("/tmp/does-not-matter.json"),
++        execution_id="new",
++        file_execution_id="old",
++        parsed=True,
++    )
++    record(
++        "09",
++        "generator failed while old PASS remains",
++        "GENERATOR_NONZERO_EXIT",
++        stale_file["BLOCKER_CODE"],
++        stale_file["BLOCKER_CODE"],
++    )
++    a3_only = evaluate_matrix(_full_a3(), A3_REQUIRED, A3_UNITS)
++    a4_missing = evaluate_matrix([], A4_REQUIRED, A4_UNITS)
++    record(
++        "10",
++        "A3 present and A4 absent",
++        "false",
++        str(a3_only["PASS"] and a4_missing["PASS"]).lower(),
++        "A4_MISSING",
++    )
++    nonzero = generator_accepted(
++        returncode=2, output_path=None, execution_id="x", file_execution_id="x", parsed=False
++    )
++    record(
++        "11",
++        "nonzero generator exit",
++        "GENERATOR_NONZERO_EXIT",
++        nonzero["BLOCKER_CODE"],
++        nonzero["BLOCKER_CODE"],
++    )
++    empty = Path("/tmp/v09-empty-output-missing.json")
++    if empty.exists():
++        empty.unlink()
++    no_file = generator_accepted(
++        returncode=0, output_path=empty, execution_id="x", file_execution_id="x", parsed=True
++    )
++    record(
++        "12",
++        "exit 0 without a new file",
++        "GENERATOR_OUTPUT_MISSING",
++        no_file["BLOCKER_CODE"],
++        no_file["BLOCKER_CODE"],
++    )
++    bad_json = generator_accepted(
++        returncode=0,
++        output_path=Path(__file__),
++        execution_id="x",
++        file_execution_id="x",
++        parsed=False,
++    )
++    record(
++        "13",
++        "damaged JSON",
++        "GENERATOR_OUTPUT_UNPARSEABLE",
++        bad_json["BLOCKER_CODE"],
++        bad_json["BLOCKER_CODE"],
++    )
++    other_batch = generator_accepted(
++        returncode=0,
++        output_path=Path(__file__),
++        execution_id="current",
++        file_execution_id="previous",
++        parsed=True,
++    )
++    record(
++        "14",
++        "evidence from another execution",
++        "STALE_EXECUTION_IDENTITY",
++        other_batch["BLOCKER_CODE"],
++        other_batch["BLOCKER_CODE"],
++    )
++    package_fail = generator_accepted(
++        returncode=1,
++        output_path=Path(__file__),
++        execution_id="x",
++        file_execution_id="x",
++        parsed=True,
++    )
++    record(
++        "15",
++        "approval package generator failed",
++        "GENERATOR_NONZERO_EXIT",
++        package_fail["BLOCKER_CODE"],
++        package_fail["BLOCKER_CODE"],
++    )
++    ref_bad = _check(_receipt(), reference_digest="2" * 64)
++    record(
++        "16",
++        "reference manifest digest mismatch",
++        "APPROVAL_REFERENCE_DIGEST_MISMATCH",
++        ref_bad["BLOCKER_CODE"],
++        ref_bad["BLOCKER_CODE"],
++    )
++
++    tampered = _full_a3()
++    tampered[0]["ACTUAL_VALUE"] = tampered[0]["REFERENCE_VALUE"] * 2
++    tampered[0]["STATUS"] = "PASS"
++    tampered_gate = evaluate_matrix(tampered, A3_REQUIRED, A3_UNITS)
++    record(
++        "17",
++        "STATUS=PASS with a changed actual",
++        "false",
++        str(tampered_gate["PASS"]).lower(),
++        "VALUE_TAMPER",
++    )
++    dropped = [
++        row
++        for row in _full_a3()
++        if not (row["BENCH_ID"] == "IEC-BENCH-001" and row["QUANTITY"] == "Q")
++    ]
++    dropped_gate = evaluate_matrix(dropped, A3_REQUIRED, A3_UNITS)
++    record(
++        "18", "one required quantity removed", "false", str(dropped_gate["PASS"]).lower(), "MISSING"
++    )
++    duplicated = _full_a4()
++    duplicated.append(_row("IEC-BENCH-001", "tube_full_path_dp", 1205.0, 99999.0))
++    duplicated[-1]["STATUS"] = "PASS"
++    duplicate_gate = evaluate_matrix(duplicated, A4_REQUIRED, A4_UNITS)
++    record(
++        "19",
++        "duplicate row hides a failure",
++        "false",
++        str(duplicate_gate["PASS"]).lower(),
++        "DUPLICATE",
++    )
++    forged_complete = [row for row in _full_a3() if row["QUANTITY"] != "UA"]
++    forged_gate = evaluate_matrix(forged_complete, A3_REQUIRED, A3_UNITS)
++    record(
++        "20",
++        "complete bench ids would still list the bench if taken from a caller",
++        "false",
++        str(forged_gate["PASS"]).lower(),
++        "FORGED_COMPLETE_IDS",
++    )
++    wrong_unit = _full_a3()
++    wrong_unit[0]["UNIT"] = "F"
++    unit_gate = evaluate_matrix(wrong_unit, A3_REQUIRED, A3_UNITS)
++    record("21", "wrong physical unit", "false", str(unit_gate["PASS"]).lower(), "WRONG_UNIT")
++    nan_row = _full_a3()
++    nan_row[0]["ACTUAL_VALUE"] = "NaN"
++    nan_gate = evaluate_matrix(nan_row, A3_REQUIRED, A3_UNITS)
++    record("22", "NaN actual", "false", str(nan_gate["PASS"]).lower(), "NONFINITE")
++    zero_rows = _full_a3()
++    for row in zero_rows:
++        if row["QUANTITY"] == "h_tube" and row["BENCH_ID"] == "IEC-BENCH-001":
++            row["REFERENCE_VALUE"] = 0
++            row["ACTUAL_VALUE"] = 1
++    zero_gate = evaluate_matrix(zero_rows, A3_REQUIRED, A3_UNITS)
++    record(
++        "23",
++        "zero reference with nonzero actual",
++        "false",
++        str(zero_gate["PASS"]).lower(),
++        "ZERO_REFERENCE",
++    )
++    broken_sum = _full_a4()
++    for row in broken_sum:
++        if row["BENCH_ID"] == "IEC-BENCH-002" and row["QUANTITY"] == "tube_full_path_dp":
++            row["ACTUAL_VALUE"] = 1.0
++            row["REFERENCE_VALUE"] = 1.0
++    sum_gate = evaluate_matrix(broken_sum, A4_REQUIRED, A4_UNITS)
++    record(
++        "24",
++        "full-path pressure disagrees with the sum",
++        "false",
++        str(sum_gate["PASS"]).lower(),
++        "PRESSURE_CLOSURE",
++    )
++    mixed = [
++        row
++        for row in _full_a4()
++        if not (row["BENCH_ID"] == "IEC-BENCH-003" and row["QUANTITY"] == "shell_full_path_dp")
++    ]
++    mixed.append(_row("IEC-BENCH-001", "shell_full_path_dp", 1150.0, 1150.0))
++    mixed_gate = evaluate_matrix(mixed, A4_REQUIRED, A4_UNITS)
++    record(
++        "25",
++        "another bench cannot fill a missing quantity",
++        "false",
++        str(mixed_gate["PASS"]).lower(),
++        "CROSS_BENCH",
++    )
++
++    record(
++        "26",
++        "official closure missing",
++        "None",
++        str(official_breakdown_for_acceptance(None)),
++        "CLOSURE_MISSING",
++    )
++    record(
++        "27",
++        "full_path_pass false",
++        "None",
++        str(
++            official_breakdown_for_acceptance(
++                {
++                    "full_path_pass": False,
++                    "tube_property_valid": True,
++                    "shell_property_valid": True,
++                    "breakdown_pa": {},
++                }
++            )
++        ),
++        "CLOSURE_FAIL",
++    )
++    partial_break = {
++        "full_path_pass": True,
++        "tube_property_valid": True,
++        "shell_property_valid": True,
++        "breakdown_pa": {"tube_internals_dp": 1},
++    }
++    record(
++        "28",
++        "official nozzle drop missing",
++        "None",
++        str(official_breakdown_for_acceptance(partial_break)),
++        "NOZZLE_MISSING",
++    )
++    no_return = {
++        "full_path_pass": True,
++        "tube_property_valid": True,
++        "shell_property_valid": True,
++        "breakdown_pa": {key: 1.0 for key in A4_REQUIRED if key != "tube_return_dp"},
++    }
++    record(
++        "29",
++        "official return drop missing",
++        "None",
++        str(official_breakdown_for_acceptance(no_return)),
++        "RETURN_MISSING",
++    )
++    production_missing = [dict(row, ACTUAL_VALUE=None) for row in _full_a4()]
++    missing_actual = evaluate_matrix(production_missing, A4_REQUIRED, A4_UNITS)
++    record(
++        "30",
++        "reference present and production actual missing",
++        "false",
++        str(missing_actual["PASS"]).lower(),
++        "ACTUAL_MISSING",
++    )
++    bad_domain = {
++        "full_path_pass": True,
++        "tube_property_valid": False,
++        "shell_property_valid": True,
++        "breakdown_pa": {key: 1.0 for key in A4_REQUIRED},
++    }
++    record(
++        "31",
++        "property domain check failed",
++        "None",
++        str(official_breakdown_for_acceptance(bad_domain)),
++        "DOMAIN",
++    )
++    diagnostic = _full_a4()
++    for row in diagnostic:
++        row["DIAGNOSTIC_ONLY"] = True
++        row["COUNT_TOWARD_ACCEPTANCE"] = False
++    diagnostic_gate = evaluate_matrix(diagnostic, A4_REQUIRED, A4_UNITS)
++    record(
++        "32",
++        "experimental rows only",
++        "false",
++        str(diagnostic_gate["PASS"]).lower(),
++        "DIAGNOSTIC_ONLY",
++    )
++
++    fouled_fail = _g06_ok()
++    fouled_fail["fouled_solve_success"] = False
++    record(
++        "33",
++        "FOULED solve failed",
++        "false",
++        str(g06_row_passes(fouled_fail)).lower(),
++        "FOULED_SOLVE",
++    )
++    u_up = _g06_ok()
++    u_up["positive_fouling_u_decreases"] = False
++    record(
++        "34",
++        "U_fouled greater than U_clean",
++        "false",
++        str(g06_row_passes(u_up)).lower(),
++        "U_INCREASED",
++    )
++    u_same = _g06_ok()
++    u_same["positive_fouling_u_decreases"] = False
++    record(
++        "35",
++        "positive fouling resistance and unchanged U",
++        "false",
++        str(g06_row_passes(u_same)).lower(),
++        "U_UNCHANGED",
++    )
++    zero_u = _g06_ok()
++    zero_u["zero_fouling_u_equal_or_not_applicable"] = False
++    record(
++        "36",
++        "zero fouling with unequal U",
++        "false",
++        str(g06_row_passes(zero_u)).lower(),
++        "ZERO_FOULING_U",
++    )
++    energy = _g06_ok()
++    energy["fouled_energy_balance_pass"] = False
++    record("37", "energy balance failed", "false", str(g06_row_passes(energy)).lower(), "ENERGY")
++    flag = _g06_ok()
++    flag["clean_fouled_verification_pass"] = False
++    record(
++        "38",
++        "clean_fouled_verification_pass false",
++        "false",
++        str(g06_row_passes(flag)).lower(),
++        "CLEAN_FOULED_FLAG",
++    )
++    bundle = g06_bundle_status({"IEC-BENCH-001": _g06_ok(), "IEC-BENCH-002": _g06_ok()})
++    record("39", "one bench missing", "BLOCKED", bundle["G06_STATUS"], "MISSING_BENCH")
++    historical_closed = {"G06_STATUS": "CLOSED"}
++    fresh_fail = g06_bundle_status(
++        {
++            bench: {**_g06_ok(), "clean_solve_success": False}
++            for bench in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003")
++        }
++    )
++    record(
++        "40",
++        "historical CLOSED file while the new verification fails",
++        "BLOCKED",
++        fresh_fail["G06_STATUS"] if historical_closed["G06_STATUS"] == "CLOSED" else "USED_HISTORY",
++        "STALE_G06",
++    )
++
++    stale_files = [
++        {"name": "IEC-BENCH-001-reference.json", "present": True, "execution_id": "old"},
++        {"name": "IEC-BENCH-002-reference.json", "present": True, "execution_id": "old"},
++        {"name": "IEC-BENCH-003-reference.json", "present": True, "execution_id": "old"},
++    ]
++    inner_fail = evaluate_reference_execution(
++        inner_exit=1,
++        outer_exit=1,
++        reported_status="PARTIAL",
++        execution_id="current",
++        required_files=stale_files,
++        consistency_pass=False,
++    )
++    record(
++        "41",
++        "inner calculator nonzero while old reference files remain complete",
++        "FAIL",
++        inner_fail["FINAL_GATE_RESULT"],
++        "INNER_CALCULATOR_NONZERO",
++    )
++    outer_lie = evaluate_reference_execution(
++        inner_exit=1,
++        outer_exit=0,
++        reported_status="PASS",
++        execution_id="current",
++        required_files=stale_files,
++        consistency_pass=True,
++    )
++    record(
++        "42",
++        "inner calculator failed and outer returned zero",
++        "FAIL",
++        outer_lie["FINAL_GATE_RESULT"],
++        "INNER_FAILED_OUTER_ZERO",
++    )
++    partial = evaluate_reference_execution(
++        inner_exit=0,
++        outer_exit=0,
++        reported_status="PARTIAL",
++        execution_id="current",
++        required_files=[
++            {"name": "book", "present": True, "execution_id": "current"},
++        ],
++        consistency_pass=True,
++    )
++    record(
++        "43",
++        "generator exit zero with status PARTIAL",
++        "FAIL",
++        partial["FINAL_GATE_RESULT"],
++        "PARTIAL_STATUS_WITH_ZERO_EXIT",
++    )
++    mixed = evaluate_reference_execution(
++        inner_exit=0,
++        outer_exit=0,
++        reported_status="PASS",
++        execution_id="current",
++        required_files=[
++            {"name": "IEC-BENCH-001-reference.json", "present": True, "execution_id": "current"},
++            {"name": "IEC-BENCH-002-reference.json", "present": True, "execution_id": "current"},
++            {"name": "IEC-BENCH-003-reference.json", "present": True, "execution_id": "old"},
++        ],
++        consistency_pass=True,
++    )
++    record(
++        "44",
++        "two new reference files and one old file",
++        "FAIL",
++        mixed["FINAL_GATE_RESULT"],
++        "STALE_OR_FOREIGN_OUTPUT",
++    )
++    missing_book = evaluate_reference_execution(
++        inner_exit=0,
++        outer_exit=0,
++        reported_status="PASS",
++        execution_id="current",
++        required_files=[
++            {"name": "IEC-BENCH-001-reference.json", "present": True, "execution_id": "current"},
++            {
++                "name": "IEC-BENCH-001-calculation-book.xlsx",
++                "present": False,
++                "execution_id": "current",
++            },
++        ],
++        consistency_pass=False,
++    )
++    record(
++        "45",
++        "calculation book missing and reference JSON present",
++        "FAIL",
++        missing_book["FINAL_GATE_RESULT"],
++        "CURRENT_OUTPUT_MISSING",
++    )
++    missing_json = evaluate_reference_execution(
++        inner_exit=0,
++        outer_exit=0,
++        reported_status="PASS",
++        execution_id="current",
++        required_files=[
++            {"name": "IEC-BENCH-001-reference.json", "present": False, "execution_id": "current"},
++            {
++                "name": "IEC-BENCH-001-calculation-book.xlsx",
++                "present": True,
++                "execution_id": "current",
++            },
++        ],
++        consistency_pass=False,
++    )
++    record(
++        "46",
++        "reference JSON missing and calculation book present",
++        "FAIL",
++        missing_json["FINAL_GATE_RESULT"],
++        "CURRENT_OUTPUT_MISSING",
++    )
++    numeric = compare_reference_payload({"q_w": 10.0}, {"q_w": 11.0})
++    record(
++        "47",
++        "regenerated duty differs from the registered reference",
++        "false",
++        str(numeric["NUMERICAL_PAYLOAD_IDENTICAL"]).lower(),
++        "NUMERICAL_PAYLOAD",
++    )
++    book_dir = Path("/tmp/v09-workbook-fault")
++    book_dir.mkdir(parents=True, exist_ok=True)
++    registered_book = book_dir / "registered.xlsx"
++    changed_book = book_dir / "changed.xlsx"
++    _write_formula_book(registered_book, formula="A1+1", cached="2")
++    _write_formula_book(changed_book, formula=None, cached="2")
++    workbook = compare_workbooks(registered_book, changed_book)
++    record(
++        "48",
++        "formula removed while the cached value stays",
++        "false",
++        str(workbook["FORMULA_IDENTICAL"]).lower(),
++        "FORMULA_REMOVED",
++    )
++    gates = separate_acceptance_gates(numerical_pass=True, technical_pass=True, approval_pass=False)
++    record(
++        "49",
++        "technical verification succeeded and formal approval is absent",
++        "true,false,false",
++        f"{str(gates['TECHNICAL_EVIDENCE_GATE_PASS']).lower()},{str(gates['ENGINEERING_APPROVAL_GATE_PASS']).lower()},{str(gates['FINAL_ACCEPTANCE_GATE_PASS']).lower()}",
++        "APPROVAL_RECORD_MISSING",
++    )
++    limited = limited_hydraulic_acceptance(
++        task027_policy="BLOCKED",
++        task029_success=False,
++        official_full_path_pass=True,
++        limited_churchill_used=True,
++        a4_independent_pass=True,
++    )
++    record(
++        "50",
++        "Task027 and Task029 stay blocked while the limited path passes",
++        "true,BLOCKED,false",
++        f"{str(limited['LIMITED_PATH_ACCEPTANCE_PASS']).lower()},{limited['TASK027_TRANSITIONAL_POLICY']},{str(limited['TASK029_FORMAL_SUCCESS']).lower()}",
++        None,
++    )
++    known = classify_task174(
++        status="BLOCKED",
++        blockers=["TASK174_MATERIALIZATION:ValueError"],
++        exception_message="ValueError:candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration",
++    )
++    record(
++        "51",
++        "Task174 multipass topology limit with a complete fixed-geometry calculation",
++        "KNOWN_CAPABILITY_LIMITATION",
++        known["CLASS"],
++        "UNSUPPORTED_TOPOLOGY:configuration",
++    )
++    unexpected = classify_task174(
++        status="BLOCKED",
++        blockers=["TASK174_MATERIALIZATION:RuntimeError"],
++        exception_message="RuntimeError:solver exploded",
++    )
++    record(
++        "52",
++        "Task174 unexpected exception",
++        "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
++        unexpected["CLASS"],
++        "UNEXPECTED",
++    )
++    limited_fail = limited_hydraulic_acceptance(
++        task027_policy="BLOCKED",
++        task029_success=False,
++        official_full_path_pass=False,
++        limited_churchill_used=True,
++        a4_independent_pass=False,
++    )
++    record(
++        "53",
++        "limited hydraulic path failed while Task027 and Task029 stay blocked",
++        "false",
++        str(limited_fail["LIMITED_PATH_ACCEPTANCE_PASS"]).lower(),
++        "OFFICIAL_LIMITED_PATH_FAIL",
++    )
++    authority = reference_write_allowed(
++        Path(__file__).resolve().parents[2] / "docs/tasks/evidence/iec-amended-r3",
++        Path(__file__).resolve().parents[2],
++    )
++    record(
++        "54",
++        "temporary reference output points at the registered amended directory",
++        "false",
++        str(authority["allowed"]).lower(),
++        authority["BLOCKER_CODE"],
++    )
++
++    failed = [row for row in results if row["TEST_STATUS"] != "PASS"]
++    report = os.environ.get("HX_NEGATIVE_REPORT")
++    if report:
++        Path(report).write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
++    assert failed == [], json.dumps(failed, indent=2)
++    assert len(results) == 54
++    assert len({row["TEST_ID"] for row in results}) == 54
++
++
++def _write_formula_book(path: Path, *, formula: str | None, cached: str) -> None:
++    import zipfile
++
++    formula_xml = f"<f>{formula}</f>" if formula else ""
++    sheet = (
++        '<?xml version="1.0" encoding="UTF-8"?>'
++        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
++        f'<sheetData><row r="1"><c r="A1">{formula_xml}<v>{cached}</v></c></row></sheetData>'
++        "</worksheet>"
++    )
++    with zipfile.ZipFile(path, "w") as archive:
++        archive.writestr("xl/worksheets/sheet1.xml", sheet)
++        archive.writestr("docProps/core.xml", "<core/>")

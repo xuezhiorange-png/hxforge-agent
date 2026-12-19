@@ -33,6 +33,7 @@ from hexagent.engineering_compute.prototype_adapter import (
     load_parsed_user_design_case,
     run_kernel_matrix_for_pipeline,
 )
+from hexagent.execution_identity import official_v09_active, official_v09_execution
 from hexagent.properties.coolprop_provider import CoolPropProvider
 
 SERVICE_TASK_ID = "V09-01"
@@ -124,6 +125,23 @@ def _qualified_ids(report: KernelMatrixReportView) -> tuple[str, ...]:
     )
 
 
+def _provenance(case_id: str, *, thermal_auth: str, rating_engine: str) -> dict[str, str]:
+    provenance = {
+        "service_task_id": SERVICE_TASK_ID,
+        "service_builder": SERVICE_BUILDER,
+        "thermal_authority_id": thermal_auth,
+        "hydraulic_authority_id": HYDRAULIC_AUTHORITY_ID,
+        "rating_engine": rating_engine,
+    }
+    if official_v09_active() and case_id == "HXFORGE_330KW_STRICT_DP":
+        from prototypes.v08_geometry_candidate_generation.official_p330_paired_candidates_v1 import (
+            admitted_pair_ids,
+        )
+
+        provenance["admitted_p330_pair_ids"] = admitted_pair_ids()
+    return provenance
+
+
 def _success_result(
     report: KernelMatrixReportView,
     *,
@@ -136,7 +154,13 @@ def _success_result(
     if rating_engine == V08_LEGACY_RATING_ENGINE_KEY:
         thermal_auth = V08_KERNEL_AUTHORITY_ID
     elif report.structural_candidate_rows:
-        tid = report.structural_candidate_rows[0].get("thermal_authority_id")
+        rated_rows = [
+            row
+            for row in report.structural_candidate_rows
+            if row.get("final_qualification") != "BINDINGS_BLOCKED"
+        ]
+        source_rows = rated_rows or list(report.structural_candidate_rows)
+        tid = source_rows[0].get("thermal_authority_id")
         if isinstance(tid, str) and tid:
             thermal_auth = tid
     property_identity = handoff_dict.get("property_provider_identity")
@@ -166,13 +190,11 @@ def _success_result(
             "joint_hard_constraint_pass_count": report.joint_hard_constraint_pass_count,
             "first_successful_e2e_candidate_id": report.first_successful_e2e_candidate_id,
         },
-        provenance={
-            "service_task_id": SERVICE_TASK_ID,
-            "service_builder": SERVICE_BUILDER,
-            "thermal_authority_id": thermal_auth,
-            "hydraulic_authority_id": HYDRAULIC_AUTHORITY_ID,
-            "rating_engine": rating_engine,
-        },
+        provenance=_provenance(
+            report.case_id,
+            thermal_auth=thermal_auth,
+            rating_engine=rating_engine,
+        ),
         kernel_report_hash=report.report_hash,
     )
 
@@ -202,6 +224,15 @@ def run_official_engineering_compute(
     provider: CoolPropProvider | None = None,
 ) -> OfficialComputeResponse:
     """Single official engineering compute entry for CLI, sync API, and stream API."""
+    with official_v09_execution():
+        return _execute_official_engineering_compute(request, provider=provider)
+
+
+def _execute_official_engineering_compute(
+    request: OfficialComputeRequest,
+    *,
+    provider: CoolPropProvider | None = None,
+) -> OfficialComputeResponse:
     active = provider or CoolPropProvider()
     cfg = {
         "max_candidates": request.config.max_candidates,

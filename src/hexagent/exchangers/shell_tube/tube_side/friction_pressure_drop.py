@@ -1848,6 +1848,7 @@ def compute_task027_friction_pressure_drop(
     # C07 — Reynolds / friction factor
     reynolds = task026_result.reynolds_number
     re_blockers = validate_reynolds(reynolds)
+    regime = classify_reynolds(reynolds)
     if re_blockers:
         return _build_production_blocked_result(
             profile_id=profile_id,
@@ -1859,7 +1860,6 @@ def compute_task027_friction_pressure_drop(
             provenance=provenance,
         )
 
-    regime = classify_reynolds(reynolds)
     friction_factor_raw: Decimal
     if regime == "laminar":
         friction_factor_raw = compute_laminar_friction_factor(reynolds)

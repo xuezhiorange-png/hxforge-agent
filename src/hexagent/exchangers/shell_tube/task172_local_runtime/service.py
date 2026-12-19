@@ -1295,6 +1295,8 @@ def _snapshot(
     location_id: str,
     temperature: Decimal,
     pressure: Decimal,
+    *,
+    compute_identity: bool = True,
 ) -> tuple[PropertySnapshot, str, Any]:
     state = _provider_state(provider, temperature, pressure)
     try:
@@ -1311,6 +1313,8 @@ def _snapshot(
             property_source_version=_TASK026_PROPERTY_SOURCE_VERSION,
             property_snapshot_hash="0" * 64,
         )
+        if not compute_identity:
+            return provisional, "", state
         task026_hash = recompute_property_snapshot_hash(provisional)
         snapshot = PropertySnapshot(
             density_kg_m3=provisional.density_kg_m3,
@@ -1693,6 +1697,7 @@ def _eval_trial(
     wall_outer: float,
     *,
     apply_c3_wall_pr_correction: bool = True,
+    compute_identity: bool = True,
 ) -> dict[str, Any]:
     values = (q_hc, wall_inner, wall_outer)
     if any(not math.isfinite(value) for value in values):
@@ -1707,6 +1712,7 @@ def _eval_trial(
         f"{support.wall_interface_id}:TUBE_FLUID_WALL_INTERFACE",
         ti,
         request.tube_bulk_state.pressure_pa,
+        compute_identity=compute_identity,
     )
     shell_wall, shell_wall_id, _shell_wall_state = _snapshot(
         provider,
@@ -1715,6 +1721,7 @@ def _eval_trial(
         f"{support.wall_interface_id}:SHELL_FLUID_WALL_INTERFACE",
         to,
         request.shell_bulk_state.pressure_pa,
+        compute_identity=compute_identity,
     )
     if apply_c3_wall_pr_correction:
         tube_pr_wall = (
@@ -2085,6 +2092,7 @@ def _solve_once(
             twi,
             two,
             apply_c3_wall_pr_correction=tube_apply_c3,
+            compute_identity=False,
         )
         return np.asarray(evaluated["residuals"], dtype=float) / residual_scale
 

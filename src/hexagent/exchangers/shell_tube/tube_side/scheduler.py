@@ -73,6 +73,11 @@ from hexagent.exchangers.shell_tube.tube_side.request import (
     TASK025_REQUEST_FIELDS,
     Task025Request,
 )
+from hexagent.exchangers.shell_tube.tube_side.v09_multipass_contract import (
+    expected_length_binding,
+    multipass_opted_in,
+    parallel_tube_count,
+)
 from hexagent.exchangers.shell_tube.tube_side.valid_result import (
     DEFERRED_CAPABILITIES_V1,
     Task025ValidResult,
@@ -401,10 +406,11 @@ def _schedule_dict(raw_input: dict[str, Any]) -> Task025ValidResult | Task025Blo
     # §12 — Stage 2 — TASK-020 and TASK-021 identity / construction family /
     # shell_pass_count / tube_pass_count / blockers == ().
     stage2_blockers: list[Task025BlockerEntry] = []
+    multipass_v09 = multipass_opted_in(prevalidated_evidence_refs or ())
     config_raw = raw_input["task020_configuration"]
     layout_raw = raw_input["task021_layout"]
-    config, config_blockers = _validate_task020(config_raw)
-    layout, layout_blockers = _validate_task021(layout_raw)
+    config, config_blockers = _validate_task020(config_raw, multipass_v09=multipass_v09)
+    layout, layout_blockers = _validate_task021(layout_raw, multipass_v09=multipass_v09)
     stage2_blockers.extend(config_blockers)
     stage2_blockers.extend(layout_blockers)
     if config is not None and layout is not None:
@@ -460,6 +466,22 @@ def _schedule_dict(raw_input: dict[str, Any]) -> Task025ValidResult | Task025Blo
                     "raw_input.task021_layout.equipment_orientation",
                     "orientation_mismatch",
                     (),
+                )
+            )
+        if (
+            multipass_v09
+            and config.tube_pass_count > 1
+            and len(layout.positions) % config.tube_pass_count != 0
+        ):
+            stage2_blockers.append(
+                emit_blocker(
+                    BlockerCode.BL_014_INVALID_TASK021_LAYOUT,
+                    "raw_input.task021_layout.positions",
+                    "physical_tube_count_not_divisible_by_tube_pass_count",
+                    (
+                        ("physical_tube_count", str(len(layout.positions))),
+                        ("tube_pass_count", str(config.tube_pass_count)),
+                    ),
                 )
             )
 
@@ -963,12 +985,71 @@ def _schedule_dict(raw_input: dict[str, Any]) -> Task025ValidResult | Task025Blo
         )
 
     active_count = len(participation_auth.active_position_ids)
+    multipass_v09_stage8 = multipass_opted_in(evidence_refs_final)
+    parallel_count = active_count
+    physical_count: int | None = None
+    if multipass_v09_stage8 and config.tube_pass_count > 1:
+        try:
+            parallel_count = parallel_tube_count(
+                physical_tube_count=active_count,
+                tube_pass_count=config.tube_pass_count,
+            )
+        except ValueError:
+            return _finalize_blocked(
+                raw_request_projection,
+                raw_profile_id_projection,
+                resolved_profile_id,
+                request_hash_value=req_hash,
+                blockers=(
+                    emit_blocker(
+                        BlockerCode.BL_001_ACTIVE_PARTICIPATION_MISSING,
+                        "raw_input.hydraulic_participation_authority.active_position_ids",
+                        "multipass_parallel_partition_invalid",
+                        (),
+                    ),
+                ),
+                stage_rank=8,
+                evidence_refs=evidence_refs_final,
+                upstream_hashes=(config.configuration_hash, layout.layout_hash),
+            )
+        physical_count = active_count
+        expected_flow, expected_heat = expected_length_binding(
+            single_tube_length_m=heat_transfer_auth.length_m,
+            tube_pass_count=config.tube_pass_count,
+        )
+        if (
+            internal_flow_auth.length_m != expected_flow
+            or heat_transfer_auth.length_m != expected_heat
+        ):
+            return _finalize_blocked(
+                raw_request_projection,
+                raw_profile_id_projection,
+                resolved_profile_id,
+                request_hash_value=req_hash,
+                blockers=(
+                    emit_blocker(
+                        BlockerCode.BL_009_FLOW_LENGTH_NON_DETERMINISTIC,
+                        "raw_input.internal_flow_authority.length_m",
+                        "v09_multipass_length_binding_mismatch",
+                        (
+                            ("expected_flow_length_m", str(expected_flow)),
+                            ("actual_flow_length_m", str(internal_flow_auth.length_m)),
+                            ("expected_heat_length_m", str(expected_heat)),
+                            ("actual_heat_length_m", str(heat_transfer_auth.length_m)),
+                        ),
+                    ),
+                ),
+                stage_rank=8,
+                evidence_refs=evidence_refs_final,
+                upstream_hashes=(config.configuration_hash, layout.layout_hash),
+            )
     try:
         geometry = compute_hydraulic_geometry(
             tube_inner_diameter_m=inner_diameter,
-            active_tube_count=active_count,
+            active_tube_count=parallel_count,
             internal_flow_length_m=internal_flow_auth.length_m,
             heat_transfer_length_m=heat_transfer_auth.length_m,
+            physical_tube_count=physical_count,
         )
     except (decimal.InvalidOperation, ValueError, TypeError):
         return _finalize_blocked(
@@ -1131,7 +1212,11 @@ def _finalize_blocked(
 # -----------------------------------------------------------------------
 
 
-def _validate_task020(raw: Any) -> tuple[Any, list[Task025BlockerEntry]]:
+def _validate_task020(
+    raw: Any,
+    *,
+    multipass_v09: bool = False,
+) -> tuple[Any, list[Task025BlockerEntry]]:
     from hexagent.exchangers.shell_tube.models import ShellAndTubeConfiguration
 
     blockers: list[Task025BlockerEntry] = []
@@ -1182,12 +1267,21 @@ def _validate_task020(raw: Any) -> tuple[Any, list[Task025BlockerEntry]]:
                 (),
             )
         )
-    if raw.tube_pass_count != 1:
+    if not multipass_v09 and raw.tube_pass_count != 1:
         blockers.append(
             emit_blocker(
                 BlockerCode.BL_013_INVALID_TASK020_CONFIGURATION,
                 "raw_input.task020_configuration.tube_pass_count",
                 "task020_tube_pass_count_not_one",
+                (),
+            )
+        )
+    if multipass_v09 and raw.tube_pass_count < 1:
+        blockers.append(
+            emit_blocker(
+                BlockerCode.BL_013_INVALID_TASK020_CONFIGURATION,
+                "raw_input.task020_configuration.tube_pass_count",
+                "task020_tube_pass_count_invalid",
                 (),
             )
         )
@@ -1254,7 +1348,11 @@ def _validate_task020(raw: Any) -> tuple[Any, list[Task025BlockerEntry]]:
     return raw, blockers
 
 
-def _validate_task021(raw: Any) -> tuple[TubeLayout | None, list[Task025BlockerEntry]]:
+def _validate_task021(
+    raw: Any,
+    *,
+    multipass_v09: bool = False,
+) -> tuple[TubeLayout | None, list[Task025BlockerEntry]]:
     blockers: list[Task025BlockerEntry] = []
     if type(raw) is not TubeLayout:
         blockers.append(
@@ -1294,12 +1392,21 @@ def _validate_task021(raw: Any) -> tuple[TubeLayout | None, list[Task025BlockerE
                 (),
             )
         )
-    if raw.tube_pass_count != 1:
+    if not multipass_v09 and raw.tube_pass_count != 1:
         blockers.append(
             emit_blocker(
                 BlockerCode.BL_014_INVALID_TASK021_LAYOUT,
                 "raw_input.task021_layout.tube_pass_count",
                 "task021_tube_pass_count_not_one",
+                (),
+            )
+        )
+    if multipass_v09 and raw.tube_pass_count < 1:
+        blockers.append(
+            emit_blocker(
+                BlockerCode.BL_014_INVALID_TASK021_LAYOUT,
+                "raw_input.task021_layout.tube_pass_count",
+                "task021_tube_pass_count_invalid",
                 (),
             )
         )

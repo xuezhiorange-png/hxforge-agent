@@ -1,0 +1,623 @@
+{
+  "schema_version": "hxforge.v09-iec-layout-evidence.v1",
+  "authority_id": "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1",
+  "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
+  "iec_id": "IEC-BENCH-001",
+  "layout_angle": "LAYOUT_30_DEG",
+  "physical_tube_count": 87,
+  "tube_passes": 1,
+  "positions": [
+    {
+      "position_id": "tube-0001",
+      "x_m": 0.0,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0002",
+      "x_m": -0.023812,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0003",
+      "x_m": -0.011906,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0004",
+      "x_m": -0.011906,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0005",
+      "x_m": 0.011906,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0006",
+      "x_m": 0.011906,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0007",
+      "x_m": 0.023813,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0008",
+      "x_m": -0.035719,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0009",
+      "x_m": -0.035719,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0010",
+      "x_m": 0.0,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0011",
+      "x_m": 0.0,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0012",
+      "x_m": 0.035719,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0013",
+      "x_m": 0.035719,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0014",
+      "x_m": -0.047625,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0015",
+      "x_m": -0.023812,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0016",
+      "x_m": -0.023812,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0017",
+      "x_m": 0.023813,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0018",
+      "x_m": 0.023813,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0019",
+      "x_m": 0.047625,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0020",
+      "x_m": -0.059531,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0021",
+      "x_m": -0.059531,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0022",
+      "x_m": -0.047625,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0023",
+      "x_m": -0.047625,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0024",
+      "x_m": -0.011906,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0025",
+      "x_m": -0.011906,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0026",
+      "x_m": 0.011906,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0027",
+      "x_m": 0.011906,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0028",
+      "x_m": 0.047625,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0029",
+      "x_m": 0.047625,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0030",
+      "x_m": 0.059531,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0031",
+      "x_m": 0.059531,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0032",
+      "x_m": -0.071437,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0033",
+      "x_m": -0.035719,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0034",
+      "x_m": -0.035719,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0035",
+      "x_m": 0.035719,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0036",
+      "x_m": 0.035719,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0037",
+      "x_m": 0.071438,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0038",
+      "x_m": -0.071437,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0039",
+      "x_m": -0.071437,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0040",
+      "x_m": 0.0,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0041",
+      "x_m": 0.0,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0042",
+      "x_m": 0.071438,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0043",
+      "x_m": 0.071438,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0044",
+      "x_m": -0.083344,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0045",
+      "x_m": -0.083344,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0046",
+      "x_m": -0.059531,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0047",
+      "x_m": -0.059531,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0048",
+      "x_m": -0.023812,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0049",
+      "x_m": -0.023812,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0050",
+      "x_m": 0.023813,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0051",
+      "x_m": 0.023813,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0052",
+      "x_m": 0.059531,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0053",
+      "x_m": 0.059531,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0054",
+      "x_m": 0.083344,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0055",
+      "x_m": 0.083344,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0056",
+      "x_m": -0.09525,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0057",
+      "x_m": -0.047625,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0058",
+      "x_m": -0.047625,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0059",
+      "x_m": 0.047625,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0060",
+      "x_m": 0.047625,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0061",
+      "x_m": 0.09525,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0062",
+      "x_m": -0.09525,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0063",
+      "x_m": -0.09525,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0064",
+      "x_m": -0.083344,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0065",
+      "x_m": -0.083344,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0066",
+      "x_m": -0.011906,
+      "y_m": -0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0067",
+      "x_m": -0.011906,
+      "y_m": 0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0068",
+      "x_m": 0.011906,
+      "y_m": -0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0069",
+      "x_m": 0.011906,
+      "y_m": 0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0070",
+      "x_m": 0.083344,
+      "y_m": -0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0071",
+      "x_m": 0.083344,
+      "y_m": 0.061867,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0072",
+      "x_m": 0.09525,
+      "y_m": -0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0073",
+      "x_m": 0.09525,
+      "y_m": 0.041244,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0074",
+      "x_m": -0.107156,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0075",
+      "x_m": -0.107156,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0076",
+      "x_m": -0.071437,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0077",
+      "x_m": -0.071437,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0078",
+      "x_m": -0.035719,
+      "y_m": -0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0079",
+      "x_m": -0.035719,
+      "y_m": 0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0080",
+      "x_m": 0.035719,
+      "y_m": -0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0081",
+      "x_m": 0.035719,
+      "y_m": 0.103111,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0082",
+      "x_m": 0.071438,
+      "y_m": -0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0083",
+      "x_m": 0.071438,
+      "y_m": 0.082489,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0084",
+      "x_m": 0.107156,
+      "y_m": -0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0085",
+      "x_m": 0.107156,
+      "y_m": 0.020622,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0086",
+      "x_m": -0.119062,
+      "y_m": 0.0,
+      "active": true,
+      "pass_index": 0
+    },
+    {
+      "position_id": "tube-0087",
+      "x_m": -0.059531,
+      "y_m": -0.103111,
+      "active": true,
+      "pass_index": 0
+    }
+  ],
+  "position_lattice_complete": true,
+  "task021_runtime_envelope_m": 0.25717499600000004,
+  "provenance": "Independent engineering supplement derived from IEC calculation-book scalars; triangular bundle OD estimate; IEC shell-side Bell geometry cross-check."
+}

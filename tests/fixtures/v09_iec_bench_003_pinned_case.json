@@ -1,0 +1,22 @@
+{
+  "schema_version": "hxforge.general-user-design-case.v1",
+  "engineering_case_id": "V09-02-IEC-BENCH-003-PINNED",
+  "exchanger_type": "SHELL_AND_TUBE_FIXED_TUBESHEET_SINGLE_PHASE",
+  "inlet_thermal_role": "PHYSICAL_SIDE_CHANNELS",
+  "tube_side": {
+    "fluid": "PURE_ORDINARY_WATER",
+    "inlet_temperature_k": "297.15",
+    "inlet_pressure_pa": "101325",
+    "mass_flow_kg_s": "10.0"
+  },
+  "shell_side": {
+    "fluid": "PURE_ORDINARY_WATER",
+    "inlet_temperature_k": "315.15",
+    "inlet_pressure_pa": "101325",
+    "mass_flow_kg_s": "10.0"
+  },
+  "target_duty_w": "400000",
+  "max_tube_side_pressure_drop_pa": "50000",
+  "max_shell_side_pressure_drop_pa": "50000",
+  "notes": "IEC-BENCH-003 shell-hot; 4 tube passes."
+}

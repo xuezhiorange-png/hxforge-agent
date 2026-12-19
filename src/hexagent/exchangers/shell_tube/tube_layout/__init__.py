@@ -25,6 +25,12 @@ from .enumeration import (
     build_plan,
     enumerate_candidates,
 )
+from .fixed_layout_import import (
+    FIXED_LAYOUT_IMPORT_EVIDENCE_REF,
+    ImportedTubePosition,
+    import_validated_fixed_layout,
+    load_positions_from_iec_evidence,
+)
 from .geometry import (
     AcceptedCoordinate,
     GeometryFailure,
@@ -64,6 +70,10 @@ __all__ = [
     "compute_pairing_plan_hash",
     "enumerate_candidates",
     "evaluate_geometry",
+    "FIXED_LAYOUT_IMPORT_EVIDENCE_REF",
+    "ImportedTubePosition",
+    "import_validated_fixed_layout",
+    "load_positions_from_iec_evidence",
     "layout_id",
     "pairing_plan_payload",
     "parse_decimal",

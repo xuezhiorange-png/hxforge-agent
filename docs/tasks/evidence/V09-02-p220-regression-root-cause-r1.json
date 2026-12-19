@@ -1,0 +1,24 @@
+{
+  "schema_version": "hxforge.v09-02-p220-regression-root-cause.v1",
+  "authority_id": "V09-02-P220-REGRESSION-ROOT-CAUSE-R1",
+  "baseline_commit": "8af92faa8b8e64c8e84c103a9ed1412cf11598d6",
+  "comparison_case": "tests/fixtures/v08_user_case_no_geometry_task174_admissible_alt.json",
+  "P220_REGRESSION_ROOT_CAUSE": [
+    "Stage-14 baffle chord/hole-disk audit correction (PR branch 17d770ba) blocks Task024 for general Task168 candidates that previously misclassified negative-side partial disk–chord intersection as CROSSFLOW.",
+    "Task168 implementation-validation Task024 template used test-builder default clearances (1 mm shell-baffle / 1 mm tube-hole) rather than disclosed manufacturing clearances (4.8 mm / 0.4 mm). Dense 0.45 m shell ladder combinations fail BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY under the corrected audit."
+  ],
+  "remediation_applied": {
+    "keep_geometry_gate": true,
+    "task168_template_clearances_m": {
+      "shell_to_baffle_diametral": "0.0048",
+      "tube_to_baffle_hole_diametral": "0.0004"
+    },
+    "evidence_ref": "V09-02-MANUFACTURING_BAFFLE_CLEARANCE_TASK168_TEMPLATE-R1"
+  },
+  "before_vs_after_joint_qualified_count": {
+    "baseline_main_misclassified_baffle": 3,
+    "branch_chord_fix_only": 0,
+    "branch_chord_fix_plus_manufacturing_clearance": 3
+  },
+  "note": "Restored joint-qualified count without reverting chord audit; qualified candidate IDs may differ from V09-01 matrix artifact due to enumeration ordering (0.58 m shells first)."
+}

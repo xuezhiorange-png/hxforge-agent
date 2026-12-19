@@ -32,6 +32,9 @@ EXPERIMENTAL_THERMAL_BOUNDARY_VARIABLE_DUAL_FLOW_AUTHORITY_ID: Final = (
 EXPERIMENTAL_THERMAL_BOUNDARY_BULK_PRESSURE_R22_AUTHORITY_ID: Final = (
     "V07-EXPERIMENTAL-THERMAL-BOUNDARY-R22-BULK-PRESSURE-V1"
 )
+EXPERIMENTAL_THERMAL_BOUNDARY_PHYSICAL_SIDE_CHANNELS_V09_AUTHORITY_ID: Final = (
+    "EXPERIMENTAL-THERMAL-BOUNDARY-PHYSICAL-SIDE-CHANNELS-V09"
+)
 EXPERIMENTAL_THERMAL_BOUNDARY_VARIABLE_WATER_TEMPERATURE_R23_AUTHORITY_ID: Final = (
     "V07-EXPERIMENTAL-THERMAL-BOUNDARY-R23-VARIABLE-WATER-TEMPERATURE-V1"
 )
@@ -154,6 +157,7 @@ def build_experimental_thermal_boundary_v1(
     allow_live_variable_tube_mass_flow: bool = False,
     allow_live_variable_shell_mass_flow: bool = False,
     allow_variable_water_temperature: bool = False,
+    physical_side_channels: bool = False,
     tube_property_evaluation_pressure_pa: Decimal | None = None,
     shell_property_evaluation_pressure_pa: Decimal | None = None,
 ) -> ExperimentalThermalBoundaryBindingV1:
@@ -172,7 +176,22 @@ def build_experimental_thermal_boundary_v1(
     shell_p = shell_property_evaluation_pressure_pa or reference_pressure_pa
     _validate_reviewed_pressure_pa(tube_p, label="tube property evaluation")
     _validate_reviewed_pressure_pa(shell_p, label="shell property evaluation")
-    if allow_variable_water_temperature:
+    if physical_side_channels:
+        from prototypes.v08_general_user_case.envelope import (
+            V08_INLET_TEMPERATURE_MAX_K,
+            V08_INLET_TEMPERATURE_MIN_K,
+        )
+
+        inlet_pairs = (("tube", tube_inlet_temperature_k), ("shell", shell_inlet_temperature_k))
+        for label, t_k in inlet_pairs:
+            if t_k < V08_INLET_TEMPERATURE_MIN_K or t_k > V08_INLET_TEMPERATURE_MAX_K:
+                raise ValueError(
+                    f"experimental thermal boundary: {label} inlet temperature "
+                    "out of V08 inlet envelope"
+                )
+        if tube_inlet_temperature_k == shell_inlet_temperature_k:
+            raise ValueError("experimental thermal boundary: equal inlet temperatures")
+    elif allow_variable_water_temperature:
         if tube_inlet_temperature_k < VARIABLE_WATER_TEMPERATURE_MIN_K or (
             tube_inlet_temperature_k > VARIABLE_WATER_TEMPERATURE_MAX_K
         ):
@@ -214,6 +233,8 @@ def build_experimental_thermal_boundary_v1(
     bulk_pressure_feedback = tube_p != reference_pressure_pa or shell_p != reference_pressure_pa
     if bulk_pressure_feedback:
         authority_id = EXPERIMENTAL_THERMAL_BOUNDARY_BULK_PRESSURE_R22_AUTHORITY_ID
+    elif physical_side_channels:
+        authority_id = EXPERIMENTAL_THERMAL_BOUNDARY_PHYSICAL_SIDE_CHANNELS_V09_AUTHORITY_ID
     elif allow_variable_water_temperature:
         authority_id = EXPERIMENTAL_THERMAL_BOUNDARY_VARIABLE_WATER_TEMPERATURE_R23_AUTHORITY_ID
     return ExperimentalThermalBoundaryBindingV1(

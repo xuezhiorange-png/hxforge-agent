@@ -44,11 +44,16 @@ def test_330kw_outer_search_direction_on_isolated_n1(
     assert not any(d == "UPDATE_H_LOW_VALID" for d in decisions)
 
 
-@pytest.mark.timeout(1800)
+@pytest.mark.timeout(3600)
 def test_330kw_closeout_one_candidate_energy_and_evidence(
     fixture_330_engine_context: Fixture330EngineContext,
 ) -> None:
-    """Live closeout path: physical N1 closure, energy balance, and evidence chain."""
+    """Live closeout path: physical N1 closure, energy balance, and evidence chain.
+
+    Admitted Bell Sm closes the N1 terminal residual, so the same call also
+    solves the N2 and N4 meshes. That path measured 1423 s locally; 1800 s
+    was exceeded on both CI runners.
+    """
     ctx = fixture_330_engine_context
     assert ctx.normalized.engineering_case_id == CASE_330KW_ID
     closeout = closeout_one_candidate(ctx.bindings, ctx.provider, run_production=False)

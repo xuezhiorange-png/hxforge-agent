@@ -2768,6 +2768,8 @@ class TestMergeAuthorityCIMA:
             "tests/ci/disable_optional_apt_sources.sh",
             "merge-authority-error: git toolchain normalization failed",
             "merge-authority-git-version=",
+            "git source download failed after",
+            "--retry-all-errors",
         )
 
         def assert_contract(source: str) -> None:

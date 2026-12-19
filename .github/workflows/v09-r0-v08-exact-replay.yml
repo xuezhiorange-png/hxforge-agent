@@ -1,0 +1,41 @@
+name: v09-r0-v08-exact-replay
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tests/**"
+      - "src/**"
+      - "prototypes/**"
+      - "scripts/v09_02_r0_v08_exact_replay.py"
+      - ".github/workflows/v09-r0-v08-exact-replay.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  r0-v08-exact-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONHASHSEED: "0"
+      TZ: "UTC"
+      LC_ALL: "C.UTF-8"
+      V09_R0_V08_REPLAY_ACTIVE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+        with:
+          version: "0.11.25"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: uv sync --locked --all-extras
+      - name: R0-V08 exact replay witness
+        env:
+          PYTHONPATH: "."
+          PYTEST_TIMEOUT: "3600"
+        run: |
+          uv run --locked python scripts/v09_02_r0_v08_exact_replay.py
