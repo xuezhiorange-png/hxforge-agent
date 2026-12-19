@@ -406,6 +406,21 @@ def _write_book_if_sheets_changed(path: Path, build) -> None:
 
 
 def main() -> int:
+    import os
+
+    from v09_02_acceptance_integrity import reference_write_allowed
+
+    raw = os.environ.get("HX_REFERENCE_OUTPUT_DIR")
+    if not raw:
+        print(json.dumps({"BLOCKER_CODE": "REFERENCE_OUTPUT_DIR_REQUIRED"}))
+        return 2
+    output = Path(raw)
+    decision = reference_write_allowed(output, REPO)
+    if not decision["allowed"]:
+        print(json.dumps(decision))
+        return 2
+    global OUT
+    OUT = output
     OUT.mkdir(parents=True, exist_ok=True)
     results = []
     for iec_id in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
@@ -423,13 +438,15 @@ def main() -> int:
             {
                 "iec_id": iec_id,
                 "differs_from_frozen_reference_json": differs,
-                "path": str(ref_path.relative_to(REPO)),
+                "path": str(ref_path),
             }
         )
     manifest = {
         "revision": AUTHORITY,
         "benches": results,
-        "output_dir": str(OUT.relative_to(REPO)),
+        "output_dir": str(OUT),
+        "EXECUTION_ID": os.environ.get("HX_EVIDENCE_EXECUTION_ID"),
+        "REFERENCE_AUTHORITY_REPLACED": False,
     }
     (OUT / "IEC-BENCH-AMENDED-MANIFEST.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf-8"

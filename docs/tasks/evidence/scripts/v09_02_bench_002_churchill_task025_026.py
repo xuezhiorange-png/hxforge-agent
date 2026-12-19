@@ -271,6 +271,13 @@ def run_bench_002_churchill() -> dict:
             "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass
             if hyd_verify
             else False,
+            "producer_call_passes_iec_id": False,
+            "rating_hydraulic_full_path_pass": (
+                production_rating.gates.hydraulic_full_path_pass
+                if production_rating.gates is not None
+                else None
+            ),
+            "rating_call_passes_iec_id": True,
             "task029_success": type(t029).__name__ == "Task029SuccessResult",
             "task029_modeled_tube_dp_pa": (
                 str(t029.modeled_total_tube_side_pressure_drop_pa)
@@ -359,7 +366,17 @@ def run_bench_002_churchill() -> dict:
         "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": full_path.get("full_device_path_proven", False),
         "limited_domain_admission": _limited_domain_admission(),
     }
-    path = REPO / "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json"
+    import sys
+
+    _scripts = Path(__file__).resolve().parent
+    if str(_scripts) not in sys.path:
+        sys.path.insert(0, str(_scripts))
+    from v09_02_acceptance_integrity import evidence_output_path, execution_id_from_env
+
+    out["EXECUTION_ID"] = execution_id_from_env()
+    path = evidence_output_path(
+        "V09-02-bench-002-churchill-actual-results-r1.json", REPO / "docs/tasks/evidence"
+    )
     path.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return out
 
@@ -395,9 +412,17 @@ def _limited_domain_admission() -> dict:
 def main() -> int:
     result = run_bench_002_churchill()
     print(json.dumps(result, indent=2))
-    return (
-        0 if result.get("bench_operating_point", {}).get("churchill_darcy_f_at_operating_re") else 1
-    )
+    full_path = result.get("full_path_device_tube_hydraulics") or {}
+    official = full_path.get("official_hydraulic_closure") or {}
+    if result.get("status") != "PASS":
+        return 1
+    if official.get("full_path_pass") is not True:
+        return 1
+    if full_path.get("rating_hydraulic_full_path_pass") is not True:
+        return 1
+    if not result.get("bench_operating_point", {}).get("churchill_darcy_f_at_operating_re"):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

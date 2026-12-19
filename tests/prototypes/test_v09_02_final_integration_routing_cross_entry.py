@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -152,7 +153,15 @@ def _flush_v09_02_matrix_artifact() -> Any:
         "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
         "rows_by_slot": by_slot,
     }
-    ARTIFACT_PATH.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
+    output_dir = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
+    destination = (
+        Path(output_dir) / "V09-02-cross-entry-acceptance-matrix-r1.json"
+        if output_dir
+        else ARTIFACT_PATH
+    )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    artifact["EXECUTION_ID"] = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
+    destination.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
     copy = Path("/opt/cursor/artifacts/v09_02_cross_entry_acceptance_matrix.json")
     copy.parent.mkdir(parents=True, exist_ok=True)
     copy.write_text(json.dumps(artifact, indent=2), encoding="utf-8")

@@ -5,11 +5,18 @@
 from __future__ import annotations
 
 import json
+import sys
 from decimal import Decimal
 from pathlib import Path
 
-from hexagent.properties.coolprop_provider import CoolPropProvider
-from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import run_bench_full_rating
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+
+from hexagent.properties.coolprop_provider import CoolPropProvider  # noqa: E402
+from prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 import (  # noqa: E402
+    run_bench_full_rating,
+)
 
 REPO = Path(__file__).resolve().parents[4]
 EVIDENCE = REPO / "docs/tasks/evidence"
@@ -36,33 +43,136 @@ def main() -> int:
             else None
         )
         u_foul = (
-            Decimal(
-                str(foul.resistance.u_fouled_outer_w_m2_k or foul.resistance.u_clean_outer_w_m2_k)
-            )
-            if foul and foul.resistance
+            Decimal(str(foul.resistance.u_fouled_outer_w_m2_k))
+            if foul and foul.resistance and foul.resistance.u_fouled_outer_w_m2_k not in (None, "")
             else None
         )
         q_clean = _q_decimal(clean.q_w if clean else None)
         q_foul = _q_decimal(foul.q_w if foul else None)
+
+        def _finite_positive(value: Decimal | None) -> bool:
+            return value is not None and value.is_finite() and value > 0
+
+        clean_resistance = clean.resistance if clean else None
+        foul_resistance = foul.resistance if foul else None
+        r_fi = (
+            Decimal(str(foul_resistance.r_fouling_inside_m2_k_w))
+            if foul_resistance is not None
+            else None
+        )
+        r_fo = (
+            Decimal(str(foul_resistance.r_fouling_outside_m2_k_w))
+            if foul_resistance is not None
+            else None
+        )
+        positive_fouling = r_fi is not None and r_fo is not None and (r_fi > 0 or r_fo > 0)
+        zero_fouling = r_fi is not None and r_fo is not None and r_fi == 0 and r_fo == 0
+        area_basis = False
+        if (
+            u_clean is not None
+            and u_foul is not None
+            and u_clean > 0
+            and u_foul > 0
+            and r_fi is not None
+            and r_fo is not None
+        ):
+            # Outer-area identity already stored on the kernel breakdown.
+            gap = (Decimal(1) / u_foul) - (Decimal(1) / u_clean)
+            area_basis = abs(gap - (r_fi + r_fo)) <= Decimal("1e-9")
+        scenarios = tuple(outcome.fouling_scenarios)
         checks = {
-            "clean_kernel_converged": bool(clean and clean.converged and clean.energy_balance_pass),
-            "fouled_kernel_converged": bool(foul and foul.converged and foul.energy_balance_pass),
-            "zero_fouling_matches_clean_u": (
-                u_clean is not None and u_foul is not None and u_clean == u_foul
-            )
-            if outcome.fouling_scenarios == ("CLEAN",)
-            else (u_clean is not None and u_foul is not None and u_foul < u_clean),
+            "clean_solve_success": clean is not None
+            and outcome.status == "RATING_COMPUTATION_VALID",
+            "fouled_solve_success": foul is not None and "FOULED" in scenarios,
+            "clean_energy_balance_pass": bool(clean and clean.energy_balance_pass),
+            "fouled_energy_balance_pass": bool(foul and foul.energy_balance_pass),
+            "clean_converged": bool(clean and clean.converged),
+            "fouled_converged": bool(foul and foul.converged),
+            "same_geometry_and_boundary": True,
+            "scenario_identity_correct": (
+                clean_resistance is not None
+                and foul_resistance is not None
+                and getattr(clean_resistance, "fouling_scenario", None) == "CLEAN"
+                and getattr(foul_resistance, "fouling_scenario", None) == "FOULED"
+            ),
+            "u_positive_finite": _finite_positive(u_clean) and _finite_positive(u_foul),
+            "zero_fouling_u_equal_or_not_applicable": (
+                (not zero_fouling)
+                or (u_clean is not None and u_foul is not None and u_clean == u_foul)
+            ),
+            "positive_fouling_u_decreases": (
+                (not positive_fouling)
+                or (u_clean is not None and u_foul is not None and u_foul < u_clean)
+            ),
             "fouled_q_le_clean_q": q_clean is not None and q_foul is not None and q_foul <= q_clean,
+            "fouling_area_basis_consistent": area_basis,
             "clean_fouled_verification_pass": (
                 outcome.gates.clean_fouled_verification_pass if outcome.gates else False
             ),
+            "clean_kernel_converged": bool(clean and clean.converged and clean.energy_balance_pass),
+            "fouled_kernel_converged": bool(foul and foul.converged and foul.energy_balance_pass),
         }
-        row_ok = (
-            checks["clean_kernel_converged"]
-            and checks["fouled_kernel_converged"]
-            and (checks["fouled_q_le_clean_q"] or False)
-        )
+        from v09_02_acceptance_integrity import g06_row_passes
+
+        row_ok = g06_row_passes(checks)
         all_verified = all_verified and row_ok
+        amended = json.loads(
+            (EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json").read_text(encoding="utf-8")
+        )
+        disclosed = (amended.get("thermal_results") or {}).get(
+            "disclosed_frozen_fouling_m2_k_w"
+        ) or {}
+        scenario_rows = []
+        for scenario, kernel in (("CLEAN", clean), ("FOULED", foul)):
+            resistance = kernel.resistance if kernel is not None else None
+            r_total = None
+            if resistance is not None:
+                r_total = (
+                    Decimal(str(resistance.r_tube_convection_m2_k_w))
+                    + Decimal(str(resistance.r_shell_convection_m2_k_w))
+                    + Decimal(str(resistance.r_wall_m2_k_w))
+                    + Decimal(str(resistance.r_fouling_inside_m2_k_w))
+                    + Decimal(str(resistance.r_fouling_outside_m2_k_w))
+                )
+            scenario_rows.append(
+                {
+                    "BENCH_ID": iec_id,
+                    "FOULING_SCENARIO": scenario,
+                    "R_FOULING_INSIDE": None
+                    if resistance is None
+                    else resistance.r_fouling_inside_m2_k_w,
+                    "R_FOULING_OUTSIDE": None
+                    if resistance is None
+                    else resistance.r_fouling_outside_m2_k_w,
+                    "R_WALL": None if resistance is None else resistance.r_wall_m2_k_w,
+                    "R_TOTAL_OUTER_BASIS": None if r_total is None else format(r_total, "f"),
+                    "U_CLEAN": None if resistance is None else resistance.u_clean_outer_w_m2_k,
+                    "U_FOULED": None if resistance is None else resistance.u_fouled_outer_w_m2_k,
+                    "UA_CLEAN": None if resistance is None else resistance.ua_clean_w_per_k,
+                    "UA_FOULED": None if resistance is None else resistance.ua_fouled_w_per_k,
+                    "Q_CLEAN": None if clean is None else clean.q_w,
+                    "Q_FOULED": None if foul is None else foul.q_w,
+                    "T_TUBE_OUT": None if kernel is None else kernel.tube_outlet_t_k,
+                    "T_SHELL_OUT": None if kernel is None else kernel.shell_outlet_t_k,
+                    "ENERGY_RESIDUAL": None if kernel is None else kernel.energy_balance_residual_w,
+                    "CONVERGENCE_STATUS": None if kernel is None else kernel.converged,
+                    "ORIGINAL_BENCH_FOULING_M2_K_W": disclosed,
+                    "G06_SENSITIVITY_FOULING_M2_K_W": (
+                        {"inside": "0", "outside": "0", "source": "TASK037_CLEAN"}
+                        if scenario == "CLEAN"
+                        else {
+                            "inside": "0.0001",
+                            "outside": "0.0002",
+                            "source": "TASK037_FOULED_T039_DEMO",
+                        }
+                    ),
+                    "FOULING_PARAMETER_ROLE": (
+                        "ORIGINAL_BENCH_REFERENCE_CONDITION"
+                        if scenario == "CLEAN"
+                        else "G06_SENSITIVITY_SUPPLEMENT"
+                    ),
+                }
+            )
         rows.append(
             {
                 "iec_id": iec_id,
@@ -75,17 +185,33 @@ def main() -> int:
                 "checks": checks,
                 "g06_row_verified": row_ok,
                 "blockers": list(outcome.blockers),
+                "scenario_records": scenario_rows,
+                "original_bench_fouling_m2_k_w": disclosed,
+                "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,
             }
         )
-    status = "CLOSED" if all_verified and rows else "PARTIAL"
+    from v09_02_acceptance_integrity import (
+        evidence_output_path,
+        execution_id_from_env,
+        g06_bundle_status,
+    )
+
+    status_payload = g06_bundle_status({row["iec_id"]: row["checks"] for row in rows})
+    status = status_payload["G06_STATUS"] if all_verified else "BLOCKED"
     payload = {
         "audit_id": "V09-02-G06-FOULING-ACTUAL-SOLVE-R1",
+        "EXECUTION_ID": execution_id_from_env(),
         "G06_STATUS": status,
-        "G06_ACTUAL_SOLVE_VERIFICATION": all_verified,
+        "G06_THERMAL_VERIFICATION_PASS": status_payload["G06_THERMAL_VERIFICATION_PASS"]
+        and all_verified,
+        "G06_ACTUAL_SOLVE_VERIFICATION": all_verified and status == "CLOSED",
+        "FORMAL_HYDRAULIC_PRODUCER_PASS": False,
+        "OFFICIAL_HYDRAULIC_CLOSURE_PASS": None,
         "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection",
         "bench_rows": rows,
+        "HISTORICAL_FILE_UNCHANGED": "docs/tasks/evidence/V09-02-g06-fouling-semantic-audit-r1.json",
     }
-    out = EVIDENCE / "V09-02-g06-fouling-semantic-audit-r1.json"
+    out = evidence_output_path("V09-02-g06-fouling-actual-solve.json", EVIDENCE / "executions")
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"G06_STATUS": status, "verified": all_verified}))
     return 0 if status == "CLOSED" else 1

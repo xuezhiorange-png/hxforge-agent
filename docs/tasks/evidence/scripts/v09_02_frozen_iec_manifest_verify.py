@@ -51,7 +51,18 @@ def main() -> int:
         "FROZEN_XLSX_EXPECTED_SHA256": FROZEN_XLSX,
         "A1_A2_FROZEN_EVIDENCE_UNCHANGED": a1_a2_ok,
     }
-    out = REPO / "docs/tasks/evidence/V09-02-frozen-iec-manifest-verify-r1.json"
+    import sys
+    from pathlib import Path as _Path
+
+    _scripts = _Path(__file__).resolve().parent
+    if str(_scripts) not in sys.path:
+        sys.path.insert(0, str(_scripts))
+    from v09_02_acceptance_integrity import evidence_output_path, execution_id_from_env
+
+    payload["EXECUTION_ID"] = execution_id_from_env()
+    out = evidence_output_path(
+        "V09-02-frozen-iec-manifest-verify-r1.json", REPO / "docs/tasks/evidence"
+    )
     out.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2))
     return 0 if payload["FROZEN_IEC_MANIFEST_MATCH"] else 1

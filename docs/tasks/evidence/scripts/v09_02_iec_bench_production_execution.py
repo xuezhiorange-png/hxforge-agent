@@ -7,9 +7,14 @@ from __future__ import annotations
 import dataclasses
 import json
 import math
+import sys
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, Literal
+
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
 
 from hexagent.engineering_compute.constants import OFFICIAL_RATING_ENGINE_KEY
 from hexagent.exchangers.shell_tube.overall_heat_transfer_resistance.engineering import (
@@ -159,27 +164,22 @@ def _compare_row(
     tol_source: str,
     applicability: str,
     root_cause: str,
+    reference_source_field: str | None = None,
+    actual_producer: str | None = None,
+    actual_source_field: str | None = None,
+    actual_execution_id: str | None = None,
+    reference_digest: str | None = None,
+    diagnostic_only: bool = False,
 ) -> dict[str, Any]:
-    status: RowStatus = "THRESHOLD_NOT_FROZEN"
-    abs_err = None
-    rel_err = None
-    if ref is not None and actual is not None:
-        abs_err = actual - ref
-        rel_err = _rel_err(ref, actual)
-        status = "NOT_COMPARED"
-        if tol.startswith("REL<="):
-            limit = float(tol.split("<=", 1)[1])
-            if unit == "W":
-                abs_limit = 1.0
-            elif unit == "Pa":
-                abs_limit = 50.0
-            else:
-                abs_limit = 0.0
-            status = "PASS" if abs(abs_err) <= max(abs_limit, limit * abs(ref)) else "FAIL"
-        elif tol.startswith("ABS<="):
-            limit = float(tol.split("<=", 1)[1])
-            status = "PASS" if abs(abs_err) <= limit else "FAIL"
-    elif actual is None:
+    from v09_02_acceptance_integrity import compare_values
+
+    compared = compare_values(quantity=quantity, reference=ref, actual=actual)
+    status: RowStatus = "BLOCKED"
+    if compared["INDEPENDENT_STATUS"] == "PASS":
+        status = "PASS"
+    elif compared["INDEPENDENT_STATUS"] == "FAIL":
+        status = "FAIL"
+    elif actual is None or ref is None:
         status = "BLOCKED"
     return {
         "BENCH_ID": bench_id,
@@ -187,14 +187,27 @@ def _compare_row(
         "UNIT": unit,
         "REFERENCE_VALUE": ref,
         "REFERENCE_SOURCE": source,
+        "REFERENCE_SOURCE_FIELD": reference_source_field,
+        "REFERENCE_DIGEST": reference_digest,
         "ACTUAL_VALUE": actual,
-        "ABS_ERROR": abs_err,
-        "REL_ERROR": rel_err,
+        "ACTUAL_PRODUCER": actual_producer,
+        "ACTUAL_SOURCE_FIELD": actual_source_field,
+        "ACTUAL_EXECUTION_ID": actual_execution_id,
+        "SIGNED_ERROR": compared["SIGNED_ERROR"],
+        "ABS_ERROR": None if compared["ABS_ERROR"] is None else float(compared["ABS_ERROR"]),
+        "REL_ERROR": None if compared["REL_ERROR"] is None else float(compared["REL_ERROR"]),
+        "EFFECTIVE_TOLERANCE": compared["EFFECTIVE_TOLERANCE"],
         "TOLERANCE": tol,
         "TOLERANCE_SOURCE": tol_source,
         "APPLICABILITY": applicability,
         "STATUS": status,
+        "INDEPENDENT_STATUS": compared["INDEPENDENT_STATUS"],
         "ROOT_CAUSE": root_cause,
+        "DIAGNOSTIC_ONLY": diagnostic_only,
+        "COUNT_TOWARD_ACCEPTANCE": not diagnostic_only,
+        "NUMERICAL_COMPARISON_PASS": compared["INDEPENDENT_STATUS"] == "PASS",
+        "THRESHOLD_FROZEN": False,
+        "FORMAL_ACCURACY_ACCEPTANCE_PASS": False,
     }
 
 
@@ -264,7 +277,7 @@ def _a3_charter_rows(
         (
             "U",
             "W/m2K",
-            ref_thermal.get("u_clean_outer_w_m2_k") or ref_thermal.get("u_fouled_outer_w_m2_k"),
+            ref_thermal.get("u_clean_outer_w_m2_k"),
             None if resistance is None else resistance.u_clean_outer_w_m2_k,
             "REL<=0.01",
         ),
@@ -312,14 +325,12 @@ def _a4_charter_rows(
     shell_internals: float | None,
     produced: dict[str, float | None] | None = None,
 ) -> list[dict[str, Any]]:
-    from prototypes.v09_thermal_rating.official_multipass_return_loss_v1 import (
-        disclosed_return_loss_pa,
-        nozzle_local_loss_pa,
-    )
-
+    del tube_internals, shell_internals
     nozzles = ref_hyd.get("four_nozzles") or {}
     tube_return = ref_hyd.get("tube_return") or {}
     nozzle_actual: dict[str, float | None] = {}
+    # Official scoring uses only the production closure breakdown. Reference
+    # nozzle density, velocity, and loss coefficients are not a substitute.
     if produced is not None:
         for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
             nozzle_actual[role] = produced.get(f"nozzle_{role}_dp")
@@ -328,49 +339,10 @@ def _a4_charter_rows(
         shell_full = produced.get("shell_full_path_dp")
     else:
         for role in ("tube_inlet", "tube_outlet", "shell_inlet", "shell_outlet"):
-            nozzle = nozzles.get(role) or {}
-            if not nozzle:
-                nozzle_actual[role] = None
-                continue
-            nozzle_actual[role] = float(
-                nozzle_local_loss_pa(
-                    diameter_m=Decimal(str(nozzle["d_inner_m"])),
-                    mass_flow_kg_s=Decimal(str(nozzle["m_kg_s"])),
-                    density_kg_m3=Decimal(str(nozzle["rho_kg_m3"])),
-                    loss_coefficient=Decimal(str(nozzle["k"])),
-                )
-            )
-        if tube_return:
-            produced_return = disclosed_return_loss_pa(
-                tube_pass_count=int(tube_return["tube_pass_count"]),
-                density_kg_m3=Decimal(str(nozzles.get("tube_inlet", {}).get("rho_kg_m3", "998.2"))),
-                tube_velocity_m_s=Decimal(str(tube_return["tube_velocity_m_s"])),
-            )
-            return_actual = float(produced_return["dp_return_pa"])
-        else:
-            return_actual = None
+            nozzle_actual[role] = None
+        return_actual = None
         tube_full = None
-        if (
-            tube_internals is not None
-            and nozzle_actual.get("tube_inlet") is not None
-            and nozzle_actual.get("tube_outlet") is not None
-            and return_actual is not None
-        ):
-            tube_full = (
-                tube_internals
-                + nozzle_actual["tube_inlet"]
-                + nozzle_actual["tube_outlet"]
-                + return_actual
-            )
         shell_full = None
-        if (
-            shell_internals is not None
-            and nozzle_actual.get("shell_inlet") is not None
-            and nozzle_actual.get("shell_outlet") is not None
-        ):
-            shell_full = (
-                shell_internals + nozzle_actual["shell_inlet"] + nozzle_actual["shell_outlet"]
-            )
     specs = (
         (
             "nozzle_tube_inlet_dp",
@@ -458,13 +430,17 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
         amended = (
             json.loads(amended_path.read_text(encoding="utf-8")) if amended_path.is_file() else {}
         )
-        ref_thermal = amended.get("thermal_results") or iec.get("thermal_results", {})
-        ref_hyd = amended.get("hydraulic_results") or iec.get("hydraulic_results", {})
-        ref_source = (
-            f"iec-amended-r3/{iec_id}-reference.json"
-            if amended.get("thermal_results")
-            else f"{iec_id}-reference.json"
-        )
+        if not amended.get("thermal_results") or not amended.get("hydraulic_results"):
+            return {
+                "iec_id": iec_id,
+                "production_executed": True,
+                "blocker": "AMENDED_REFERENCE_MISSING",
+                "a3_rows": [],
+                "a4_rows": [],
+            }
+        ref_thermal = amended["thermal_results"]
+        ref_hyd = amended["hydraulic_results"]
+        ref_source = f"iec-amended-r3/{iec_id}-reference.json"
         ref_tube_count = iec["geometry"].get("tube_count")
         a3_rows = [
             _compare_row(
@@ -473,24 +449,45 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 unit="W",
                 ref=ref_thermal.get("q_w"),
                 source=ref_source,
-                actual=float(k.q_w) if k.q_w else None,
-                tol="REL<=0.01",
+                actual=None if k.q_w is None else float(k.q_w),
+                tol="ABS_ERROR<=max(1 W, 0.01*|Q_ref|)",
                 tol_source="V09-02-accuracy-threshold-register-r2.json EPS_BENCH_THERMAL",
-                applicability="DEVICE",
+                applicability="SAME_BASIS_NUMERICAL_COMPARISON",
                 root_cause="FIXED_FULL_RATING_V09",
+                actual_producer="run_bench_full_rating",
+                actual_source_field="kernel_clean.q_w",
             ),
         ]
-        produced_hydraulic = None
+        from v09_02_acceptance_integrity import official_breakdown_for_acceptance
+
         closure = full.hydraulic_closure
-        if closure is not None and closure.full_path_pass:
-            produced_hydraulic = {
-                key: _float_or_none(value) for key, value in closure.breakdown_pa.items()
+        closure_payload = (
+            {
+                "status": closure.status,
+                "full_path_pass": closure.full_path_pass,
+                "friction_source": closure.friction_source,
+                "limited_churchill_friction_used": closure.limited_churchill_friction_used,
+                "task029_modeled_internals_used": closure.task029_modeled_internals_used,
+                "tube_outlet_absolute_pressure_pa": closure.tube_outlet_absolute_pressure_pa,
+                "shell_outlet_absolute_pressure_pa": closure.shell_outlet_absolute_pressure_pa,
+                "tube_property_valid": closure.tube_property_valid,
+                "shell_property_valid": closure.shell_property_valid,
+                "blockers": list(closure.blockers),
+                "breakdown_pa": closure.breakdown_pa,
             }
-        tube_actual = _float_or_none(full.tube_dp_pa)
-        shell_actual = _float_or_none(full.shell_dp_pa)
-        if produced_hydraulic is not None:
-            tube_actual = produced_hydraulic.get("tube_internals_dp", tube_actual)
-            shell_actual = produced_hydraulic.get("shell_internals_dp", shell_actual)
+            if closure is not None
+            else None
+        )
+        accepted = official_breakdown_for_acceptance(closure_payload)
+        produced_hydraulic = (
+            None if accepted is None else {key: float(value) for key, value in accepted.items()}
+        )
+        if produced_hydraulic is None:
+            tube_actual = None
+            shell_actual = None
+        else:
+            tube_actual = produced_hydraulic.get("tube_internals_dp")
+            shell_actual = produced_hydraulic.get("shell_internals_dp")
         a4_rows = [
             _compare_row(
                 bench_id=iec_id,
@@ -508,8 +505,8 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
                 bench_id=iec_id,
                 quantity="shell_internals_dp",
                 unit="Pa",
-                ref=ref_hyd.get("shell_internals", {}).get("dp_internals_pa")
-                or (ref_hyd.get("shell_bell_delaware_dp_pa") or {}).get("dp_total_internals_pa"),
+                ref=(ref_hyd.get("shell_bell_delaware_dp_pa") or {}).get("dp_total_internals_pa"),
+                reference_source_field="hydraulic_results.shell_bell_delaware_dp_pa.dp_total_internals_pa",
                 source=ref_source,
                 actual=shell_actual,
                 tol="REL<=0.05",
@@ -841,6 +838,11 @@ def run_bench(iec_id: str, provider: CoolPropProvider) -> dict[str, Any]:
 def main() -> int:
     provider = CoolPropProvider()
     results = [run_bench(i, provider) for i in BENCH_CASE]
+    for bench in results:
+        if bench.get("production_mode") != "FIXED_GEOMETRY_FULL_RATING_R3":
+            for row in bench.get("a3_rows", []) + bench.get("a4_rows", []):
+                row["DIAGNOSTIC_ONLY"] = True
+                row["COUNT_TOWARD_ACCEPTANCE"] = False
     a3_rows = [r for bench in results for r in bench.get("a3_rows", [])]
     a4_rows = [r for bench in results for r in bench.get("a4_rows", [])]
     a3 = {
@@ -879,23 +881,73 @@ def main() -> int:
             "Optional FOULED scenario rating only after threshold/authority freeze",
         ],
     }
-    (EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json").write_text(
-        json.dumps(a3, indent=2) + "\n", encoding="utf-8"
+    from v09_02_acceptance_integrity import (
+        evidence_output_path,
+        evaluate_matrix,
+        execution_id_from_env,
     )
-    (EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json").write_text(
-        json.dumps(a4, indent=2) + "\n", encoding="utf-8"
-    )
+    from v09_02_acceptance_integrity import A3_REQUIRED as _A3
+    from v09_02_acceptance_integrity import A4_REQUIRED as _A4
+    from v09_02_acceptance_integrity import A3_UNITS, A4_UNITS
+
+    from v09_02_acceptance_integrity import sha256_file
+
+    execution_id = execution_id_from_env()
+    for bench in results:
+        iec_id = str(bench.get("iec_id") or "")
+        digest = sha256_file(EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json")
+        for row in bench.get("a3_rows", []) + bench.get("a4_rows", []):
+            row["REFERENCE_DIGEST"] = digest
+            row["ACTUAL_EXECUTION_ID"] = execution_id
+            if row.get("ACTUAL_VALUE") is not None and not row.get("ACTUAL_PRODUCER"):
+                row["ACTUAL_PRODUCER"] = "run_bench_full_rating"
+            thermal_fields = {
+                "h_tube": "kernel_clean.tube_htc_w_m2_k",
+                "h_shell": "kernel_clean.shell_htc_w_m2_k",
+                "r_wall": "kernel_clean.resistance.r_wall_m2_k_w",
+                "r_fouling_inside": "kernel_clean.resistance.r_fouling_inside_m2_k_w",
+                "r_fouling_outside": "kernel_clean.resistance.r_fouling_outside_m2_k_w",
+                "U": "kernel_clean.resistance.u_clean_outer_w_m2_k",
+                "UA": "kernel_clean.ua_w_per_k",
+                "T_out_tube": "kernel_clean.tube_outlet_t_k",
+                "T_out_shell": "kernel_clean.shell_outlet_t_k",
+            }
+            quantity = str(row.get("QUANTITY") or "")
+            if quantity in thermal_fields and not row.get("ACTUAL_SOURCE_FIELD"):
+                row["ACTUAL_SOURCE_FIELD"] = thermal_fields[quantity]
+            if quantity.endswith("_dp") and not row.get("ACTUAL_SOURCE_FIELD"):
+                row["ACTUAL_SOURCE_FIELD"] = f"official_hydraulic_closure.breakdown_pa.{quantity}"
+    a3["EXECUTION_ID"] = execution_id
+    a4["EXECUTION_ID"] = execution_id
+    a3["THRESHOLD_FROZEN"] = False
+    a4["THRESHOLD_FROZEN"] = False
+    a3_gate = evaluate_matrix(a3_rows, _A3, A3_UNITS)
+    a4_gate = evaluate_matrix(a4_rows, _A4, A4_UNITS)
+    a3["a3_complete_bench_ids"] = a3_gate["COMPLETE_BENCH_IDS"]
+    a4["a4_complete_bench_ids"] = a4_gate["COMPLETE_BENCH_IDS"]
+    a3["INDEPENDENT_GATE"] = a3_gate
+    a4["INDEPENDENT_GATE"] = a4_gate
+    a3_path = evidence_output_path("V09-02-a3-production-comparison-matrix-r1.json", EVIDENCE)
+    a4_path = evidence_output_path("V09-02-a4-production-comparison-matrix-r1.json", EVIDENCE)
+    a3_path.write_text(json.dumps(a3, indent=2) + "\n", encoding="utf-8")
+    a4_path.write_text(json.dumps(a4, indent=2) + "\n", encoding="utf-8")
     del g06  # fouling solve audit is owned by v09_02_g06_fouling_solve_verification.py
     print(
         json.dumps(
             {
-                "written_a3": str(EVIDENCE / "V09-02-a3-production-comparison-matrix-r1.json"),
-                "written_a4": str(EVIDENCE / "V09-02-a4-production-comparison-matrix-r1.json"),
+                "written_a3": str(a3_path),
+                "written_a4": str(a4_path),
                 "benches_executed": sum(1 for r in results if r.get("production_executed")),
+                "a3_independent_pass": a3_gate["PASS"],
+                "a4_independent_pass": a4_gate["PASS"],
             },
             indent=2,
         )
     )
+    if not all(r.get("production_executed") for r in results):
+        return 1
+    if not a3_gate["PASS"] or not a4_gate["PASS"]:
+        return 1
     return 0
 
 

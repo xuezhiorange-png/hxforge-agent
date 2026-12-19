@@ -5,8 +5,14 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 from pathlib import Path
+
+_SCRIPTS = Path(__file__).resolve().parent
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
 
 REPO = Path(__file__).resolve().parents[4]
 EVIDENCE = REPO / "docs/tasks/evidence"
@@ -39,28 +45,51 @@ def _pass_count(matrix: dict) -> tuple[int, int]:
 
 def _load(path: Path) -> dict:
     if not path.is_file():
-        return {"missing": True, "path": str(path.relative_to(REPO))}
+        try:
+            shown = str(path.relative_to(REPO))
+        except ValueError:
+            shown = str(path)
+        return {"missing": True, "path": shown}
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _current_execution(filename: str) -> dict:
+    """Read this execution's output. A historical file is not a substitute."""
+    raw = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
+    execution_id = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
+    if not raw or not execution_id:
+        return {"missing": True, "BLOCKER_CODE": "CURRENT_EXECUTION_NOT_SET", "path": filename}
+    path = Path(raw) / filename
+    payload = _load(path)
+    if payload.get("missing"):
+        payload["BLOCKER_CODE"] = "CURRENT_OUTPUT_MISSING"
+        return payload
+    if payload.get("EXECUTION_ID") != execution_id:
+        return {
+            "missing": True,
+            "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
+            "path": str(path),
+        }
+    return payload
+
+
 def main() -> int:
-    frozen = _load(ARTIFACTS["frozen_iec"])
+    frozen = _current_execution("V09-02-frozen-iec-manifest-verify-r1.json")
     p330 = _load(ARTIFACTS["p330_structural"])
     p330_abc = _load(ARTIFACTS["p330_abc"])
     envelope = _load(ARTIFACTS["p330_envelope"])
-    churchill = _load(ARTIFACTS["churchill_002"])
+    churchill = _current_execution("V09-02-bench-002-churchill-actual-results-r1.json")
     churchill_review = _load(ARTIFACTS["churchill_review"])
     return_loss = _load(ARTIFACTS["return_loss"])
-    g06 = _load(ARTIFACTS["g06"])
-    a3 = _load(ARTIFACTS["a3"])
-    a4 = _load(ARTIFACTS["a4"])
+    g06 = _current_execution("V09-02-g06-fouling-actual-solve.json")
+    a3 = _current_execution("V09-02-a3-production-comparison-matrix-r1.json")
+    a4 = _current_execution("V09-02-a4-production-comparison-matrix-r1.json")
     cross_entry = _load(ARTIFACTS["cross_entry"])
     indep = _load(ARTIFACTS["independent_ref"])
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
     qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
     a3_pass, _ = _pass_count(a3)
     a4_pass, a4_blocked = _pass_count(a4)
-    required_benches = ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]
     a3_complete = list(a3.get("a3_complete_bench_ids") or [])
     a4_complete = list(a4.get("a4_complete_bench_ids") or [])
     cross_count = int(cross_entry.get("cross_entry_execution_count") or 0)
@@ -77,17 +106,69 @@ def main() -> int:
         or {}
     )
     return_proposal = return_loss.get("formal_admission_proposal") or {}
+    a3_independent = (a3.get("INDEPENDENT_GATE") or {}).get("PASS") is True
+    a4_independent = (a4.get("INDEPENDENT_GATE") or {}).get("PASS") is True
+    g06_independent = g06.get("G06_THERMAL_VERIFICATION_PASS") is True and bool(
+        g06.get("EXECUTION_ID")
+    )
     technical_ready = (
         len(qualified) >= 4
-        and a3_complete == required_benches
-        and a4_complete == required_benches
-        and g06.get("G06_STATUS") == "CLOSED"
+        and a3_independent
+        and a4_independent
+        and g06_independent
         and return_loss.get("count_toward_a4_pass") is False
         and churchill_review.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is False
         and churchill_proposal.get("count_toward_a4_pass") is False
         and limited.get("LIMITED_DOMAIN_ADMITTED") is True
         and p330_three_entry
         and cross_count == 18
+    )
+    from v09_02_acceptance_integrity import (
+        execution_id_from_env,
+        load_receipt,
+        scope_digest,
+        sha256_file,
+        verify_approval_receipt,
+    )
+
+    receipt_path = EVIDENCE / "approvals" / "V09-02-engineering-approval-receipt.json"
+    receipt = load_receipt(receipt_path)
+    if isinstance(receipt, dict) and receipt.get("_unreadable"):
+        receipt = None
+        receipt_blocker = "APPROVAL_RECORD_UNREADABLE"
+    else:
+        receipt_blocker = None
+    threshold_path = EVIDENCE / "candidate" / "V09-02-accuracy-threshold-register-candidate-r1.json"
+    reference_path = EVIDENCE / "V09-02-iec-review-and-sha256-manifest-r4.json"
+    evidence_digest = sha256_file(ARTIFACTS["a3"]) or ""
+    approval = verify_approval_receipt(
+        None if receipt_blocker else receipt,
+        task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+        commit_sha=head,
+        scope_digest_value=scope_digest(REPO),
+        threshold_digest=sha256_file(threshold_path) or "",
+        reference_digest=sha256_file(reference_path) or "",
+        evidence_digest=evidence_digest,
+    )
+    if receipt_blocker:
+        approval["BLOCKER_CODE"] = receipt_blocker
+        approval["FORMAL_APPROVAL"] = False
+        approval["FINAL_ACCEPTANCE_RECORDED"] = False
+        approval["ENGINEERING_APPROVAL_REQUIRED"] = True
+    technical_pass = bool(technical_ready)
+    grants = approval["grants"]
+    engineering_items = (
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+    )
+    formal = (
+        approval.get("BLOCKER_CODE") is None
+        and grants["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] is True
+    )
+    final_recorded = (
+        formal and technical_pass and all(grants[key] is True for key in engineering_items)
     )
     pkg = {
         "package_id": "V09-02-CONSOLIDATED-ENGINEERING-APPROVAL-PACKAGE-R1",
@@ -117,7 +198,7 @@ def main() -> int:
                 ],
                 "pairs_are_not_a_cartesian_product": True,
                 "p330_three_entry_joint_qualified": p330_three_entry,
-                "P330_DISCRETE_PRODUCTION_APPROVAL": True,
+                "P330_DISCRETE_PRODUCTION_APPROVAL": False,
             },
             "B_churchill_transitional_model": {
                 "experimental_results_path": str(ARTIFACTS["churchill_002"].relative_to(REPO)),
@@ -133,7 +214,9 @@ def main() -> int:
                 "frozen_manifest_match": frozen.get("FROZEN_IEC_MANIFEST_MATCH"),
                 "amended_complete_count": indep.get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT"),
                 "frozen_xlsx_untouched": indep.get("FROZEN_IEC_XLSX_UNTOUCHED"),
-                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": False,
+                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": approval["grants"][
+                    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"
+                ],
             },
             "D_iec_admission_and_a3_a4_thresholds": {
                 "a3_path": str(ARTIFACTS["a3"].relative_to(REPO)),
@@ -146,8 +229,12 @@ def main() -> int:
                 "a3_complete_bench_ids": a3_complete,
                 "a4_complete_bench_ids": a4_complete,
                 "same_basis_numerical_check_is_not_device_accuracy": True,
-                "IEC_FINAL_ADMISSION_AUTHORIZED": False,
-                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": False,
+                "IEC_FINAL_ADMISSION_AUTHORIZED": approval["grants"][
+                    "IEC_FINAL_ADMISSION_AUTHORIZED"
+                ],
+                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": approval["grants"][
+                    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED"
+                ],
             },
             "E_multipass_return_loss": {
                 "admission_path": str(ARTIFACTS["return_loss"].relative_to(REPO)),
@@ -165,21 +252,40 @@ def main() -> int:
         },
         "G06_STATUS": g06.get("G06_STATUS"),
         "cross_entry_execution_count": cross_count,
-        "authorization_flags_all_false": False,
-        "ENGINEERING_DECISION_RECORDED": True,
-        "FORMAL_APPROVAL": True,
-        "MERGE_AUTHORIZED": False,
-        "RELEASE_AUTHORIZED": False,
-        "READY_AUTHORIZED": False,
-        "V09_03_AUTHORIZED": False,
+        "authorization_flags_all_false": not any(approval["grants"].values()),
+        "ENGINEERING_DECISION_RECORDED": approval["ENGINEERING_DECISION_RECORDED"],
+        "FORMAL_APPROVAL": formal,
+        "FINAL_ACCEPTANCE_RECORDED": final_recorded,
+        "ENGINEERING_APPROVAL_REQUIRED": not formal,
+        "TECHNICAL_ACCEPTANCE_PASS": technical_pass,
+        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical_pass and not formal,
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": approval["grants"][
+            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+        ],
+        "MERGE_AUTHORIZED": approval["grants"]["MERGE_AUTHORIZED"],
+        "RELEASE_AUTHORIZED": approval["grants"]["RELEASE_AUTHORIZED"],
+        "READY_AUTHORIZED": approval["grants"]["READY_AUTHORIZED"],
+        "V09_03_AUTHORIZED": approval["grants"]["V09_03_AUTHORIZED"],
         "CODE_COMPLIANCE_CLAIMED": False,
-        "status": "FINAL_ACCEPTANCE_RECORDED"
-        if technical_ready
+        "APPROVAL_BLOCKER": approval.get("BLOCKER_CODE"),
+        "EXECUTION_ID": execution_id_from_env(),
+        "status": "TECHNICAL_ACCEPTANCE_PASS"
+        if technical_pass
         else "TECHNICAL_ACCEPTANCE_INCOMPLETE",
-        "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": False,
-        "REMAINING_BLOCKERS": [] if technical_ready else ["TECHNICAL_ACCEPTANCE_INCOMPLETE"],
+        "REMAINING_BLOCKERS": []
+        if technical_pass and formal
+        else [
+            code
+            for code in [
+                approval.get("BLOCKER_CODE"),
+                None if technical_pass else "TECHNICAL_ACCEPTANCE_INCOMPLETE",
+            ]
+            if code
+        ],
     }
-    out = EVIDENCE / "V09-02-consolidated-engineering-approval-package-r1.json"
+    from v09_02_acceptance_integrity import evidence_output_path
+
+    out = evidence_output_path("V09-02-consolidated-engineering-approval-package-r1.json", EVIDENCE)
     out.write_text(json.dumps(pkg, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"written": str(out)}, indent=2))
     return 0

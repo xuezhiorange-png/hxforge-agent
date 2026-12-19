@@ -1,0 +1,71 @@
+{
+  "EXECUTION_ID": "r2-full-gate-20261219d",
+  "comparison_basis": "registered iec-amended-r3 versus isolated regeneration",
+  "scoring_authority": "docs/tasks/evidence/iec-amended-r3",
+  "regenerated_output_dir": "ISOLATED_EXECUTION_OUTPUT/reference-regen",
+  "REFERENCE_AUTHORITY_REPLACED": false,
+  "rows": [
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-001",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    },
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-002",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    },
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-003",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    }
+  ],
+  "BYTE_IDENTICAL_ALL": false,
+  "WORKSHEET_CONTENT_IDENTICAL_ALL": true,
+  "FORMULA_IDENTICAL_ALL": true,
+  "NUMERICAL_PAYLOAD_IDENTICAL_ALL": true,
+  "note": "Workbook bytes differ because ZIP and timestamp metadata differ. Worksheet members other than docProps/core.xml and formula cells were compared and matched. Numerical JSON leaves matched. Regenerated books were not substituted for registered references."
+}

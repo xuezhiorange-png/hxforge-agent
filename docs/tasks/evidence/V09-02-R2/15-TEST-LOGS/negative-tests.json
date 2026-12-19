@@ -1,0 +1,434 @@
+[
+  {
+    "TEST_ID": "01",
+    "INJECTED_FAILURE": "no receipt",
+    "EXPECTED_RESULT": "FORMAL_APPROVAL=false",
+    "ACTUAL_RESULT": "FORMAL_APPROVAL=false",
+    "BLOCKER_CODE": "APPROVAL_RECORD_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "02",
+    "INJECTED_FAILURE": "approval head mismatch",
+    "EXPECTED_RESULT": "APPROVAL_HEAD_MISMATCH",
+    "ACTUAL_RESULT": "APPROVAL_HEAD_MISMATCH",
+    "BLOCKER_CODE": "APPROVAL_HEAD_MISMATCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "03",
+    "INJECTED_FAILURE": "scope digest mismatch",
+    "EXPECTED_RESULT": "APPROVAL_SCOPE_DIGEST_MISMATCH",
+    "ACTUAL_RESULT": "APPROVAL_SCOPE_DIGEST_MISMATCH",
+    "BLOCKER_CODE": "APPROVAL_SCOPE_DIGEST_MISMATCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "04",
+    "INJECTED_FAILURE": "threshold digest mismatch",
+    "EXPECTED_RESULT": "APPROVAL_THRESHOLD_DIGEST_MISMATCH",
+    "ACTUAL_RESULT": "APPROVAL_THRESHOLD_DIGEST_MISMATCH",
+    "BLOCKER_CODE": "APPROVAL_THRESHOLD_DIGEST_MISMATCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "05",
+    "INJECTED_FAILURE": "reference digest mismatch",
+    "EXPECTED_RESULT": "APPROVAL_REFERENCE_DIGEST_MISMATCH",
+    "ACTUAL_RESULT": "APPROVAL_REFERENCE_DIGEST_MISMATCH",
+    "BLOCKER_CODE": "APPROVAL_REFERENCE_DIGEST_MISMATCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "06",
+    "INJECTED_FAILURE": "threshold freeze not granted",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": null,
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "07",
+    "INJECTED_FAILURE": "technical pass without human approval",
+    "EXPECTED_RESULT": "true",
+    "ACTUAL_RESULT": "true",
+    "BLOCKER_CODE": "APPROVAL_RECORD_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "08",
+    "INJECTED_FAILURE": "old approval, source changed",
+    "EXPECTED_RESULT": "APPROVAL_SCOPE_DIGEST_MISMATCH",
+    "ACTUAL_RESULT": "APPROVAL_SCOPE_DIGEST_MISMATCH",
+    "BLOCKER_CODE": "APPROVAL_SCOPE_DIGEST_MISMATCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "09",
+    "INJECTED_FAILURE": "generator failed while old PASS remains",
+    "EXPECTED_RESULT": "GENERATOR_NONZERO_EXIT",
+    "ACTUAL_RESULT": "GENERATOR_NONZERO_EXIT",
+    "BLOCKER_CODE": "GENERATOR_NONZERO_EXIT",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "10",
+    "INJECTED_FAILURE": "A3 present and A4 absent",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "A4_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "11",
+    "INJECTED_FAILURE": "nonzero generator exit",
+    "EXPECTED_RESULT": "GENERATOR_NONZERO_EXIT",
+    "ACTUAL_RESULT": "GENERATOR_NONZERO_EXIT",
+    "BLOCKER_CODE": "GENERATOR_NONZERO_EXIT",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "12",
+    "INJECTED_FAILURE": "exit 0 without a new file",
+    "EXPECTED_RESULT": "GENERATOR_OUTPUT_MISSING",
+    "ACTUAL_RESULT": "GENERATOR_OUTPUT_MISSING",
+    "BLOCKER_CODE": "GENERATOR_OUTPUT_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "13",
+    "INJECTED_FAILURE": "damaged JSON",
+    "EXPECTED_RESULT": "GENERATOR_OUTPUT_UNPARSEABLE",
+    "ACTUAL_RESULT": "GENERATOR_OUTPUT_UNPARSEABLE",
+    "BLOCKER_CODE": "GENERATOR_OUTPUT_UNPARSEABLE",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "14",
+    "INJECTED_FAILURE": "evidence from another execution",
+    "EXPECTED_RESULT": "STALE_EXECUTION_IDENTITY",
+    "ACTUAL_RESULT": "STALE_EXECUTION_IDENTITY",
+    "BLOCKER_CODE": "STALE_EXECUTION_IDENTITY",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "15",
+    "INJECTED_FAILURE": "approval package generator failed",
+    "EXPECTED_RESULT": "GENERATOR_NONZERO_EXIT",
+    "ACTUAL_RESULT": "GENERATOR_NONZERO_EXIT",
+    "BLOCKER_CODE": "GENERATOR_NONZERO_EXIT",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "16",
+    "INJECTED_FAILURE": "reference manifest digest mismatch",
+    "EXPECTED_RESULT": "APPROVAL_REFERENCE_DIGEST_MISMATCH",
+    "ACTUAL_RESULT": "APPROVAL_REFERENCE_DIGEST_MISMATCH",
+    "BLOCKER_CODE": "APPROVAL_REFERENCE_DIGEST_MISMATCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "17",
+    "INJECTED_FAILURE": "STATUS=PASS with a changed actual",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "VALUE_TAMPER",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "18",
+    "INJECTED_FAILURE": "one required quantity removed",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "19",
+    "INJECTED_FAILURE": "duplicate row hides a failure",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "DUPLICATE",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "20",
+    "INJECTED_FAILURE": "complete bench ids would still list the bench if taken from a caller",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "FORGED_COMPLETE_IDS",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "21",
+    "INJECTED_FAILURE": "wrong physical unit",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "WRONG_UNIT",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "22",
+    "INJECTED_FAILURE": "NaN actual",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "NONFINITE",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "23",
+    "INJECTED_FAILURE": "zero reference with nonzero actual",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "ZERO_REFERENCE",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "24",
+    "INJECTED_FAILURE": "full-path pressure disagrees with the sum",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "PRESSURE_CLOSURE",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "25",
+    "INJECTED_FAILURE": "another bench cannot fill a missing quantity",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "CROSS_BENCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "26",
+    "INJECTED_FAILURE": "official closure missing",
+    "EXPECTED_RESULT": "None",
+    "ACTUAL_RESULT": "None",
+    "BLOCKER_CODE": "CLOSURE_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "27",
+    "INJECTED_FAILURE": "full_path_pass false",
+    "EXPECTED_RESULT": "None",
+    "ACTUAL_RESULT": "None",
+    "BLOCKER_CODE": "CLOSURE_FAIL",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "28",
+    "INJECTED_FAILURE": "official nozzle drop missing",
+    "EXPECTED_RESULT": "None",
+    "ACTUAL_RESULT": "None",
+    "BLOCKER_CODE": "NOZZLE_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "29",
+    "INJECTED_FAILURE": "official return drop missing",
+    "EXPECTED_RESULT": "None",
+    "ACTUAL_RESULT": "None",
+    "BLOCKER_CODE": "RETURN_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "30",
+    "INJECTED_FAILURE": "reference present and production actual missing",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "ACTUAL_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "31",
+    "INJECTED_FAILURE": "property domain check failed",
+    "EXPECTED_RESULT": "None",
+    "ACTUAL_RESULT": "None",
+    "BLOCKER_CODE": "DOMAIN",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "32",
+    "INJECTED_FAILURE": "experimental rows only",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "DIAGNOSTIC_ONLY",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "33",
+    "INJECTED_FAILURE": "FOULED solve failed",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "FOULED_SOLVE",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "34",
+    "INJECTED_FAILURE": "U_fouled greater than U_clean",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "U_INCREASED",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "35",
+    "INJECTED_FAILURE": "positive fouling resistance and unchanged U",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "U_UNCHANGED",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "36",
+    "INJECTED_FAILURE": "zero fouling with unequal U",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "ZERO_FOULING_U",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "37",
+    "INJECTED_FAILURE": "energy balance failed",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "ENERGY",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "38",
+    "INJECTED_FAILURE": "clean_fouled_verification_pass false",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "CLEAN_FOULED_FLAG",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "39",
+    "INJECTED_FAILURE": "one bench missing",
+    "EXPECTED_RESULT": "BLOCKED",
+    "ACTUAL_RESULT": "BLOCKED",
+    "BLOCKER_CODE": "MISSING_BENCH",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "40",
+    "INJECTED_FAILURE": "historical CLOSED file while the new verification fails",
+    "EXPECTED_RESULT": "BLOCKED",
+    "ACTUAL_RESULT": "BLOCKED",
+    "BLOCKER_CODE": "STALE_G06",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "41",
+    "INJECTED_FAILURE": "inner calculator nonzero while old reference files remain complete",
+    "EXPECTED_RESULT": "FAIL",
+    "ACTUAL_RESULT": "FAIL",
+    "BLOCKER_CODE": "INNER_CALCULATOR_NONZERO",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "42",
+    "INJECTED_FAILURE": "inner calculator failed and outer returned zero",
+    "EXPECTED_RESULT": "FAIL",
+    "ACTUAL_RESULT": "FAIL",
+    "BLOCKER_CODE": "INNER_FAILED_OUTER_ZERO",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "43",
+    "INJECTED_FAILURE": "generator exit zero with status PARTIAL",
+    "EXPECTED_RESULT": "FAIL",
+    "ACTUAL_RESULT": "FAIL",
+    "BLOCKER_CODE": "PARTIAL_STATUS_WITH_ZERO_EXIT",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "44",
+    "INJECTED_FAILURE": "two new reference files and one old file",
+    "EXPECTED_RESULT": "FAIL",
+    "ACTUAL_RESULT": "FAIL",
+    "BLOCKER_CODE": "STALE_OR_FOREIGN_OUTPUT",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "45",
+    "INJECTED_FAILURE": "calculation book missing and reference JSON present",
+    "EXPECTED_RESULT": "FAIL",
+    "ACTUAL_RESULT": "FAIL",
+    "BLOCKER_CODE": "CURRENT_OUTPUT_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "46",
+    "INJECTED_FAILURE": "reference JSON missing and calculation book present",
+    "EXPECTED_RESULT": "FAIL",
+    "ACTUAL_RESULT": "FAIL",
+    "BLOCKER_CODE": "CURRENT_OUTPUT_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "47",
+    "INJECTED_FAILURE": "regenerated duty differs from the registered reference",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "NUMERICAL_PAYLOAD",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "48",
+    "INJECTED_FAILURE": "formula removed while the cached value stays",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "FORMULA_REMOVED",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "49",
+    "INJECTED_FAILURE": "technical verification succeeded and formal approval is absent",
+    "EXPECTED_RESULT": "true,false,false",
+    "ACTUAL_RESULT": "true,false,false",
+    "BLOCKER_CODE": "APPROVAL_RECORD_MISSING",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "50",
+    "INJECTED_FAILURE": "Task027 and Task029 stay blocked while the limited path passes",
+    "EXPECTED_RESULT": "true,BLOCKED,false",
+    "ACTUAL_RESULT": "true,BLOCKED,false",
+    "BLOCKER_CODE": null,
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "51",
+    "INJECTED_FAILURE": "Task174 multipass topology limit with a complete fixed-geometry calculation",
+    "EXPECTED_RESULT": "KNOWN_CAPABILITY_LIMITATION",
+    "ACTUAL_RESULT": "KNOWN_CAPABILITY_LIMITATION",
+    "BLOCKER_CODE": "UNSUPPORTED_TOPOLOGY:configuration",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "52",
+    "INJECTED_FAILURE": "Task174 unexpected exception",
+    "EXPECTED_RESULT": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+    "ACTUAL_RESULT": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+    "BLOCKER_CODE": "UNEXPECTED",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "53",
+    "INJECTED_FAILURE": "limited hydraulic path failed while Task027 and Task029 stay blocked",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "OFFICIAL_LIMITED_PATH_FAIL",
+    "TEST_STATUS": "PASS"
+  },
+  {
+    "TEST_ID": "54",
+    "INJECTED_FAILURE": "temporary reference output points at the registered amended directory",
+    "EXPECTED_RESULT": "false",
+    "ACTUAL_RESULT": "false",
+    "BLOCKER_CODE": "REFERENCE_OUTPUT_POINTS_AT_AUTHORITY",
+    "TEST_STATUS": "PASS"
+  }
+]

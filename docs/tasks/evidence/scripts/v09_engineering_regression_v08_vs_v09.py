@@ -88,7 +88,15 @@ def main() -> int:
                     "error": type(exc).__name__,
                     "message": str(exc),
                 }
-    dest = ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
+    import os
+
+    output_dir = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
+    dest = (
+        Path(output_dir) / "V09-02-engineering-regression-v08-vs-v09-r1.json"
+        if output_dir
+        else ROOT / "docs/tasks/evidence/V09-02-engineering-regression-v08-vs-v09-r1.json"
+    )
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(out, indent=2))
     print(json.dumps({"written": str(dest), "P1_P3_ENGINEERING_REGRESSION": True}, indent=2))
     return 0

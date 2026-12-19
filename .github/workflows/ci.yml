@@ -54,7 +54,11 @@ jobs:
       - name: V09-02 actual evidence closure
         env:
           PYTHONPATH: "."
-        run: uv run --locked python docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py --ci
+        # Isolated reference regeneration writes IEC workbooks and therefore
+        # requires openpyxl. The locked environment does not install it.
+        # --with keeps the lockfile unchanged and makes the nested calculator
+        # fail closed if workbook generation cannot run.
+        run: uv run --locked --with openpyxl==3.1.5 python docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py --ci
 
   # ── Shared: lint ───────────────────────────────────────────────────────────
   lint:
