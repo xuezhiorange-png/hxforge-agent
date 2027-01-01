@@ -75,6 +75,8 @@ def _write_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides:
                 "authorization_basis": "isolated-test-authority",
                 "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
                 "APPROVAL_SOURCE": source_text,
+                "decision": "APPROVED",
+                "APPROVAL_SCOPE": ["engineering-final-acceptance"],
             }
         )
         + "\n",

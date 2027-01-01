@@ -617,6 +617,7 @@ shards:
   - tests/evidence/test_v09_02_acceptance_integrity.py
   - tests/evidence/test_v09_02_end_to_end_gate.py
   - tests/evidence/test_v09_02_r4_fail_closed_gate.py
+  - tests/evidence/test_v09_02_r5_evidence_integrity.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

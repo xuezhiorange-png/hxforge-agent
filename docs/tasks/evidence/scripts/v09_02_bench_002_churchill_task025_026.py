@@ -56,13 +56,8 @@ from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geo
 REPO = Path(__file__).resolve().parents[4]
 
 
-def _task174_actual_exception_message(producer_fix: Any, bundle: Any) -> str | None:
-    """Capture the materialization exception at the evidence layer.
-
-    Task174's production result currently stores the exception type only. The
-    evidence record keeps the actual type and reason so a locator cannot supply
-    a missing cause.
-    """
+def _replay_task174_exception(producer_fix: Any, bundle: Any) -> str | None:
+    """Replay materialization. The result is a replay, not the first execution."""
     if (
         producer_fix is None
         or producer_fix.structural is None
@@ -261,14 +256,32 @@ def run_bench_002_churchill() -> dict:
         and producer_fix.producer.bundle
     ):
         bnd_bundle = producer_fix.producer.bundle
-        hyd_verify = verify_fixed_path_hydraulics(
-            bundle=bnd_bundle,
-            candidate=producer_fix.structural.candidate,
-            normalized=pipeline.normalized,
-            provider=provider,
-            kernel_tube_outlet_t_k=None,
-            kernel_shell_outlet_t_k=None,
-        )
+        import prototypes.v09_thermal_rating.v09_02_fixed_hydraulic_verification_v1 as hyd_mod
+
+        captured: dict[str, str | None] = {"type": None, "message": None}
+        original_materialize = hyd_mod.materialize_candidate_task171
+
+        def _capture_first(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return original_materialize(*args, **kwargs)
+            except Exception as exc:
+                if captured["message"] is None:
+                    captured["type"] = type(exc).__name__
+                    captured["message"] = f"{type(exc).__name__}: {exc}"
+                raise
+
+        hyd_mod.materialize_candidate_task171 = _capture_first
+        try:
+            hyd_verify = verify_fixed_path_hydraulics(
+                bundle=bnd_bundle,
+                candidate=producer_fix.structural.candidate,
+                normalized=pipeline.normalized,
+                provider=provider,
+                kernel_tube_outlet_t_k=None,
+                kernel_shell_outlet_t_k=None,
+            )
+        finally:
+            hyd_mod.materialize_candidate_task171 = original_materialize
     partial_t029 = getattr(bundle, "task029_result", None) if bundle else None
     t029 = getattr(bnd_bundle, "task029_result", None) if bnd_bundle else partial_t029
     t027_partial = getattr(bnd_bundle, "task027_result", None) if bnd_bundle else None
@@ -300,9 +313,21 @@ def run_bench_002_churchill() -> dict:
             ),
             "task174_status": hyd_verify.task174_status if hyd_verify else "NOT_RUN",
             "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
-            "task174_exception_message": _task174_actual_exception_message(
-                producer_fix, bnd_bundle
-            ),
+            "task174_exception_message": captured.get("message")
+            if "captured" in locals()
+            else None,
+            "TASK174_EXCEPTION_PROVENANCE": "ACTUAL_EXECUTION_EXCEPTION"
+            if "captured" in locals() and captured.get("message")
+            else "EVIDENCE_INSUFFICIENT",
+            "ACTUAL_EXECUTION_EXCEPTION": {
+                "type": captured.get("type") if "captured" in locals() else None,
+                "message": captured.get("message") if "captured" in locals() else None,
+                "provenance": "ACTUAL_EXECUTION_EXCEPTION",
+            },
+            "REPLAY_EXCEPTION": {
+                "message": _replay_task174_exception(producer_fix, bnd_bundle),
+                "provenance": "REPLAY_EXCEPTION",
+            },
             "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
             "shell_modeled_total_dp_pa": hyd_verify.shell_total_dp_pa if hyd_verify else None,
             "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass

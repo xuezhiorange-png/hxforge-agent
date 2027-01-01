@@ -119,10 +119,17 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "physical_tube_count": ref["geometry"]["tube_count"],
             "tube_pass_count": ref["geometry"]["tube_passes"],
             "tube_od_m": str(ref["geometry"]["tube_od_m"]),
+            "tube_id_m": str(ref["geometry"]["tube_id_m"]),
             "tube_length_m": str(ref["geometry"]["tube_length_m"]),
             "shell_id_m": str(ref["geometry"]["shell_id_m"]),
             "baffle_count": ref["geometry"]["baffle_count"],
             "baffle_spacing_m": str(ref["geometry"]["baffle_spacing_m"]),
+            "baffle_cut_fraction": str(
+                ref["geometry"].get("baffle_cut_fraction")
+                or ref["geometry"].get("baffle_cut")
+                or "0.25"
+            ),
+            "KERNEL_STATUS": "RATING_SUCCESS",
             "arrangement": ref.get("arrangement"),
             "tube_inlet_temperature_k": case["tube_side"]["inlet_temperature_k"],
             "shell_inlet_temperature_k": case["shell_side"]["inlet_temperature_k"],
@@ -143,6 +150,18 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
         ua_foul = u_foul * area
         clean_identity = {"FOULING_SCENARIO": "CLEAN", **identity}
         fouled_identity = {"FOULING_SCENARIO": "FOULED", **identity}
+        effective_geometry = {
+            "shell_id_m": identity["shell_id_m"],
+            "tube_od_m": identity["tube_od_m"],
+            "tube_id_m": identity["tube_id_m"],
+            "tube_length_m": identity["tube_length_m"],
+            "physical_tube_count": identity["physical_tube_count"],
+            "tube_pass_count": identity["tube_pass_count"],
+            "baffle_count": identity["baffle_count"],
+            "baffle_spacing_m": identity["baffle_spacing_m"],
+            "baffle_cut_fraction": identity["baffle_cut_fraction"],
+            "area_outer_m2": identity["area_outer_m2"],
+        }
         g06_rows.append(
             {
                 "iec_id": bench,
@@ -153,6 +172,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "q_fouled_w": "190000",
                 "clean_identity": clean_identity,
                 "fouled_identity": fouled_identity,
+                "EFFECTIVE_SOLVE_GEOMETRY": effective_geometry,
                 "checks": {
                     "clean_solve_success": True,
                     "fouled_solve_success": True,
@@ -182,6 +202,10 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "Q_CLEAN": 200000,
                         "Q_FOULED": 200000,
                         "ENERGY_RESIDUAL": "0.01",
+                        "Q_TUBE_W": "200000.01",
+                        "Q_SHELL_W": "200000",
+                        "KERNEL_Q_W": 200000,
+                        "ENERGY_BALANCE_PASS": True,
                         "CONVERGENCE_STATUS": True,
                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
                         "identity": clean_identity,
@@ -198,6 +222,10 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "Q_CLEAN": 200000,
                         "Q_FOULED": 190000,
                         "ENERGY_RESIDUAL": "0.01",
+                        "Q_TUBE_W": "190000.01",
+                        "Q_SHELL_W": "190000",
+                        "KERNEL_Q_W": 190000,
+                        "ENERGY_BALANCE_PASS": True,
                         "CONVERGENCE_STATUS": True,
                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
                         "identity": fouled_identity,
@@ -243,6 +271,9 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "LEGACY_REPLAY_EXECUTED": True,
             "LEGACY_REPLAY_COVERAGE": {
                 "r0_v08_exact_replay_collected_node_count": 1,
+                "r0_v08_exact_replay_collected_nodes_sample": [
+                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
+                ],
                 "pytest_targets_executed": [
                     "tests/exchangers/shell_tube/test_task169_selection_release.py"
                 ],
@@ -280,6 +311,12 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "status": "PASS",
         },
     )
+    regen = output_dir / "reference-regen"
+    regen.mkdir(parents=True, exist_ok=True)
+    for bench in BENCHES:
+        for suffix in ("reference.json", "calculation-book.xlsx"):
+            source = REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-{suffix}"
+            (regen / f"{bench}-{suffix}").write_bytes(source.read_bytes())
     _write(
         output_dir / "V09-02-bench-002-churchill-actual-results-r1.json",
         {
@@ -302,6 +339,20 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "task174_exception_message": (
                     "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration"
                 ),
+                "TASK174_EXCEPTION_PROVENANCE": "ACTUAL_EXECUTION_EXCEPTION",
+                "ACTUAL_EXECUTION_EXCEPTION": {
+                    "type": "ValueError",
+                    "message": (
+                        "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration"
+                    ),
+                    "provenance": "ACTUAL_EXECUTION_EXCEPTION",
+                },
+                "REPLAY_EXCEPTION": {
+                    "message": (
+                        "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration"
+                    ),
+                    "provenance": "REPLAY_EXCEPTION",
+                },
             },
         },
     )
@@ -324,6 +375,15 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "canonical_result_hash": f"{slot}-shared",
                 "rating_engine": "kernel_v09_fakheri",
                 "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
+                "compute_status": "COMPUTE_COMPLETE",
+                "engineering_case_id": f"{slot}-case",
+                "candidate_count": 1,
+                "qualified_official_candidate_count": 0 if slot in {"N1", "N2"} else 1,
+                "qualified_official_candidate_ids": [] if slot in {"N1", "N2"} else ["C1"],
+                "thermal_duty_pass_count": 0 if slot in {"N1", "N2"} else 1,
+                "successful_e2e_count": 0 if slot in {"N1", "N2"} else 1,
+                "normalized_input_hash": f"{slot}-input",
+                "kernel_report_hash": f"{slot}-kernel",
             }
     _write(
         output_dir / "V09-02-cross-entry-acceptance-matrix-r1.json",
@@ -337,6 +397,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
         "candidate_id": "C1",
         "actual_q_w": "1",
         "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
+        "energy_balance_pass": True,
     }
     cases = {}
     for name in ("P1_250kW", "P2", "P3", "R0_V09_330kW"):

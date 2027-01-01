@@ -59,6 +59,42 @@ def _git_head() -> str:
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
 
 
+def _ci_identity(checkout: str) -> dict:
+    """Record PR head separately from a merge-preview checkout."""
+    pr_head = None
+    pr_base = None
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    if event_path and Path(event_path).is_file():
+        try:
+            event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            event = {}
+        pull = event.get("pull_request") if isinstance(event, dict) else None
+        if isinstance(pull, dict):
+            pr_head = (pull.get("head") or {}).get("sha")
+            pr_base = (pull.get("base") or {}).get("sha")
+    reviewed = pr_head or checkout
+    diff_count = None
+    if pr_head and pr_head != checkout:
+        diff = subprocess.check_output(
+            ["git", "diff", "--name-only", pr_head, checkout],
+            cwd=REPO,
+            text=True,
+        )
+        diff_count = len([line for line in diff.splitlines() if line.strip()])
+    elif pr_head:
+        diff_count = 0
+    return {
+        "PR_HEAD_SHA": pr_head,
+        "PR_BASE_SHA": pr_base,
+        "REVIEWED_SOURCE_COMMIT": reviewed,
+        "EXECUTION_COMMIT": checkout,
+        "CI_CHECKOUT_SHA": checkout,
+        "CI_CHECKOUT_IS_MERGE_PREVIEW": bool(pr_head and checkout != pr_head),
+        "SOURCE_TREE_DIFF_COUNT": diff_count,
+    }
+
+
 def _pytest_module(module: str) -> dict:
     proc = _run(
         [sys.executable, "-m", "pytest", module, "-q", "--timeout=600"],
@@ -420,8 +456,20 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         targets = coverage.get("pytest_targets_executed")
     if not isinstance(collected, int) or collected < 1:
         blockers.append("R0_COVERAGE_EMPTY")
-    if not isinstance(targets, list) or not targets:
+    required_r0_target = "tests/exchangers/shell_tube/test_task169_selection_release.py"
+    if targets != [required_r0_target]:
         blockers.append("R0_EXECUTION_TARGETS_MISSING")
+    nodes = []
+    if isinstance(coverage, dict):
+        nodes = coverage.get("r0_v08_exact_replay_collected_nodes") or coverage.get(
+            "r0_v08_exact_replay_collected_nodes_sample"
+        )
+    if not isinstance(nodes, list) or not nodes:
+        blockers.append("R0_COLLECTED_NODES_MISSING")
+    elif any(required_r0_target not in str(node) for node in nodes):
+        blockers.append("R0_COLLECTED_NODE_OUTSIDE_TARGET")
+    elif isinstance(collected, int) and collected < len(nodes):
+        blockers.append("R0_COLLECTED_NODE_COUNT_INCONSISTENT")
     if exits.get("R0_EXIT_CODE") != 0:
         blockers.append("R0_EXIT_CODE_ENFORCED")
     if report.get("R0_PROCESS_EXIT_CODE") not in (None, exits.get("R0_EXIT_CODE")):
@@ -526,6 +574,14 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
     if not isinstance(consistency_rows, list) or len(consistency_rows) != 3:
         blockers.append("REFERENCE_CONSISTENCY_ROWS_INCOMPLETE")
     else:
+        seen_ids = [row.get("iec_id") for row in consistency_rows if isinstance(row, dict)]
+        if sorted(seen_ids) != ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]:
+            blockers.append("REFERENCE_CONSISTENCY_BENCH_SET")
+        regen_dir = output_dir / "reference-regen"
+        for bench in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
+            for suffix in ("reference.json", "calculation-book.xlsx"):
+                if not (regen_dir / f"{bench}-{suffix}").is_file():
+                    blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-{suffix}")
         for row in consistency_rows:
             workbook = row.get("workbook") if isinstance(row, dict) else {}
             numerical = row.get("numerical") if isinstance(row, dict) else {}
@@ -832,12 +888,11 @@ def build_report(*, skip_slow: bool = False) -> dict:
         "status": "PENDING_OWNER_REVIEW",
         "all_authorizations_false": True,
     }
-    github_sha = os.environ.get("GITHUB_SHA")
-    report["EXECUTION_COMMIT"] = head
-    report["REVIEWED_SOURCE_COMMIT"] = head
+    identity = _ci_identity(head)
+    report.update(identity)
     report["HEAD_SHA"] = head
-    report["CI_CHECKOUT_SHA"] = github_sha
-    report["CI_CHECKOUT_IS_MERGE_PREVIEW"] = bool(github_sha and github_sha != head)
+    report["CI_CHECKOUT_SHA"] = identity["CI_CHECKOUT_SHA"]
+    report["CI_CHECKOUT_IS_MERGE_PREVIEW"] = identity["CI_CHECKOUT_IS_MERGE_PREVIEW"]
     from v09_02_acceptance_integrity import scope_digest
 
     report["SOURCE_SCOPE_DIGEST"] = scope_digest(REPO)
@@ -1022,6 +1077,38 @@ def _evaluate_approval_gate(report: dict) -> dict:
             or package.get("APPROVAL_BLOCKER") not in (None, "")
         ):
             package_conflict = "APPROVAL_PACKAGE_REJECTED"
+        elif package.get("EXECUTION_ID") != report.get("EXECUTION_ID"):
+            package_conflict = "APPROVAL_PACKAGE_EXECUTION_MISMATCH"
+        elif package.get("EXECUTION_COMMIT") not in (None, report.get("EXECUTION_COMMIT")):
+            package_conflict = "APPROVAL_PACKAGE_EXECUTION_COMMIT_MISMATCH"
+        elif approval.get("FORMAL_APPROVAL") is True and package.get("APPROVAL_SCOPE") not in (
+            None,
+            ["engineering-final-acceptance"],
+        ):
+            package_conflict = "APPROVAL_PACKAGE_SCOPE_MISMATCH"
+        elif (
+            approval.get("FORMAL_APPROVAL") is True
+            and package.get("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED") is False
+        ):
+            package_conflict = "APPROVAL_PACKAGE_GRANT_MISMATCH"
+        elif (
+            approval.get("FORMAL_APPROVAL") is True
+            and package.get("TECHNICAL_ACCEPTANCE_PASS") is False
+        ):
+            package_conflict = "APPROVAL_PACKAGE_TECHNICAL_MISMATCH"
+        elif report.get("TECHNICAL_EVIDENCE_GATE_PASS") is not True and (
+            package.get("FINAL_ACCEPTANCE_RECORDED") is True
+            or package.get("TECHNICAL_ACCEPTANCE_PASS") is True
+        ):
+            package_conflict = "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+        else:
+            nested = (package.get("approval_items") or {}).get(
+                "D_iec_admission_and_a3_a4_thresholds"
+            ) or {}
+            if nested.get("A3_A4_THRESHOLD_FREEZE_AUTHORIZED") is False and approval.get(
+                "FORMAL_APPROVAL"
+            ):
+                package_conflict = "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
     formal = (
         package_blocker is None
         and package_conflict is None

@@ -1023,6 +1023,8 @@ def approval_source_blocker(
         or basis.lower() in PLACEHOLDER_AUTHORIZATION_BASES
         or payload.get("TASK_ID") != "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
         or payload.get("APPROVAL_SOURCE") != text
+        or payload.get("decision") != "APPROVED"
+        or payload.get("APPROVAL_SCOPE") != ["engineering-final-acceptance"]
     ):
         return "APPROVAL_SOURCE_UNVERIFIABLE"
     return None
@@ -1249,6 +1251,56 @@ def evaluate_matrix_against_authority(
     }
 
 
+def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str, Any]:
+    """Extract the producer shell diameter from live Task022 objects."""
+    del repo
+    from hexagent.properties.coolprop_provider import CoolPropProvider
+    from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
+    from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
+    from prototypes.v09_thermal_rating.v09_02_fixed_geometry_direct_binding_v1 import (
+        load_iec_fixed_geometry_spec,
+    )
+    from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
+        execute_fixed_geometry_producers,
+    )
+
+    spec = load_iec_fixed_geometry_spec(iec_id)
+    provider = CoolPropProvider()
+    case_path = {
+        "IEC-BENCH-001": "tests/fixtures/v09_iec_bench_001_pinned_case.json",
+        "IEC-BENCH-002": "tests/fixtures/v09_iec_bench_002_pinned_case.json",
+        "IEC-BENCH-003": "tests/fixtures/v09_iec_bench_003_pinned_case.json",
+    }[iec_id]
+    case = load_general_user_design_case_json(
+        (Path(__file__).resolve().parents[4] / case_path).read_text(encoding="utf-8")
+    )
+    pipeline = validate_and_build_solver_handoff(case, provider=provider)
+    produced = execute_fixed_geometry_producers(
+        iec_id,
+        spec,
+        normalized=pipeline.normalized,
+        handoff=pipeline.handoff,
+        provider=provider,
+    )
+    bundle = produced.producer.bundle if produced.producer else None
+    task022 = getattr(bundle, "task022_geometry", None) if bundle else None
+    task024 = getattr(bundle, "task024_geometry", None) if bundle else None
+    return {
+        "shell_id_m": None
+        if task022 is None
+        else str(getattr(task022, "shell_inside_diameter_m", None)),
+        "tube_od_m": str(spec.tube_od_m),
+        "tube_id_m": str(spec.tube_id_m),
+        "tube_length_m": str(spec.tube_length_m),
+        "tube_pass_count": spec.tube_passes,
+        "baffle_count": spec.baffle_count,
+        "baffle_spacing_m": str(spec.baffle_spacing_m),
+        "baffle_cut_fraction": None
+        if task024 is None
+        else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
+    }
+
+
 def g06_identity_snapshot(
     *,
     scenario: str,
@@ -1259,9 +1311,14 @@ def g06_identity_snapshot(
     case: Mapping[str, Any],
     arrangement: str | None,
     property_provider: str | None,
+    effective_geometry: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     tube = case.get("tube_side") or {}
     shell = case.get("shell_side") or {}
+    effective = effective_geometry or {}
+    shell_id = effective.get("shell_id_m")
+    if shell_id in (None, ""):
+        shell_id = None if spec is None else str(spec.shell_id_m)
     return {
         "FOULING_SCENARIO": scenario,
         "geometry_identity": geometry_identity,
@@ -1269,10 +1326,14 @@ def g06_identity_snapshot(
         "physical_tube_count": physical_tube_count,
         "tube_pass_count": getattr(spec, "tube_passes", None),
         "tube_od_m": None if spec is None else str(spec.tube_od_m),
+        "tube_id_m": effective.get("tube_id_m")
+        if effective.get("tube_id_m") not in (None, "")
+        else (None if spec is None else str(spec.tube_id_m)),
         "tube_length_m": None if spec is None else str(spec.tube_length_m),
-        "shell_id_m": None if spec is None else str(spec.shell_id_m),
+        "shell_id_m": None if shell_id is None else str(shell_id),
         "baffle_count": getattr(spec, "baffle_count", None),
         "baffle_spacing_m": None if spec is None else str(spec.baffle_spacing_m),
+        "baffle_cut_fraction": effective.get("baffle_cut_fraction"),
         "arrangement": arrangement,
         "tube_inlet_temperature_k": tube.get("inlet_temperature_k"),
         "shell_inlet_temperature_k": shell.get("inlet_temperature_k"),
@@ -1305,7 +1366,7 @@ def energy_residual_within_kernel_limit(residual: Any, duty_w: Any) -> bool:
     """Existing kernel energy-balance criterion: residual <= max(10 W, 1e-4 * duty)."""
     residual_n = _finite_decimal(residual)
     duty = _finite_decimal(duty_w)
-    if residual_n is None or duty is None:
+    if residual_n is None or duty is None or residual_n < 0:
         return False
     limit = max(Decimal("10"), Decimal("0.0001") * max(duty, Decimal("1")))
     return residual_n <= limit
@@ -1412,6 +1473,81 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
         and values_equal(row.get("u_clean_outer_w_m2_k"), clean.get("U_CLEAN"))
         and values_equal(row.get("u_fouled_outer_w_m2_k"), fouled.get("U_FOULED"))
     )
+
+    def _kernel_q_matches(record: Mapping[str, Any], quantity_key: str) -> bool:
+        return values_equal(record.get("KERNEL_Q_W"), record.get(quantity_key))
+
+    def _ua_matches(
+        record: Mapping[str, Any],
+        u_key: str,
+        ua_key: str,
+        identity: Mapping[str, Any] | None,
+    ) -> bool:
+        u_value = _finite_decimal(record.get(u_key))
+        ua_value = _finite_decimal(record.get(ua_key))
+        area = _finite_decimal(
+            None if not isinstance(identity, Mapping) else identity.get("area_outer_m2")
+        )
+        if (
+            u_value is None
+            or ua_value is None
+            or area is None
+            or u_value <= 0
+            or ua_value <= 0
+            or area <= 0
+        ):
+            return False
+        return abs(ua_value - (u_value * area)) <= Decimal("1e-9") * max(ua_value, Decimal(1))
+
+    def _energy_sides_match(record: Mapping[str, Any], quantity_key: str) -> bool:
+        q_tube = _finite_decimal(record.get("Q_TUBE_W"))
+        q_shell = _finite_decimal(record.get("Q_SHELL_W"))
+        residual = _finite_decimal(record.get("ENERGY_RESIDUAL"))
+        if q_tube is None or q_shell is None or residual is None or residual < 0:
+            return False
+        recomputed = abs(q_tube - q_shell)
+        if abs(recomputed - residual) > Decimal("1e-9"):
+            return False
+        expected = energy_residual_within_kernel_limit(residual, record.get(quantity_key))
+        return record.get("ENERGY_BALANCE_PASS") is True and expected
+
+    effective = (
+        row.get("EFFECTIVE_SOLVE_GEOMETRY")
+        if isinstance(row.get("EFFECTIVE_SOLVE_GEOMETRY"), Mapping)
+        else {}
+    )
+    geometry_fields = (
+        "shell_id_m",
+        "tube_od_m",
+        "tube_id_m",
+        "tube_length_m",
+        "physical_tube_count",
+        "tube_pass_count",
+        "baffle_count",
+        "baffle_spacing_m",
+        "baffle_cut_fraction",
+        "area_outer_m2",
+    )
+    effective_match = (
+        bool(effective) and isinstance(clean_id, Mapping) and isinstance(fouled_id, Mapping)
+    )
+    if effective_match:
+        for field in geometry_fields:
+            if field not in effective or field not in clean_id or field not in fouled_id:
+                effective_match = False
+                break
+            if not values_equal(clean_id.get(field), effective.get(field)) or not values_equal(
+                fouled_id.get(field), effective.get(field)
+            ):
+                effective_match = False
+                break
+    success_status = {"RATING_SUCCESS", "KernelStatus.RATING_SUCCESS"}
+    kernel_status_ok = (
+        isinstance(clean_id, Mapping)
+        and isinstance(fouled_id, Mapping)
+        and clean_id.get("KERNEL_STATUS") in success_status
+        and fouled_id.get("KERNEL_STATUS") in success_status
+    )
     solve_ok = (
         row.get("status") in (None, "RATING_COMPUTATION_VALID")
         and clean.get("SOLVE_STATUS", "RATING_COMPUTATION_VALID") == "RATING_COMPUTATION_VALID"
@@ -1422,19 +1558,22 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
     if row.get("status") != "RATING_COMPUTATION_VALID":
         solve_ok = False
     return {
-        "clean_solve_success": bool(clean) and solve_ok,
-        "fouled_solve_success": bool(fouled) and solve_ok,
-        "clean_energy_balance_pass": energy_residual_within_kernel_limit(
-            clean.get("ENERGY_RESIDUAL"), clean.get("Q_CLEAN")
-        ),
-        "fouled_energy_balance_pass": energy_residual_within_kernel_limit(
-            fouled.get("ENERGY_RESIDUAL"), fouled.get("Q_FOULED")
-        ),
+        "clean_solve_success": bool(clean)
+        and solve_ok
+        and kernel_status_ok
+        and _kernel_q_matches(clean, "Q_CLEAN"),
+        "fouled_solve_success": bool(fouled)
+        and solve_ok
+        and kernel_status_ok
+        and _kernel_q_matches(fouled, "Q_FOULED"),
+        "clean_energy_balance_pass": _energy_sides_match(clean, "Q_CLEAN"),
+        "fouled_energy_balance_pass": _energy_sides_match(fouled, "Q_FOULED"),
         "clean_converged": clean.get("CONVERGENCE_STATUS") is True,
         "fouled_converged": fouled.get("CONVERGENCE_STATUS") is True,
         "same_geometry_and_boundary": same_geometry_and_boundary(clean_id, fouled_id)
         and identities_agree
-        and pinned_ok,
+        and pinned_ok
+        and effective_match,
         "scenario_identity_correct": clean.get("FOULING_SCENARIO") == "CLEAN"
         and fouled.get("FOULING_SCENARIO") == "FOULED"
         and clean.get("BENCH_ID") == bench
@@ -1455,7 +1594,9 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
         and ua_foul > 0
         and ((not positive) or ua_foul < ua_clean)
         and clean_r_fi == 0
-        and clean_r_fo == 0,
+        and clean_r_fo == 0
+        and _ua_matches(clean, "U_CLEAN", "UA_CLEAN", clean_id)
+        and _ua_matches(fouled, "U_FOULED", "UA_FOULED", fouled_id),
     }
 
 
@@ -1490,6 +1631,21 @@ def verify_g06_actual(
             blockers.append(f"G06_ROW_FAIL:{bench}")
         if checks.get("same_geometry_and_boundary") is not True:
             blockers.append(f"G06_GEOMETRY_OR_BOUNDARY:{bench}")
+        if payload.get("GEOMETRY_SOURCE") == "LIVE_PRODUCER" and repo is not None:
+            extracted = extract_effective_production_geometry(bench, repo)
+            recorded = row.get("EFFECTIVE_SOLVE_GEOMETRY") or {}
+            for field in (
+                "shell_id_m",
+                "tube_od_m",
+                "tube_id_m",
+                "tube_length_m",
+                "tube_pass_count",
+                "baffle_count",
+                "baffle_spacing_m",
+                "baffle_cut_fraction",
+            ):
+                if not values_equal(recorded.get(field), extracted.get(field)):
+                    blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{field}")
         if (
             checks.get("clean_energy_balance_pass") is not True
             or checks.get("fouled_energy_balance_pass") is not True
@@ -1577,10 +1733,49 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
             if isinstance(row, Mapping):
                 hashes.append(row.get("canonical_result_hash"))
                 classes.append(klass)
+                qualified_count = row.get("qualified_official_candidate_count")
+                qualified_ids = row.get("qualified_official_candidate_ids")
+                if not isinstance(qualified_count, int) or qualified_count < 1:
+                    blockers.append(f"CROSS_ENTRY_QUALIFIED_COUNT:{slot}:{entry}")
+                if not isinstance(qualified_ids, list) or len(qualified_ids) != qualified_count:
+                    blockers.append(f"CROSS_ENTRY_QUALIFIED_IDS:{slot}:{entry}")
+                if row.get("compute_status") in (None, ""):
+                    blockers.append(f"CROSS_ENTRY_COMPUTE_STATUS:{slot}:{entry}")
         if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
             blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
         if len(set(classes)) != 1:
             blockers.append(f"CROSS_ENTRY_CLASS_PARITY:{slot}")
+        content_keys = (
+            "qualified_official_candidate_count",
+            "candidate_count",
+            "thermal_duty_pass_count",
+            "successful_e2e_count",
+            "compute_status",
+            "engineering_case_id",
+            "normalized_input_hash",
+            "kernel_report_hash",
+        )
+        for key in content_keys:
+            values = []
+            for entry in CROSS_ENTRY_ENTRIES:
+                row = entries.get(entry) if isinstance(entries, Mapping) else None
+                values.append(None if not isinstance(row, Mapping) else row.get(key))
+            if (
+                any(value in (None, "") for value in values)
+                or len({json.dumps(value, sort_keys=True, default=str) for value in values}) != 1
+            ):
+                blockers.append(f"CROSS_ENTRY_CONTENT_PARITY:{slot}:{key}")
+        id_sets = []
+        for entry in CROSS_ENTRY_ENTRIES:
+            row = entries.get(entry) if isinstance(entries, Mapping) else None
+            ids = (
+                None
+                if not isinstance(row, Mapping)
+                else row.get("qualified_official_candidate_ids")
+            )
+            id_sets.append(tuple(ids) if isinstance(ids, list) else None)
+        if len(set(id_sets)) != 1 or id_sets[0] in (None, ()):
+            blockers.append(f"CROSS_ENTRY_CONTENT_PARITY:{slot}:qualified_official_candidate_ids")
     for slot in ("N1", "N2"):
         entries = slots.get(slot) if isinstance(slots.get(slot), Mapping) else {}
         hashes = [
@@ -1647,6 +1842,19 @@ def verify_engineering_regression(
                 )
                 if not any(candidate.get(key) not in (None, "", []) for key in content_keys):
                     blockers.append(f"{case_name}:{engine}:CANDIDATE_CONTENT:{index}")
+                    continue
+                qualification = candidate.get("final_qualification")
+                if qualification == "KERNEL_JOINT_E2E_SUCCESS":
+                    if _finite_decimal(candidate.get("actual_q_w")) is None:
+                        blockers.append(f"{case_name}:{engine}:CANDIDATE_Q:{index}")
+                    if candidate.get("energy_balance_pass") is not True:
+                        blockers.append(f"{case_name}:{engine}:CANDIDATE_ENERGY:{index}")
+                elif not (
+                    candidate.get("thermal_blocked_code")
+                    or candidate.get("failed_constraints")
+                    or candidate.get("joint_class")
+                ):
+                    blockers.append(f"{case_name}:{engine}:CANDIDATE_FAILURE_REASON:{index}")
     n2 = cases.get("N2_infeasible") if isinstance(cases.get("N2_infeasible"), Mapping) else {}
     if set(n2) != set(REGRESSION_ENGINES):
         blockers.append("REGRESSION_ENGINE_SET:N2_infeasible")
@@ -1678,11 +1886,52 @@ def classify_task174_actual_record(record: Mapping[str, Any] | None) -> dict[str
         exception_types.append(message.split(":", 1)[0])
     unique_types = sorted({item for item in exception_types if item})
     if len(unique_types) > 1 or any(item != "ValueError" for item in unique_types):
-        return classify_task174(
-            status="BLOCKED",
-            blockers=blockers or ["TASK174_UNEXPECTED_EXCEPTION"],
-            exception_message=message or ",".join(unique_types) or "UNEXPECTED",
-        )
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_UNEXPECTED_EXCEPTION"],
+        }
+    if status == "SUCCESS" and blockers:
+        return {
+            "TASK174_STATUS": status,
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers,
+        }
+    unknown_blockers = [
+        item for item in blockers if item not in {"TASK174_MATERIALIZATION:ValueError"}
+    ]
+    if unknown_blockers:
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers,
+        }
+    provenance = record.get("TASK174_EXCEPTION_PROVENANCE")
+    if provenance not in (None, "ACTUAL_EXECUTION_EXCEPTION"):
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_FIRST_EXCEPTION_MISSING"],
+        }
+    actual_exception = record.get("ACTUAL_EXECUTION_EXCEPTION")
+    if isinstance(actual_exception, Mapping):
+        actual_message = actual_exception.get("message")
+        if actual_message != message:
+            return {
+                "TASK174_STATUS": "BLOCKED",
+                "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+                "KNOWN_CAPABILITY_LIMITATION": False,
+                "exception_message": message,
+                "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISMATCH"],
+            }
     if status == "BLOCKED" and (
         not isinstance(message, str) or KNOWN_TASK174_TOPOLOGY not in message
     ):

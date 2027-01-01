@@ -27,6 +27,47 @@ EVIDENCE = REPO / "docs/tasks/evidence"
 BENCHES = ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003")
 
 
+def _effective_production_geometry(iec_id: str, spec: object, provider: object) -> dict:
+    """Read the shell diameter from the producer objects used by the rating path."""
+    from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
+    from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
+    from prototypes.v09_thermal_rating.v09_02_fixed_producer_orchestration_v1 import (
+        execute_fixed_geometry_producers,
+    )
+
+    case_path = _PINNED[iec_id]
+    case = load_general_user_design_case_json(case_path.read_text(encoding="utf-8"))
+    pipeline = validate_and_build_solver_handoff(case, provider=provider)
+    produced = execute_fixed_geometry_producers(
+        iec_id,
+        spec,
+        normalized=pipeline.normalized,
+        handoff=pipeline.handoff,
+        provider=provider,
+    )
+    bundle = produced.producer.bundle if produced.producer else None
+    task022 = getattr(bundle, "task022_geometry", None) if bundle else None
+    task024 = getattr(bundle, "task024_geometry", None) if bundle else None
+    return {
+        "shell_id_m": None
+        if task022 is None
+        else str(getattr(task022, "shell_inside_diameter_m", None)),
+        "tube_od_m": str(spec.tube_od_m),
+        "tube_id_m": str(spec.tube_id_m),
+        "tube_length_m": str(spec.tube_length_m),
+        "physical_tube_count": produced.physical_tube_count,
+        "tube_pass_count": spec.tube_passes,
+        "baffle_count": spec.baffle_count,
+        "baffle_spacing_m": str(spec.baffle_spacing_m),
+        "baffle_cut_fraction": None
+        if task024 is None
+        else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
+        "baffle_cut_height_m": None if task024 is None else str(getattr(task024, "cut_height_m", None)),
+        "layout": spec.layout,
+        "source": "task022_geometry.shell_inside_diameter_m",
+    }
+
+
 def _q_decimal(v) -> Decimal | None:
     if v is None:
         return None
@@ -93,6 +134,7 @@ def main() -> int:
             (EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json").read_text(encoding="utf-8")
         )
         geometry_identity = (outcome.provenance or {}).get("geometry_identity_hash")
+        effective_geometry = _effective_production_geometry(iec_id, spec, provider)
         provider_name = (outcome.provenance or {}).get("property_provider") or type(
             provider
         ).__name__
@@ -107,6 +149,7 @@ def main() -> int:
             case=case,
             amended_identity=amended_identity,
             provider_name=provider_name,
+            effective_geometry=effective_geometry,
         ) -> dict:
             resistance = getattr(kernel, "resistance", None) if kernel is not None else None
             area = (
@@ -123,6 +166,7 @@ def main() -> int:
                 case=case,
                 arrangement=amended_identity.get("arrangement"),
                 property_provider=provider_name,
+                effective_geometry=effective_geometry,
             )
             if kernel is not None:
                 snapshot["tube_inlet_temperature_k"] = kernel.tube_inlet_t_k
@@ -214,6 +258,8 @@ def main() -> int:
                     "SOLVE_STATUS": outcome.status,
                     "ENERGY_BALANCE_PASS": None if kernel is None else kernel.energy_balance_pass,
                     "KERNEL_Q_W": None if kernel is None else kernel.q_w,
+                    "Q_TUBE_W": None if kernel is None else kernel.energy_balance_q_tube_w,
+                    "Q_SHELL_W": None if kernel is None else kernel.energy_balance_q_shell_w,
                     "ORIGINAL_BENCH_FOULING_M2_K_W": disclosed,
                     "G06_SENSITIVITY_FOULING_M2_K_W": (
                         {"inside": "0", "outside": "0", "source": "TASK037_CLEAN"}
@@ -247,6 +293,11 @@ def main() -> int:
                 "scenario_records": scenario_rows,
                 "clean_identity": clean_identity,
                 "fouled_identity": fouled_identity,
+                "EFFECTIVE_SOLVE_GEOMETRY": {
+                    **effective_geometry,
+                    "area_outer_m2": clean_identity.get("area_outer_m2"),
+                    "physical_tube_count": outcome.physical_tube_count,
+                },
                 "original_bench_fouling_m2_k_w": disclosed,
                 "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,
             }
@@ -269,6 +320,7 @@ def main() -> int:
         "FORMAL_HYDRAULIC_PRODUCER_PASS": False,
         "OFFICIAL_HYDRAULIC_CLOSURE_PASS": None,
         "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection",
+        "GEOMETRY_SOURCE": "LIVE_PRODUCER",
         "bench_rows": rows,
         "HISTORICAL_FILE_UNCHANGED": "docs/tasks/evidence/V09-02-g06-fouling-semantic-audit-r1.json",
     }
