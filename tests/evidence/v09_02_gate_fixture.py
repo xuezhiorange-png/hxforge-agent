@@ -138,11 +138,15 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
         r_fi = 0.0001
         r_fo = 0.0002
         u_foul = 1.0 / (1.0 / u_clean + r_fi + r_fo)
+        area = float(ref["geometry"]["area_outer_m2"])
+        ua_clean = u_clean * area
+        ua_foul = u_foul * area
         clean_identity = {"FOULING_SCENARIO": "CLEAN", **identity}
         fouled_identity = {"FOULING_SCENARIO": "FOULED", **identity}
         g06_rows.append(
             {
                 "iec_id": bench,
+                "status": "RATING_COMPUTATION_VALID",
                 "u_clean_outer_w_m2_k": str(u_clean),
                 "u_fouled_outer_w_m2_k": str(u_foul),
                 "q_clean_w": "200000",
@@ -167,21 +171,35 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 },
                 "scenario_records": [
                     {
+                        "BENCH_ID": bench,
                         "FOULING_SCENARIO": "CLEAN",
                         "R_FOULING_INSIDE": 0,
                         "R_FOULING_OUTSIDE": 0,
                         "U_CLEAN": u_clean,
+                        "U_FOULED": u_clean,
+                        "UA_CLEAN": ua_clean,
+                        "UA_FOULED": ua_clean,
                         "Q_CLEAN": 200000,
+                        "Q_FOULED": 200000,
+                        "ENERGY_RESIDUAL": "0.01",
                         "CONVERGENCE_STATUS": True,
+                        "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
                         "identity": clean_identity,
                     },
                     {
+                        "BENCH_ID": bench,
                         "FOULING_SCENARIO": "FOULED",
                         "R_FOULING_INSIDE": r_fi,
                         "R_FOULING_OUTSIDE": r_fo,
+                        "U_CLEAN": u_clean,
                         "U_FOULED": u_foul,
+                        "UA_CLEAN": ua_clean,
+                        "UA_FOULED": ua_foul,
+                        "Q_CLEAN": 200000,
                         "Q_FOULED": 190000,
+                        "ENERGY_RESIDUAL": "0.01",
                         "CONVERGENCE_STATUS": True,
+                        "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
                         "identity": fouled_identity,
                     },
                 ],
@@ -223,7 +241,12 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "R0_V08_MATRIX_HASH_MATCH": True,
             "pytest_r0_track_status": "PASS",
             "LEGACY_REPLAY_EXECUTED": True,
-            "LEGACY_REPLAY_COVERAGE": {"r0_v08_exact_replay_collected_node_count": 1},
+            "LEGACY_REPLAY_COVERAGE": {
+                "r0_v08_exact_replay_collected_node_count": 1,
+                "pytest_targets_executed": [
+                    "tests/exchangers/shell_tube/test_task169_selection_release.py"
+                ],
+            },
         },
     )
     _write(
@@ -242,6 +265,18 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
             "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
             "NESTED_GATE": {"FINAL_GATE_RESULT": "PASS"},
+            "REFERENCE_CONSISTENCY": [
+                {
+                    "iec_id": bench,
+                    "consistent": True,
+                    "numerical": {"NUMERICAL_PAYLOAD_IDENTICAL": True},
+                    "workbook": {
+                        "FORMULA_IDENTICAL": True,
+                        "WORKSHEET_CONTENT_IDENTICAL": True,
+                    },
+                }
+                for bench in BENCHES
+            ],
             "status": "PASS",
         },
     )
@@ -258,8 +293,15 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "rating_hydraulic_full_path_pass": True,
                 "task174_status": "BLOCKED",
                 "task174_blockers": ["TASK174_MATERIALIZATION:ValueError"],
-                "task174_exception_message": None,
-                "official_hydraulic_closure": {"full_path_pass": True},
+                "official_hydraulic_closure": {
+                    "full_path_pass": True,
+                    "tube_property_valid": True,
+                    "shell_property_valid": True,
+                    "limited_churchill_friction_used": True,
+                },
+                "task174_exception_message": (
+                    "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration"
+                ),
             },
         },
     )
@@ -279,7 +321,9 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "slot": slot,
                 "entry": entry,
                 "engineering_feasibility_class": klass,
-                "canonical_result_hash": f"{slot}-{entry}",
+                "canonical_result_hash": f"{slot}-shared",
+                "rating_engine": "kernel_v09_fakheri",
+                "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
             }
     _write(
         output_dir / "V09-02-cross-entry-acceptance-matrix-r1.json",
@@ -289,7 +333,11 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "rows_by_slot": slots,
         },
     )
-    candidate = {"candidate_id": "C1", "actual_q_w": "1"}
+    candidate = {
+        "candidate_id": "C1",
+        "actual_q_w": "1",
+        "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
+    }
     cases = {}
     for name in ("P1_250kW", "P2", "P3", "R0_V09_330kW"):
         cases[name] = {

@@ -12,8 +12,10 @@ import hashlib
 import io
 import json
 import os
+import re
 import zipfile
 from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -472,36 +474,45 @@ def verify_approval_receipt(
     else:
         blocker = None
     raw_grants = receipt.get("grants") if isinstance(receipt.get("grants"), Mapping) else {}
-    if blocker is None:
-        for key in APPROVAL_GRANT_KEYS:
-            grants[key] = raw_grants.get(key) is True
+    declared = [key for key in APPROVAL_GRANT_KEYS if raw_grants.get(key) is True]
+    declared_flags = {key: raw_grants.get(key) is True for key in APPROVAL_GRANT_KEYS}
     if blocker is None:
         blocker = approval_timestamp_blocker(receipt.get("APPROVAL_TIMESTAMP"))
     if blocker is None:
-        blocker = approval_source_blocker(receipt.get("APPROVAL_SOURCE"))
+        blocker = approval_source_blocker(receipt.get("APPROVAL_SOURCE"), receipt=receipt)
     if blocker is None:
-        blocker = approval_scope_blocker(receipt.get("APPROVAL_SCOPE"), grants)
+        blocker = approval_scope_blocker(receipt.get("APPROVAL_SCOPE"), declared_flags)
     final_items = (
         "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
         "IEC_FINAL_ADMISSION_AUTHORIZED",
         "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
         "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
     )
+    if (
+        blocker is None
+        and declared_flags["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"]
+        and any(declared_flags[key] is not True for key in final_items)
+    ):
+        blocker = "PARTIAL_ENGINEERING_AUTHORIZATION"
+    verified = blocker is None
+    if verified:
+        for key in APPROVAL_GRANT_KEYS:
+            grants[key] = declared_flags[key]
     obtained = [key for key in final_items if grants[key] is True]
     missing_grants = [key for key in final_items if grants[key] is not True]
-    if blocker is None and grants["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] and missing_grants:
-        blocker = "PARTIAL_ENGINEERING_AUTHORIZATION"
-    formal = blocker is None and not missing_grants
+    formal = verified and not missing_grants
     final_recorded = formal
     return {
         "FORMAL_APPROVAL": formal,
         "FINAL_ACCEPTANCE_RECORDED": final_recorded,
         "ENGINEERING_APPROVAL_REQUIRED": not formal,
-        "ENGINEERING_DECISION_RECORDED": blocker is None,
+        "ENGINEERING_DECISION_RECORDED": verified,
         "BLOCKER_CODE": blocker,
         "APPROVAL_SOURCE": receipt.get("APPROVAL_SOURCE"),
         "APPROVAL_TIMESTAMP": receipt.get("APPROVAL_TIMESTAMP"),
         "APPROVAL_SCOPE": receipt.get("APPROVAL_SCOPE"),
+        "DECLARED_AUTHORIZATIONS": declared,
+        "VERIFIED_AUTHORIZATIONS": obtained,
         "OBTAINED_AUTHORIZATIONS": obtained,
         "MISSING_AUTHORIZATIONS": missing_grants,
         "grants": grants,
@@ -834,6 +845,20 @@ REVIEW_ONLY_SCOPES = frozenset({"technical-evidence", "review-only", "review"})
 PLACEHOLDER_APPROVAL_SOURCES = frozenset(
     {"", "external-record", "placeholder", "todo", "none", "n/a", "self"}
 )
+PLACEHOLDER_AUTHORIZATION_BASES = frozenset(
+    {"", "placeholder", "todo", "none", "n/a", "self", "external-record"}
+)
+APPROVAL_CLOCK_SKEW_SECONDS = 300
+APPROVAL_TIMESTAMP_NOT_BEFORE = datetime(2020, 1, 1, tzinfo=UTC)
+OFFICIAL_PRODUCTION_PRODUCER = "run_bench_full_rating"
+OFFICIAL_RATING_ENGINE = "kernel_v09_fakheri"
+V09_THERMAL_AUTHORITY_PREFIX = "V09-INDEPENDENT"
+GITHUB_SOURCE_RE = re.compile(r"^github:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[A-Za-z0-9._-]+$")
+HTTPS_GITHUB_SOURCE_RE = re.compile(
+    r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/"
+    r"(?:issues|pull|commit|discussions)/[A-Za-z0-9._-]+$"
+)
+OWNER_RECORD_SOURCE_RE = re.compile(r"^owner-record:[^#]+#[A-Za-z0-9._-]+$")
 
 A3_REFERENCE_FIELDS = {
     "Q": "thermal_results.q_w",
@@ -936,41 +961,71 @@ def values_equal(left: Any, right: Any) -> bool:
     return left_n == right_n
 
 
-def approval_timestamp_blocker(value: Any) -> str | None:
+def approval_timestamp_blocker(value: Any, *, now: datetime | None = None) -> str | None:
     if not isinstance(value, str) or not value.strip():
         return "APPROVAL_TIMESTAMP_INVALID"
     text = value.strip()
     if text.endswith("Z"):
         text = text[:-1] + "+00:00"
     try:
-        from datetime import datetime
-
         parsed = datetime.fromisoformat(text)
     except ValueError:
         return "APPROVAL_TIMESTAMP_INVALID"
     if parsed.tzinfo is None:
         return "APPROVAL_TIMESTAMP_INVALID"
+    current = now or datetime.now(UTC)
+    if parsed < APPROVAL_TIMESTAMP_NOT_BEFORE:
+        return "APPROVAL_TIMESTAMP_INVALID"
+    if parsed > current + timedelta(seconds=APPROVAL_CLOCK_SKEW_SECONDS):
+        return "APPROVAL_TIMESTAMP_IN_FUTURE"
     return None
 
 
-def approval_source_blocker(value: Any, *, source_root: Path | None = None) -> str | None:
+def _source_record_id(source: str) -> str | None:
+    if OWNER_RECORD_SOURCE_RE.match(source):
+        return source.rsplit("#", 1)[1]
+    if GITHUB_SOURCE_RE.match(source):
+        return source.rsplit("#", 1)[1]
+    if HTTPS_GITHUB_SOURCE_RE.match(source):
+        return source.rstrip("/").rsplit("/", 1)[1]
+    return None
+
+
+def approval_source_blocker(
+    value: Any,
+    *,
+    source_root: Path | None = None,
+    receipt: Mapping[str, Any] | None = None,
+) -> str | None:
     if not isinstance(value, str):
         return "APPROVAL_SOURCE_UNVERIFIABLE"
     text = value.strip()
     if text.lower() in PLACEHOLDER_APPROVAL_SOURCES:
         return "APPROVAL_SOURCE_UNVERIFIABLE"
-    if text.startswith("https://") or text.startswith("github:"):
-        return None
-    if text.startswith("owner-record:"):
-        locator = text.split(":", 1)[1]
-        root = source_root or Path(os.environ.get("HX_APPROVAL_SOURCE_ROOT") or ".")
-        path = Path(locator)
-        if not path.is_absolute():
-            path = root / locator
-        if path.is_file() and path.stat().st_size > 0:
-            return None
+    record_id = _source_record_id(text)
+    if record_id is None:
         return "APPROVAL_SOURCE_UNVERIFIABLE"
-    return "APPROVAL_SOURCE_UNVERIFIABLE"
+    if not isinstance(receipt, Mapping):
+        return "APPROVAL_SOURCE_UNVERIFIABLE"
+    locator = receipt.get("APPROVAL_SOURCE_RECORD")
+    if not isinstance(locator, str) or not locator.strip():
+        return "APPROVAL_SOURCE_UNVERIFIABLE"
+    root = source_root or Path(os.environ.get("HX_APPROVAL_SOURCE_ROOT") or ".")
+    path = Path(locator)
+    if not path.is_absolute():
+        path = root / locator
+    payload, blocker = load_json_file(path)
+    if blocker or payload is None:
+        return "APPROVAL_SOURCE_UNVERIFIABLE"
+    basis = str(payload.get("authorization_basis") or "").strip()
+    if (
+        str(payload.get("record_id") or "") != record_id
+        or basis.lower() in PLACEHOLDER_AUTHORIZATION_BASES
+        or payload.get("TASK_ID") != "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+        or payload.get("APPROVAL_SOURCE") != text
+    ):
+        return "APPROVAL_SOURCE_UNVERIFIABLE"
+    return None
 
 
 def approval_scope_blocker(scope: Any, grants: Mapping[str, bool]) -> str | None:
@@ -1168,8 +1223,10 @@ def evaluate_matrix_against_authority(
         registered_value = nested_get(registered, expected_ref_field or "")
         if not values_equal(row.get("REFERENCE_VALUE"), registered_value):
             blockers.append(f"{prefix}:REFERENCE_VALUE")
-        if row.get("ACTUAL_PRODUCER") != "run_bench_full_rating":
+        if row.get("ACTUAL_PRODUCER") != OFFICIAL_PRODUCTION_PRODUCER:
             blockers.append(f"{prefix}:ACTUAL_PRODUCER")
+        if production.get("producer") != OFFICIAL_PRODUCTION_PRODUCER:
+            blockers.append(f"{label}_PRODUCTION_PRODUCER")
         expected_actual_field = None
         if actual_fields is not None:
             expected_actual_field = actual_fields.get(quantity)
@@ -1244,41 +1301,144 @@ def same_geometry_and_boundary(
     return True
 
 
-def recompute_g06_checks(row: Mapping[str, Any]) -> dict[str, bool]:
-    records = {
-        str(item.get("FOULING_SCENARIO")): item
-        for item in (row.get("scenario_records") or [])
-        if isinstance(item, Mapping)
+def energy_residual_within_kernel_limit(residual: Any, duty_w: Any) -> bool:
+    """Existing kernel energy-balance criterion: residual <= max(10 W, 1e-4 * duty)."""
+    residual_n = _finite_decimal(residual)
+    duty = _finite_decimal(duty_w)
+    if residual_n is None or duty is None:
+        return False
+    limit = max(Decimal("10"), Decimal("0.0001") * max(duty, Decimal("1")))
+    return residual_n <= limit
+
+
+def _identity_matches_pinned_case(identity: Mapping[str, Any], bench: str, repo: Path) -> bool:
+    case_name = {
+        "IEC-BENCH-001": "tests/fixtures/v09_iec_bench_001_pinned_case.json",
+        "IEC-BENCH-002": "tests/fixtures/v09_iec_bench_002_pinned_case.json",
+        "IEC-BENCH-003": "tests/fixtures/v09_iec_bench_003_pinned_case.json",
+    }.get(bench)
+    if case_name is None:
+        return False
+    case_path = repo / case_name
+    if not case_path.is_file():
+        return False
+    case = json.loads(case_path.read_text(encoding="utf-8"))
+    tube = case.get("tube_side") or {}
+    shell = case.get("shell_side") or {}
+    expected = {
+        "tube_inlet_temperature_k": tube.get("inlet_temperature_k"),
+        "shell_inlet_temperature_k": shell.get("inlet_temperature_k"),
+        "tube_inlet_pressure_pa": tube.get("inlet_pressure_pa"),
+        "shell_inlet_pressure_pa": shell.get("inlet_pressure_pa"),
+        "tube_mass_flow_kg_s": tube.get("mass_flow_kg_s"),
+        "shell_mass_flow_kg_s": shell.get("mass_flow_kg_s"),
+        "tube_fluid": tube.get("fluid"),
+        "shell_fluid": shell.get("fluid"),
     }
-    clean = records.get("CLEAN") or {}
-    fouled = records.get("FOULED") or {}
-    clean_id = row.get("clean_identity") or clean.get("identity")
-    fouled_id = row.get("fouled_identity") or fouled.get("identity")
-    u_clean = _finite_decimal(row.get("u_clean_outer_w_m2_k") or clean.get("U_CLEAN"))
-    u_foul = _finite_decimal(row.get("u_fouled_outer_w_m2_k") or fouled.get("U_FOULED"))
-    q_clean = _finite_decimal(row.get("q_clean_w") or clean.get("Q_CLEAN"))
-    q_foul = _finite_decimal(row.get("q_fouled_w") or fouled.get("Q_FOULED"))
+    return all(values_equal(identity.get(field), value) for field, value in expected.items())
+
+
+def _scenario_pair(row: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
+    blockers: list[str] = []
+    records = row.get("scenario_records")
+    if not isinstance(records, list):
+        return {}, {}, ["G06_SCENARIO_RECORDS_MISSING"]
+    clean_rows = [
+        item
+        for item in records
+        if isinstance(item, Mapping) and item.get("FOULING_SCENARIO") == "CLEAN"
+    ]
+    fouled_rows = [
+        item
+        for item in records
+        if isinstance(item, Mapping) and item.get("FOULING_SCENARIO") == "FOULED"
+    ]
+    if len(records) != 2 or len(clean_rows) != 1 or len(fouled_rows) != 1:
+        blockers.append("G06_SCENARIO_CARDINALITY")
+    clean = dict(clean_rows[0]) if len(clean_rows) == 1 else {}
+    fouled = dict(fouled_rows[0]) if len(fouled_rows) == 1 else {}
+    return clean, fouled, blockers
+
+
+def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) -> dict[str, bool]:
+    clean, fouled, _pair_blockers = _scenario_pair(row)
+    bench = str(row.get("iec_id") or "")
+    clean_id = clean.get("identity") if isinstance(clean.get("identity"), Mapping) else None
+    fouled_id = fouled.get("identity") if isinstance(fouled.get("identity"), Mapping) else None
+    row_clean_id = (
+        row.get("clean_identity") if isinstance(row.get("clean_identity"), Mapping) else None
+    )
+    row_fouled_id = (
+        row.get("fouled_identity") if isinstance(row.get("fouled_identity"), Mapping) else None
+    )
+    u_clean = _finite_decimal(clean.get("U_CLEAN"))
+    u_foul = _finite_decimal(fouled.get("U_FOULED"))
+    q_clean = _finite_decimal(clean.get("Q_CLEAN"))
+    q_foul = _finite_decimal(fouled.get("Q_FOULED"))
+    ua_clean = _finite_decimal(clean.get("UA_CLEAN"))
+    ua_foul = _finite_decimal(fouled.get("UA_FOULED"))
     r_fi = _finite_decimal(fouled.get("R_FOULING_INSIDE"))
     r_fo = _finite_decimal(fouled.get("R_FOULING_OUTSIDE"))
+    clean_r_fi = _finite_decimal(clean.get("R_FOULING_INSIDE"))
+    clean_r_fo = _finite_decimal(clean.get("R_FOULING_OUTSIDE"))
     positive = r_fi is not None and r_fo is not None and (r_fi > 0 or r_fo > 0)
     zero = r_fi is not None and r_fo is not None and r_fi == 0 and r_fo == 0
     area_basis = False
     if u_clean and u_foul and u_clean > 0 and u_foul > 0 and r_fi is not None and r_fo is not None:
         gap = (Decimal(1) / u_foul) - (Decimal(1) / u_clean)
         area_basis = abs(gap - (r_fi + r_fo)) <= Decimal("1e-9")
-    stored = row.get("checks") if isinstance(row.get("checks"), Mapping) else {}
+    identities_agree = (
+        isinstance(clean_id, Mapping)
+        and isinstance(fouled_id, Mapping)
+        and isinstance(row_clean_id, Mapping)
+        and isinstance(row_fouled_id, Mapping)
+        and all(
+            values_equal(clean_id.get(field), row_clean_id.get(field))
+            for field in G06_IDENTITY_FIELDS
+        )
+        and all(
+            values_equal(fouled_id.get(field), row_fouled_id.get(field))
+            for field in G06_IDENTITY_FIELDS
+        )
+    )
+    pinned_ok = True
+    if repo is not None and isinstance(clean_id, Mapping) and isinstance(fouled_id, Mapping):
+        pinned_ok = _identity_matches_pinned_case(
+            clean_id, bench, repo
+        ) and _identity_matches_pinned_case(fouled_id, bench, repo)
+    summary_agree = (
+        values_equal(row.get("q_clean_w"), clean.get("Q_CLEAN"))
+        and values_equal(row.get("q_fouled_w"), fouled.get("Q_FOULED"))
+        and values_equal(row.get("u_clean_outer_w_m2_k"), clean.get("U_CLEAN"))
+        and values_equal(row.get("u_fouled_outer_w_m2_k"), fouled.get("U_FOULED"))
+    )
+    solve_ok = (
+        row.get("status") in (None, "RATING_COMPUTATION_VALID")
+        and clean.get("SOLVE_STATUS", "RATING_COMPUTATION_VALID") == "RATING_COMPUTATION_VALID"
+        and fouled.get("SOLVE_STATUS", "RATING_COMPUTATION_VALID") == ("RATING_COMPUTATION_VALID")
+    )
+    # Row status is required on live records. Fixture and historical rows without
+    # SOLVE_STATUS still have to carry an explicit successful row status.
+    if row.get("status") != "RATING_COMPUTATION_VALID":
+        solve_ok = False
     return {
-        "clean_solve_success": stored.get("clean_solve_success") is True and bool(clean),
-        "fouled_solve_success": stored.get("fouled_solve_success") is True and bool(fouled),
-        "clean_energy_balance_pass": stored.get("clean_energy_balance_pass") is True,
-        "fouled_energy_balance_pass": stored.get("fouled_energy_balance_pass") is True,
-        "clean_converged": stored.get("clean_converged") is True
-        and clean.get("CONVERGENCE_STATUS") is True,
-        "fouled_converged": stored.get("fouled_converged") is True
-        and fouled.get("CONVERGENCE_STATUS") is True,
-        "same_geometry_and_boundary": same_geometry_and_boundary(clean_id, fouled_id),
+        "clean_solve_success": bool(clean) and solve_ok,
+        "fouled_solve_success": bool(fouled) and solve_ok,
+        "clean_energy_balance_pass": energy_residual_within_kernel_limit(
+            clean.get("ENERGY_RESIDUAL"), clean.get("Q_CLEAN")
+        ),
+        "fouled_energy_balance_pass": energy_residual_within_kernel_limit(
+            fouled.get("ENERGY_RESIDUAL"), fouled.get("Q_FOULED")
+        ),
+        "clean_converged": clean.get("CONVERGENCE_STATUS") is True,
+        "fouled_converged": fouled.get("CONVERGENCE_STATUS") is True,
+        "same_geometry_and_boundary": same_geometry_and_boundary(clean_id, fouled_id)
+        and identities_agree
+        and pinned_ok,
         "scenario_identity_correct": clean.get("FOULING_SCENARIO") == "CLEAN"
-        and fouled.get("FOULING_SCENARIO") == "FOULED",
+        and fouled.get("FOULING_SCENARIO") == "FOULED"
+        and clean.get("BENCH_ID") == bench
+        and fouled.get("BENCH_ID") == bench,
         "u_positive_finite": bool(
             u_clean is not None and u_foul is not None and u_clean > 0 and u_foul > 0
         ),
@@ -1288,11 +1448,20 @@ def recompute_g06_checks(row: Mapping[str, Any]) -> dict[str, bool]:
         or (u_clean is not None and u_foul is not None and u_foul < u_clean),
         "fouled_q_le_clean_q": q_clean is not None and q_foul is not None and q_foul <= q_clean,
         "fouling_area_basis_consistent": area_basis,
-        "clean_fouled_verification_pass": stored.get("clean_fouled_verification_pass") is True,
+        "clean_fouled_verification_pass": summary_agree
+        and ua_clean is not None
+        and ua_foul is not None
+        and ua_clean > 0
+        and ua_foul > 0
+        and ((not positive) or ua_foul < ua_clean)
+        and clean_r_fi == 0
+        and clean_r_fo == 0,
     }
 
 
-def verify_g06_actual(payload: Mapping[str, Any], *, execution_id: str) -> dict[str, Any]:
+def verify_g06_actual(
+    payload: Mapping[str, Any], *, execution_id: str, repo: Path | None = None
+) -> dict[str, Any]:
     blockers: list[str] = []
     if payload.get("EXECUTION_ID") != execution_id:
         blockers.append("G06_EXECUTION_ID")
@@ -1311,12 +1480,21 @@ def verify_g06_actual(payload: Mapping[str, Any], *, execution_id: str) -> dict[
         seen.append(bench)
         records = row.get("scenario_records") or []
         scenario_count += len(records) if isinstance(records, list) else 0
-        checks = recompute_g06_checks(row)
+        _clean, _fouled, pair_blockers = _scenario_pair(row)
+        blockers.extend(f"{bench}:{item}" for item in pair_blockers)
+        checks = recompute_g06_checks(row, repo=repo)
         recomputed[bench] = checks
+        if row.get("status") != "RATING_COMPUTATION_VALID":
+            blockers.append(f"G06_SOLVE_STATUS:{bench}")
         if not g06_row_passes(checks):
             blockers.append(f"G06_ROW_FAIL:{bench}")
         if checks.get("same_geometry_and_boundary") is not True:
             blockers.append(f"G06_GEOMETRY_OR_BOUNDARY:{bench}")
+        if (
+            checks.get("clean_energy_balance_pass") is not True
+            or checks.get("fouled_energy_balance_pass") is not True
+        ):
+            blockers.append(f"G06_ENERGY_RESIDUAL:{bench}")
     if sorted(seen) != sorted(REQUIRED_BENCHES) or len(seen) != len(set(seen)):
         blockers.append("G06_BENCH_SET")
     if scenario_count != 6:
@@ -1354,6 +1532,11 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
                 blockers.append(f"CROSS_ENTRY_IDENTITY:{slot}:{entry}")
             if not row.get("canonical_result_hash"):
                 blockers.append(f"CROSS_ENTRY_RESULT_MISSING:{slot}:{entry}")
+            if row.get("rating_engine") != OFFICIAL_RATING_ENGINE:
+                blockers.append(f"CROSS_ENTRY_ENGINE:{slot}:{entry}")
+            thermal = str(row.get("thermal_authority_id") or "")
+            if not thermal.startswith(V09_THERMAL_AUTHORITY_PREFIX):
+                blockers.append(f"CROSS_ENTRY_THERMAL_AUTHORITY:{slot}:{entry}")
             pairs.append((slot, entry))
         extra_entries = sorted(set(entries) - set(CROSS_ENTRY_ENTRIES))
         for entry in extra_entries:
@@ -1380,6 +1563,33 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
             blockers.append(f"N1:{entry}:{n1}")
         if n2 != "NO_FEASIBLE_OFFICIAL_CANDIDATE":
             blockers.append(f"N2:{entry}:{n2}")
+    for slot in ("P220", "P250", "P275", "P330"):
+        entries = slots.get(slot) if isinstance(slots.get(slot), Mapping) else {}
+        hashes = []
+        classes = []
+        for entry in CROSS_ENTRY_ENTRIES:
+            row = entries.get(entry) if isinstance(entries, Mapping) else None
+            klass = (
+                None if not isinstance(row, Mapping) else row.get("engineering_feasibility_class")
+            )
+            if klass != "HAS_OFFICIAL_QUALIFIED_CANDIDATE":
+                blockers.append(f"{slot}_{entry}_NOT_OFFICIAL_FEASIBLE")
+            if isinstance(row, Mapping):
+                hashes.append(row.get("canonical_result_hash"))
+                classes.append(klass)
+        if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
+            blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
+        if len(set(classes)) != 1:
+            blockers.append(f"CROSS_ENTRY_CLASS_PARITY:{slot}")
+    for slot in ("N1", "N2"):
+        entries = slots.get(slot) if isinstance(slots.get(slot), Mapping) else {}
+        hashes = [
+            (entries.get(entry) or {}).get("canonical_result_hash")
+            for entry in CROSS_ENTRY_ENTRIES
+            if isinstance(entries, Mapping)
+        ]
+        if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
+            blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
     return {
         "PASS": not blockers,
         "unique_count": len(unique),
@@ -1413,13 +1623,30 @@ def verify_engineering_regression(
             blockers.append(f"REGRESSION_ENGINE_SET:{case_name}")
         for engine in REGRESSION_ENGINES:
             summary = engines_payload.get(engine)
+            candidates = summary.get("candidates") if isinstance(summary, Mapping) else None
+            declared = summary.get("candidate_count") if isinstance(summary, Mapping) else None
             if (
                 not isinstance(summary, Mapping)
                 or summary.get("error")
-                or int(summary.get("candidate_count") or 0) < 1
-                or not summary.get("candidates")
+                or not isinstance(candidates, list)
+                or not candidates
+                or declared != len(candidates)
             ):
                 blockers.append(f"{case_name}:{engine}:NO_CANDIDATE_RESULT")
+                continue
+            for index, candidate in enumerate(candidates):
+                if not isinstance(candidate, Mapping) or not candidate.get("candidate_id"):
+                    blockers.append(f"{case_name}:{engine}:CANDIDATE_IDENTITY:{index}")
+                    continue
+                content_keys = (
+                    "actual_q_w",
+                    "final_qualification",
+                    "thermal_blocked_code",
+                    "failed_constraints",
+                    "joint_class",
+                )
+                if not any(candidate.get(key) not in (None, "", []) for key in content_keys):
+                    blockers.append(f"{case_name}:{engine}:CANDIDATE_CONTENT:{index}")
     n2 = cases.get("N2_infeasible") if isinstance(cases.get("N2_infeasible"), Mapping) else {}
     if set(n2) != set(REGRESSION_ENGINES):
         blockers.append("REGRESSION_ENGINE_SET:N2_infeasible")
@@ -1443,24 +1670,29 @@ def classify_task174_actual_record(record: Mapping[str, Any] | None) -> dict[str
     status = record.get("task174_status")
     blockers = [str(item) for item in (record.get("task174_blockers") or [])]
     message = record.get("task174_exception_message")
-    if any("RuntimeError" in item for item in blockers) or (
-        isinstance(message, str) and "RuntimeError" in message
-    ):
+    exception_types = []
+    for item in blockers:
+        if "TASK174_MATERIALIZATION:" in item:
+            exception_types.append(item.split("TASK174_MATERIALIZATION:", 1)[1])
+    if isinstance(message, str) and ":" in message:
+        exception_types.append(message.split(":", 1)[0])
+    unique_types = sorted({item for item in exception_types if item})
+    if len(unique_types) > 1 or any(item != "ValueError" for item in unique_types):
         return classify_task174(
             status="BLOCKED",
-            blockers=blockers or ["TASK174_MATERIALIZATION:RuntimeError"],
-            exception_message=message or "RuntimeError",
+            blockers=blockers or ["TASK174_UNEXPECTED_EXCEPTION"],
+            exception_message=message or ",".join(unique_types) or "UNEXPECTED",
         )
-    if message is None and status == "BLOCKED" and "TASK174_MATERIALIZATION:ValueError" in blockers:
+    if status == "BLOCKED" and (
+        not isinstance(message, str) or KNOWN_TASK174_TOPOLOGY not in message
+    ):
         return {
             "TASK174_STATUS": "BLOCKED",
-            "CLASS": "KNOWN_CAPABILITY_CANDIDATE",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
             "KNOWN_CAPABILITY_LIMITATION": False,
-            "exception_message": None,
-            "blockers": blockers,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISSING"],
         }
-    if message is None and record.get("task174_known_topology") == KNOWN_TASK174_TOPOLOGY:
-        message = f"ValueError: {KNOWN_TASK174_TOPOLOGY}"
     return classify_task174(status=status, blockers=blockers, exception_message=message)
 
 
@@ -1483,6 +1715,10 @@ def verify_task174_consistency(
             actual = dict(locator)
     elif isinstance(locator, Mapping) and locator.get("CLASS") != actual.get("CLASS"):
         blockers.append("TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD")
+    if actual.get("CLASS") == "KNOWN_CAPABILITY_LIMITATION" and (
+        not isinstance(locator, Mapping) or locator.get("CLASS") != "KNOWN_CAPABILITY_LIMITATION"
+    ):
+        blockers.append("TASK174_KNOWN_LIMITATION_UNCONFIRMED")
     if (
         actual.get("CLASS") == "UNEXPECTED_OR_UNCLASSIFIED_FAILURE"
         and isinstance(locator, Mapping)
@@ -1515,6 +1751,14 @@ def verify_engineering_status_consistency(churchill: Mapping[str, Any]) -> dict[
     limited = churchill.get("limited_domain_admission") or {}
     if limited.get("LIMITED_DOMAIN_ADMITTED") is not True:
         blockers.append("CHURCHILL_LIMITED_DOMAIN_NOT_ADMITTED")
+    if churchill.get("status") != "PASS":
+        blockers.append(f"CHURCHILL_STATUS={churchill.get('status')}")
+    if official.get("tube_property_valid") is not True:
+        blockers.append("TUBE_PROPERTY_INVALID")
+    if official.get("shell_property_valid") is not True:
+        blockers.append("SHELL_PROPERTY_INVALID")
+    if official.get("limited_churchill_friction_used") is not True:
+        blockers.append("LIMITED_CHURCHILL_FRICTION_NOT_USED")
     if churchill.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is True:
         blockers.append("CHURCHILL_DOMAIN_EXPANDED")
     return {

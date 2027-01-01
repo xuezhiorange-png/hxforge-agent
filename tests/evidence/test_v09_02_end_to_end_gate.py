@@ -125,15 +125,29 @@ def test_66_task174_runtime_error_not_masked_by_locator(
 
 
 def _write_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: object) -> Path:
-    source = tmp_path / "owner-approval-source.txt"
-    source.write_text("owner authorization record\n", encoding="utf-8")
+    source = tmp_path / "owner-approval-source.json"
+    source_text = "owner-record:owner-approval-source.json#iso-r4-receipt"
+    source.write_text(
+        json.dumps(
+            {
+                "record_id": "iso-r4-receipt",
+                "authorization_basis": "isolated-test-authority",
+                "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+                "APPROVAL_SOURCE": source_text,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     monkeypatch.setenv("HX_APPROVAL_SOURCE_ROOT", str(tmp_path))
     receipt = {
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
         "APPROVED_COMMIT_SHA": gate._git_head(),
         "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST": scope_digest(REPO),
         "APPROVAL_SCOPE": ["engineering-final-acceptance"],
-        "APPROVAL_SOURCE": "owner-record:owner-approval-source.txt",
+        "APPROVAL_SOURCE": source_text,
+        "APPROVAL_SOURCE_RECORD": "owner-approval-source.json",
         "APPROVED_THRESHOLD_REGISTER_DIGEST": sha256_file(
             REPO
             / "docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json"
@@ -166,6 +180,8 @@ def test_67_invalid_approval_timestamp(tmp_path: Path, monkeypatch: pytest.Monke
     report = _run_gate(tmp_path, monkeypatch, None)
     assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
     assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "APPROVAL_TIMESTAMP_INVALID"
+    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
+    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
 
 
 def test_68_review_only_scope_cannot_grant_final_approval(
@@ -175,6 +191,8 @@ def test_68_review_only_scope_cannot_grant_final_approval(
     report = _run_gate(tmp_path, monkeypatch, None)
     assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
     assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "APPROVAL_SCOPE_INSUFFICIENT"
+    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
+    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
 
 
 def test_69_final_flag_without_threshold_and_iec_grants(
@@ -190,6 +208,8 @@ def test_69_final_flag_without_threshold_and_iec_grants(
     assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
     assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
     assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "PARTIAL_ENGINEERING_AUTHORIZATION"
+    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
+    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
 
 
 def test_70_replaced_a4_is_not_covered_by_old_a3_digest(

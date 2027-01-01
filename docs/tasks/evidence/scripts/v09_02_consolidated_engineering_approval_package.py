@@ -142,7 +142,7 @@ def main() -> int:
         production=None if production.get("missing") else production,
         label="A4",
     )
-    g06_gate = verify_g06_actual(g06, execution_id=execution_for_gate)
+    g06_gate = verify_g06_actual(g06, execution_id=execution_for_gate, repo=REPO)
     a3_independent = a3_gate["PASS"] is True
     a4_independent = a4_gate["PASS"] is True
     g06_independent = g06_gate["PASS"] is True
@@ -215,7 +215,10 @@ def main() -> int:
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
         "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
         "HEAD_SHA": head,
-        "EXECUTION_COMPLETE": False,
+        "EXECUTION_COMMIT": head,
+        "REVIEWED_SOURCE_COMMIT": head,
+        "EXECUTION_COMPLETE": True,
+        "TECHNICAL_EXECUTION_COMPLETE": True,
         "approval_items": {
             "A_P330_discrete_space_and_candidates": {
                 "stopped_580mm_211_joint_qualified_count": p330.get(

@@ -96,26 +96,43 @@ def main() -> int:
         provider_name = (outcome.provenance or {}).get("property_provider") or type(
             provider
         ).__name__
-        clean_identity = g06_identity_snapshot(
-            scenario="CLEAN",
+
+        def _solved_identity(
+            scenario: str,
+            kernel: object,
+            *,
+            outcome=outcome,
             geometry_identity=geometry_identity,
-            area_outer_m2=outcome.area_outer_m2,
-            physical_tube_count=outcome.physical_tube_count,
             spec=spec,
             case=case,
-            arrangement=amended_identity.get("arrangement"),
-            property_provider=provider_name,
-        )
-        fouled_identity = g06_identity_snapshot(
-            scenario="FOULED",
-            geometry_identity=geometry_identity,
-            area_outer_m2=outcome.area_outer_m2,
-            physical_tube_count=outcome.physical_tube_count,
-            spec=spec,
-            case=case,
-            arrangement=amended_identity.get("arrangement"),
-            property_provider=provider_name,
-        )
+            amended_identity=amended_identity,
+            provider_name=provider_name,
+        ) -> dict:
+            resistance = getattr(kernel, "resistance", None) if kernel is not None else None
+            area = (
+                getattr(resistance, "area_outer_m2", None)
+                if resistance is not None
+                else outcome.area_outer_m2
+            )
+            snapshot = g06_identity_snapshot(
+                scenario=scenario,
+                geometry_identity=geometry_identity,
+                area_outer_m2=area,
+                physical_tube_count=outcome.physical_tube_count,
+                spec=spec,
+                case=case,
+                arrangement=amended_identity.get("arrangement"),
+                property_provider=provider_name,
+            )
+            if kernel is not None:
+                snapshot["tube_inlet_temperature_k"] = kernel.tube_inlet_t_k
+                snapshot["shell_inlet_temperature_k"] = kernel.shell_inlet_t_k
+            snapshot["SOLVE_STATUS"] = outcome.status
+            snapshot["KERNEL_STATUS"] = None if kernel is None else str(kernel.status)
+            return snapshot
+
+        clean_identity = _solved_identity("CLEAN", clean)
+        fouled_identity = _solved_identity("FOULED", foul)
         checks = {
             "clean_solve_success": clean is not None
             and outcome.status == "RATING_COMPUTATION_VALID",
@@ -194,6 +211,9 @@ def main() -> int:
                     "T_SHELL_OUT": None if kernel is None else kernel.shell_outlet_t_k,
                     "ENERGY_RESIDUAL": None if kernel is None else kernel.energy_balance_residual_w,
                     "CONVERGENCE_STATUS": None if kernel is None else kernel.converged,
+                    "SOLVE_STATUS": outcome.status,
+                    "ENERGY_BALANCE_PASS": None if kernel is None else kernel.energy_balance_pass,
+                    "KERNEL_Q_W": None if kernel is None else kernel.q_w,
                     "ORIGINAL_BENCH_FOULING_M2_K_W": disclosed,
                     "G06_SENSITIVITY_FOULING_M2_K_W": (
                         {"inside": "0", "outside": "0", "source": "TASK037_CLEAN"}

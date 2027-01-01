@@ -56,6 +56,40 @@ from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geo
 REPO = Path(__file__).resolve().parents[4]
 
 
+def _task174_actual_exception_message(producer_fix: Any, bundle: Any) -> str | None:
+    """Capture the materialization exception at the evidence layer.
+
+    Task174's production result currently stores the exception type only. The
+    evidence record keeps the actual type and reason so a locator cannot supply
+    a missing cause.
+    """
+    if (
+        producer_fix is None
+        or producer_fix.structural is None
+        or bundle is None
+        or getattr(bundle, "task020_configuration", None) is None
+    ):
+        return None
+    from hexagent.exchangers.shell_tube.task173_integrated_sizing.candidate_materialization import (
+        materialize_candidate_task171,
+    )
+
+    try:
+        materialize_candidate_task171(
+            candidate=producer_fix.structural.candidate,
+            configuration=bundle.task020_configuration,
+            layout=bundle.task021_layout,
+            bundle_geometry=bundle.task022_geometry,
+            baffle_geometry=bundle.task024_geometry,
+            task025_result=bundle.task025_result,
+            task024_request=bundle.task024_request,
+            task025_request=bundle.task025_request,
+        )
+    except Exception as exc:
+        return f"{type(exc).__name__}: {exc}"
+    return None
+
+
 def _build_t168_and_candidate(iec_id: str, *, provider: CoolPropProvider) -> tuple[Any, Any, Any]:
     case_path = REPO / f"tests/fixtures/v09_{iec_id.lower().replace('-', '_')}_pinned_case.json"
     spec = load_iec_fixed_geometry_spec(iec_id)
@@ -266,7 +300,9 @@ def run_bench_002_churchill() -> dict:
             ),
             "task174_status": hyd_verify.task174_status if hyd_verify else "NOT_RUN",
             "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
-            "task174_exception_message": None,
+            "task174_exception_message": _task174_actual_exception_message(
+                producer_fix, bnd_bundle
+            ),
             "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
             "shell_modeled_total_dp_pa": hyd_verify.shell_total_dp_pa if hyd_verify else None,
             "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass

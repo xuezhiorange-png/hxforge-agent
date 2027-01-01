@@ -86,12 +86,19 @@ def _r0_replay() -> dict:
     witness = {}
     if witness_path.is_file():
         witness = json.loads(witness_path.read_text(encoding="utf-8"))
+    actual_exit = proc.returncode
+    safe_witness = {
+        key: value
+        for key, value in witness.items()
+        if key not in {"script_exit_code", "status", "R0_PROCESS_EXIT_CODE"}
+    }
     return {
-        "script_exit_code": proc.returncode,
-        "status": witness.get("pytest_r0_track_status", "BLOCKED")
-        if proc.returncode == 0 and witness.get("R0_V08_MATRIX_HASH_MATCH")
+        **safe_witness,
+        "script_exit_code": actual_exit,
+        "R0_PROCESS_EXIT_CODE": actual_exit,
+        "status": "PASS"
+        if actual_exit == 0 and witness.get("R0_V08_MATRIX_HASH_MATCH")
         else "FAIL",
-        **witness,
     }
 
 
@@ -395,12 +402,30 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
     details["R0"] = {k: r0[k] for k in ("accepted", "BLOCKERS")}
     blockers.extend(f"R0:{item}" for item in r0["BLOCKERS"])
     witness = r0["payload"]
-    if witness.get("R0_V08_ACTUAL_RECOMPUTED_HASH") != R0_PINNED_MATRIX_HASH:
+    actual_hash = witness.get("R0_V08_ACTUAL_RECOMPUTED_HASH")
+    hash_matches_pin = actual_hash == R0_PINNED_MATRIX_HASH
+    if not hash_matches_pin:
         blockers.append("R0_HASH_MISMATCH")
+    if witness.get("R0_V08_MATRIX_HASH_MATCH") is not hash_matches_pin:
+        blockers.append("R0_HASH_FLAG_INCONSISTENT")
     if witness.get("pytest_r0_track_status") != "PASS":
         blockers.append("R0_PYTEST_NOT_PASS")
+    if witness.get("LEGACY_REPLAY_EXECUTED") is not True:
+        blockers.append("R0_REPLAY_NOT_EXECUTED")
+    coverage = witness.get("LEGACY_REPLAY_COVERAGE")
+    collected = None
+    targets = None
+    if isinstance(coverage, dict):
+        collected = coverage.get("r0_v08_exact_replay_collected_node_count")
+        targets = coverage.get("pytest_targets_executed")
+    if not isinstance(collected, int) or collected < 1:
+        blockers.append("R0_COVERAGE_EMPTY")
+    if not isinstance(targets, list) or not targets:
+        blockers.append("R0_EXECUTION_TARGETS_MISSING")
     if exits.get("R0_EXIT_CODE") != 0:
         blockers.append("R0_EXIT_CODE_ENFORCED")
+    if report.get("R0_PROCESS_EXIT_CODE") not in (None, exits.get("R0_EXIT_CODE")):
+        blockers.append("R0_PROCESS_EXIT_CODE_MISMATCH")
 
     frozen = accept_current_output(
         returncode=exits.get("FROZEN_IEC_EXIT_CODE"),
@@ -409,6 +434,11 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         required_fields=("EXECUTION_ID", "FROZEN_IEC_MANIFEST_MATCH"),
     )
     blockers.extend(f"FROZEN:{item}" for item in frozen["BLOCKERS"])
+    frozen_payload = frozen["payload"] if frozen["accepted"] else {}
+    if frozen_payload.get("FROZEN_IEC_MANIFEST_MATCH") is not iec_set.get(
+        "FROZEN_IEC_MANIFEST_MATCH"
+    ):
+        blockers.append("FROZEN_IEC_GENERATOR_DISK_CONFLICT")
 
     production_accept = accept_current_output(
         returncode=exits.get("IEC_PRODUCTION_EXIT_CODE"),
@@ -470,7 +500,7 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         required_fields=("EXECUTION_ID", "bench_rows"),
     )
     blockers.extend(f"G06:{item}" for item in g06_accept["BLOCKERS"])
-    g06_gate = verify_g06_actual(g06_accept["payload"], execution_id=execution_id)
+    g06_gate = verify_g06_actual(g06_accept["payload"], execution_id=execution_id, repo=REPO)
     details["G06"] = g06_gate
     if not g06_gate["PASS"]:
         blockers.append("G06_INDEPENDENT_GATE_FAIL")
@@ -488,8 +518,27 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         blockers.append("INNER_CALCULATOR_NONZERO")
     if nested.get("FINAL_GATE_RESULT") != "PASS":
         blockers.append("NESTED_REFERENCE_GATE_FAIL")
-    if int(ref_accept["payload"].get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0) < 3:
+    if int(ref_accept["payload"].get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0) != 3:
         blockers.append("AMENDED_INDEPENDENT_REFERENCE_INCOMPLETE")
+    if int(ref_accept["payload"].get("INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0) != 3:
+        blockers.append("FROZEN_INDEPENDENT_REFERENCE_INCOMPLETE")
+    consistency_rows = ref_accept["payload"].get("REFERENCE_CONSISTENCY")
+    if not isinstance(consistency_rows, list) or len(consistency_rows) != 3:
+        blockers.append("REFERENCE_CONSISTENCY_ROWS_INCOMPLETE")
+    else:
+        for row in consistency_rows:
+            workbook = row.get("workbook") if isinstance(row, dict) else {}
+            numerical = row.get("numerical") if isinstance(row, dict) else {}
+            if (
+                not isinstance(row, dict)
+                or row.get("consistent") is not True
+                or workbook.get("FORMULA_IDENTICAL") is not True
+                or workbook.get("WORKSHEET_CONTENT_IDENTICAL") is not True
+                or numerical.get("NUMERICAL_PAYLOAD_IDENTICAL") is not True
+            ):
+                blockers.append(
+                    f"REFERENCE_DETAIL_FAIL:{row.get('iec_id') if isinstance(row, dict) else 'row'}"
+                )
 
     churchill_accept = accept_current_output(
         returncode=exits.get("CHURCHILL_EXIT_CODE"),
@@ -588,7 +637,8 @@ def build_report(*, skip_slow: bool = False) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     marker = output_dir / "EXECUTION_BATCH.json"
     existing = [path for path in output_dir.iterdir() if path.name != "EXECUTION_BATCH.json"]
-    if existing:
+    sealed_review = os.environ.get("HX_EVIDENCE_SEALED_REVIEW") == "1"
+    if existing and not sealed_review:
         prior = {}
         if marker.is_file():
             try:
@@ -597,7 +647,23 @@ def build_report(*, skip_slow: bool = False) -> dict:
                 prior = {}
         if prior.get("EXECUTION_ID") != execution_id:
             raise RuntimeError("OUTPUT_DIR_REUSED_WITH_FOREIGN_BATCH")
-    marker.write_text(json.dumps({"EXECUTION_ID": execution_id}, indent=2) + "\n", encoding="utf-8")
+        raise RuntimeError("SAME_BATCH_STALE_OUTPUT")
+    if sealed_review:
+        raise RuntimeError("SEALED_REVIEW_IS_NOT_A_NEW_EXECUTION")
+    marker.write_text(
+        json.dumps(
+            {
+                "EXECUTION_ID": execution_id,
+                "NEW_EXECUTION": True,
+                "STARTED_AT_UTC": __import__("datetime")
+                .datetime.now(__import__("datetime").UTC)
+                .isoformat(),
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     os.environ["HX_EVIDENCE_EXECUTION_ID"] = execution_id
     os.environ["HX_EVIDENCE_OUTPUT_DIR"] = str(output_dir)
     head = _git_head()
@@ -625,8 +691,9 @@ def build_report(*, skip_slow: bool = False) -> dict:
     }
     exits: dict[str, int | None] = {}
     r0 = _r0_replay()
-    exits["R0_EXIT_CODE"] = r0.get("script_exit_code")
-    report["R0_EXIT_CODE"] = r0.get("script_exit_code")
+    exits["R0_EXIT_CODE"] = r0.get("R0_PROCESS_EXIT_CODE", r0.get("script_exit_code"))
+    report["R0_EXIT_CODE"] = exits["R0_EXIT_CODE"]
+    report["R0_PROCESS_EXIT_CODE"] = exits["R0_EXIT_CODE"]
     report["R0_V08_ACTUAL_RECOMPUTED_HASH"] = r0.get("R0_V08_ACTUAL_RECOMPUTED_HASH")
     report["R0_V08_PINNED_EXPECTED_HASH"] = r0.get("R0_V08_PINNED_EXPECTED_HASH")
     report["R0_V08_MATRIX_HASH_MATCH"] = r0.get("R0_V08_MATRIX_HASH_MATCH")
@@ -686,7 +753,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
         report["G06_ACTUAL_SOLVE_RESULTS"] = g06_live
         cross_entry = _cross_entry_18()
         exits["CROSS_ENTRY_EXIT_CODE"] = cross_entry.get("exit_code")
-        report["REGRESSION_18_OF_18"] = False
+        report["REGRESSION_18_OF_18"] = cross_entry.get("REGRESSION_18_OF_18") is True
         report["P330_THREE_ENTRY_JOINT"] = cross_entry.get("P330_THREE_ENTRY_JOINT") or {}
         report["CROSS_ENTRY_EXECUTION"] = cross_entry
         p1 = _run(
@@ -765,8 +832,26 @@ def build_report(*, skip_slow: bool = False) -> dict:
         "status": "PENDING_OWNER_REVIEW",
         "all_authorizations_false": True,
     }
-    report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
-    report["EXECUTION_COMPLETE"] = False
+    github_sha = os.environ.get("GITHUB_SHA")
+    report["EXECUTION_COMMIT"] = head
+    report["REVIEWED_SOURCE_COMMIT"] = head
+    report["HEAD_SHA"] = head
+    report["CI_CHECKOUT_SHA"] = github_sha
+    report["CI_CHECKOUT_IS_MERGE_PREVIEW"] = bool(github_sha and github_sha != head)
+    from v09_02_acceptance_integrity import scope_digest
+
+    report["SOURCE_SCOPE_DIGEST"] = scope_digest(REPO)
+    report["CI_STATUS"] = (
+        "GITHUB_ACTIONS" if os.environ.get("GITHUB_ACTIONS") == "true" else "LOCAL_EVIDENCE_GATE"
+    )
+    report["CI_SKIPPED_JOBS_AND_REASONS"] = (
+        []
+        if os.environ.get("GITHUB_ACTIONS") == "true"
+        else [{"job": "github-actions", "reason": "LOCAL_RUN"}]
+    )
+    report["TECHNICAL_EXECUTION_COMPLETE"] = not skip_slow
+    report["EXECUTION_COMPLETE"] = not skip_slow
+    report["NEW_EXECUTION"] = True
     pkg_proc = _run(
         [
             sys.executable,
@@ -811,6 +896,8 @@ def build_report(*, skip_slow: bool = False) -> dict:
         for key in (
             "BLOCKER_CODE",
             "OBTAINED_AUTHORIZATIONS",
+            "DECLARED_AUTHORIZATIONS",
+            "VERIFIED_AUTHORIZATIONS",
             "MISSING_AUTHORIZATIONS",
             "APPROVAL_SCOPE",
         )
@@ -829,12 +916,28 @@ def build_report(*, skip_slow: bool = False) -> dict:
     report["CROSS_ENTRY_EXACT_18_VERIFIED"] = (live_details.get("CROSS_ENTRY") or {}).get(
         "PASS"
     ) is True
+    report["REGRESSION_18_OF_18"] = report["CROSS_ENTRY_EXACT_18_VERIFIED"]
     report["A1_A2_ACTUAL_HASH_VERIFIED"] = (live_details.get("A1_A2") or {}).get(
         "A1_A2_FROZEN_EVIDENCE_UNCHANGED"
     ) is True
-    report["APPROVAL_EVIDENCE_BINDING_COMPLETE"] = (live_details.get("EVIDENCE_BINDING") or {}).get(
-        "COMPLETE"
-    ) is True
+    binding_complete = (live_details.get("EVIDENCE_BINDING") or {}).get("COMPLETE") is True
+    package_digest = None
+    package_path = Path(str(report.get("OUTPUT_DIR"))) / (
+        "V09-02-consolidated-engineering-approval-package-r1.json"
+    )
+    if package_path.is_file():
+        try:
+            package_payload = json.loads(package_path.read_text(encoding="utf-8"))
+            package_digest = (package_payload.get("EVIDENCE_BINDING") or {}).get(
+                "APPROVED_EVIDENCE_DIGEST"
+            )
+        except json.JSONDecodeError:
+            package_digest = None
+    live_digest = (live_details.get("EVIDENCE_BINDING") or {}).get("APPROVED_EVIDENCE_DIGEST")
+    digest_match = package_digest is not None and package_digest == live_digest
+    report["RUNTIME_EVIDENCE_FILES_COMPLETE"] = binding_complete
+    report["APPROVAL_PACKAGE_DIGEST_MATCH"] = digest_match
+    report["APPROVAL_EVIDENCE_BINDING_COMPLETE"] = binding_complete and digest_match
     churchill = report.get("CHURCHILL_ACTUAL_BENCH_002_RESULTS") or {}
     full_path = churchill.get("full_path_device_tube_hydraulics") or {}
     classification = report.get("TASK174_CLASSIFICATION") or {}
@@ -903,19 +1006,55 @@ def _evaluate_approval_gate(report: dict) -> dict:
         if not package
         else (package.get("EVIDENCE_BINDING") or {}).get("APPROVED_EVIDENCE_DIGEST")
     )
+    package_conflict = None
+    if package_blocker is None and package:
+        if package.get("HEAD_SHA") != str(report.get("HEAD_SHA") or ""):
+            package_conflict = "APPROVAL_PACKAGE_HEAD_MISMATCH"
+        elif package.get("TASK_ID") != "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE":
+            package_conflict = "APPROVAL_PACKAGE_TASK_MISMATCH"
+        elif package_digest != binding["APPROVED_EVIDENCE_DIGEST"]:
+            package_conflict = "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+        elif package.get("FORMAL_APPROVAL") is True and approval.get("FORMAL_APPROVAL") is not True:
+            package_conflict = "APPROVAL_PACKAGE_CONFLICT"
+        elif approval.get("FORMAL_APPROVAL") is True and (
+            package.get("FORMAL_APPROVAL") is not True
+            or package.get("FINAL_ACCEPTANCE_RECORDED") is not True
+            or package.get("APPROVAL_BLOCKER") not in (None, "")
+        ):
+            package_conflict = "APPROVAL_PACKAGE_REJECTED"
     formal = (
         package_blocker is None
+        and package_conflict is None
         and approval.get("FORMAL_APPROVAL") is True
         and approval.get("FINAL_ACCEPTANCE_RECORDED") is True
+        and package.get("FORMAL_APPROVAL") is True
+        and package.get("FINAL_ACCEPTANCE_RECORDED") is True
+        and package.get("APPROVAL_BLOCKER") in (None, "")
+        and package.get("HEAD_SHA") == str(report.get("HEAD_SHA") or "")
         and package_digest == binding["APPROVED_EVIDENCE_DIGEST"]
         and binding["COMPLETE"] is True
     )
+    blocker = None
+    if not formal:
+        blocker = (
+            package_conflict
+            or approval.get("BLOCKER_CODE")
+            or package_blocker
+            or "APPROVAL_RECORD_MISSING"
+        )
+    obtained = (
+        approval.get("OBTAINED_AUTHORIZATIONS") or []
+        if formal or approval.get("BLOCKER_CODE") is None
+        else []
+    )
+    if approval.get("BLOCKER_CODE") is not None or package_conflict is not None:
+        obtained = []
     return {
         "ENGINEERING_APPROVAL_GATE_PASS": formal,
-        "BLOCKER_CODE": None
-        if formal
-        else (approval.get("BLOCKER_CODE") or package_blocker or "APPROVAL_RECORD_MISSING"),
-        "OBTAINED_AUTHORIZATIONS": approval.get("OBTAINED_AUTHORIZATIONS") or [],
+        "BLOCKER_CODE": blocker,
+        "OBTAINED_AUTHORIZATIONS": obtained,
+        "DECLARED_AUTHORIZATIONS": approval.get("DECLARED_AUTHORIZATIONS") or [],
+        "VERIFIED_AUTHORIZATIONS": obtained,
         "MISSING_AUTHORIZATIONS": approval.get("MISSING_AUTHORIZATIONS") or [],
         "APPROVAL_SCOPE": approval.get("APPROVAL_SCOPE"),
         "package": package or {},
@@ -989,7 +1128,11 @@ def main() -> int:
     parser.add_argument("--skip-slow", action="store_true", help="Skip CoolProp-heavy sections")
     parser.add_argument("--ci", action="store_true")
     args = parser.parse_args()
-    report = build_report(skip_slow=args.skip_slow)
+    try:
+        report = build_report(skip_slow=args.skip_slow)
+    except RuntimeError as exc:
+        print(json.dumps({"EVIDENCE_GATE_PASS": False, "BLOCKER_CODE": str(exc)}))
+        return 1
     out = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"]) / "V09-02-actual-evidence-gate-r1.json"
     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     ARTIFACT.mkdir(parents=True, exist_ok=True)
