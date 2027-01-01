@@ -32,6 +32,32 @@ jobs:
         with:
           version: "0.11.25"
       - run: uv sync --locked --all-extras
+      - name: Provision TASK169 dual-runtime executables
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv python install 3.11 3.12
+          export TASK164_RUNTIME_ROOT="${RUNNER_TEMP}/task169-runtimes"
+          export TASK164_REQUIREMENTS_PATH="${TASK164_RUNTIME_ROOT}/requirements.txt"
+          mkdir -p "${TASK164_RUNTIME_ROOT}"
+          uv export --locked --all-extras --format requirements.txt --no-hashes \
+            --no-emit-project --output-file "${TASK164_REQUIREMENTS_PATH}"
+          uv venv --no-project --python "$(uv python find 3.11)" \
+            "${TASK164_RUNTIME_ROOT}/py311"
+          uv pip install --python "${TASK164_RUNTIME_ROOT}/py311/bin/python" --strict \
+            --requirement "${TASK164_REQUIREMENTS_PATH}"
+          uv pip install --python "${TASK164_RUNTIME_ROOT}/py311/bin/python" --strict \
+            --no-deps --editable .
+          uv venv --no-project --python "$(uv python find 3.12)" \
+            "${TASK164_RUNTIME_ROOT}/py312"
+          uv pip install --python "${TASK164_RUNTIME_ROOT}/py312/bin/python" --strict \
+            --requirement "${TASK164_REQUIREMENTS_PATH}"
+          uv pip install --python "${TASK164_RUNTIME_ROOT}/py312/bin/python" --strict \
+            --no-deps --editable .
+          echo "TASK169_PY311_EXECUTABLE=${TASK164_RUNTIME_ROOT}/py311/bin/python" >> "${GITHUB_ENV}"
+          echo "TASK169_PY312_EXECUTABLE=${TASK164_RUNTIME_ROOT}/py312/bin/python" >> "${GITHUB_ENV}"
+          echo "TASK164_PY311_EXECUTABLE=${TASK164_RUNTIME_ROOT}/py311/bin/python" >> "${GITHUB_ENV}"
+          echo "TASK164_PY312_EXECUTABLE=${TASK164_RUNTIME_ROOT}/py312/bin/python" >> "${GITHUB_ENV}"
       - name: R0-V08 matrix recompute and historical pytest
         env:
           PYTHONPATH: "."

@@ -31,6 +31,44 @@ from v09_02_acceptance_integrity import (  # noqa: E402
 BENCHES = ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003")
 
 
+def _fixture_r0_coverage() -> dict[str, Any]:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            "-o",
+            "addopts=",
+            "tests/exchangers/shell_tube/test_task169_selection_release.py",
+        ],
+        cwd=REPO,
+        env={**os.environ, "PYTHONPATH": ".", "HX_R0_V08_REPLAY_ACTIVE": "1"},
+        capture_output=True,
+        text=True,
+    )
+    nodes = [
+        line.strip().split()[0]
+        for line in proc.stdout.splitlines()
+        if line.strip().startswith(
+            "tests/exchangers/shell_tube/test_task169_selection_release.py::"
+        )
+    ]
+    return {
+        "r0_v08_exact_replay_collected_node_count": len(nodes),
+        "r0_v08_exact_replay_collected_nodes": nodes,
+        "r0_v08_exact_replay_executed_nodes": list(nodes),
+        "r0_v08_exact_replay_passed_nodes": list(nodes),
+        "r0_v08_exact_replay_failed_nodes": [],
+        "r0_v08_exact_replay_skipped_nodes": [],
+        "r0_v08_exact_replay_collected_nodes_sample": nodes[:20],
+        "pytest_targets_executed": [
+            "tests/exchangers/shell_tube/test_task169_selection_release.py"
+        ],
+    }
+
+
 def _write(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(payload, str):
@@ -165,7 +203,22 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "baffle_cut_height_m": identity["baffle_cut_height_m"],
             "layout": identity["layout"],
             "area_outer_m2": identity["area_outer_m2"],
+            "provenance": "SAME_EXECUTION_PRODUCER_OBJECT",
         }
+        tube_in = float(identity["tube_inlet_temperature_k"])
+        shell_in = float(identity["shell_inlet_temperature_k"])
+        tube_is_hot = tube_in > shell_in
+        clean_q = "200000.01" if tube_is_hot else "-200000.01"
+        clean_shell_q = "200000" if tube_is_hot else "-200000"
+        fouled_q = "190000.01" if tube_is_hot else "-190000.01"
+        fouled_shell_q = "190000" if tube_is_hot else "-190000"
+        clean_tube_out = "310.15" if tube_is_hot else str(tube_in + 8.0)
+        clean_shell_out = str(shell_in + 8.0) if tube_is_hot else str(shell_in - 8.0)
+        fouled_tube_out = "309.15" if tube_is_hot else str(tube_in + 7.0)
+        fouled_shell_out = str(shell_in + 7.0) if tube_is_hot else str(shell_in - 7.0)
+        if tube_is_hot:
+            clean_tube_out = str(tube_in - 4.0)
+            fouled_tube_out = str(tube_in - 3.0)
         g06_rows.append(
             {
                 "iec_id": bench,
@@ -179,6 +232,12 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "EFFECTIVE_SOLVE_GEOMETRY": effective_geometry,
                 "EFFECTIVE_CLEAN_SOLVE_GEOMETRY": {**effective_geometry, "scenario": "CLEAN"},
                 "EFFECTIVE_FOULED_SOLVE_GEOMETRY": {**effective_geometry, "scenario": "FOULED"},
+                "EFFECTIVE_GEOMETRY_DIGEST": __import__(
+                    "v09_02_acceptance_integrity"
+                ).effective_geometry_digest(
+                    {**effective_geometry, "scenario": "CLEAN"},
+                    {**effective_geometry, "scenario": "FOULED"},
+                ),
                 "checks": {
                     "clean_solve_success": True,
                     "fouled_solve_success": True,
@@ -208,11 +267,11 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "Q_CLEAN": 200000,
                         "Q_FOULED": 200000,
                         "ENERGY_RESIDUAL": "0.01",
-                        "Q_TUBE_W": "200000.01",
-                        "Q_SHELL_W": "200000",
+                        "Q_TUBE_W": clean_q,
+                        "Q_SHELL_W": clean_shell_q,
                         "KERNEL_Q_W": 200000,
-                        "T_TUBE_OUT": "310.15",
-                        "T_SHELL_OUT": "300.15",
+                        "T_TUBE_OUT": clean_tube_out,
+                        "T_SHELL_OUT": clean_shell_out,
                         "ENERGY_BALANCE_PASS": True,
                         "CONVERGENCE_STATUS": True,
                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
@@ -230,11 +289,11 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "Q_CLEAN": 200000,
                         "Q_FOULED": 190000,
                         "ENERGY_RESIDUAL": "0.01",
-                        "Q_TUBE_W": "190000.01",
-                        "Q_SHELL_W": "190000",
+                        "Q_TUBE_W": fouled_q,
+                        "Q_SHELL_W": fouled_shell_q,
                         "KERNEL_Q_W": 190000,
-                        "T_TUBE_OUT": "309.15",
-                        "T_SHELL_OUT": "301.15",
+                        "T_TUBE_OUT": fouled_tube_out,
+                        "T_SHELL_OUT": fouled_shell_out,
                         "ENERGY_BALANCE_PASS": True,
                         "CONVERGENCE_STATUS": True,
                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
@@ -267,6 +326,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "EXECUTION_ID": execution_id,
             "G06_STATUS": "CLOSED",
             "G06_THERMAL_VERIFICATION_PASS": True,
+            "GEOMETRY_SOURCE": "LIVE_PRODUCER",
             "bench_rows": g06_rows,
         },
     )
@@ -279,21 +339,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "R0_V08_MATRIX_HASH_MATCH": True,
             "pytest_r0_track_status": "PASS",
             "LEGACY_REPLAY_EXECUTED": True,
-            "LEGACY_REPLAY_COVERAGE": {
-                "r0_v08_exact_replay_collected_node_count": 1,
-                "r0_v08_exact_replay_collected_nodes": [
-                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
-                ],
-                "r0_v08_exact_replay_executed_nodes": [
-                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
-                ],
-                "r0_v08_exact_replay_collected_nodes_sample": [
-                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
-                ],
-                "pytest_targets_executed": [
-                    "tests/exchangers/shell_tube/test_task169_selection_release.py"
-                ],
-            },
+            "LEGACY_REPLAY_COVERAGE": _fixture_r0_coverage(),
         },
     )
     _write(
@@ -333,8 +379,16 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
         for suffix in ("reference.json", "calculation-book.xlsx"):
             source = REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-{suffix}"
             (regen / f"{bench}-{suffix}").write_bytes(source.read_bytes())
-    manifest = REPO / "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-AMENDED-MANIFEST.json"
-    (regen / "IEC-BENCH-AMENDED-MANIFEST.json").write_bytes(manifest.read_bytes())
+    manifest = json.loads(
+        (REPO / "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-AMENDED-MANIFEST.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    manifest["EXECUTION_ID"] = execution_id
+    manifest["output_dir"] = str(regen)
+    for row in manifest["benches"]:
+        row["path"] = str(regen / f"{row['iec_id']}-reference.json")
+    _write(regen / "IEC-BENCH-AMENDED-MANIFEST.json", manifest)
     _write(
         output_dir / "V09-02-bench-002-churchill-actual-results-r1.json",
         {

@@ -1520,6 +1520,25 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
             return False
         return abs(ua_value - (u_value * area)) <= Decimal("1e-9") * max(ua_value, Decimal(1))
 
+    def _signed_heat_flow_matches(record: Mapping[str, Any]) -> bool:
+        """Kernel sign: q_tube = mdot_t * (h_ti - h_to), q_shell = mdot_s * (h_so - h_si)."""
+        identity = record.get("identity") if isinstance(record.get("identity"), Mapping) else {}
+        q_tube = _finite_decimal(record.get("Q_TUBE_W"))
+        q_shell = _finite_decimal(record.get("Q_SHELL_W"))
+        tube_in = _finite_decimal(identity.get("tube_inlet_temperature_k"))
+        shell_in = _finite_decimal(identity.get("shell_inlet_temperature_k"))
+        tube_out = _finite_decimal(record.get("T_TUBE_OUT"))
+        shell_out = _finite_decimal(record.get("T_SHELL_OUT"))
+        if None in (q_tube, q_shell, tube_in, shell_in, tube_out, shell_out):
+            return False
+        if q_tube == 0 or q_shell == 0 or tube_in == tube_out or shell_in == shell_out:
+            return False
+        tube_cooled = tube_in > tube_out
+        shell_heated = shell_out > shell_in
+        if q_tube > 0:
+            return q_shell > 0 and tube_cooled and shell_heated
+        return q_shell < 0 and (not tube_cooled) and (not shell_heated)
+
     def _energy_sides_match(record: Mapping[str, Any], quantity_key: str) -> bool:
         q_tube = _finite_decimal(record.get("Q_TUBE_W"))
         q_shell = _finite_decimal(record.get("Q_SHELL_W"))
@@ -1549,7 +1568,11 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
         if not energy_residual_within_kernel_limit(abs(abs(q_shell) - abs(duty)), duty):
             return False
         expected = energy_residual_within_kernel_limit(residual, record.get(quantity_key))
-        return record.get("ENERGY_BALANCE_PASS") is True and expected
+        return (
+            record.get("ENERGY_BALANCE_PASS") is True
+            and expected
+            and _signed_heat_flow_matches(record)
+        )
 
     effective = (
         row.get("EFFECTIVE_SOLVE_GEOMETRY")
@@ -1652,6 +1675,8 @@ def verify_g06_actual(
     blockers: list[str] = []
     if payload.get("EXECUTION_ID") != execution_id:
         blockers.append("G06_EXECUTION_ID")
+    if payload.get("GEOMETRY_SOURCE") != "LIVE_PRODUCER":
+        blockers.append("G06_GEOMETRY_SOURCE_MISSING")
     rows = payload.get("bench_rows")
     if not isinstance(rows, list) or len(rows) != len(REQUIRED_BENCHES):
         blockers.append("G06_BENCH_ROWS_INCOMPLETE")
@@ -1679,9 +1704,33 @@ def verify_g06_actual(
             blockers.append(f"G06_GEOMETRY_OR_BOUNDARY:{bench}")
         if repo is not None:
             extracted = extract_effective_production_geometry(bench, repo)
-            recorded = row.get("EFFECTIVE_SOLVE_GEOMETRY") or {}
-            clean_geometry = row.get("EFFECTIVE_CLEAN_SOLVE_GEOMETRY") or recorded
-            fouled_geometry = row.get("EFFECTIVE_FOULED_SOLVE_GEOMETRY") or recorded
+            recorded = row.get("EFFECTIVE_SOLVE_GEOMETRY")
+            clean_geometry = row.get("EFFECTIVE_CLEAN_SOLVE_GEOMETRY")
+            fouled_geometry = row.get("EFFECTIVE_FOULED_SOLVE_GEOMETRY")
+            if not isinstance(recorded, Mapping):
+                blockers.append(f"G06_EFFECTIVE_GEOMETRY_MISSING:{bench}:EFFECTIVE_SOLVE_GEOMETRY")
+                recorded = {}
+            if not isinstance(clean_geometry, Mapping):
+                blockers.append(
+                    f"G06_EFFECTIVE_GEOMETRY_MISSING:{bench}:EFFECTIVE_CLEAN_SOLVE_GEOMETRY"
+                )
+                clean_geometry = {}
+            if not isinstance(fouled_geometry, Mapping):
+                blockers.append(
+                    f"G06_EFFECTIVE_GEOMETRY_MISSING:{bench}:EFFECTIVE_FOULED_SOLVE_GEOMETRY"
+                )
+                fouled_geometry = {}
+            if clean_geometry.get("scenario") != "CLEAN":
+                blockers.append(f"G06_GEOMETRY_SCENARIO:{bench}:CLEAN")
+            if fouled_geometry.get("scenario") != "FOULED":
+                blockers.append(f"G06_GEOMETRY_SCENARIO:{bench}:FOULED")
+            for label, geometry in (("clean", clean_geometry), ("fouled", fouled_geometry)):
+                if geometry.get("provenance") != "SAME_EXECUTION_PRODUCER_OBJECT":
+                    blockers.append(f"G06_GEOMETRY_PROVENANCE:{bench}:{label}")
+            recorded_digest = row.get("EFFECTIVE_GEOMETRY_DIGEST")
+            recomputed_digest = effective_geometry_digest(clean_geometry, fouled_geometry)
+            if recorded_digest != recomputed_digest:
+                blockers.append(f"G06_GEOMETRY_DIGEST:{bench}")
             for field in (
                 "shell_id_m",
                 "tube_od_m",
@@ -1707,6 +1756,18 @@ def verify_g06_actual(
                 ):
                     if not values_equal(geometry.get(field), extracted.get(field)):
                         blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{label}:{field}")
+            area = (row.get("clean_identity") or {}).get("area_outer_m2")
+            if area in (None, ""):
+                blockers.append(f"G06_EFFECTIVE_GEOMETRY_MISSING:{bench}:area_outer_m2")
+            else:
+                for label, geometry in (
+                    ("recorded", recorded),
+                    ("clean", clean_geometry),
+                    ("fouled", fouled_geometry),
+                    ("fouled_identity", row.get("fouled_identity") or {}),
+                ):
+                    if not values_equal(geometry.get("area_outer_m2"), area):
+                        blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{label}:area_outer_m2")
         if (
             checks.get("clean_energy_balance_pass") is not True
             or checks.get("fouled_energy_balance_pass") is not True
@@ -2136,6 +2197,33 @@ def verify_engineering_status_consistency(churchill: Mapping[str, Any]) -> dict[
         "RATING_HYDRAULIC_FULL_PATH_PASS": rating_pass,
         "BLOCKERS": blockers,
     }
+
+
+GEOMETRY_DIGEST_FIELDS = (
+    "shell_id_m",
+    "tube_od_m",
+    "tube_id_m",
+    "tube_length_m",
+    "physical_tube_count",
+    "tube_pass_count",
+    "baffle_count",
+    "baffle_spacing_m",
+    "baffle_cut_fraction",
+    "baffle_cut_height_m",
+    "layout",
+    "area_outer_m2",
+    "scenario",
+    "provenance",
+)
+
+
+def effective_geometry_digest(clean: Mapping[str, Any], fouled: Mapping[str, Any]) -> str:
+    """Digest the solved geometry. This is separate from the historical geometry identity hash."""
+    payload = {
+        "clean": {field: clean.get(field) for field in GEOMETRY_DIGEST_FIELDS},
+        "fouled": {field: fouled.get(field) for field in GEOMETRY_DIGEST_FIELDS},
+    }
+    return canonical_digest(payload)
 
 
 def canonical_digest(payload: Any) -> str:

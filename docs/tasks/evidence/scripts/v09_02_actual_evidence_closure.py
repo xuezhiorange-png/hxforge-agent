@@ -369,6 +369,73 @@ def _strict_exit(report: dict, key: str, blockers: list[str]) -> None:
         blockers.append(f"{key}={value}")
 
 
+def _collect_r0_nodes_independently() -> list[str]:
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            "-o",
+            "addopts=",
+            "tests/exchangers/shell_tube/test_task169_selection_release.py",
+        ],
+        cwd=REPO,
+        env={**os.environ, "PYTHONPATH": ".", "HX_R0_V08_REPLAY_ACTIVE": "1"},
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(proc.stderr or proc.stdout)
+    nodes = [
+        line.strip().split()[0]
+        for line in proc.stdout.splitlines()
+        if line.strip().startswith(
+            "tests/exchangers/shell_tube/test_task169_selection_release.py::"
+        )
+    ]
+    if not nodes:
+        raise RuntimeError("independent R0 collection returned no nodes")
+    return nodes
+
+
+def _amended_manifest_blockers(manifest: Path, *, regen_dir: Path, execution_id: str) -> list[str]:
+    blockers: list[str] = []
+    try:
+        payload = json.loads(manifest.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return ["REFERENCE_MANIFEST_UNREADABLE"]
+    if not isinstance(payload, dict) or not payload:
+        return ["REFERENCE_MANIFEST_EMPTY"]
+    if payload.get("EXECUTION_ID") != execution_id:
+        blockers.append("REFERENCE_MANIFEST_EXECUTION_MISMATCH")
+    benches = payload.get("benches")
+    if not isinstance(benches, list) or len(benches) != 3:
+        blockers.append("REFERENCE_MANIFEST_BENCH_SET")
+        return blockers
+    seen = []
+    for row in benches:
+        if not isinstance(row, dict):
+            blockers.append("REFERENCE_MANIFEST_ROW_INVALID")
+            continue
+        iec_id = row.get("iec_id")
+        seen.append(iec_id)
+        expected = regen_dir / f"{iec_id}-reference.json"
+        recorded = Path(str(row.get("path") or ""))
+        if iec_id not in {"IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"}:
+            blockers.append(f"REFERENCE_MANIFEST_IDENTITY:{iec_id}")
+        elif (
+            not recorded.is_file()
+            or not expected.is_file()
+            or recorded.resolve() != expected.resolve()
+        ):
+            blockers.append(f"REFERENCE_MANIFEST_PATH:{iec_id}")
+    if sorted(str(item) for item in seen) != ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]:
+        blockers.append("REFERENCE_MANIFEST_BENCH_SET")
+    return blockers
+
+
 def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[str], dict]:
     """Re-read current outputs and recompute the technical gate. Summary flags are ignored."""
     from v09_02_acceptance_integrity import (
@@ -460,25 +527,65 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
     if targets != [required_r0_target]:
         blockers.append("R0_EXECUTION_TARGETS_MISSING")
     nodes = []
+    sample = []
     if isinstance(coverage, dict):
-        nodes = coverage.get("r0_v08_exact_replay_collected_nodes") or coverage.get(
-            "r0_v08_exact_replay_collected_nodes_sample"
-        )
+        nodes = coverage.get("r0_v08_exact_replay_collected_nodes")
+        sample = coverage.get("r0_v08_exact_replay_collected_nodes_sample") or []
     if not isinstance(nodes, list) or not nodes:
         blockers.append("R0_COLLECTED_NODES_MISSING")
+        nodes = []
     elif any(required_r0_target not in str(node) for node in nodes):
         blockers.append("R0_COLLECTED_NODE_OUTSIDE_TARGET")
     elif isinstance(collected, int) and collected != len(nodes):
         blockers.append("R0_COLLECTED_NODE_COUNT_INCONSISTENT")
     elif len(nodes) != len(set(nodes)):
         blockers.append("R0_COLLECTED_NODE_DUPLICATE")
+    if not isinstance(sample, list) or not sample:
+        blockers.append("R0_COLLECTED_SAMPLE_MISSING")
+    elif len(sample) != len(set(sample)):
+        blockers.append("R0_COLLECTED_SAMPLE_DUPLICATE")
+    elif nodes and sample != nodes[: len(sample)]:
+        blockers.append("R0_COLLECTED_SAMPLE_MISMATCH")
     executed_nodes = []
+    passed_nodes = []
+    skipped_nodes = []
+    failed_nodes = []
     if isinstance(coverage, dict):
         executed_nodes = coverage.get("r0_v08_exact_replay_executed_nodes") or []
+        passed_nodes = coverage.get("r0_v08_exact_replay_passed_nodes") or []
+        skipped_nodes = coverage.get("r0_v08_exact_replay_skipped_nodes") or []
+        failed_nodes = coverage.get("r0_v08_exact_replay_failed_nodes") or []
     if not isinstance(executed_nodes, list) or not executed_nodes:
         blockers.append("R0_EXECUTED_NODES_MISSING")
-    elif set(executed_nodes) != set(nodes):
+        executed_nodes = []
+    elif len(executed_nodes) != len(set(executed_nodes)):
+        blockers.append("R0_EXECUTED_NODE_DUPLICATE")
+    elif nodes and (len(executed_nodes) != len(nodes) or set(executed_nodes) != set(nodes)):
         blockers.append("R0_EXECUTED_NODES_MISMATCH")
+    if not isinstance(passed_nodes, list) or passed_nodes != executed_nodes:
+        blockers.append("R0_PASSED_NODES_MISMATCH")
+    if not isinstance(skipped_nodes, list) or not isinstance(failed_nodes, list):
+        blockers.append("R0_OUTCOME_LIST_MISSING")
+        skipped_nodes = []
+        failed_nodes = []
+    if skipped_nodes:
+        blockers.append("R0_REQUIRED_TEST_SKIPPED")
+    if failed_nodes:
+        blockers.append("R0_REQUIRED_TEST_FAILED")
+    accounted = (
+        list(executed_nodes)
+        + [item.get("node") if isinstance(item, dict) else item for item in skipped_nodes]
+        + [item.get("node") if isinstance(item, dict) else item for item in failed_nodes]
+    )
+    if nodes and sorted(accounted) != sorted(nodes):
+        blockers.append("R0_OUTCOME_COVERAGE_MISMATCH")
+    try:
+        independent = _collect_r0_nodes_independently()
+    except Exception:
+        independent = []
+        blockers.append("R0_INDEPENDENT_COLLECTION_FAILED")
+    if independent and nodes != independent:
+        blockers.append("R0_COLLECTED_NODES_NOT_INDEPENDENT")
     if exits.get("R0_EXIT_CODE") != 0:
         blockers.append("R0_EXIT_CODE_ENFORCED")
     if report.get("R0_PROCESS_EXIT_CODE") not in (None, exits.get("R0_EXIT_CODE")):
@@ -603,9 +710,11 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
             else:
                 registered_payload = json.loads(registered_json.read_text(encoding="utf-8"))
                 actual_payload = json.loads(actual_json.read_text(encoding="utf-8"))
-                if actual_payload.get("iec_id") not in (None, bench) and actual_payload.get(
-                    "bench_id"
-                ) not in (None, bench):
+                expected_bench_id = "BENCH-" + bench.removeprefix("IEC-")
+                if (
+                    actual_payload.get("iec_id") != bench
+                    or actual_payload.get("bench_id") != expected_bench_id
+                ):
                     blockers.append(f"REFERENCE_IDENTITY:{bench}")
                 comparison = compare_reference_payload(registered_payload, actual_payload)
                 if comparison.get("NUMERICAL_PAYLOAD_IDENTICAL") is not True:
@@ -621,6 +730,10 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         manifest = regen_dir / "IEC-BENCH-AMENDED-MANIFEST.json"
         if not manifest.is_file() or manifest.stat().st_size == 0:
             blockers.append("REFERENCE_OUTPUT_MISSING:IEC-BENCH-AMENDED-MANIFEST.json")
+        else:
+            blockers.extend(
+                _amended_manifest_blockers(manifest, regen_dir=regen_dir, execution_id=execution_id)
+            )
         for row in consistency_rows:
             workbook = row.get("workbook") if isinstance(row, dict) else {}
             numerical = row.get("numerical") if isinstance(row, dict) else {}
@@ -1078,38 +1191,103 @@ def _finalize_approval_package(report: dict) -> None:
         else []
     )
     package["PACKAGE_STATUS"] = "FINAL"
+    package["status"] = (
+        "FINAL_ACCEPTANCE_RECORDED"
+        if final
+        else ("TECHNICAL_ACCEPTANCE_PASS" if technical else "TECHNICAL_ACCEPTANCE_INCOMPLETE")
+    )
     package["TECHNICAL_ACCEPTANCE_PASS"] = technical
     package["FORMAL_APPROVAL"] = final
     package["FINAL_ACCEPTANCE_RECORDED"] = final
     package["ENGINEERING_APPROVAL_REQUIRED"] = not final
+    package["ENGINEERING_DECISION_RECORDED"] = final
     package["OBTAINED_AUTHORIZATIONS"] = obtained
-    if not final:
+    package["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] = final
+    package["READY_AUTHORIZED"] = False
+    package["MERGE_AUTHORIZED"] = False
+    package["RELEASE_AUTHORIZED"] = False
+    package["V09_03_AUTHORIZED"] = False
+    items = package.setdefault("approval_items", {})
+    geometry_item = items.setdefault("C_independent_reference_geometry_amendment", {})
+    threshold_item = items.setdefault("D_iec_admission_and_a3_a4_thresholds", {})
+    geometry_item["REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"] = final
+    threshold_item["IEC_FINAL_ADMISSION_AUTHORIZED"] = final
+    threshold_item["A3_A4_THRESHOLD_FREEZE_AUTHORIZED"] = final
+    if final:
+        package["MISSING_AUTHORIZATIONS"] = []
+        package["REMAINING_BLOCKERS"] = []
+        package["APPROVAL_BLOCKER"] = None
+    else:
         package["APPROVAL_BLOCKER"] = (
             (report.get("ENGINEERING_APPROVAL_BLOCKERS") or ["APPROVAL_RECORD_MISSING"])[0]
             if not approval
             else "TECHNICAL_ACCEPTANCE_INCOMPLETE"
         )
+        package["MISSING_AUTHORIZATIONS"] = [
+            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+            "IEC_FINAL_ADMISSION_AUTHORIZED",
+            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+        ]
         package["REMAINING_BLOCKERS"] = list(report.get("REMAINING_BLOCKERS") or []) + list(
             report.get("ENGINEERING_APPROVAL_BLOCKERS") or []
         )
     package_path.write_text(json.dumps(package, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     disk = json.loads(package_path.read_text(encoding="utf-8"))
-    report["DISK_APPROVAL_PACKAGE"] = {
+    expected = {
+        "status": package["status"],
+        "TECHNICAL_ACCEPTANCE_PASS": technical,
+        "FORMAL_APPROVAL": final,
+        "FINAL_ACCEPTANCE_RECORDED": final,
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": final,
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": final,
+        "IEC_FINAL_ADMISSION_AUTHORIZED": final,
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": final,
+        "OBTAINED_AUTHORIZATIONS": obtained,
+        "MISSING_AUTHORIZATIONS": package["MISSING_AUTHORIZATIONS"],
+        "REMAINING_BLOCKERS": package["REMAINING_BLOCKERS"],
+        "READY_AUTHORIZED": False,
+        "MERGE_AUTHORIZED": False,
+        "RELEASE_AUTHORIZED": False,
+        "V09_03_AUTHORIZED": False,
+    }
+    observed = {
+        "status": disk.get("status"),
         "TECHNICAL_ACCEPTANCE_PASS": disk.get("TECHNICAL_ACCEPTANCE_PASS"),
         "FORMAL_APPROVAL": disk.get("FORMAL_APPROVAL"),
         "FINAL_ACCEPTANCE_RECORDED": disk.get("FINAL_ACCEPTANCE_RECORDED"),
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": disk.get(
+            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+        ),
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": (
+            (disk.get("approval_items") or {}).get("C_independent_reference_geometry_amendment")
+            or {}
+        ).get("REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"),
+        "IEC_FINAL_ADMISSION_AUTHORIZED": (
+            (disk.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds") or {}
+        ).get("IEC_FINAL_ADMISSION_AUTHORIZED"),
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": (
+            (disk.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds") or {}
+        ).get("A3_A4_THRESHOLD_FREEZE_AUTHORIZED"),
         "OBTAINED_AUTHORIZATIONS": disk.get("OBTAINED_AUTHORIZATIONS"),
+        "MISSING_AUTHORIZATIONS": disk.get("MISSING_AUTHORIZATIONS"),
+        "REMAINING_BLOCKERS": disk.get("REMAINING_BLOCKERS"),
+        "READY_AUTHORIZED": disk.get("READY_AUTHORIZED"),
+        "MERGE_AUTHORIZED": disk.get("MERGE_AUTHORIZED"),
+        "RELEASE_AUTHORIZED": disk.get("RELEASE_AUTHORIZED"),
+        "V09_03_AUTHORIZED": disk.get("V09_03_AUTHORIZED"),
     }
-    if (
-        disk.get("TECHNICAL_ACCEPTANCE_PASS") is not technical
-        or disk.get("FINAL_ACCEPTANCE_RECORDED") is not final
-        or disk.get("OBTAINED_AUTHORIZATIONS") != obtained
-    ):
+    report["DISK_APPROVAL_PACKAGE"] = observed
+    if observed != expected:
         report["FINAL_ACCEPTANCE_GATE_PASS"] = False
         report["ENGINEERING_APPROVAL_GATE_PASS"] = False
         blockers = list(report.get("ENGINEERING_APPROVAL_BLOCKERS") or [])
         blockers.append("DISK_APPROVAL_PACKAGE_MISMATCH")
         report["ENGINEERING_APPROVAL_BLOCKERS"] = blockers
+        report["DISK_APPROVAL_PACKAGE_MISMATCH"] = {
+            "expected": expected,
+            "observed": observed,
+        }
 
 
 def _evaluate_approval_gate(report: dict) -> dict:
@@ -1172,8 +1350,19 @@ def _evaluate_approval_gate(report: dict) -> dict:
             package_conflict = "APPROVAL_PACKAGE_REJECTED"
         elif package.get("EXECUTION_ID") != report.get("EXECUTION_ID"):
             package_conflict = "APPROVAL_PACKAGE_EXECUTION_MISMATCH"
-        elif package.get("EXECUTION_COMMIT") not in (None, report.get("EXECUTION_COMMIT")):
+        elif package.get("EXECUTION_COMMIT") != report.get("EXECUTION_COMMIT"):
             package_conflict = "APPROVAL_PACKAGE_EXECUTION_COMMIT_MISMATCH"
+        elif approval.get("FORMAL_APPROVAL") is True and (
+            package.get("TECHNICAL_ACCEPTANCE_PASS") is not True
+            or package.get("ENGINEERING_DECISION_RECORDED") is not True
+            or package.get("REMAINING_BLOCKERS") != []
+            or package.get("MISSING_AUTHORIZATIONS") != []
+            or package.get("MERGE_AUTHORIZED") is not False
+            or package.get("READY_AUTHORIZED") is not False
+            or package.get("RELEASE_AUTHORIZED") is not False
+            or package.get("V09_03_AUTHORIZED") is not False
+        ):
+            package_conflict = "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
         elif approval.get("FORMAL_APPROVAL") is True and package.get("APPROVAL_SCOPE") not in (
             None,
             ["engineering-final-acceptance"],

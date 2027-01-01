@@ -363,6 +363,12 @@ def main() -> int:
                 "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,
             }
         )
+        from v09_02_acceptance_integrity import effective_geometry_digest
+
+        rows[-1]["EFFECTIVE_GEOMETRY_DIGEST"] = effective_geometry_digest(
+            rows[-1]["EFFECTIVE_CLEAN_SOLVE_GEOMETRY"],
+            rows[-1]["EFFECTIVE_FOULED_SOLVE_GEOMETRY"],
+        )
     from v09_02_acceptance_integrity import (
         evidence_output_path,
         execution_id_from_env,
