@@ -1,0 +1,1798 @@
+diff --git a/ci-shard-manifest.yml b/ci-shard-manifest.yml
+index 4dfe2d1a..67a1cae5 100644
+--- a/ci-shard-manifest.yml
++++ b/ci-shard-manifest.yml
+@@ -616,6 +616,7 @@ shards:
+   - tests/prototypes/test_r0_frozen_subprocess_identity.py
+   - tests/evidence/test_v09_02_acceptance_integrity.py
+   - tests/evidence/test_v09_02_end_to_end_gate.py
++  - tests/evidence/test_v09_02_r4_fail_closed_gate.py
+   timeout: 7200
+ - name: v08-03-shell-path-hydraulic
+   job: shard-v08-03-shell-path-hydraulic
+diff --git a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+index d86ee9ad..c43eafb3 100644
+--- a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
++++ b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+@@ -12,8 +12,10 @@ import hashlib
+ import io
+ import json
+ import os
++import re
+ import zipfile
+ from collections.abc import Mapping
++from datetime import UTC, datetime, timedelta
+ from decimal import Decimal
+ from pathlib import Path
+ from typing import Any
+@@ -472,36 +474,45 @@ def verify_approval_receipt(
+     else:
+         blocker = None
+     raw_grants = receipt.get("grants") if isinstance(receipt.get("grants"), Mapping) else {}
+-    if blocker is None:
+-        for key in APPROVAL_GRANT_KEYS:
+-            grants[key] = raw_grants.get(key) is True
++    declared = [key for key in APPROVAL_GRANT_KEYS if raw_grants.get(key) is True]
++    declared_flags = {key: raw_grants.get(key) is True for key in APPROVAL_GRANT_KEYS}
+     if blocker is None:
+         blocker = approval_timestamp_blocker(receipt.get("APPROVAL_TIMESTAMP"))
+     if blocker is None:
+-        blocker = approval_source_blocker(receipt.get("APPROVAL_SOURCE"))
++        blocker = approval_source_blocker(receipt.get("APPROVAL_SOURCE"), receipt=receipt)
+     if blocker is None:
+-        blocker = approval_scope_blocker(receipt.get("APPROVAL_SCOPE"), grants)
++        blocker = approval_scope_blocker(receipt.get("APPROVAL_SCOPE"), declared_flags)
+     final_items = (
+         "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+         "IEC_FINAL_ADMISSION_AUTHORIZED",
+         "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+         "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+     )
++    if (
++        blocker is None
++        and declared_flags["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"]
++        and any(declared_flags[key] is not True for key in final_items)
++    ):
++        blocker = "PARTIAL_ENGINEERING_AUTHORIZATION"
++    verified = blocker is None
++    if verified:
++        for key in APPROVAL_GRANT_KEYS:
++            grants[key] = declared_flags[key]
+     obtained = [key for key in final_items if grants[key] is True]
+     missing_grants = [key for key in final_items if grants[key] is not True]
+-    if blocker is None and grants["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] and missing_grants:
+-        blocker = "PARTIAL_ENGINEERING_AUTHORIZATION"
+-    formal = blocker is None and not missing_grants
++    formal = verified and not missing_grants
+     final_recorded = formal
+     return {
+         "FORMAL_APPROVAL": formal,
+         "FINAL_ACCEPTANCE_RECORDED": final_recorded,
+         "ENGINEERING_APPROVAL_REQUIRED": not formal,
+-        "ENGINEERING_DECISION_RECORDED": blocker is None,
++        "ENGINEERING_DECISION_RECORDED": verified,
+         "BLOCKER_CODE": blocker,
+         "APPROVAL_SOURCE": receipt.get("APPROVAL_SOURCE"),
+         "APPROVAL_TIMESTAMP": receipt.get("APPROVAL_TIMESTAMP"),
+         "APPROVAL_SCOPE": receipt.get("APPROVAL_SCOPE"),
++        "DECLARED_AUTHORIZATIONS": declared,
++        "VERIFIED_AUTHORIZATIONS": obtained,
+         "OBTAINED_AUTHORIZATIONS": obtained,
+         "MISSING_AUTHORIZATIONS": missing_grants,
+         "grants": grants,
+@@ -834,6 +845,20 @@ REVIEW_ONLY_SCOPES = frozenset({"technical-evidence", "review-only", "review"})
+ PLACEHOLDER_APPROVAL_SOURCES = frozenset(
+     {"", "external-record", "placeholder", "todo", "none", "n/a", "self"}
+ )
++PLACEHOLDER_AUTHORIZATION_BASES = frozenset(
++    {"", "placeholder", "todo", "none", "n/a", "self", "external-record"}
++)
++APPROVAL_CLOCK_SKEW_SECONDS = 300
++APPROVAL_TIMESTAMP_NOT_BEFORE = datetime(2020, 1, 1, tzinfo=UTC)
++OFFICIAL_PRODUCTION_PRODUCER = "run_bench_full_rating"
++OFFICIAL_RATING_ENGINE = "kernel_v09_fakheri"
++V09_THERMAL_AUTHORITY_PREFIX = "V09-INDEPENDENT"
++GITHUB_SOURCE_RE = re.compile(r"^github:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[A-Za-z0-9._-]+$")
++HTTPS_GITHUB_SOURCE_RE = re.compile(
++    r"^https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/"
++    r"(?:issues|pull|commit|discussions)/[A-Za-z0-9._-]+$"
++)
++OWNER_RECORD_SOURCE_RE = re.compile(r"^owner-record:[^#]+#[A-Za-z0-9._-]+$")
+ 
+ A3_REFERENCE_FIELDS = {
+     "Q": "thermal_results.q_w",
+@@ -936,41 +961,71 @@ def values_equal(left: Any, right: Any) -> bool:
+     return left_n == right_n
+ 
+ 
+-def approval_timestamp_blocker(value: Any) -> str | None:
++def approval_timestamp_blocker(value: Any, *, now: datetime | None = None) -> str | None:
+     if not isinstance(value, str) or not value.strip():
+         return "APPROVAL_TIMESTAMP_INVALID"
+     text = value.strip()
+     if text.endswith("Z"):
+         text = text[:-1] + "+00:00"
+     try:
+-        from datetime import datetime
+-
+         parsed = datetime.fromisoformat(text)
+     except ValueError:
+         return "APPROVAL_TIMESTAMP_INVALID"
+     if parsed.tzinfo is None:
+         return "APPROVAL_TIMESTAMP_INVALID"
++    current = now or datetime.now(UTC)
++    if parsed < APPROVAL_TIMESTAMP_NOT_BEFORE:
++        return "APPROVAL_TIMESTAMP_INVALID"
++    if parsed > current + timedelta(seconds=APPROVAL_CLOCK_SKEW_SECONDS):
++        return "APPROVAL_TIMESTAMP_IN_FUTURE"
++    return None
++
++
++def _source_record_id(source: str) -> str | None:
++    if OWNER_RECORD_SOURCE_RE.match(source):
++        return source.rsplit("#", 1)[1]
++    if GITHUB_SOURCE_RE.match(source):
++        return source.rsplit("#", 1)[1]
++    if HTTPS_GITHUB_SOURCE_RE.match(source):
++        return source.rstrip("/").rsplit("/", 1)[1]
+     return None
+ 
+ 
+-def approval_source_blocker(value: Any, *, source_root: Path | None = None) -> str | None:
++def approval_source_blocker(
++    value: Any,
++    *,
++    source_root: Path | None = None,
++    receipt: Mapping[str, Any] | None = None,
++) -> str | None:
+     if not isinstance(value, str):
+         return "APPROVAL_SOURCE_UNVERIFIABLE"
+     text = value.strip()
+     if text.lower() in PLACEHOLDER_APPROVAL_SOURCES:
+         return "APPROVAL_SOURCE_UNVERIFIABLE"
+-    if text.startswith("https://") or text.startswith("github:"):
+-        return None
+-    if text.startswith("owner-record:"):
+-        locator = text.split(":", 1)[1]
+-        root = source_root or Path(os.environ.get("HX_APPROVAL_SOURCE_ROOT") or ".")
+-        path = Path(locator)
+-        if not path.is_absolute():
+-            path = root / locator
+-        if path.is_file() and path.stat().st_size > 0:
+-            return None
++    record_id = _source_record_id(text)
++    if record_id is None:
++        return "APPROVAL_SOURCE_UNVERIFIABLE"
++    if not isinstance(receipt, Mapping):
++        return "APPROVAL_SOURCE_UNVERIFIABLE"
++    locator = receipt.get("APPROVAL_SOURCE_RECORD")
++    if not isinstance(locator, str) or not locator.strip():
++        return "APPROVAL_SOURCE_UNVERIFIABLE"
++    root = source_root or Path(os.environ.get("HX_APPROVAL_SOURCE_ROOT") or ".")
++    path = Path(locator)
++    if not path.is_absolute():
++        path = root / locator
++    payload, blocker = load_json_file(path)
++    if blocker or payload is None:
+         return "APPROVAL_SOURCE_UNVERIFIABLE"
+-    return "APPROVAL_SOURCE_UNVERIFIABLE"
++    basis = str(payload.get("authorization_basis") or "").strip()
++    if (
++        str(payload.get("record_id") or "") != record_id
++        or basis.lower() in PLACEHOLDER_AUTHORIZATION_BASES
++        or payload.get("TASK_ID") != "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
++        or payload.get("APPROVAL_SOURCE") != text
++    ):
++        return "APPROVAL_SOURCE_UNVERIFIABLE"
++    return None
+ 
+ 
+ def approval_scope_blocker(scope: Any, grants: Mapping[str, bool]) -> str | None:
+@@ -1168,8 +1223,10 @@ def evaluate_matrix_against_authority(
+         registered_value = nested_get(registered, expected_ref_field or "")
+         if not values_equal(row.get("REFERENCE_VALUE"), registered_value):
+             blockers.append(f"{prefix}:REFERENCE_VALUE")
+-        if row.get("ACTUAL_PRODUCER") != "run_bench_full_rating":
++        if row.get("ACTUAL_PRODUCER") != OFFICIAL_PRODUCTION_PRODUCER:
+             blockers.append(f"{prefix}:ACTUAL_PRODUCER")
++        if production.get("producer") != OFFICIAL_PRODUCTION_PRODUCER:
++            blockers.append(f"{label}_PRODUCTION_PRODUCER")
+         expected_actual_field = None
+         if actual_fields is not None:
+             expected_actual_field = actual_fields.get(quantity)
+@@ -1244,41 +1301,144 @@ def same_geometry_and_boundary(
+     return True
+ 
+ 
+-def recompute_g06_checks(row: Mapping[str, Any]) -> dict[str, bool]:
+-    records = {
+-        str(item.get("FOULING_SCENARIO")): item
+-        for item in (row.get("scenario_records") or [])
+-        if isinstance(item, Mapping)
++def energy_residual_within_kernel_limit(residual: Any, duty_w: Any) -> bool:
++    """Existing kernel energy-balance criterion: residual <= max(10 W, 1e-4 * duty)."""
++    residual_n = _finite_decimal(residual)
++    duty = _finite_decimal(duty_w)
++    if residual_n is None or duty is None:
++        return False
++    limit = max(Decimal("10"), Decimal("0.0001") * max(duty, Decimal("1")))
++    return residual_n <= limit
++
++
++def _identity_matches_pinned_case(identity: Mapping[str, Any], bench: str, repo: Path) -> bool:
++    case_name = {
++        "IEC-BENCH-001": "tests/fixtures/v09_iec_bench_001_pinned_case.json",
++        "IEC-BENCH-002": "tests/fixtures/v09_iec_bench_002_pinned_case.json",
++        "IEC-BENCH-003": "tests/fixtures/v09_iec_bench_003_pinned_case.json",
++    }.get(bench)
++    if case_name is None:
++        return False
++    case_path = repo / case_name
++    if not case_path.is_file():
++        return False
++    case = json.loads(case_path.read_text(encoding="utf-8"))
++    tube = case.get("tube_side") or {}
++    shell = case.get("shell_side") or {}
++    expected = {
++        "tube_inlet_temperature_k": tube.get("inlet_temperature_k"),
++        "shell_inlet_temperature_k": shell.get("inlet_temperature_k"),
++        "tube_inlet_pressure_pa": tube.get("inlet_pressure_pa"),
++        "shell_inlet_pressure_pa": shell.get("inlet_pressure_pa"),
++        "tube_mass_flow_kg_s": tube.get("mass_flow_kg_s"),
++        "shell_mass_flow_kg_s": shell.get("mass_flow_kg_s"),
++        "tube_fluid": tube.get("fluid"),
++        "shell_fluid": shell.get("fluid"),
+     }
+-    clean = records.get("CLEAN") or {}
+-    fouled = records.get("FOULED") or {}
+-    clean_id = row.get("clean_identity") or clean.get("identity")
+-    fouled_id = row.get("fouled_identity") or fouled.get("identity")
+-    u_clean = _finite_decimal(row.get("u_clean_outer_w_m2_k") or clean.get("U_CLEAN"))
+-    u_foul = _finite_decimal(row.get("u_fouled_outer_w_m2_k") or fouled.get("U_FOULED"))
+-    q_clean = _finite_decimal(row.get("q_clean_w") or clean.get("Q_CLEAN"))
+-    q_foul = _finite_decimal(row.get("q_fouled_w") or fouled.get("Q_FOULED"))
++    return all(values_equal(identity.get(field), value) for field, value in expected.items())
++
++
++def _scenario_pair(row: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any], list[str]]:
++    blockers: list[str] = []
++    records = row.get("scenario_records")
++    if not isinstance(records, list):
++        return {}, {}, ["G06_SCENARIO_RECORDS_MISSING"]
++    clean_rows = [
++        item
++        for item in records
++        if isinstance(item, Mapping) and item.get("FOULING_SCENARIO") == "CLEAN"
++    ]
++    fouled_rows = [
++        item
++        for item in records
++        if isinstance(item, Mapping) and item.get("FOULING_SCENARIO") == "FOULED"
++    ]
++    if len(records) != 2 or len(clean_rows) != 1 or len(fouled_rows) != 1:
++        blockers.append("G06_SCENARIO_CARDINALITY")
++    clean = dict(clean_rows[0]) if len(clean_rows) == 1 else {}
++    fouled = dict(fouled_rows[0]) if len(fouled_rows) == 1 else {}
++    return clean, fouled, blockers
++
++
++def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) -> dict[str, bool]:
++    clean, fouled, _pair_blockers = _scenario_pair(row)
++    bench = str(row.get("iec_id") or "")
++    clean_id = clean.get("identity") if isinstance(clean.get("identity"), Mapping) else None
++    fouled_id = fouled.get("identity") if isinstance(fouled.get("identity"), Mapping) else None
++    row_clean_id = (
++        row.get("clean_identity") if isinstance(row.get("clean_identity"), Mapping) else None
++    )
++    row_fouled_id = (
++        row.get("fouled_identity") if isinstance(row.get("fouled_identity"), Mapping) else None
++    )
++    u_clean = _finite_decimal(clean.get("U_CLEAN"))
++    u_foul = _finite_decimal(fouled.get("U_FOULED"))
++    q_clean = _finite_decimal(clean.get("Q_CLEAN"))
++    q_foul = _finite_decimal(fouled.get("Q_FOULED"))
++    ua_clean = _finite_decimal(clean.get("UA_CLEAN"))
++    ua_foul = _finite_decimal(fouled.get("UA_FOULED"))
+     r_fi = _finite_decimal(fouled.get("R_FOULING_INSIDE"))
+     r_fo = _finite_decimal(fouled.get("R_FOULING_OUTSIDE"))
++    clean_r_fi = _finite_decimal(clean.get("R_FOULING_INSIDE"))
++    clean_r_fo = _finite_decimal(clean.get("R_FOULING_OUTSIDE"))
+     positive = r_fi is not None and r_fo is not None and (r_fi > 0 or r_fo > 0)
+     zero = r_fi is not None and r_fo is not None and r_fi == 0 and r_fo == 0
+     area_basis = False
+     if u_clean and u_foul and u_clean > 0 and u_foul > 0 and r_fi is not None and r_fo is not None:
+         gap = (Decimal(1) / u_foul) - (Decimal(1) / u_clean)
+         area_basis = abs(gap - (r_fi + r_fo)) <= Decimal("1e-9")
+-    stored = row.get("checks") if isinstance(row.get("checks"), Mapping) else {}
++    identities_agree = (
++        isinstance(clean_id, Mapping)
++        and isinstance(fouled_id, Mapping)
++        and isinstance(row_clean_id, Mapping)
++        and isinstance(row_fouled_id, Mapping)
++        and all(
++            values_equal(clean_id.get(field), row_clean_id.get(field))
++            for field in G06_IDENTITY_FIELDS
++        )
++        and all(
++            values_equal(fouled_id.get(field), row_fouled_id.get(field))
++            for field in G06_IDENTITY_FIELDS
++        )
++    )
++    pinned_ok = True
++    if repo is not None and isinstance(clean_id, Mapping) and isinstance(fouled_id, Mapping):
++        pinned_ok = _identity_matches_pinned_case(
++            clean_id, bench, repo
++        ) and _identity_matches_pinned_case(fouled_id, bench, repo)
++    summary_agree = (
++        values_equal(row.get("q_clean_w"), clean.get("Q_CLEAN"))
++        and values_equal(row.get("q_fouled_w"), fouled.get("Q_FOULED"))
++        and values_equal(row.get("u_clean_outer_w_m2_k"), clean.get("U_CLEAN"))
++        and values_equal(row.get("u_fouled_outer_w_m2_k"), fouled.get("U_FOULED"))
++    )
++    solve_ok = (
++        row.get("status") in (None, "RATING_COMPUTATION_VALID")
++        and clean.get("SOLVE_STATUS", "RATING_COMPUTATION_VALID") == "RATING_COMPUTATION_VALID"
++        and fouled.get("SOLVE_STATUS", "RATING_COMPUTATION_VALID") == ("RATING_COMPUTATION_VALID")
++    )
++    # Row status is required on live records. Fixture and historical rows without
++    # SOLVE_STATUS still have to carry an explicit successful row status.
++    if row.get("status") != "RATING_COMPUTATION_VALID":
++        solve_ok = False
+     return {
+-        "clean_solve_success": stored.get("clean_solve_success") is True and bool(clean),
+-        "fouled_solve_success": stored.get("fouled_solve_success") is True and bool(fouled),
+-        "clean_energy_balance_pass": stored.get("clean_energy_balance_pass") is True,
+-        "fouled_energy_balance_pass": stored.get("fouled_energy_balance_pass") is True,
+-        "clean_converged": stored.get("clean_converged") is True
+-        and clean.get("CONVERGENCE_STATUS") is True,
+-        "fouled_converged": stored.get("fouled_converged") is True
+-        and fouled.get("CONVERGENCE_STATUS") is True,
+-        "same_geometry_and_boundary": same_geometry_and_boundary(clean_id, fouled_id),
++        "clean_solve_success": bool(clean) and solve_ok,
++        "fouled_solve_success": bool(fouled) and solve_ok,
++        "clean_energy_balance_pass": energy_residual_within_kernel_limit(
++            clean.get("ENERGY_RESIDUAL"), clean.get("Q_CLEAN")
++        ),
++        "fouled_energy_balance_pass": energy_residual_within_kernel_limit(
++            fouled.get("ENERGY_RESIDUAL"), fouled.get("Q_FOULED")
++        ),
++        "clean_converged": clean.get("CONVERGENCE_STATUS") is True,
++        "fouled_converged": fouled.get("CONVERGENCE_STATUS") is True,
++        "same_geometry_and_boundary": same_geometry_and_boundary(clean_id, fouled_id)
++        and identities_agree
++        and pinned_ok,
+         "scenario_identity_correct": clean.get("FOULING_SCENARIO") == "CLEAN"
+-        and fouled.get("FOULING_SCENARIO") == "FOULED",
++        and fouled.get("FOULING_SCENARIO") == "FOULED"
++        and clean.get("BENCH_ID") == bench
++        and fouled.get("BENCH_ID") == bench,
+         "u_positive_finite": bool(
+             u_clean is not None and u_foul is not None and u_clean > 0 and u_foul > 0
+         ),
+@@ -1288,11 +1448,20 @@ def recompute_g06_checks(row: Mapping[str, Any]) -> dict[str, bool]:
+         or (u_clean is not None and u_foul is not None and u_foul < u_clean),
+         "fouled_q_le_clean_q": q_clean is not None and q_foul is not None and q_foul <= q_clean,
+         "fouling_area_basis_consistent": area_basis,
+-        "clean_fouled_verification_pass": stored.get("clean_fouled_verification_pass") is True,
++        "clean_fouled_verification_pass": summary_agree
++        and ua_clean is not None
++        and ua_foul is not None
++        and ua_clean > 0
++        and ua_foul > 0
++        and ((not positive) or ua_foul < ua_clean)
++        and clean_r_fi == 0
++        and clean_r_fo == 0,
+     }
+ 
+ 
+-def verify_g06_actual(payload: Mapping[str, Any], *, execution_id: str) -> dict[str, Any]:
++def verify_g06_actual(
++    payload: Mapping[str, Any], *, execution_id: str, repo: Path | None = None
++) -> dict[str, Any]:
+     blockers: list[str] = []
+     if payload.get("EXECUTION_ID") != execution_id:
+         blockers.append("G06_EXECUTION_ID")
+@@ -1311,12 +1480,21 @@ def verify_g06_actual(payload: Mapping[str, Any], *, execution_id: str) -> dict[
+         seen.append(bench)
+         records = row.get("scenario_records") or []
+         scenario_count += len(records) if isinstance(records, list) else 0
+-        checks = recompute_g06_checks(row)
++        _clean, _fouled, pair_blockers = _scenario_pair(row)
++        blockers.extend(f"{bench}:{item}" for item in pair_blockers)
++        checks = recompute_g06_checks(row, repo=repo)
+         recomputed[bench] = checks
++        if row.get("status") != "RATING_COMPUTATION_VALID":
++            blockers.append(f"G06_SOLVE_STATUS:{bench}")
+         if not g06_row_passes(checks):
+             blockers.append(f"G06_ROW_FAIL:{bench}")
+         if checks.get("same_geometry_and_boundary") is not True:
+             blockers.append(f"G06_GEOMETRY_OR_BOUNDARY:{bench}")
++        if (
++            checks.get("clean_energy_balance_pass") is not True
++            or checks.get("fouled_energy_balance_pass") is not True
++        ):
++            blockers.append(f"G06_ENERGY_RESIDUAL:{bench}")
+     if sorted(seen) != sorted(REQUIRED_BENCHES) or len(seen) != len(set(seen)):
+         blockers.append("G06_BENCH_SET")
+     if scenario_count != 6:
+@@ -1354,6 +1532,11 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str)
+                 blockers.append(f"CROSS_ENTRY_IDENTITY:{slot}:{entry}")
+             if not row.get("canonical_result_hash"):
+                 blockers.append(f"CROSS_ENTRY_RESULT_MISSING:{slot}:{entry}")
++            if row.get("rating_engine") != OFFICIAL_RATING_ENGINE:
++                blockers.append(f"CROSS_ENTRY_ENGINE:{slot}:{entry}")
++            thermal = str(row.get("thermal_authority_id") or "")
++            if not thermal.startswith(V09_THERMAL_AUTHORITY_PREFIX):
++                blockers.append(f"CROSS_ENTRY_THERMAL_AUTHORITY:{slot}:{entry}")
+             pairs.append((slot, entry))
+         extra_entries = sorted(set(entries) - set(CROSS_ENTRY_ENTRIES))
+         for entry in extra_entries:
+@@ -1380,6 +1563,33 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str)
+             blockers.append(f"N1:{entry}:{n1}")
+         if n2 != "NO_FEASIBLE_OFFICIAL_CANDIDATE":
+             blockers.append(f"N2:{entry}:{n2}")
++    for slot in ("P220", "P250", "P275", "P330"):
++        entries = slots.get(slot) if isinstance(slots.get(slot), Mapping) else {}
++        hashes = []
++        classes = []
++        for entry in CROSS_ENTRY_ENTRIES:
++            row = entries.get(entry) if isinstance(entries, Mapping) else None
++            klass = (
++                None if not isinstance(row, Mapping) else row.get("engineering_feasibility_class")
++            )
++            if klass != "HAS_OFFICIAL_QUALIFIED_CANDIDATE":
++                blockers.append(f"{slot}_{entry}_NOT_OFFICIAL_FEASIBLE")
++            if isinstance(row, Mapping):
++                hashes.append(row.get("canonical_result_hash"))
++                classes.append(klass)
++        if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
++            blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
++        if len(set(classes)) != 1:
++            blockers.append(f"CROSS_ENTRY_CLASS_PARITY:{slot}")
++    for slot in ("N1", "N2"):
++        entries = slots.get(slot) if isinstance(slots.get(slot), Mapping) else {}
++        hashes = [
++            (entries.get(entry) or {}).get("canonical_result_hash")
++            for entry in CROSS_ENTRY_ENTRIES
++            if isinstance(entries, Mapping)
++        ]
++        if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
++            blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
+     return {
+         "PASS": not blockers,
+         "unique_count": len(unique),
+@@ -1413,13 +1623,30 @@ def verify_engineering_regression(
+             blockers.append(f"REGRESSION_ENGINE_SET:{case_name}")
+         for engine in REGRESSION_ENGINES:
+             summary = engines_payload.get(engine)
++            candidates = summary.get("candidates") if isinstance(summary, Mapping) else None
++            declared = summary.get("candidate_count") if isinstance(summary, Mapping) else None
+             if (
+                 not isinstance(summary, Mapping)
+                 or summary.get("error")
+-                or int(summary.get("candidate_count") or 0) < 1
+-                or not summary.get("candidates")
++                or not isinstance(candidates, list)
++                or not candidates
++                or declared != len(candidates)
+             ):
+                 blockers.append(f"{case_name}:{engine}:NO_CANDIDATE_RESULT")
++                continue
++            for index, candidate in enumerate(candidates):
++                if not isinstance(candidate, Mapping) or not candidate.get("candidate_id"):
++                    blockers.append(f"{case_name}:{engine}:CANDIDATE_IDENTITY:{index}")
++                    continue
++                content_keys = (
++                    "actual_q_w",
++                    "final_qualification",
++                    "thermal_blocked_code",
++                    "failed_constraints",
++                    "joint_class",
++                )
++                if not any(candidate.get(key) not in (None, "", []) for key in content_keys):
++                    blockers.append(f"{case_name}:{engine}:CANDIDATE_CONTENT:{index}")
+     n2 = cases.get("N2_infeasible") if isinstance(cases.get("N2_infeasible"), Mapping) else {}
+     if set(n2) != set(REGRESSION_ENGINES):
+         blockers.append("REGRESSION_ENGINE_SET:N2_infeasible")
+@@ -1443,24 +1670,29 @@ def classify_task174_actual_record(record: Mapping[str, Any] | None) -> dict[str
+     status = record.get("task174_status")
+     blockers = [str(item) for item in (record.get("task174_blockers") or [])]
+     message = record.get("task174_exception_message")
+-    if any("RuntimeError" in item for item in blockers) or (
+-        isinstance(message, str) and "RuntimeError" in message
+-    ):
++    exception_types = []
++    for item in blockers:
++        if "TASK174_MATERIALIZATION:" in item:
++            exception_types.append(item.split("TASK174_MATERIALIZATION:", 1)[1])
++    if isinstance(message, str) and ":" in message:
++        exception_types.append(message.split(":", 1)[0])
++    unique_types = sorted({item for item in exception_types if item})
++    if len(unique_types) > 1 or any(item != "ValueError" for item in unique_types):
+         return classify_task174(
+             status="BLOCKED",
+-            blockers=blockers or ["TASK174_MATERIALIZATION:RuntimeError"],
+-            exception_message=message or "RuntimeError",
++            blockers=blockers or ["TASK174_UNEXPECTED_EXCEPTION"],
++            exception_message=message or ",".join(unique_types) or "UNEXPECTED",
+         )
+-    if message is None and status == "BLOCKED" and "TASK174_MATERIALIZATION:ValueError" in blockers:
++    if status == "BLOCKED" and (
++        not isinstance(message, str) or KNOWN_TASK174_TOPOLOGY not in message
++    ):
+         return {
+             "TASK174_STATUS": "BLOCKED",
+-            "CLASS": "KNOWN_CAPABILITY_CANDIDATE",
++            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+             "KNOWN_CAPABILITY_LIMITATION": False,
+-            "exception_message": None,
+-            "blockers": blockers,
++            "exception_message": message,
++            "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISSING"],
+         }
+-    if message is None and record.get("task174_known_topology") == KNOWN_TASK174_TOPOLOGY:
+-        message = f"ValueError: {KNOWN_TASK174_TOPOLOGY}"
+     return classify_task174(status=status, blockers=blockers, exception_message=message)
+ 
+ 
+@@ -1483,6 +1715,10 @@ def verify_task174_consistency(
+             actual = dict(locator)
+     elif isinstance(locator, Mapping) and locator.get("CLASS") != actual.get("CLASS"):
+         blockers.append("TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD")
++    if actual.get("CLASS") == "KNOWN_CAPABILITY_LIMITATION" and (
++        not isinstance(locator, Mapping) or locator.get("CLASS") != "KNOWN_CAPABILITY_LIMITATION"
++    ):
++        blockers.append("TASK174_KNOWN_LIMITATION_UNCONFIRMED")
+     if (
+         actual.get("CLASS") == "UNEXPECTED_OR_UNCLASSIFIED_FAILURE"
+         and isinstance(locator, Mapping)
+@@ -1515,6 +1751,14 @@ def verify_engineering_status_consistency(churchill: Mapping[str, Any]) -> dict[
+     limited = churchill.get("limited_domain_admission") or {}
+     if limited.get("LIMITED_DOMAIN_ADMITTED") is not True:
+         blockers.append("CHURCHILL_LIMITED_DOMAIN_NOT_ADMITTED")
++    if churchill.get("status") != "PASS":
++        blockers.append(f"CHURCHILL_STATUS={churchill.get('status')}")
++    if official.get("tube_property_valid") is not True:
++        blockers.append("TUBE_PROPERTY_INVALID")
++    if official.get("shell_property_valid") is not True:
++        blockers.append("SHELL_PROPERTY_INVALID")
++    if official.get("limited_churchill_friction_used") is not True:
++        blockers.append("LIMITED_CHURCHILL_FRICTION_NOT_USED")
+     if churchill.get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED") is True:
+         blockers.append("CHURCHILL_DOMAIN_EXPANDED")
+     return {
+diff --git a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+index 4e44ae68..763623cd 100644
+--- a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
++++ b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+@@ -86,12 +86,19 @@ def _r0_replay() -> dict:
+     witness = {}
+     if witness_path.is_file():
+         witness = json.loads(witness_path.read_text(encoding="utf-8"))
++    actual_exit = proc.returncode
++    safe_witness = {
++        key: value
++        for key, value in witness.items()
++        if key not in {"script_exit_code", "status", "R0_PROCESS_EXIT_CODE"}
++    }
+     return {
+-        "script_exit_code": proc.returncode,
+-        "status": witness.get("pytest_r0_track_status", "BLOCKED")
+-        if proc.returncode == 0 and witness.get("R0_V08_MATRIX_HASH_MATCH")
++        **safe_witness,
++        "script_exit_code": actual_exit,
++        "R0_PROCESS_EXIT_CODE": actual_exit,
++        "status": "PASS"
++        if actual_exit == 0 and witness.get("R0_V08_MATRIX_HASH_MATCH")
+         else "FAIL",
+-        **witness,
+     }
+ 
+ 
+@@ -395,12 +402,30 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+     details["R0"] = {k: r0[k] for k in ("accepted", "BLOCKERS")}
+     blockers.extend(f"R0:{item}" for item in r0["BLOCKERS"])
+     witness = r0["payload"]
+-    if witness.get("R0_V08_ACTUAL_RECOMPUTED_HASH") != R0_PINNED_MATRIX_HASH:
++    actual_hash = witness.get("R0_V08_ACTUAL_RECOMPUTED_HASH")
++    hash_matches_pin = actual_hash == R0_PINNED_MATRIX_HASH
++    if not hash_matches_pin:
+         blockers.append("R0_HASH_MISMATCH")
++    if witness.get("R0_V08_MATRIX_HASH_MATCH") is not hash_matches_pin:
++        blockers.append("R0_HASH_FLAG_INCONSISTENT")
+     if witness.get("pytest_r0_track_status") != "PASS":
+         blockers.append("R0_PYTEST_NOT_PASS")
++    if witness.get("LEGACY_REPLAY_EXECUTED") is not True:
++        blockers.append("R0_REPLAY_NOT_EXECUTED")
++    coverage = witness.get("LEGACY_REPLAY_COVERAGE")
++    collected = None
++    targets = None
++    if isinstance(coverage, dict):
++        collected = coverage.get("r0_v08_exact_replay_collected_node_count")
++        targets = coverage.get("pytest_targets_executed")
++    if not isinstance(collected, int) or collected < 1:
++        blockers.append("R0_COVERAGE_EMPTY")
++    if not isinstance(targets, list) or not targets:
++        blockers.append("R0_EXECUTION_TARGETS_MISSING")
+     if exits.get("R0_EXIT_CODE") != 0:
+         blockers.append("R0_EXIT_CODE_ENFORCED")
++    if report.get("R0_PROCESS_EXIT_CODE") not in (None, exits.get("R0_EXIT_CODE")):
++        blockers.append("R0_PROCESS_EXIT_CODE_MISMATCH")
+ 
+     frozen = accept_current_output(
+         returncode=exits.get("FROZEN_IEC_EXIT_CODE"),
+@@ -409,6 +434,11 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+         required_fields=("EXECUTION_ID", "FROZEN_IEC_MANIFEST_MATCH"),
+     )
+     blockers.extend(f"FROZEN:{item}" for item in frozen["BLOCKERS"])
++    frozen_payload = frozen["payload"] if frozen["accepted"] else {}
++    if frozen_payload.get("FROZEN_IEC_MANIFEST_MATCH") is not iec_set.get(
++        "FROZEN_IEC_MANIFEST_MATCH"
++    ):
++        blockers.append("FROZEN_IEC_GENERATOR_DISK_CONFLICT")
+ 
+     production_accept = accept_current_output(
+         returncode=exits.get("IEC_PRODUCTION_EXIT_CODE"),
+@@ -470,7 +500,7 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+         required_fields=("EXECUTION_ID", "bench_rows"),
+     )
+     blockers.extend(f"G06:{item}" for item in g06_accept["BLOCKERS"])
+-    g06_gate = verify_g06_actual(g06_accept["payload"], execution_id=execution_id)
++    g06_gate = verify_g06_actual(g06_accept["payload"], execution_id=execution_id, repo=REPO)
+     details["G06"] = g06_gate
+     if not g06_gate["PASS"]:
+         blockers.append("G06_INDEPENDENT_GATE_FAIL")
+@@ -488,8 +518,27 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+         blockers.append("INNER_CALCULATOR_NONZERO")
+     if nested.get("FINAL_GATE_RESULT") != "PASS":
+         blockers.append("NESTED_REFERENCE_GATE_FAIL")
+-    if int(ref_accept["payload"].get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0) < 3:
++    if int(ref_accept["payload"].get("AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0) != 3:
+         blockers.append("AMENDED_INDEPENDENT_REFERENCE_INCOMPLETE")
++    if int(ref_accept["payload"].get("INDEPENDENT_REFERENCE_COMPLETE_COUNT") or 0) != 3:
++        blockers.append("FROZEN_INDEPENDENT_REFERENCE_INCOMPLETE")
++    consistency_rows = ref_accept["payload"].get("REFERENCE_CONSISTENCY")
++    if not isinstance(consistency_rows, list) or len(consistency_rows) != 3:
++        blockers.append("REFERENCE_CONSISTENCY_ROWS_INCOMPLETE")
++    else:
++        for row in consistency_rows:
++            workbook = row.get("workbook") if isinstance(row, dict) else {}
++            numerical = row.get("numerical") if isinstance(row, dict) else {}
++            if (
++                not isinstance(row, dict)
++                or row.get("consistent") is not True
++                or workbook.get("FORMULA_IDENTICAL") is not True
++                or workbook.get("WORKSHEET_CONTENT_IDENTICAL") is not True
++                or numerical.get("NUMERICAL_PAYLOAD_IDENTICAL") is not True
++            ):
++                blockers.append(
++                    f"REFERENCE_DETAIL_FAIL:{row.get('iec_id') if isinstance(row, dict) else 'row'}"
++                )
+ 
+     churchill_accept = accept_current_output(
+         returncode=exits.get("CHURCHILL_EXIT_CODE"),
+@@ -588,7 +637,8 @@ def build_report(*, skip_slow: bool = False) -> dict:
+     output_dir.mkdir(parents=True, exist_ok=True)
+     marker = output_dir / "EXECUTION_BATCH.json"
+     existing = [path for path in output_dir.iterdir() if path.name != "EXECUTION_BATCH.json"]
+-    if existing:
++    sealed_review = os.environ.get("HX_EVIDENCE_SEALED_REVIEW") == "1"
++    if existing and not sealed_review:
+         prior = {}
+         if marker.is_file():
+             try:
+@@ -597,7 +647,23 @@ def build_report(*, skip_slow: bool = False) -> dict:
+                 prior = {}
+         if prior.get("EXECUTION_ID") != execution_id:
+             raise RuntimeError("OUTPUT_DIR_REUSED_WITH_FOREIGN_BATCH")
+-    marker.write_text(json.dumps({"EXECUTION_ID": execution_id}, indent=2) + "\n", encoding="utf-8")
++        raise RuntimeError("SAME_BATCH_STALE_OUTPUT")
++    if sealed_review:
++        raise RuntimeError("SEALED_REVIEW_IS_NOT_A_NEW_EXECUTION")
++    marker.write_text(
++        json.dumps(
++            {
++                "EXECUTION_ID": execution_id,
++                "NEW_EXECUTION": True,
++                "STARTED_AT_UTC": __import__("datetime")
++                .datetime.now(__import__("datetime").UTC)
++                .isoformat(),
++            },
++            indent=2,
++        )
++        + "\n",
++        encoding="utf-8",
++    )
+     os.environ["HX_EVIDENCE_EXECUTION_ID"] = execution_id
+     os.environ["HX_EVIDENCE_OUTPUT_DIR"] = str(output_dir)
+     head = _git_head()
+@@ -625,8 +691,9 @@ def build_report(*, skip_slow: bool = False) -> dict:
+     }
+     exits: dict[str, int | None] = {}
+     r0 = _r0_replay()
+-    exits["R0_EXIT_CODE"] = r0.get("script_exit_code")
+-    report["R0_EXIT_CODE"] = r0.get("script_exit_code")
++    exits["R0_EXIT_CODE"] = r0.get("R0_PROCESS_EXIT_CODE", r0.get("script_exit_code"))
++    report["R0_EXIT_CODE"] = exits["R0_EXIT_CODE"]
++    report["R0_PROCESS_EXIT_CODE"] = exits["R0_EXIT_CODE"]
+     report["R0_V08_ACTUAL_RECOMPUTED_HASH"] = r0.get("R0_V08_ACTUAL_RECOMPUTED_HASH")
+     report["R0_V08_PINNED_EXPECTED_HASH"] = r0.get("R0_V08_PINNED_EXPECTED_HASH")
+     report["R0_V08_MATRIX_HASH_MATCH"] = r0.get("R0_V08_MATRIX_HASH_MATCH")
+@@ -686,7 +753,7 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         report["G06_ACTUAL_SOLVE_RESULTS"] = g06_live
+         cross_entry = _cross_entry_18()
+         exits["CROSS_ENTRY_EXIT_CODE"] = cross_entry.get("exit_code")
+-        report["REGRESSION_18_OF_18"] = False
++        report["REGRESSION_18_OF_18"] = cross_entry.get("REGRESSION_18_OF_18") is True
+         report["P330_THREE_ENTRY_JOINT"] = cross_entry.get("P330_THREE_ENTRY_JOINT") or {}
+         report["CROSS_ENTRY_EXECUTION"] = cross_entry
+         p1 = _run(
+@@ -765,8 +832,26 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         "status": "PENDING_OWNER_REVIEW",
+         "all_authorizations_false": True,
+     }
+-    report["CI_STATUS"] = "LOCAL_EVIDENCE_GATE"
+-    report["EXECUTION_COMPLETE"] = False
++    github_sha = os.environ.get("GITHUB_SHA")
++    report["EXECUTION_COMMIT"] = head
++    report["REVIEWED_SOURCE_COMMIT"] = head
++    report["HEAD_SHA"] = head
++    report["CI_CHECKOUT_SHA"] = github_sha
++    report["CI_CHECKOUT_IS_MERGE_PREVIEW"] = bool(github_sha and github_sha != head)
++    from v09_02_acceptance_integrity import scope_digest
++
++    report["SOURCE_SCOPE_DIGEST"] = scope_digest(REPO)
++    report["CI_STATUS"] = (
++        "GITHUB_ACTIONS" if os.environ.get("GITHUB_ACTIONS") == "true" else "LOCAL_EVIDENCE_GATE"
++    )
++    report["CI_SKIPPED_JOBS_AND_REASONS"] = (
++        []
++        if os.environ.get("GITHUB_ACTIONS") == "true"
++        else [{"job": "github-actions", "reason": "LOCAL_RUN"}]
++    )
++    report["TECHNICAL_EXECUTION_COMPLETE"] = not skip_slow
++    report["EXECUTION_COMPLETE"] = not skip_slow
++    report["NEW_EXECUTION"] = True
+     pkg_proc = _run(
+         [
+             sys.executable,
+@@ -811,6 +896,8 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         for key in (
+             "BLOCKER_CODE",
+             "OBTAINED_AUTHORIZATIONS",
++            "DECLARED_AUTHORIZATIONS",
++            "VERIFIED_AUTHORIZATIONS",
+             "MISSING_AUTHORIZATIONS",
+             "APPROVAL_SCOPE",
+         )
+@@ -829,12 +916,28 @@ def build_report(*, skip_slow: bool = False) -> dict:
+     report["CROSS_ENTRY_EXACT_18_VERIFIED"] = (live_details.get("CROSS_ENTRY") or {}).get(
+         "PASS"
+     ) is True
++    report["REGRESSION_18_OF_18"] = report["CROSS_ENTRY_EXACT_18_VERIFIED"]
+     report["A1_A2_ACTUAL_HASH_VERIFIED"] = (live_details.get("A1_A2") or {}).get(
+         "A1_A2_FROZEN_EVIDENCE_UNCHANGED"
+     ) is True
+-    report["APPROVAL_EVIDENCE_BINDING_COMPLETE"] = (live_details.get("EVIDENCE_BINDING") or {}).get(
+-        "COMPLETE"
+-    ) is True
++    binding_complete = (live_details.get("EVIDENCE_BINDING") or {}).get("COMPLETE") is True
++    package_digest = None
++    package_path = Path(str(report.get("OUTPUT_DIR"))) / (
++        "V09-02-consolidated-engineering-approval-package-r1.json"
++    )
++    if package_path.is_file():
++        try:
++            package_payload = json.loads(package_path.read_text(encoding="utf-8"))
++            package_digest = (package_payload.get("EVIDENCE_BINDING") or {}).get(
++                "APPROVED_EVIDENCE_DIGEST"
++            )
++        except json.JSONDecodeError:
++            package_digest = None
++    live_digest = (live_details.get("EVIDENCE_BINDING") or {}).get("APPROVED_EVIDENCE_DIGEST")
++    digest_match = package_digest is not None and package_digest == live_digest
++    report["RUNTIME_EVIDENCE_FILES_COMPLETE"] = binding_complete
++    report["APPROVAL_PACKAGE_DIGEST_MATCH"] = digest_match
++    report["APPROVAL_EVIDENCE_BINDING_COMPLETE"] = binding_complete and digest_match
+     churchill = report.get("CHURCHILL_ACTUAL_BENCH_002_RESULTS") or {}
+     full_path = churchill.get("full_path_device_tube_hydraulics") or {}
+     classification = report.get("TASK174_CLASSIFICATION") or {}
+@@ -903,19 +1006,55 @@ def _evaluate_approval_gate(report: dict) -> dict:
+         if not package
+         else (package.get("EVIDENCE_BINDING") or {}).get("APPROVED_EVIDENCE_DIGEST")
+     )
++    package_conflict = None
++    if package_blocker is None and package:
++        if package.get("HEAD_SHA") != str(report.get("HEAD_SHA") or ""):
++            package_conflict = "APPROVAL_PACKAGE_HEAD_MISMATCH"
++        elif package.get("TASK_ID") != "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE":
++            package_conflict = "APPROVAL_PACKAGE_TASK_MISMATCH"
++        elif package_digest != binding["APPROVED_EVIDENCE_DIGEST"]:
++            package_conflict = "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
++        elif package.get("FORMAL_APPROVAL") is True and approval.get("FORMAL_APPROVAL") is not True:
++            package_conflict = "APPROVAL_PACKAGE_CONFLICT"
++        elif approval.get("FORMAL_APPROVAL") is True and (
++            package.get("FORMAL_APPROVAL") is not True
++            or package.get("FINAL_ACCEPTANCE_RECORDED") is not True
++            or package.get("APPROVAL_BLOCKER") not in (None, "")
++        ):
++            package_conflict = "APPROVAL_PACKAGE_REJECTED"
+     formal = (
+         package_blocker is None
++        and package_conflict is None
+         and approval.get("FORMAL_APPROVAL") is True
+         and approval.get("FINAL_ACCEPTANCE_RECORDED") is True
++        and package.get("FORMAL_APPROVAL") is True
++        and package.get("FINAL_ACCEPTANCE_RECORDED") is True
++        and package.get("APPROVAL_BLOCKER") in (None, "")
++        and package.get("HEAD_SHA") == str(report.get("HEAD_SHA") or "")
+         and package_digest == binding["APPROVED_EVIDENCE_DIGEST"]
+         and binding["COMPLETE"] is True
+     )
++    blocker = None
++    if not formal:
++        blocker = (
++            package_conflict
++            or approval.get("BLOCKER_CODE")
++            or package_blocker
++            or "APPROVAL_RECORD_MISSING"
++        )
++    obtained = (
++        approval.get("OBTAINED_AUTHORIZATIONS") or []
++        if formal or approval.get("BLOCKER_CODE") is None
++        else []
++    )
++    if approval.get("BLOCKER_CODE") is not None or package_conflict is not None:
++        obtained = []
+     return {
+         "ENGINEERING_APPROVAL_GATE_PASS": formal,
+-        "BLOCKER_CODE": None
+-        if formal
+-        else (approval.get("BLOCKER_CODE") or package_blocker or "APPROVAL_RECORD_MISSING"),
+-        "OBTAINED_AUTHORIZATIONS": approval.get("OBTAINED_AUTHORIZATIONS") or [],
++        "BLOCKER_CODE": blocker,
++        "OBTAINED_AUTHORIZATIONS": obtained,
++        "DECLARED_AUTHORIZATIONS": approval.get("DECLARED_AUTHORIZATIONS") or [],
++        "VERIFIED_AUTHORIZATIONS": obtained,
+         "MISSING_AUTHORIZATIONS": approval.get("MISSING_AUTHORIZATIONS") or [],
+         "APPROVAL_SCOPE": approval.get("APPROVAL_SCOPE"),
+         "package": package or {},
+@@ -989,7 +1128,11 @@ def main() -> int:
+     parser.add_argument("--skip-slow", action="store_true", help="Skip CoolProp-heavy sections")
+     parser.add_argument("--ci", action="store_true")
+     args = parser.parse_args()
+-    report = build_report(skip_slow=args.skip_slow)
++    try:
++        report = build_report(skip_slow=args.skip_slow)
++    except RuntimeError as exc:
++        print(json.dumps({"EVIDENCE_GATE_PASS": False, "BLOCKER_CODE": str(exc)}))
++        return 1
+     out = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"]) / "V09-02-actual-evidence-gate-r1.json"
+     out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+     ARTIFACT.mkdir(parents=True, exist_ok=True)
+diff --git a/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py b/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py
+index 6db7b115..09ac2146 100644
+--- a/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py
++++ b/docs/tasks/evidence/scripts/v09_02_bench_002_churchill_task025_026.py
+@@ -56,6 +56,40 @@ from prototypes.v09_thermal_rating.v09_02_geometry_supplement_v1 import load_geo
+ REPO = Path(__file__).resolve().parents[4]
+ 
+ 
++def _task174_actual_exception_message(producer_fix: Any, bundle: Any) -> str | None:
++    """Capture the materialization exception at the evidence layer.
++
++    Task174's production result currently stores the exception type only. The
++    evidence record keeps the actual type and reason so a locator cannot supply
++    a missing cause.
++    """
++    if (
++        producer_fix is None
++        or producer_fix.structural is None
++        or bundle is None
++        or getattr(bundle, "task020_configuration", None) is None
++    ):
++        return None
++    from hexagent.exchangers.shell_tube.task173_integrated_sizing.candidate_materialization import (
++        materialize_candidate_task171,
++    )
++
++    try:
++        materialize_candidate_task171(
++            candidate=producer_fix.structural.candidate,
++            configuration=bundle.task020_configuration,
++            layout=bundle.task021_layout,
++            bundle_geometry=bundle.task022_geometry,
++            baffle_geometry=bundle.task024_geometry,
++            task025_result=bundle.task025_result,
++            task024_request=bundle.task024_request,
++            task025_request=bundle.task025_request,
++        )
++    except Exception as exc:
++        return f"{type(exc).__name__}: {exc}"
++    return None
++
++
+ def _build_t168_and_candidate(iec_id: str, *, provider: CoolPropProvider) -> tuple[Any, Any, Any]:
+     case_path = REPO / f"tests/fixtures/v09_{iec_id.lower().replace('-', '_')}_pinned_case.json"
+     spec = load_iec_fixed_geometry_spec(iec_id)
+@@ -266,7 +300,9 @@ def run_bench_002_churchill() -> dict:
+             ),
+             "task174_status": hyd_verify.task174_status if hyd_verify else "NOT_RUN",
+             "task174_blockers": list(hyd_verify.task174_blockers) if hyd_verify else (),
+-            "task174_exception_message": None,
++            "task174_exception_message": _task174_actual_exception_message(
++                producer_fix, bnd_bundle
++            ),
+             "tube_modeled_total_dp_pa": hyd_verify.tube_modeled_dp_pa if hyd_verify else None,
+             "shell_modeled_total_dp_pa": hyd_verify.shell_total_dp_pa if hyd_verify else None,
+             "hydraulic_full_path_pass": hyd_verify.hydraulic_full_path_pass
+diff --git a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+index 3f7e1726..5259cad3 100644
+--- a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
++++ b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+@@ -142,7 +142,7 @@ def main() -> int:
+         production=None if production.get("missing") else production,
+         label="A4",
+     )
+-    g06_gate = verify_g06_actual(g06, execution_id=execution_for_gate)
++    g06_gate = verify_g06_actual(g06, execution_id=execution_for_gate, repo=REPO)
+     a3_independent = a3_gate["PASS"] is True
+     a4_independent = a4_gate["PASS"] is True
+     g06_independent = g06_gate["PASS"] is True
+@@ -215,7 +215,10 @@ def main() -> int:
+         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+         "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
+         "HEAD_SHA": head,
+-        "EXECUTION_COMPLETE": False,
++        "EXECUTION_COMMIT": head,
++        "REVIEWED_SOURCE_COMMIT": head,
++        "EXECUTION_COMPLETE": True,
++        "TECHNICAL_EXECUTION_COMPLETE": True,
+         "approval_items": {
+             "A_P330_discrete_space_and_candidates": {
+                 "stopped_580mm_211_joint_qualified_count": p330.get(
+diff --git a/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py b/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+index 51c1afb5..1c174b19 100644
+--- a/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
++++ b/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+@@ -96,26 +96,43 @@ def main() -> int:
+         provider_name = (outcome.provenance or {}).get("property_provider") or type(
+             provider
+         ).__name__
+-        clean_identity = g06_identity_snapshot(
+-            scenario="CLEAN",
+-            geometry_identity=geometry_identity,
+-            area_outer_m2=outcome.area_outer_m2,
+-            physical_tube_count=outcome.physical_tube_count,
+-            spec=spec,
+-            case=case,
+-            arrangement=amended_identity.get("arrangement"),
+-            property_provider=provider_name,
+-        )
+-        fouled_identity = g06_identity_snapshot(
+-            scenario="FOULED",
++
++        def _solved_identity(
++            scenario: str,
++            kernel: object,
++            *,
++            outcome=outcome,
+             geometry_identity=geometry_identity,
+-            area_outer_m2=outcome.area_outer_m2,
+-            physical_tube_count=outcome.physical_tube_count,
+             spec=spec,
+             case=case,
+-            arrangement=amended_identity.get("arrangement"),
+-            property_provider=provider_name,
+-        )
++            amended_identity=amended_identity,
++            provider_name=provider_name,
++        ) -> dict:
++            resistance = getattr(kernel, "resistance", None) if kernel is not None else None
++            area = (
++                getattr(resistance, "area_outer_m2", None)
++                if resistance is not None
++                else outcome.area_outer_m2
++            )
++            snapshot = g06_identity_snapshot(
++                scenario=scenario,
++                geometry_identity=geometry_identity,
++                area_outer_m2=area,
++                physical_tube_count=outcome.physical_tube_count,
++                spec=spec,
++                case=case,
++                arrangement=amended_identity.get("arrangement"),
++                property_provider=provider_name,
++            )
++            if kernel is not None:
++                snapshot["tube_inlet_temperature_k"] = kernel.tube_inlet_t_k
++                snapshot["shell_inlet_temperature_k"] = kernel.shell_inlet_t_k
++            snapshot["SOLVE_STATUS"] = outcome.status
++            snapshot["KERNEL_STATUS"] = None if kernel is None else str(kernel.status)
++            return snapshot
++
++        clean_identity = _solved_identity("CLEAN", clean)
++        fouled_identity = _solved_identity("FOULED", foul)
+         checks = {
+             "clean_solve_success": clean is not None
+             and outcome.status == "RATING_COMPUTATION_VALID",
+@@ -194,6 +211,9 @@ def main() -> int:
+                     "T_SHELL_OUT": None if kernel is None else kernel.shell_outlet_t_k,
+                     "ENERGY_RESIDUAL": None if kernel is None else kernel.energy_balance_residual_w,
+                     "CONVERGENCE_STATUS": None if kernel is None else kernel.converged,
++                    "SOLVE_STATUS": outcome.status,
++                    "ENERGY_BALANCE_PASS": None if kernel is None else kernel.energy_balance_pass,
++                    "KERNEL_Q_W": None if kernel is None else kernel.q_w,
+                     "ORIGINAL_BENCH_FOULING_M2_K_W": disclosed,
+                     "G06_SENSITIVITY_FOULING_M2_K_W": (
+                         {"inside": "0", "outside": "0", "source": "TASK037_CLEAN"}
+diff --git a/tests/evidence/test_v09_02_end_to_end_gate.py b/tests/evidence/test_v09_02_end_to_end_gate.py
+index a9b52d97..2f8a5e43 100644
+--- a/tests/evidence/test_v09_02_end_to_end_gate.py
++++ b/tests/evidence/test_v09_02_end_to_end_gate.py
+@@ -125,15 +125,29 @@ def test_66_task174_runtime_error_not_masked_by_locator(
+ 
+ 
+ def _write_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: object) -> Path:
+-    source = tmp_path / "owner-approval-source.txt"
+-    source.write_text("owner authorization record\n", encoding="utf-8")
++    source = tmp_path / "owner-approval-source.json"
++    source_text = "owner-record:owner-approval-source.json#iso-r4-receipt"
++    source.write_text(
++        json.dumps(
++            {
++                "record_id": "iso-r4-receipt",
++                "authorization_basis": "isolated-test-authority",
++                "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++                "APPROVAL_SOURCE": source_text,
++            },
++            indent=2,
++        )
++        + "\n",
++        encoding="utf-8",
++    )
+     monkeypatch.setenv("HX_APPROVAL_SOURCE_ROOT", str(tmp_path))
+     receipt = {
+         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+         "APPROVED_COMMIT_SHA": gate._git_head(),
+         "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST": scope_digest(REPO),
+         "APPROVAL_SCOPE": ["engineering-final-acceptance"],
+-        "APPROVAL_SOURCE": "owner-record:owner-approval-source.txt",
++        "APPROVAL_SOURCE": source_text,
++        "APPROVAL_SOURCE_RECORD": "owner-approval-source.json",
+         "APPROVED_THRESHOLD_REGISTER_DIGEST": sha256_file(
+             REPO
+             / "docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json"
+@@ -166,6 +180,8 @@ def test_67_invalid_approval_timestamp(tmp_path: Path, monkeypatch: pytest.Monke
+     report = _run_gate(tmp_path, monkeypatch, None)
+     assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
+     assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "APPROVAL_TIMESTAMP_INVALID"
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
+ 
+ 
+ def test_68_review_only_scope_cannot_grant_final_approval(
+@@ -175,6 +191,8 @@ def test_68_review_only_scope_cannot_grant_final_approval(
+     report = _run_gate(tmp_path, monkeypatch, None)
+     assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
+     assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "APPROVAL_SCOPE_INSUFFICIENT"
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
+ 
+ 
+ def test_69_final_flag_without_threshold_and_iec_grants(
+@@ -190,6 +208,8 @@ def test_69_final_flag_without_threshold_and_iec_grants(
+     assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
+     assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
+     assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "PARTIAL_ENGINEERING_AUTHORIZATION"
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
+ 
+ 
+ def test_70_replaced_a4_is_not_covered_by_old_a3_digest(
+diff --git a/tests/evidence/test_v09_02_r4_fail_closed_gate.py b/tests/evidence/test_v09_02_r4_fail_closed_gate.py
+new file mode 100644
+index 00000000..34be61b5
+--- /dev/null
++++ b/tests/evidence/test_v09_02_r4_fail_closed_gate.py
+@@ -0,0 +1,569 @@
++# ruff: noqa: E501
++"""R4 fail-closed diagnostic cases. Each case enters build_report."""
++
++from __future__ import annotations
++
++import json
++import sys
++from pathlib import Path
++
++import pytest
++
++REPO = Path(__file__).resolve().parents[2]
++SCRIPTS = REPO / "docs/tasks/evidence/scripts"
++sys.path.insert(0, str(SCRIPTS))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++
++import v09_02_actual_evidence_closure as gate  # noqa: E402
++from v09_02_acceptance_integrity import (  # noqa: E402
++    bind_engineering_evidence,
++    scope_digest,
++    sha256_file,
++    verify_approval_receipt,
++)
++from v09_02_gate_fixture import FixtureRunner, _write, known_task174  # noqa: E402
++
++
++def _load(path: Path) -> dict:
++    return json.loads(path.read_text(encoding="utf-8"))
++
++
++class MutatingRunner(FixtureRunner):
++    def __init__(self, mutator, *, r0_exit: int = 0) -> None:
++        super().__init__(None)
++        self.mutator = mutator
++        self.r0_exit = r0_exit
++
++    def __call__(self, cmd, *, cwd, timeout):
++        output_dir = Path(__import__("os").environ["HX_EVIDENCE_OUTPUT_DIR"])
++        execution_id = __import__("os").environ["HX_EVIDENCE_EXECUTION_ID"]
++        joined = " ".join(cmd)
++        if not self._written:
++            from v09_02_gate_fixture import write_valid_evidence
++
++            write_valid_evidence(output_dir, execution_id)
++            self._written = True
++        if "v09_02_consolidated_engineering_approval_package.py" in joined:
++            proc = self._package(cmd, output_dir)
++            self.mutator(output_dir)
++            return proc
++        self.mutator(output_dir)
++        code = self.r0_exit if "v09_02_r0_v08_exact_replay.py" in joined else 0
++        return __import__("subprocess").CompletedProcess(cmd, code, stdout="{}", stderr="")
++
++
++def _run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutator, *, r0_exit: int = 0) -> dict:
++    output_dir = tmp_path / "execution"
++    monkeypatch.setenv("HX_EVIDENCE_OUTPUT_DIR", str(output_dir))
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", f"r4-{tmp_path.name}")
++    gate.set_command_runner(MutatingRunner(mutator, r0_exit=r0_exit))
++    gate.set_task174_locator(known_task174)
++    try:
++        return gate.build_report(skip_slow=False)
++    finally:
++        gate.set_command_runner(None)
++        gate.set_task174_locator(None)
++
++
++def _write_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides: object) -> Path:
++    source = tmp_path / "owner-approval-source.json"
++    source_text = "owner-record:owner-approval-source.json#iso-r4-receipt"
++    source.write_text(
++        json.dumps(
++            {
++                "record_id": "iso-r4-receipt",
++                "authorization_basis": "isolated-test-authority",
++                "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++                "APPROVAL_SOURCE": source_text,
++            }
++        )
++        + "\n",
++        encoding="utf-8",
++    )
++    monkeypatch.setenv("HX_APPROVAL_SOURCE_ROOT", str(tmp_path))
++    receipt = {
++        "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++        "APPROVED_COMMIT_SHA": gate._git_head(),
++        "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST": scope_digest(REPO),
++        "APPROVAL_SCOPE": ["engineering-final-acceptance"],
++        "APPROVAL_SOURCE": source_text,
++        "APPROVAL_SOURCE_RECORD": "owner-approval-source.json",
++        "APPROVED_THRESHOLD_REGISTER_DIGEST": sha256_file(
++            REPO
++            / "docs/tasks/evidence/candidate/V09-02-accuracy-threshold-register-candidate-r1.json"
++        ),
++        "APPROVED_REFERENCE_MANIFEST_DIGEST": sha256_file(
++            REPO / "docs/tasks/evidence/V09-02-iec-review-and-sha256-manifest-r4.json"
++        ),
++        "APPROVED_EVIDENCE_DIGEST": "pending",
++        "APPROVAL_TIMESTAMP": "2026-12-19T03:00:00Z",
++        "grants": {
++            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": True,
++            "IEC_FINAL_ADMISSION_AUTHORIZED": True,
++            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": True,
++            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": True,
++            "READY_AUTHORIZED": False,
++            "MERGE_AUTHORIZED": False,
++            "RELEASE_AUTHORIZED": False,
++            "V09_03_AUTHORIZED": False,
++        },
++    }
++    receipt.update(overrides)
++    path = tmp_path / "receipt.json"
++    path.write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
++    monkeypatch.setenv("HX_APPROVAL_RECEIPT_PATH", str(path))
++    return path
++
++
++def _mutate_json(output_dir: Path, name: str, mutator) -> None:
++    path = output_dir / name
++    payload = _load(path)
++    mutator(payload)
++    _write(path, payload)
++
++
++def test_c01_valid_technical_evidence_without_approval(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    report = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True, report["REMAINING_BLOCKERS"]
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["REGRESSION_18_OF_18"] is True
++    assert report["CROSS_ENTRY_EXACT_18_VERIFIED"] is True
++    assert report["EXECUTION_COMPLETE"] is True
++    assert report["HEAD_SHA"] == gate._git_head()
++
++
++def test_c02_r0_actual_exit_one(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    report = _run(tmp_path, monkeypatch, lambda _d: None, r0_exit=1)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert report["GENERATOR_EXITS"]["R0_EXIT_CODE"] == 1
++
++
++def test_d01_r0_coverage_zero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    def mutate(output_dir: Path) -> None:
++        def edit(payload: dict) -> None:
++            payload["LEGACY_REPLAY_COVERAGE"]["r0_v08_exact_replay_collected_node_count"] = 0
++
++        _mutate_json(output_dir, "V09-02-r0-v08-exact-replay-witness-r1.json", edit)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert "R0_COVERAGE_EMPTY" in report["REMAINING_BLOCKERS"]
++
++
++def test_d02_r0_replay_not_executed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    def mutate(output_dir: Path) -> None:
++        def edit(payload: dict) -> None:
++            payload["LEGACY_REPLAY_EXECUTED"] = False
++
++        _mutate_json(output_dir, "V09-02-r0-v08-exact-replay-witness-r1.json", edit)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++
++
++def test_d03_r0_hash_flag_false_with_original_digest(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def mutate(output_dir: Path) -> None:
++        def edit(payload: dict) -> None:
++            payload["R0_V08_MATRIX_HASH_MATCH"] = False
++
++        _mutate_json(output_dir, "V09-02-r0-v08-exact-replay-witness-r1.json", edit)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert "R0_HASH_FLAG_INCONSISTENT" in report["REMAINING_BLOCKERS"]
++
++
++def test_d21_witness_exit_code_cannot_override_process_exit(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def mutate(output_dir: Path) -> None:
++        def edit(payload: dict) -> None:
++            payload["script_exit_code"] = 0
++            payload["pytest_r0_track_status"] = "PASS"
++
++        _mutate_json(output_dir, "V09-02-r0-v08-exact-replay-witness-r1.json", edit)
++
++    report = _run(tmp_path, monkeypatch, mutate, r0_exit=1)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert report["GENERATOR_EXITS"]["R0_EXIT_CODE"] == 1
++    assert report["R0_PROCESS_EXIT_CODE"] == 1
++
++
++def test_d21_ci_entry_returns_nonzero(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    output_dir = tmp_path / "execution"
++    monkeypatch.setenv("HX_EVIDENCE_OUTPUT_DIR", str(output_dir))
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", "r4-d21-ci")
++    monkeypatch.setattr(sys, "argv", ["v09_02_actual_evidence_closure.py", "--ci"])
++
++    def mutate(directory: Path) -> None:
++        def edit(payload: dict) -> None:
++            payload["script_exit_code"] = 0
++
++        if (directory / "V09-02-r0-v08-exact-replay-witness-r1.json").is_file():
++            _mutate_json(directory, "V09-02-r0-v08-exact-replay-witness-r1.json", edit)
++
++    gate.set_command_runner(MutatingRunner(mutate, r0_exit=1))
++    gate.set_task174_locator(known_task174)
++    try:
++        code = gate.main()
++    finally:
++        gate.set_command_runner(None)
++        gate.set_task174_locator(None)
++    assert code != 0
++
++
++def test_d22_same_batch_without_new_outputs_is_rejected(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    first = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert first["TECHNICAL_EVIDENCE_GATE_PASS"] is True, first["REMAINING_BLOCKERS"]
++    monkeypatch.setenv("HX_EVIDENCE_OUTPUT_DIR", first["OUTPUT_DIR"])
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", first["EXECUTION_ID"])
++
++    class Silent(FixtureRunner):
++        def __call__(self, cmd, *, cwd, timeout):
++            return __import__("subprocess").CompletedProcess(cmd, 0, stdout="{}", stderr="")
++
++    gate.set_command_runner(Silent(None))
++    gate.set_task174_locator(known_task174)
++    try:
++        with pytest.raises(RuntimeError, match="SAME_BATCH_STALE_OUTPUT"):
++            gate.build_report(skip_slow=False)
++    finally:
++        gate.set_command_runner(None)
++        gate.set_task174_locator(None)
++
++
++@pytest.mark.parametrize(
++    ("case_id", "filename", "editor", "blocker_fragment"),
++    [
++        (
++            "D04",
++            "V09-02-g06-fouling-actual-solve.json",
++            lambda payload: payload["bench_rows"][0]["scenario_records"][1].__setitem__(
++                "ENERGY_RESIDUAL", 1000000
++            ),
++            "G06",
++        ),
++        (
++            "D05",
++            "V09-02-g06-fouling-actual-solve.json",
++            lambda payload: payload["bench_rows"][0]["scenario_records"][1].__setitem__(
++                "Q_FOULED", 300000
++            ),
++            "G06",
++        ),
++        (
++            "D06",
++            "V09-02-g06-fouling-actual-solve.json",
++            lambda payload: payload["bench_rows"][0]["scenario_records"][1]["identity"].__setitem__(
++                "shell_id_m", "9.9"
++            ),
++            "G06",
++        ),
++        (
++            "D07",
++            "V09-02-g06-fouling-actual-solve.json",
++            lambda payload: payload["bench_rows"][0]["scenario_records"][1].__setitem__(
++                "BENCH_ID", "IEC-BENCH-003"
++            ),
++            "G06",
++        ),
++        (
++            "D08",
++            "V09-02-g06-fouling-actual-solve.json",
++            lambda payload: payload["bench_rows"][0].__setitem__("status", "BLOCKED"),
++            "G06",
++        ),
++        (
++            "C03",
++            "V09-02-g06-fouling-actual-solve.json",
++            lambda payload: payload["bench_rows"][0]["scenario_records"][1].__setitem__(
++                "CONVERGENCE_STATUS", False
++            ),
++            "G06",
++        ),
++        (
++            "D09",
++            "V09-02-iec-production-actual-results-r1.json",
++            lambda payload: payload.__setitem__("producer", "DIAGNOSTIC_ONLY"),
++            "PRODUCER",
++        ),
++        (
++            "D10",
++            "V09-02-cross-entry-acceptance-matrix-r1.json",
++            lambda payload: payload["rows_by_slot"]["P250"]["I2_SYNC_API"].__setitem__(
++                "engineering_feasibility_class", "THERMODYNAMICALLY_INFEASIBLE"
++            ),
++            "P250",
++        ),
++        (
++            "D11",
++            "V09-02-cross-entry-acceptance-matrix-r1.json",
++            lambda payload: payload["rows_by_slot"]["P250"]["I2_SYNC_API"].__setitem__(
++                "canonical_result_hash", "tampered-hash"
++            ),
++            "HASH_PARITY",
++        ),
++        (
++            "C04",
++            "V09-02-cross-entry-acceptance-matrix-r1.json",
++            lambda payload: payload["rows_by_slot"]["P220"].pop("I3_STREAM_API", None),
++            "CROSS_ENTRY",
++        ),
++        (
++            "D12",
++            "V09-02-engineering-regression-v08-vs-v09-r1.json",
++            lambda payload: payload["cases"]["P1_250kW"]["kernel_v09_fakheri"].__setitem__(
++                "candidates", [{}]
++            ),
++            "REGRESSION",
++        ),
++        (
++            "D13",
++            "V09-02-engineering-regression-v08-vs-v09-r1.json",
++            lambda payload: payload["cases"]["P1_250kW"]["kernel_v09_fakheri"].__setitem__(
++                "candidate_count", 999
++            ),
++            "REGRESSION",
++        ),
++        (
++            "D14",
++            "V09-02-bench-002-churchill-actual-results-r1.json",
++            lambda payload: payload.__setitem__("status", "PARTIAL"),
++            "CHURCHILL_STATUS",
++        ),
++        (
++            "D15",
++            "V09-02-bench-002-churchill-actual-results-r1.json",
++            lambda payload: payload["full_path_device_tube_hydraulics"][
++                "official_hydraulic_closure"
++            ].__setitem__("tube_property_valid", False),
++            "TUBE_PROPERTY",
++        ),
++        (
++            "D16",
++            "V09-02-bench-002-churchill-actual-results-r1.json",
++            lambda payload: payload["full_path_device_tube_hydraulics"][
++                "official_hydraulic_closure"
++            ].__setitem__("limited_churchill_friction_used", False),
++            "LIMITED_CHURCHILL",
++        ),
++        (
++            "D17",
++            "V09-02-bench-002-churchill-actual-results-r1.json",
++            lambda payload: payload["full_path_device_tube_hydraulics"].update(
++                {
++                    "task174_blockers": [
++                        "TASK174_MATERIALIZATION:ValueError",
++                        "TASK174_MATERIALIZATION:TypeError",
++                    ],
++                    "task174_exception_message": None,
++                }
++            ),
++            "TASK174",
++        ),
++        (
++            "D18",
++            "V09-02-frozen-iec-manifest-verify-r1.json",
++            lambda payload: payload.__setitem__("FROZEN_IEC_MANIFEST_MATCH", False),
++            "FROZEN_IEC_GENERATOR_DISK_CONFLICT",
++        ),
++        (
++            "D19",
++            "V09-02-independent-reference-execution-r1.json",
++            lambda payload: payload.__setitem__("INDEPENDENT_REFERENCE_COMPLETE_COUNT", 0),
++            "FROZEN_INDEPENDENT_REFERENCE_INCOMPLETE",
++        ),
++        (
++            "D20",
++            "V09-02-independent-reference-execution-r1.json",
++            lambda payload: payload["REFERENCE_CONSISTENCY"][0]["workbook"].__setitem__(
++                "FORMULA_IDENTICAL", False
++            ),
++            "REFERENCE_DETAIL_FAIL",
++        ),
++    ],
++)
++def test_r4_technical_counterexample(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    case_id: str,
++    filename: str,
++    editor,
++    blocker_fragment: str,
++) -> None:
++    del case_id
++
++    def mutate(output_dir: Path) -> None:
++        _mutate_json(output_dir, filename, editor)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert any(blocker_fragment in item for item in report["REMAINING_BLOCKERS"]), report[
++        "REMAINING_BLOCKERS"
++    ]
++
++
++def test_d23_package_digest_mismatch_is_not_reported_as_missing_approval(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    def mutate(output_dir: Path) -> None:
++        path = output_dir / "V09-02-consolidated-engineering-approval-package-r1.json"
++        if not path.is_file():
++            return
++        payload = _load(path)
++        payload["EVIDENCE_BINDING"]["APPROVED_EVIDENCE_DIGEST"] = "0" * 64
++        _write(path, payload)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["APPROVAL_EVIDENCE_BINDING_COMPLETE"] is False
++    assert report["ENGINEERING_APPROVAL_BLOCKERS"] == ["APPROVAL_EVIDENCE_DIGEST_MISMATCH"]
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++
++
++def test_c06_package_digest_mismatch_with_valid_receipt(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch)
++
++    def mutate(output_dir: Path) -> None:
++        path = output_dir / "V09-02-consolidated-engineering-approval-package-r1.json"
++        if not path.is_file():
++            return
++        payload = _load(path)
++        payload["EVIDENCE_BINDING"]["APPROVED_EVIDENCE_DIGEST"] = "0" * 64
++        _write(path, payload)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True, report["REMAINING_BLOCKERS"]
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["ENGINEERING_APPROVAL_BLOCKERS"] == ["APPROVAL_EVIDENCE_DIGEST_MISMATCH"]
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++
++
++def test_d24_bare_github_source_cannot_grant_final_acceptance(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch, APPROVAL_SOURCE="github:")
++    report = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True, report["REMAINING_BLOCKERS"]
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++
++
++def test_d25_future_approval_timestamp_rejected(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch, APPROVAL_TIMESTAMP="2099-12-31T00:00:00Z")
++    report = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["APPROVAL_EVALUATION"]["BLOCKER_CODE"] == "APPROVAL_TIMESTAMP_IN_FUTURE"
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++
++
++def test_d26_package_rejection_overrides_valid_receipt(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch)
++
++    def mutate(output_dir: Path) -> None:
++        path = output_dir / "V09-02-consolidated-engineering-approval-package-r1.json"
++        if not path.is_file():
++            return
++        payload = _load(path)
++        payload["FORMAL_APPROVAL"] = False
++        payload["FINAL_ACCEPTANCE_RECORDED"] = False
++        payload["APPROVAL_BLOCKER"] = "APPROVAL_RECORD_MISSING"
++        _write(path, payload)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["ENGINEERING_APPROVAL_BLOCKERS"] == ["APPROVAL_PACKAGE_REJECTED"]
++
++
++def test_d27_package_head_mismatch_rejected(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch)
++
++    def mutate(output_dir: Path) -> None:
++        path = output_dir / "V09-02-consolidated-engineering-approval-package-r1.json"
++        if not path.is_file():
++            return
++        payload = _load(path)
++        payload["HEAD_SHA"] = "42d4886a09c7c4377b15acd3be7818b626e23bb0"
++        _write(path, payload)
++
++    report = _run(tmp_path, monkeypatch, mutate)
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["ENGINEERING_APPROVAL_BLOCKERS"] == ["APPROVAL_PACKAGE_HEAD_MISMATCH"]
++
++
++def test_c05_review_only_receipt_does_not_leak_grants(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch, APPROVAL_SCOPE=["review-only"])
++    report = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True, report["REMAINING_BLOCKERS"]
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert report["APPROVAL_EVALUATION"]["OBTAINED_AUTHORIZATIONS"] == []
++
++
++def test_isolated_positive_approval_requires_complete_grants(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _write_receipt(tmp_path, monkeypatch)
++    report = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True, report["REMAINING_BLOCKERS"]
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is True, report["ENGINEERING_APPROVAL_BLOCKERS"]
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is True
++    assert not (REPO / "docs/tasks/evidence/approvals").exists()
++
++
++@pytest.mark.parametrize(
++    "filename",
++    ["V09-02-a4-production-comparison-matrix-r1.json", "V09-02-g06-fouling-actual-solve.json"],
++)
++def test_stale_receipt_rejected_after_non_numeric_evidence_change(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, filename: str
++) -> None:
++    receipt_path = _write_receipt(tmp_path, monkeypatch)
++    report = _run(tmp_path, monkeypatch, lambda _d: None)
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is True, report["ENGINEERING_APPROVAL_BLOCKERS"]
++    receipt_bytes = receipt_path.read_bytes()
++    output_dir = Path(report["OUTPUT_DIR"])
++    payload = _load(output_dir / filename)
++    payload["REVIEW_NOTE"] = "non-numeric-binding-change"
++    _write(output_dir / filename, payload)
++    assert receipt_path.read_bytes() == receipt_bytes
++    binding = bind_engineering_evidence(
++        repo=REPO, output_dir=output_dir, execution_id=report["EXECUTION_ID"]
++    )
++    receipt = json.loads(receipt_bytes.decode("utf-8"))
++    checked = verify_approval_receipt(
++        receipt,
++        task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++        commit_sha=report["HEAD_SHA"],
++        scope_digest_value=scope_digest(REPO),
++        threshold_digest=receipt["APPROVED_THRESHOLD_REGISTER_DIGEST"],
++        reference_digest=receipt["APPROVED_REFERENCE_MANIFEST_DIGEST"],
++        evidence_digest=binding["APPROVED_EVIDENCE_DIGEST"],
++    )
++    assert checked["BLOCKER_CODE"] == "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
++    assert checked["OBTAINED_AUTHORIZATIONS"] == []
++    assert (
++        binding["STABLE_NUMERICAL_PAYLOAD_DIGEST"]
++        == report["LIVE_GATE_DETAILS"]["EVIDENCE_BINDING"]["STABLE_NUMERICAL_PAYLOAD_DIGEST"]
++    )
+diff --git a/tests/evidence/v09_02_gate_fixture.py b/tests/evidence/v09_02_gate_fixture.py
+index aea41136..4cc8795c 100644
+--- a/tests/evidence/v09_02_gate_fixture.py
++++ b/tests/evidence/v09_02_gate_fixture.py
+@@ -138,11 +138,15 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+         r_fi = 0.0001
+         r_fo = 0.0002
+         u_foul = 1.0 / (1.0 / u_clean + r_fi + r_fo)
++        area = float(ref["geometry"]["area_outer_m2"])
++        ua_clean = u_clean * area
++        ua_foul = u_foul * area
+         clean_identity = {"FOULING_SCENARIO": "CLEAN", **identity}
+         fouled_identity = {"FOULING_SCENARIO": "FOULED", **identity}
+         g06_rows.append(
+             {
+                 "iec_id": bench,
++                "status": "RATING_COMPUTATION_VALID",
+                 "u_clean_outer_w_m2_k": str(u_clean),
+                 "u_fouled_outer_w_m2_k": str(u_foul),
+                 "q_clean_w": "200000",
+@@ -167,21 +171,35 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                 },
+                 "scenario_records": [
+                     {
++                        "BENCH_ID": bench,
+                         "FOULING_SCENARIO": "CLEAN",
+                         "R_FOULING_INSIDE": 0,
+                         "R_FOULING_OUTSIDE": 0,
+                         "U_CLEAN": u_clean,
++                        "U_FOULED": u_clean,
++                        "UA_CLEAN": ua_clean,
++                        "UA_FOULED": ua_clean,
+                         "Q_CLEAN": 200000,
++                        "Q_FOULED": 200000,
++                        "ENERGY_RESIDUAL": "0.01",
+                         "CONVERGENCE_STATUS": True,
++                        "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
+                         "identity": clean_identity,
+                     },
+                     {
++                        "BENCH_ID": bench,
+                         "FOULING_SCENARIO": "FOULED",
+                         "R_FOULING_INSIDE": r_fi,
+                         "R_FOULING_OUTSIDE": r_fo,
++                        "U_CLEAN": u_clean,
+                         "U_FOULED": u_foul,
++                        "UA_CLEAN": ua_clean,
++                        "UA_FOULED": ua_foul,
++                        "Q_CLEAN": 200000,
+                         "Q_FOULED": 190000,
++                        "ENERGY_RESIDUAL": "0.01",
+                         "CONVERGENCE_STATUS": True,
++                        "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
+                         "identity": fouled_identity,
+                     },
+                 ],
+@@ -223,7 +241,12 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+             "R0_V08_MATRIX_HASH_MATCH": True,
+             "pytest_r0_track_status": "PASS",
+             "LEGACY_REPLAY_EXECUTED": True,
+-            "LEGACY_REPLAY_COVERAGE": {"r0_v08_exact_replay_collected_node_count": 1},
++            "LEGACY_REPLAY_COVERAGE": {
++                "r0_v08_exact_replay_collected_node_count": 1,
++                "pytest_targets_executed": [
++                    "tests/exchangers/shell_tube/test_task169_selection_release.py"
++                ],
++            },
+         },
+     )
+     _write(
+@@ -242,6 +265,18 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+             "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+             "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+             "NESTED_GATE": {"FINAL_GATE_RESULT": "PASS"},
++            "REFERENCE_CONSISTENCY": [
++                {
++                    "iec_id": bench,
++                    "consistent": True,
++                    "numerical": {"NUMERICAL_PAYLOAD_IDENTICAL": True},
++                    "workbook": {
++                        "FORMULA_IDENTICAL": True,
++                        "WORKSHEET_CONTENT_IDENTICAL": True,
++                    },
++                }
++                for bench in BENCHES
++            ],
+             "status": "PASS",
+         },
+     )
+@@ -258,8 +293,15 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                 "rating_hydraulic_full_path_pass": True,
+                 "task174_status": "BLOCKED",
+                 "task174_blockers": ["TASK174_MATERIALIZATION:ValueError"],
+-                "task174_exception_message": None,
+-                "official_hydraulic_closure": {"full_path_pass": True},
++                "official_hydraulic_closure": {
++                    "full_path_pass": True,
++                    "tube_property_valid": True,
++                    "shell_property_valid": True,
++                    "limited_churchill_friction_used": True,
++                },
++                "task174_exception_message": (
++                    "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration"
++                ),
+             },
+         },
+     )
+@@ -279,7 +321,9 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                 "slot": slot,
+                 "entry": entry,
+                 "engineering_feasibility_class": klass,
+-                "canonical_result_hash": f"{slot}-{entry}",
++                "canonical_result_hash": f"{slot}-shared",
++                "rating_engine": "kernel_v09_fakheri",
++                "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
+             }
+     _write(
+         output_dir / "V09-02-cross-entry-acceptance-matrix-r1.json",
+@@ -289,7 +333,11 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+             "rows_by_slot": slots,
+         },
+     )
+-    candidate = {"candidate_id": "C1", "actual_q_w": "1"}
++    candidate = {
++        "candidate_id": "C1",
++        "actual_q_w": "1",
++        "final_qualification": "KERNEL_JOINT_E2E_SUCCESS",
++    }
+     cases = {}
+     for name in ("P1_250kW", "P2", "P3", "R0_V09_330kW"):
+         cases[name] = {

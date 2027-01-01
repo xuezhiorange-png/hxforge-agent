@@ -1,0 +1,6 @@
+{
+  "pytest": "tests/evidence/test_v09_02_end_to_end_gate.py",
+  "passed": 21,
+  "failed": 0,
+  "note": "Tests 67-69 reject engineering approval and do not require the technical gate to fail. Rejected receipts must not publish obtained authorizations."
+}

@@ -1,0 +1,2 @@
+D21 main --ci exit 1
+D22 main --ci exit 1 SAME_BATCH_STALE_OUTPUT

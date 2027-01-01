@@ -1,0 +1,601 @@
+{
+  "BASELINE_HEAD": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b",
+  "NOTE": "Recorded against the R3 gate before R4 source changes. TECHNICAL true means the pre-fix gate accepted the injected fault.",
+  "cases": [
+    {
+      "TEST_ID": "C01",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D21",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "C02",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [
+        "R0_EXIT_CODE=1",
+        "R0:GENERATOR_NONZERO_EXIT",
+        "R0_EXIT_CODE_ENFORCED"
+      ],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 1,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D01",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D02",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D03",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D04",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D05",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D06",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D07",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D08",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D09",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D10",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D11",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D12",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D13",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D14",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D15",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D16",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D17",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D18",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D19",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D20",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D23",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D22",
+      "FIRST_TECHNICAL": true,
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": []
+    },
+    {
+      "TEST_ID": "D24",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D25",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D26",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D27",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "POS",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "C05",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_SCOPE_INSUFFICIENT"
+      ],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "C06",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "T67",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_TIMESTAMP_INVALID"
+      ],
+      "OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "R0_EXIT": 0,
+      "BINDING_COMPLETE": true,
+      "REGRESSION_18": false,
+      "CROSS_ENTRY": true,
+      "EXECUTION_COMPLETE": false,
+      "HEAD_SHA": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b"
+    },
+    {
+      "TEST_ID": "D17",
+      "variant": "message-null-both-exception-types",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "NOTE": "reproduced separately; message-bearing TypeError variant was already rejected"
+    }
+  ]
+}
