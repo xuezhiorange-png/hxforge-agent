@@ -394,7 +394,7 @@ index d3ecbb09..2bd30c71 100644
          "APPROVAL_SCOPE": ["engineering-final-acceptance"],
          "APPROVAL_SOURCE": source_text,
 diff --git a/tests/evidence/test_v09_02_r4_fail_closed_gate.py b/tests/evidence/test_v09_02_r4_fail_closed_gate.py
-index 545287ac..0e7e4041 100644
+index 545287ac..a45399f9 100644
 --- a/tests/evidence/test_v09_02_r4_fail_closed_gate.py
 +++ b/tests/evidence/test_v09_02_r4_fail_closed_gate.py
 @@ -85,7 +85,7 @@ def _write_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides:
@@ -406,6 +406,15 @@ index 545287ac..0e7e4041 100644
          "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST": scope_digest(REPO),
          "APPROVAL_SCOPE": ["engineering-final-acceptance"],
          "APPROVAL_SOURCE": source_text,
+@@ -557,7 +557,7 @@ def test_stale_receipt_rejected_after_non_numeric_evidence_change(
+     checked = verify_approval_receipt(
+         receipt,
+         task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+-        commit_sha=report["HEAD_SHA"],
++        commit_sha=report["REVIEWED_SOURCE_COMMIT"],
+         scope_digest_value=scope_digest(REPO),
+         threshold_digest=receipt["APPROVED_THRESHOLD_REGISTER_DIGEST"],
+         reference_digest=receipt["APPROVED_REFERENCE_MANIFEST_DIGEST"],
 diff --git a/tests/evidence/test_v09_02_r6_evidence_consistency.py b/tests/evidence/test_v09_02_r6_evidence_consistency.py
 index 762ebdad..27905478 100644
 --- a/tests/evidence/test_v09_02_r6_evidence_consistency.py
