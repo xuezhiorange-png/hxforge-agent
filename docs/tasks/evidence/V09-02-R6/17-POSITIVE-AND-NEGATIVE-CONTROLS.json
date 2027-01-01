@@ -1,0 +1,11 @@
+{
+  "CN": {
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "ENGINEERING_APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ]
+  },
+  "CP": "isolated positive approval passed in the R6 suite"
+}

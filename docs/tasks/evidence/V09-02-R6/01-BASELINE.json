@@ -1,0 +1,12 @@
+{
+  "TASK_ID": "V09-02-R6-EVIDENCE-AND-APPROVAL-CONSISTENCY",
+  "BASELINE_HEAD": "b34650fd6e4b8871f28fb3edc22f5fc8504eb5b2",
+  "REVIEWED_SOURCE_COMMIT": "75cf8d4fbe2c54dee56d7d09ddfa6948e94f0596",
+  "R5_MANIFEST_SHA256": "ffd6eb5fe7bb657d00e4891c83bdbd754fe1a73443f42be5410665d4cceed992",
+  "R5_CI_AT_TASK_START": {
+    "run_id": 53114939665,
+    "status": "in_progress",
+    "conclusion": null,
+    "note": "Pending was not recorded as PASS."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "PR_HEAD_SHA": "75cf8d4fbe2c54dee56d7d09ddfa6948e94f0596",
+  "REVIEWED_SOURCE_COMMIT": "75cf8d4fbe2c54dee56d7d09ddfa6948e94f0596",
+  "EXECUTION_COMMIT": "75cf8d4fbe2c54dee56d7d09ddfa6948e94f0596",
+  "CI_STATUS": "pending",
+  "note": "Exact-head CI is recorded after push. Local gate identity is not a CI PASS."
+}

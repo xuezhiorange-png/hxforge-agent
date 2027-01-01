@@ -1,0 +1,12 @@
+{
+  "required_grants": [
+    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+    "IEC_FINAL_ADMISSION_AUTHORIZED",
+    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+    "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+  ],
+  "live_approval_gate": false,
+  "live_blockers": [
+    "APPROVAL_RECORD_MISSING"
+  ]
+}
