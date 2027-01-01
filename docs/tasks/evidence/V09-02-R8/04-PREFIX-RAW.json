@@ -1,0 +1,1213 @@
+[
+  {
+    "TEST_ID": "CP",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/CP/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/CP/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/CP/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/CP/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "CN",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/CN/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/CN/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/CN/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/CN/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PA",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PA/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PA/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PA/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PA/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PB",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PB/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PB/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PB/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PB/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PC",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PC/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PC/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PC/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PC/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PD",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PD/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PD/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PD/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PD/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PE",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PE/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PE/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PE/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PE/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PF",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PF/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PF/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PF/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PF/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "NA",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/NA/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/NA/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/NA/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/NA/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "NB",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/NB/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/NB/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/NB/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/NB/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "PK",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/PK/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/PK/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/PK/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/PK/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "DIO1",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "DISK_APPROVAL_PACKAGE_MISMATCH"
+    ],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": true,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/DIO1/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/DIO1/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/DIO1/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/DIO1/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "DIO2",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "DISK_APPROVAL_PACKAGE_MISMATCH"
+    ],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/DIO2/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/DIO2/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/DIO2/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/DIO2/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "DIO3",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": true,
+    "FINAL_ACCEPTANCE_GATE_PASS": true,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [],
+    "OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+    "DISK_FORMAL": true,
+    "DISK_FINAL": true,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": true,
+    "DISK_C": true,
+    "DISK_IEC": true,
+    "DISK_A3A4": true,
+    "DISK_OBTAINED": [
+      "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+      "IEC_FINAL_ADMISSION_AUTHORIZED",
+      "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+      "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+    ],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "0000000000000000000000000000000000000000",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/DIO3/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/DIO3/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/DIO3/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/DIO3/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "RA",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/RA/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/RA/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/RA/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/RA/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "RB",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/RB/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/RB/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/RB/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/RB/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "RC",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/RC/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/RC/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/RC/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/RC/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "RD",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/RD/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/RD/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/RD/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/RD/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "RE",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/RE/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/RE/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/RE/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/RE/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "RF",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/RF/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/RF/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/RF/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/RF/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "Gdir",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/Gdir/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/Gdir/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/Gdir/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/Gdir/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "Gsource",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/Gsource/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/Gsource/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/Gsource/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/Gsource/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "TEST_ID": "Iout",
+    "INPUT_SOURCE": "RAW",
+    "PENDING_STATUS": "FINAL",
+    "EXIT_CODE": 0,
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "BLOCKERS": [],
+    "APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "OBTAINED": [],
+    "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+    "DISK_FORMAL": false,
+    "DISK_FINAL": false,
+    "DISK_READY": false,
+    "DISK_FINAL_GRANT": false,
+    "DISK_C": false,
+    "DISK_IEC": false,
+    "DISK_A3A4": false,
+    "DISK_OBTAINED": [],
+    "HEAD_SHA": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "REVIEWED_SOURCE_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "EXECUTION_COMMIT": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_HEAD": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_REVIEWED": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "PACKAGE_EXECUTION": "c4eb403fadd8ba14d361b3dc27b187d4b5b55ced",
+    "RELOCATION": [
+      {
+        "before": {
+          "output_dir": "/tmp/r7-full-gate/reference-regen",
+          "paths": [
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        },
+        "after": {
+          "output_dir": "/tmp/r8-repro/RAW/Iout/execution/reference-regen",
+          "paths": [
+            "/tmp/r8-repro/RAW/Iout/execution/reference-regen/IEC-BENCH-001-reference.json",
+            "/tmp/r8-repro/RAW/Iout/execution/reference-regen/IEC-BENCH-002-reference.json",
+            "/tmp/r8-repro/RAW/Iout/execution/reference-regen/IEC-BENCH-003-reference.json"
+          ]
+        }
+      }
+    ]
+  }
+]
