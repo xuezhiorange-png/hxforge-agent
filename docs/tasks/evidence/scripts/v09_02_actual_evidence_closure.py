@@ -1498,7 +1498,8 @@ def _evaluate_approval_gate(report: dict) -> dict:
         elif approval.get("FORMAL_APPROVAL") is True and (
             package.get("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED") is not True
             or package.get("APPROVAL_SCOPE") != ["engineering-final-acceptance"]
-            or package.get("REVIEWED_SOURCE_COMMIT") != str(report.get("HEAD_SHA") or "")
+            or package.get("REVIEWED_SOURCE_COMMIT")
+            != str(report.get("REVIEWED_SOURCE_COMMIT") or "")
             or (package.get("EVIDENCE_BINDING") or {}).get("COMPLETE") is not True
             or (package.get("EVIDENCE_BINDING") or {}).get("RUNTIME_EVIDENCE_DIGEST")
             != binding.get("RUNTIME_EVIDENCE_DIGEST")
