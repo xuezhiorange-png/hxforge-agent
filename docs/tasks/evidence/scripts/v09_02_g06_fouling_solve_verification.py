@@ -27,6 +27,33 @@ EVIDENCE = REPO / "docs/tasks/evidence"
 BENCHES = ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003")
 
 
+def _geometry_from_produced(produced: object, spec: object) -> dict:
+    """Read geometry from the producer object used by this rating call."""
+    bundle = getattr(getattr(produced, "producer", None), "bundle", None) if produced else None
+    task022 = getattr(bundle, "task022_geometry", None) if bundle else None
+    task024 = getattr(bundle, "task024_geometry", None) if bundle else None
+    return {
+        "shell_id_m": None
+        if task022 is None
+        else str(getattr(task022, "shell_inside_diameter_m", None)),
+        "tube_od_m": str(spec.tube_od_m),
+        "tube_id_m": str(spec.tube_id_m),
+        "tube_length_m": str(spec.tube_length_m),
+        "physical_tube_count": None if produced is None else produced.physical_tube_count,
+        "tube_pass_count": spec.tube_passes,
+        "baffle_count": spec.baffle_count,
+        "baffle_spacing_m": str(spec.baffle_spacing_m),
+        "baffle_cut_fraction": None
+        if task024 is None
+        else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
+        "baffle_cut_height_m": None
+        if task024 is None
+        else str(getattr(task024, "cut_height_m", None)),
+        "layout": spec.layout,
+        "source": "same_execution_task022_geometry",
+    }
+
+
 def _effective_production_geometry(iec_id: str, spec: object, provider: object) -> dict:
     """Read the shell diameter from the producer objects used by the rating path."""
     from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
@@ -81,7 +108,24 @@ def main() -> int:
     rows: list[dict] = []
     all_verified = True
     for iec_id in BENCHES:
-        outcome = run_bench_full_rating(iec_id, provider=provider, emit_accuracy_artifact=False)
+        import prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 as rating_mod
+
+        captured: dict = {}
+        original_producer = rating_mod.execute_fixed_geometry_producers
+
+        def _capture_producer(*args, _original=original_producer, _captured=captured, **kwargs):
+            produced = _original(*args, **kwargs)
+            _captured["produced"] = produced
+            return produced
+
+        rating_mod.execute_fixed_geometry_producers = _capture_producer
+        try:
+            outcome = run_bench_full_rating(iec_id, provider=provider, emit_accuracy_artifact=False)
+        finally:
+            rating_mod.execute_fixed_geometry_producers = original_producer
+        effective_geometry = _geometry_from_produced(
+            captured.get("produced"), load_iec_fixed_geometry_spec(iec_id)
+        )
         clean = outcome.kernel_clean
         foul = outcome.kernel_fouled
         u_clean = (
@@ -136,7 +180,10 @@ def main() -> int:
             (EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json").read_text(encoding="utf-8")
         )
         geometry_identity = (outcome.provenance or {}).get("geometry_identity_hash")
-        effective_geometry = _effective_production_geometry(iec_id, spec, provider)
+        effective_geometry = {
+            **effective_geometry,
+            "provenance": "SAME_EXECUTION_PRODUCER_OBJECT",
+        }
         provider_name = (outcome.provenance or {}).get("property_provider") or type(
             provider
         ).__name__
@@ -299,6 +346,18 @@ def main() -> int:
                     **effective_geometry,
                     "area_outer_m2": clean_identity.get("area_outer_m2"),
                     "physical_tube_count": outcome.physical_tube_count,
+                },
+                "EFFECTIVE_CLEAN_SOLVE_GEOMETRY": {
+                    **effective_geometry,
+                    "area_outer_m2": clean_identity.get("area_outer_m2"),
+                    "physical_tube_count": outcome.physical_tube_count,
+                    "scenario": "CLEAN",
+                },
+                "EFFECTIVE_FOULED_SOLVE_GEOMETRY": {
+                    **effective_geometry,
+                    "area_outer_m2": fouled_identity.get("area_outer_m2"),
+                    "physical_tube_count": outcome.physical_tube_count,
+                    "scenario": "FOULED",
                 },
                 "original_bench_fouling_m2_k_w": disclosed,
                 "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,

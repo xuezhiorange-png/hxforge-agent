@@ -113,23 +113,25 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "official_hydraulic_closure": {"breakdown_pa": breakdown},
         }
         case = _case(bench)
+        from v09_02_acceptance_integrity import extract_effective_production_geometry
+
+        live_geometry = extract_effective_production_geometry(bench, REPO)
         identity = {
             "geometry_identity": f"geom-{bench}",
             "area_outer_m2": str(ref["geometry"]["area_outer_m2"]),
-            "physical_tube_count": ref["geometry"]["tube_count"],
-            "tube_pass_count": ref["geometry"]["tube_passes"],
-            "tube_od_m": str(ref["geometry"]["tube_od_m"]),
-            "tube_id_m": str(ref["geometry"]["tube_id_m"]),
-            "tube_length_m": str(ref["geometry"]["tube_length_m"]),
-            "shell_id_m": str(ref["geometry"]["shell_id_m"]),
-            "baffle_count": ref["geometry"]["baffle_count"],
-            "baffle_spacing_m": str(ref["geometry"]["baffle_spacing_m"]),
-            "baffle_cut_fraction": str(
-                ref["geometry"].get("baffle_cut_fraction")
-                or ref["geometry"].get("baffle_cut")
-                or "0.25"
-            ),
+            "physical_tube_count": live_geometry["physical_tube_count"],
+            "tube_pass_count": live_geometry["tube_pass_count"],
+            "tube_od_m": live_geometry["tube_od_m"],
+            "tube_id_m": live_geometry["tube_id_m"],
+            "tube_length_m": live_geometry["tube_length_m"],
+            "shell_id_m": live_geometry["shell_id_m"],
+            "baffle_count": live_geometry["baffle_count"],
+            "baffle_spacing_m": live_geometry["baffle_spacing_m"],
+            "baffle_cut_fraction": live_geometry["baffle_cut_fraction"],
+            "baffle_cut_height_m": live_geometry["baffle_cut_height_m"],
+            "layout": live_geometry["layout"],
             "KERNEL_STATUS": "RATING_SUCCESS",
+            "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
             "arrangement": ref.get("arrangement"),
             "tube_inlet_temperature_k": case["tube_side"]["inlet_temperature_k"],
             "shell_inlet_temperature_k": case["shell_side"]["inlet_temperature_k"],
@@ -160,6 +162,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "baffle_count": identity["baffle_count"],
             "baffle_spacing_m": identity["baffle_spacing_m"],
             "baffle_cut_fraction": identity["baffle_cut_fraction"],
+            "baffle_cut_height_m": identity["baffle_cut_height_m"],
+            "layout": identity["layout"],
             "area_outer_m2": identity["area_outer_m2"],
         }
         g06_rows.append(
@@ -173,6 +177,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "clean_identity": clean_identity,
                 "fouled_identity": fouled_identity,
                 "EFFECTIVE_SOLVE_GEOMETRY": effective_geometry,
+                "EFFECTIVE_CLEAN_SOLVE_GEOMETRY": {**effective_geometry, "scenario": "CLEAN"},
+                "EFFECTIVE_FOULED_SOLVE_GEOMETRY": {**effective_geometry, "scenario": "FOULED"},
                 "checks": {
                     "clean_solve_success": True,
                     "fouled_solve_success": True,
@@ -205,6 +211,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "Q_TUBE_W": "200000.01",
                         "Q_SHELL_W": "200000",
                         "KERNEL_Q_W": 200000,
+                        "T_TUBE_OUT": "310.15",
+                        "T_SHELL_OUT": "300.15",
                         "ENERGY_BALANCE_PASS": True,
                         "CONVERGENCE_STATUS": True,
                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
@@ -225,6 +233,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "Q_TUBE_W": "190000.01",
                         "Q_SHELL_W": "190000",
                         "KERNEL_Q_W": 190000,
+                        "T_TUBE_OUT": "309.15",
+                        "T_SHELL_OUT": "301.15",
                         "ENERGY_BALANCE_PASS": True,
                         "CONVERGENCE_STATUS": True,
                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
@@ -271,6 +281,12 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "LEGACY_REPLAY_EXECUTED": True,
             "LEGACY_REPLAY_COVERAGE": {
                 "r0_v08_exact_replay_collected_node_count": 1,
+                "r0_v08_exact_replay_collected_nodes": [
+                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
+                ],
+                "r0_v08_exact_replay_executed_nodes": [
+                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
+                ],
                 "r0_v08_exact_replay_collected_nodes_sample": [
                     "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
                 ],
@@ -317,6 +333,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
         for suffix in ("reference.json", "calculation-book.xlsx"):
             source = REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-{suffix}"
             (regen / f"{bench}-{suffix}").write_bytes(source.read_bytes())
+    manifest = REPO / "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-AMENDED-MANIFEST.json"
+    (regen / "IEC-BENCH-AMENDED-MANIFEST.json").write_bytes(manifest.read_bytes())
     _write(
         output_dir / "V09-02-bench-002-churchill-actual-results-r1.json",
         {
@@ -375,9 +393,10 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 "canonical_result_hash": f"{slot}-shared",
                 "rating_engine": "kernel_v09_fakheri",
                 "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
-                "compute_status": "COMPUTE_COMPLETE",
+                "compute_status": "INPUT_BLOCKED" if slot == "N1" else "COMPUTE_COMPLETE",
+                "input_validation_ok": slot != "N1",
                 "engineering_case_id": f"{slot}-case",
-                "candidate_count": 1,
+                "candidate_count": 0 if slot in {"N1", "N2"} else 1,
                 "qualified_official_candidate_count": 0 if slot in {"N1", "N2"} else 1,
                 "qualified_official_candidate_ids": [] if slot in {"N1", "N2"} else ["C1"],
                 "thermal_duty_pass_count": 0 if slot in {"N1", "N2"} else 1,

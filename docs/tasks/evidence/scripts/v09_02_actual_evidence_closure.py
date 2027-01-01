@@ -468,8 +468,17 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         blockers.append("R0_COLLECTED_NODES_MISSING")
     elif any(required_r0_target not in str(node) for node in nodes):
         blockers.append("R0_COLLECTED_NODE_OUTSIDE_TARGET")
-    elif isinstance(collected, int) and collected < len(nodes):
+    elif isinstance(collected, int) and collected != len(nodes):
         blockers.append("R0_COLLECTED_NODE_COUNT_INCONSISTENT")
+    elif len(nodes) != len(set(nodes)):
+        blockers.append("R0_COLLECTED_NODE_DUPLICATE")
+    executed_nodes = []
+    if isinstance(coverage, dict):
+        executed_nodes = coverage.get("r0_v08_exact_replay_executed_nodes") or []
+    if not isinstance(executed_nodes, list) or not executed_nodes:
+        blockers.append("R0_EXECUTED_NODES_MISSING")
+    elif set(executed_nodes) != set(nodes):
+        blockers.append("R0_EXECUTED_NODES_MISMATCH")
     if exits.get("R0_EXIT_CODE") != 0:
         blockers.append("R0_EXIT_CODE_ENFORCED")
     if report.get("R0_PROCESS_EXIT_CODE") not in (None, exits.get("R0_EXIT_CODE")):
@@ -577,11 +586,41 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         seen_ids = [row.get("iec_id") for row in consistency_rows if isinstance(row, dict)]
         if sorted(seen_ids) != ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]:
             blockers.append("REFERENCE_CONSISTENCY_BENCH_SET")
+        from v09_02_acceptance_integrity import compare_reference_payload, compare_workbooks
+
         regen_dir = output_dir / "reference-regen"
         for bench in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
-            for suffix in ("reference.json", "calculation-book.xlsx"):
-                if not (regen_dir / f"{bench}-{suffix}").is_file():
-                    blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-{suffix}")
+            registered_json = (
+                REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-reference.json"
+            )
+            registered_book = (
+                REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-calculation-book.xlsx"
+            )
+            actual_json = regen_dir / f"{bench}-reference.json"
+            actual_book = regen_dir / f"{bench}-calculation-book.xlsx"
+            if not actual_json.is_file() or actual_json.stat().st_size == 0:
+                blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-reference.json")
+            else:
+                registered_payload = json.loads(registered_json.read_text(encoding="utf-8"))
+                actual_payload = json.loads(actual_json.read_text(encoding="utf-8"))
+                if actual_payload.get("iec_id") not in (None, bench) and actual_payload.get(
+                    "bench_id"
+                ) not in (None, bench):
+                    blockers.append(f"REFERENCE_IDENTITY:{bench}")
+                comparison = compare_reference_payload(registered_payload, actual_payload)
+                if comparison.get("NUMERICAL_PAYLOAD_IDENTICAL") is not True:
+                    blockers.append(f"REFERENCE_JSON_MISMATCH:{bench}")
+            if not actual_book.is_file() or actual_book.stat().st_size == 0:
+                blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-calculation-book.xlsx")
+            else:
+                workbook = compare_workbooks(registered_book, actual_book)
+                if workbook.get("FORMULA_IDENTICAL") is not True:
+                    blockers.append(f"REFERENCE_FORMULA_MISMATCH:{bench}")
+                if workbook.get("WORKSHEET_CONTENT_IDENTICAL") is not True:
+                    blockers.append(f"REFERENCE_WORKSHEET_MISMATCH:{bench}")
+        manifest = regen_dir / "IEC-BENCH-AMENDED-MANIFEST.json"
+        if not manifest.is_file() or manifest.stat().st_size == 0:
+            blockers.append("REFERENCE_OUTPUT_MISSING:IEC-BENCH-AMENDED-MANIFEST.json")
         for row in consistency_rows:
             workbook = row.get("workbook") if isinstance(row, dict) else {}
             numerical = row.get("numerical") if isinstance(row, dict) else {}
@@ -1015,7 +1054,62 @@ def build_report(*, skip_slow: bool = False) -> dict:
         "V09_03_AUTHORIZED=false",
         "THRESHOLD_FREEZE_AUTHORIZED=false",
     ]
+    _finalize_approval_package(report)
     return report
+
+
+def _finalize_approval_package(report: dict) -> None:
+    """Write the disk approval package only after technical and approval decisions."""
+    package_path = Path(str(report.get("OUTPUT_DIR"))) / (
+        "V09-02-consolidated-engineering-approval-package-r1.json"
+    )
+    if not package_path.is_file():
+        return
+    try:
+        package = json.loads(package_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return
+    technical = report.get("TECHNICAL_EVIDENCE_GATE_PASS") is True
+    approval = report.get("ENGINEERING_APPROVAL_GATE_PASS") is True
+    final = technical and approval
+    obtained = (
+        list((report.get("APPROVAL_EVALUATION") or {}).get("OBTAINED_AUTHORIZATIONS") or [])
+        if final
+        else []
+    )
+    package["PACKAGE_STATUS"] = "FINAL"
+    package["TECHNICAL_ACCEPTANCE_PASS"] = technical
+    package["FORMAL_APPROVAL"] = final
+    package["FINAL_ACCEPTANCE_RECORDED"] = final
+    package["ENGINEERING_APPROVAL_REQUIRED"] = not final
+    package["OBTAINED_AUTHORIZATIONS"] = obtained
+    if not final:
+        package["APPROVAL_BLOCKER"] = (
+            (report.get("ENGINEERING_APPROVAL_BLOCKERS") or ["APPROVAL_RECORD_MISSING"])[0]
+            if not approval
+            else "TECHNICAL_ACCEPTANCE_INCOMPLETE"
+        )
+        package["REMAINING_BLOCKERS"] = list(report.get("REMAINING_BLOCKERS") or []) + list(
+            report.get("ENGINEERING_APPROVAL_BLOCKERS") or []
+        )
+    package_path.write_text(json.dumps(package, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    disk = json.loads(package_path.read_text(encoding="utf-8"))
+    report["DISK_APPROVAL_PACKAGE"] = {
+        "TECHNICAL_ACCEPTANCE_PASS": disk.get("TECHNICAL_ACCEPTANCE_PASS"),
+        "FORMAL_APPROVAL": disk.get("FORMAL_APPROVAL"),
+        "FINAL_ACCEPTANCE_RECORDED": disk.get("FINAL_ACCEPTANCE_RECORDED"),
+        "OBTAINED_AUTHORIZATIONS": disk.get("OBTAINED_AUTHORIZATIONS"),
+    }
+    if (
+        disk.get("TECHNICAL_ACCEPTANCE_PASS") is not technical
+        or disk.get("FINAL_ACCEPTANCE_RECORDED") is not final
+        or disk.get("OBTAINED_AUTHORIZATIONS") != obtained
+    ):
+        report["FINAL_ACCEPTANCE_GATE_PASS"] = False
+        report["ENGINEERING_APPROVAL_GATE_PASS"] = False
+        blockers = list(report.get("ENGINEERING_APPROVAL_BLOCKERS") or [])
+        blockers.append("DISK_APPROVAL_PACKAGE_MISMATCH")
+        report["ENGINEERING_APPROVAL_BLOCKERS"] = blockers
 
 
 def _evaluate_approval_gate(report: dict) -> dict:
@@ -1071,10 +1165,9 @@ def _evaluate_approval_gate(report: dict) -> dict:
             package_conflict = "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
         elif package.get("FORMAL_APPROVAL") is True and approval.get("FORMAL_APPROVAL") is not True:
             package_conflict = "APPROVAL_PACKAGE_CONFLICT"
-        elif approval.get("FORMAL_APPROVAL") is True and (
-            package.get("FORMAL_APPROVAL") is not True
-            or package.get("FINAL_ACCEPTANCE_RECORDED") is not True
-            or package.get("APPROVAL_BLOCKER") not in (None, "")
+        elif approval.get("FORMAL_APPROVAL") is True and package.get("APPROVAL_BLOCKER") not in (
+            None,
+            "",
         ):
             package_conflict = "APPROVAL_PACKAGE_REJECTED"
         elif package.get("EXECUTION_ID") != report.get("EXECUTION_ID"):
@@ -1086,11 +1179,46 @@ def _evaluate_approval_gate(report: dict) -> dict:
             ["engineering-final-acceptance"],
         ):
             package_conflict = "APPROVAL_PACKAGE_SCOPE_MISMATCH"
-        elif (
-            approval.get("FORMAL_APPROVAL") is True
-            and package.get("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED") is False
+        elif approval.get("FORMAL_APPROVAL") is True and (
+            package.get("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED") is not True
+            or package.get("APPROVAL_SCOPE") != ["engineering-final-acceptance"]
+            or package.get("REVIEWED_SOURCE_COMMIT") != str(report.get("HEAD_SHA") or "")
+            or (package.get("EVIDENCE_BINDING") or {}).get("COMPLETE") is not True
+            or (package.get("EVIDENCE_BINDING") or {}).get("RUNTIME_EVIDENCE_DIGEST")
+            != binding.get("RUNTIME_EVIDENCE_DIGEST")
+            or (package.get("EVIDENCE_BINDING") or {}).get("SOURCE_AND_AUTHORITY_DIGEST")
+            != binding.get("SOURCE_AND_AUTHORITY_DIGEST")
+            or (package.get("EVIDENCE_BINDING") or {}).get("STABLE_NUMERICAL_PAYLOAD_DIGEST")
+            != binding.get("STABLE_NUMERICAL_PAYLOAD_DIGEST")
+            or package.get("OBTAINED_AUTHORIZATIONS")
+            != [
+                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+                "IEC_FINAL_ADMISSION_AUTHORIZED",
+                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+            ]
         ):
-            package_conflict = "APPROVAL_PACKAGE_GRANT_MISMATCH"
+            package_conflict = "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+        elif approval.get("FORMAL_APPROVAL") is True and (
+            (
+                (package.get("approval_items") or {}).get(
+                    "C_independent_reference_geometry_amendment"
+                )
+                or {}
+            ).get("REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL")
+            is not True
+            or (
+                (package.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds")
+                or {}
+            ).get("IEC_FINAL_ADMISSION_AUTHORIZED")
+            is not True
+            or (
+                (package.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds")
+                or {}
+            ).get("A3_A4_THRESHOLD_FREEZE_AUTHORIZED")
+            is not True
+        ):
+            package_conflict = "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
         elif (
             approval.get("FORMAL_APPROVAL") is True
             and package.get("TECHNICAL_ACCEPTANCE_PASS") is False
@@ -1114,8 +1242,6 @@ def _evaluate_approval_gate(report: dict) -> dict:
         and package_conflict is None
         and approval.get("FORMAL_APPROVAL") is True
         and approval.get("FINAL_ACCEPTANCE_RECORDED") is True
-        and package.get("FORMAL_APPROVAL") is True
-        and package.get("FINAL_ACCEPTANCE_RECORDED") is True
         and package.get("APPROVAL_BLOCKER") in (None, "")
         and package.get("HEAD_SHA") == str(report.get("HEAD_SHA") or "")
         and package_digest == binding["APPROVED_EVIDENCE_DIGEST"]

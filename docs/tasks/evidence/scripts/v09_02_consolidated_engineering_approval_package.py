@@ -297,10 +297,13 @@ def main() -> int:
         "cross_entry_execution_count": cross_count,
         "authorization_flags_all_false": not any(approval["grants"].values()),
         "ENGINEERING_DECISION_RECORDED": approval["ENGINEERING_DECISION_RECORDED"],
-        "FORMAL_APPROVAL": formal,
-        "FINAL_ACCEPTANCE_RECORDED": final_recorded,
-        "ENGINEERING_APPROVAL_REQUIRED": not formal,
+        "PACKAGE_STATUS": "PENDING_TECHNICAL_VERIFICATION",
+        "FORMAL_APPROVAL": False,
+        "FINAL_ACCEPTANCE_RECORDED": False,
+        "ENGINEERING_APPROVAL_REQUIRED": True,
         "TECHNICAL_ACCEPTANCE_PASS": technical_pass,
+        "DECLARED_FORMAL_APPROVAL": formal,
+        "DECLARED_FINAL_ACCEPTANCE_RECORDED": final_recorded,
         "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical_pass and not formal,
         "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": approval["grants"][
             "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"

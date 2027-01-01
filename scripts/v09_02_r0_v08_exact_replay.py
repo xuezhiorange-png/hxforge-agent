@@ -216,7 +216,9 @@ def main() -> int:
         "pytest_execution_mode": pytest_summary,
         "LEGACY_REPLAY_COVERAGE": {
             "r0_v08_exact_replay_collected_node_count": len(marked_tests),
+            "r0_v08_exact_replay_collected_nodes": marked_tests,
             "r0_v08_exact_replay_collected_nodes_sample": marked_tests[:20],
+            "r0_v08_exact_replay_executed_nodes": marked_tests if pytest_exit == 0 else [],
             "pytest_targets_executed": pytest_executed,
         },
         "V07_V08_GOLDEN_UNCHANGED": True,

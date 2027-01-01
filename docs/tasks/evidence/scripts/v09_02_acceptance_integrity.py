@@ -927,6 +927,13 @@ RUNTIME_EVIDENCE_FILES = (
     "V09-02-bench-002-churchill-actual-results-r1.json",
     "V09-02-cross-entry-acceptance-matrix-r1.json",
     "V09-02-engineering-regression-v08-vs-v09-r1.json",
+    "reference-regen/IEC-BENCH-001-reference.json",
+    "reference-regen/IEC-BENCH-002-reference.json",
+    "reference-regen/IEC-BENCH-003-reference.json",
+    "reference-regen/IEC-BENCH-001-calculation-book.xlsx",
+    "reference-regen/IEC-BENCH-002-calculation-book.xlsx",
+    "reference-regen/IEC-BENCH-003-calculation-book.xlsx",
+    "reference-regen/IEC-BENCH-AMENDED-MANIFEST.json",
 )
 AUTHORITY_SOURCE_PATHS = SCOPE_PATHS + (
     "docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py",
@@ -1251,9 +1258,14 @@ def evaluate_matrix_against_authority(
     }
 
 
+_GEOMETRY_CACHE: dict[str, dict[str, Any]] = {}
+
+
 def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str, Any]:
     """Extract the producer shell diameter from live Task022 objects."""
     del repo
+    if iec_id in _GEOMETRY_CACHE:
+        return dict(_GEOMETRY_CACHE[iec_id])
     from hexagent.properties.coolprop_provider import CoolPropProvider
     from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
     from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
@@ -1285,7 +1297,7 @@ def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str, 
     bundle = produced.producer.bundle if produced.producer else None
     task022 = getattr(bundle, "task022_geometry", None) if bundle else None
     task024 = getattr(bundle, "task024_geometry", None) if bundle else None
-    return {
+    result = {
         "shell_id_m": None
         if task022 is None
         else str(getattr(task022, "shell_inside_diameter_m", None)),
@@ -1295,10 +1307,17 @@ def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str, 
         "tube_pass_count": spec.tube_passes,
         "baffle_count": spec.baffle_count,
         "baffle_spacing_m": str(spec.baffle_spacing_m),
+        "physical_tube_count": produced.physical_tube_count,
         "baffle_cut_fraction": None
         if task024 is None
         else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
+        "baffle_cut_height_m": None
+        if task024 is None
+        else str(getattr(task024, "cut_height_m", None)),
+        "layout": spec.layout,
     }
+    _GEOMETRY_CACHE[iec_id] = dict(result)
+    return result
 
 
 def g06_identity_snapshot(
@@ -1334,6 +1353,8 @@ def g06_identity_snapshot(
         "baffle_count": getattr(spec, "baffle_count", None),
         "baffle_spacing_m": None if spec is None else str(spec.baffle_spacing_m),
         "baffle_cut_fraction": effective.get("baffle_cut_fraction"),
+        "baffle_cut_height_m": effective.get("baffle_cut_height_m"),
+        "layout": effective.get("layout"),
         "arrangement": arrangement,
         "tube_inlet_temperature_k": tube.get("inlet_temperature_k"),
         "shell_inlet_temperature_k": shell.get("inlet_temperature_k"),
@@ -1503,10 +1524,29 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
         q_tube = _finite_decimal(record.get("Q_TUBE_W"))
         q_shell = _finite_decimal(record.get("Q_SHELL_W"))
         residual = _finite_decimal(record.get("ENERGY_RESIDUAL"))
-        if q_tube is None or q_shell is None or residual is None or residual < 0:
+        duty = _finite_decimal(record.get("KERNEL_Q_W"))
+        quantity = _finite_decimal(record.get(quantity_key))
+        tube_out = _finite_decimal(record.get("T_TUBE_OUT"))
+        shell_out = _finite_decimal(record.get("T_SHELL_OUT"))
+        if (
+            q_tube is None
+            or q_shell is None
+            or residual is None
+            or residual < 0
+            or duty is None
+            or quantity is None
+            or duty == 0
+            or quantity == 0
+            or tube_out is None
+            or shell_out is None
+        ):
             return False
         recomputed = abs(q_tube - q_shell)
         if abs(recomputed - residual) > Decimal("1e-9"):
+            return False
+        if not energy_residual_within_kernel_limit(abs(abs(q_tube) - abs(duty)), duty):
+            return False
+        if not energy_residual_within_kernel_limit(abs(abs(q_shell) - abs(duty)), duty):
             return False
         expected = energy_residual_within_kernel_limit(residual, record.get(quantity_key))
         return record.get("ENERGY_BALANCE_PASS") is True and expected
@@ -1526,6 +1566,8 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
         "baffle_count",
         "baffle_spacing_m",
         "baffle_cut_fraction",
+        "baffle_cut_height_m",
+        "layout",
         "area_outer_m2",
     )
     effective_match = (
@@ -1547,6 +1589,10 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
         and isinstance(fouled_id, Mapping)
         and clean_id.get("KERNEL_STATUS") in success_status
         and fouled_id.get("KERNEL_STATUS") in success_status
+        and clean_id.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
+        and fouled_id.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
+        and clean.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
+        and fouled.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
     )
     solve_ok = (
         row.get("status") in (None, "RATING_COMPUTATION_VALID")
@@ -1631,21 +1677,36 @@ def verify_g06_actual(
             blockers.append(f"G06_ROW_FAIL:{bench}")
         if checks.get("same_geometry_and_boundary") is not True:
             blockers.append(f"G06_GEOMETRY_OR_BOUNDARY:{bench}")
-        if payload.get("GEOMETRY_SOURCE") == "LIVE_PRODUCER" and repo is not None:
+        if repo is not None:
             extracted = extract_effective_production_geometry(bench, repo)
             recorded = row.get("EFFECTIVE_SOLVE_GEOMETRY") or {}
+            clean_geometry = row.get("EFFECTIVE_CLEAN_SOLVE_GEOMETRY") or recorded
+            fouled_geometry = row.get("EFFECTIVE_FOULED_SOLVE_GEOMETRY") or recorded
             for field in (
                 "shell_id_m",
                 "tube_od_m",
                 "tube_id_m",
                 "tube_length_m",
+                "physical_tube_count",
                 "tube_pass_count",
                 "baffle_count",
                 "baffle_spacing_m",
                 "baffle_cut_fraction",
+                "baffle_cut_height_m",
+                "layout",
             ):
-                if not values_equal(recorded.get(field), extracted.get(field)):
-                    blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{field}")
+                if field not in extracted or extracted.get(field) in (None, ""):
+                    blockers.append(f"G06_EFFECTIVE_GEOMETRY_MISSING:{bench}:{field}")
+                    continue
+                for label, geometry in (
+                    ("recorded", recorded),
+                    ("clean", clean_geometry),
+                    ("fouled", fouled_geometry),
+                    ("clean_identity", row.get("clean_identity") or {}),
+                    ("fouled_identity", row.get("fouled_identity") or {}),
+                ):
+                    if not values_equal(geometry.get(field), extracted.get(field)):
+                        blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{label}:{field}")
         if (
             checks.get("clean_energy_balance_pass") is not True
             or checks.get("fouled_energy_balance_pass") is not True
@@ -1739,8 +1800,10 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
                     blockers.append(f"CROSS_ENTRY_QUALIFIED_COUNT:{slot}:{entry}")
                 if not isinstance(qualified_ids, list) or len(qualified_ids) != qualified_count:
                     blockers.append(f"CROSS_ENTRY_QUALIFIED_IDS:{slot}:{entry}")
-                if row.get("compute_status") in (None, ""):
+                if row.get("compute_status") != "COMPUTE_COMPLETE":
                     blockers.append(f"CROSS_ENTRY_COMPUTE_STATUS:{slot}:{entry}")
+                if row.get("input_validation_ok") is not True:
+                    blockers.append(f"CROSS_ENTRY_INPUT_INVALID:{slot}:{entry}")
         if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
             blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
         if len(set(classes)) != 1:
@@ -1785,6 +1848,22 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
         ]
         if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
             blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
+        expected_status = "INPUT_BLOCKED" if slot == "N1" else "COMPUTE_COMPLETE"
+        expected_input = slot != "N1"
+        for entry in CROSS_ENTRY_ENTRIES:
+            row = entries.get(entry) if isinstance(entries, Mapping) else None
+            if not isinstance(row, Mapping):
+                continue
+            if row.get("compute_status") != expected_status:
+                blockers.append(f"CROSS_ENTRY_NEGATIVE_STATUS:{slot}:{entry}")
+            if row.get("input_validation_ok") is not expected_input:
+                blockers.append(f"CROSS_ENTRY_NEGATIVE_INPUT:{slot}:{entry}")
+            if row.get("qualified_official_candidate_count") != 0:
+                blockers.append(f"CROSS_ENTRY_NEGATIVE_QUALIFIED:{slot}:{entry}")
+            if row.get("qualified_official_candidate_ids") not in ([], None):
+                blockers.append(f"CROSS_ENTRY_NEGATIVE_IDS:{slot}:{entry}")
+            if row.get("candidate_count") not in (0, None) and slot == "N1":
+                blockers.append(f"CROSS_ENTRY_NEGATIVE_CANDIDATES:{slot}:{entry}")
     return {
         "PASS": not blockers,
         "unique_count": len(unique),
@@ -1845,10 +1924,18 @@ def verify_engineering_regression(
                     continue
                 qualification = candidate.get("final_qualification")
                 if qualification == "KERNEL_JOINT_E2E_SUCCESS":
-                    if _finite_decimal(candidate.get("actual_q_w")) is None:
+                    duty = _finite_decimal(candidate.get("actual_q_w"))
+                    if duty is None or duty <= 0:
                         blockers.append(f"{case_name}:{engine}:CANDIDATE_Q:{index}")
                     if candidate.get("energy_balance_pass") is not True:
                         blockers.append(f"{case_name}:{engine}:CANDIDATE_ENERGY:{index}")
+                    if candidate.get("thermal_blocked_code") not in (None, ""):
+                        blockers.append(f"{case_name}:{engine}:CANDIDATE_THERMAL_BLOCK:{index}")
+                    residual = candidate.get("energy_balance_residual_w")
+                    if residual is not None and not energy_residual_within_kernel_limit(
+                        residual, candidate.get("actual_q_w")
+                    ):
+                        blockers.append(f"{case_name}:{engine}:CANDIDATE_RESIDUAL:{index}")
                 elif not (
                     candidate.get("thermal_blocked_code")
                     or candidate.get("failed_constraints")
@@ -1922,16 +2009,47 @@ def classify_task174_actual_record(record: Mapping[str, Any] | None) -> dict[str
             "blockers": blockers or ["TASK174_FIRST_EXCEPTION_MISSING"],
         }
     actual_exception = record.get("ACTUAL_EXECUTION_EXCEPTION")
-    if isinstance(actual_exception, Mapping):
-        actual_message = actual_exception.get("message")
-        if actual_message != message:
-            return {
-                "TASK174_STATUS": "BLOCKED",
-                "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
-                "KNOWN_CAPABILITY_LIMITATION": False,
-                "exception_message": message,
-                "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISMATCH"],
-            }
+    replay = record.get("REPLAY_EXCEPTION")
+    if not isinstance(actual_exception, Mapping):
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_FIRST_EXCEPTION_OBJECT_MISSING"],
+        }
+    actual_message = actual_exception.get("message")
+    actual_type = actual_exception.get("type")
+    if (
+        actual_exception.get("provenance") != "ACTUAL_EXECUTION_EXCEPTION"
+        or actual_type != "ValueError"
+        or actual_message != message
+        or not isinstance(actual_message, str)
+        or not actual_message.startswith("ValueError:")
+    ):
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISMATCH"],
+        }
+    if not isinstance(replay, Mapping) or replay.get("provenance") != "REPLAY_EXCEPTION":
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_REPLAY_MISSING"],
+        }
+    if replay.get("message") != actual_message:
+        return {
+            "TASK174_STATUS": "BLOCKED",
+            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+            "KNOWN_CAPABILITY_LIMITATION": False,
+            "exception_message": message,
+            "blockers": blockers or ["TASK174_REPLAY_CONFLICT"],
+        }
     if status == "BLOCKED" and (
         not isinstance(message, str) or KNOWN_TASK174_TOPOLOGY not in message
     ):
@@ -2048,17 +2166,21 @@ def bind_engineering_evidence(*, repo: Path, output_dir: Path, execution_id: str
     for name in RUNTIME_EVIDENCE_FILES:
         path = output_dir / name
         digest = sha256_file(path)
-        payload, _blocker = load_json_file(path)
-        file_id = None if payload is None else payload.get("EXECUTION_ID")
+        present = path.is_file() and path.stat().st_size > 0 and digest is not None
+        file_id = None
+        if name.endswith(".json"):
+            payload, _blocker = load_json_file(path)
+            file_id = None if payload is None else payload.get("EXECUTION_ID")
         runtime_files.append(
             {
                 "name": name,
                 "sha256": digest,
                 "EXECUTION_ID": file_id,
-                "present": digest is not None,
+                "present": present,
+                "size": path.stat().st_size if path.is_file() else 0,
             }
         )
-        if digest is None or file_id != execution_id:
+        if not present or (name.startswith("V09-02-") and file_id != execution_id):
             missing.append(name)
     authority = []
     for relative in AUTHORITY_SOURCE_PATHS:
