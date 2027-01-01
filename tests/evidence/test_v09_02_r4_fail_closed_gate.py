@@ -557,7 +557,7 @@ def test_stale_receipt_rejected_after_non_numeric_evidence_change(
     checked = verify_approval_receipt(
         receipt,
         task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-        commit_sha=report["HEAD_SHA"],
+        commit_sha=report["REVIEWED_SOURCE_COMMIT"],
         scope_digest_value=scope_digest(REPO),
         threshold_digest=receipt["APPROVED_THRESHOLD_REGISTER_DIGEST"],
         reference_digest=receipt["APPROVED_REFERENCE_MANIFEST_DIGEST"],
