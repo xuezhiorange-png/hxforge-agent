@@ -1,0 +1,12 @@
+{
+  "TASK_ID": "V09-02-R5-INDEPENDENT-EVIDENCE-INTEGRITY-CLOSURE",
+  "BASELINE_HEAD": "b97036bf97168fef23f5a58f113954606d8126cf",
+  "REVIEWED_SOURCE_COMMIT": "b627169c1c83208cbf0e08bc4d3a0347f94caae5",
+  "R4_EVIDENCE_MANIFEST_SHA256": "cc0bef360037a94a9da5a00eb8a3bf35bbc46bb9c5cd4e43f83b2bbc3865be3e",
+  "R4_CI_AT_TASK_START": {
+    "run_id": 53105825468,
+    "status": "in_progress",
+    "conclusion": null,
+    "note": "Pending was not recorded as PASS."
+  }
+}

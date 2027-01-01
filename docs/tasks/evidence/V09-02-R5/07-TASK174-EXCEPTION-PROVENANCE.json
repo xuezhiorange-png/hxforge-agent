@@ -1,0 +1,17 @@
+{
+  "task174_status": "BLOCKED",
+  "task174_blockers": [
+    "TASK174_MATERIALIZATION:ValueError"
+  ],
+  "TASK174_EXCEPTION_PROVENANCE": "ACTUAL_EXECUTION_EXCEPTION",
+  "ACTUAL_EXECUTION_EXCEPTION": {
+    "message": "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration",
+    "provenance": "ACTUAL_EXECUTION_EXCEPTION",
+    "type": "ValueError"
+  },
+  "REPLAY_EXCEPTION": {
+    "message": "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration",
+    "provenance": "REPLAY_EXCEPTION"
+  },
+  "task174_exception_message": "ValueError: candidate TASK171 blocked: UNSUPPORTED_TOPOLOGY:configuration"
+}

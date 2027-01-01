@@ -1,0 +1,11 @@
+{
+  "PR_HEAD_SHA": "b627169c1c83208cbf0e08bc4d3a0347f94caae5",
+  "REVIEWED_SOURCE_COMMIT": "b627169c1c83208cbf0e08bc4d3a0347f94caae5",
+  "EXECUTION_COMMIT": "b627169c1c83208cbf0e08bc4d3a0347f94caae5",
+  "CI_CHECKOUT_SHA": "b627169c1c83208cbf0e08bc4d3a0347f94caae5",
+  "CI_CHECKOUT_IS_MERGE_PREVIEW": false,
+  "SOURCE_SCOPE_DIGEST": "b11609600e91e39e8873d830fd1719f2baa84a53cacdcb4bffc15c3ee98fa8a2",
+  "SOURCE_TREE_DIFF_COUNT": null,
+  "CI_STATUS": "pending",
+  "note": "Exact-head GitHub Actions status is recorded after push. Local gate identity is not a CI PASS."
+}

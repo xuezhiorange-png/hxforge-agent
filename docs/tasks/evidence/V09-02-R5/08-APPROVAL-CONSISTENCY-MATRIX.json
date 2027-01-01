@@ -1,0 +1,112 @@
+{
+  "live_gate": {
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "ENGINEERING_APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "FINAL_ACCEPTANCE_GATE_PASS": false
+  },
+  "isolated_cases": [
+    {
+      "TEST_ID": "A01",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_GRANT_MISMATCH"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "A02",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_SCOPE_MISMATCH"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "A03",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "A05",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_TECHNICAL_MISMATCH"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "A06",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [
+        "APPROVAL_PACKAGE:STALE_EXECUTION_IDENTITY"
+      ],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_EXECUTION_MISMATCH"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "A07",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [
+        "R0_EXIT_CODE=1",
+        "R0:GENERATOR_NONZERO_EXIT",
+        "R0_EXIT_CODE_ENFORCED"
+      ],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "A08",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "EFFECTIVE": []
+    },
+    {
+      "TEST_ID": "POS",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "EFFECTIVE": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ]
+    }
+  ]
+}

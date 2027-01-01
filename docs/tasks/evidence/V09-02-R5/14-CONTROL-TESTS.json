@@ -1,0 +1,23 @@
+{
+  "technical_pass_without_approval": {
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false
+  },
+  "isolated_positive_approval": [
+    {
+      "TEST_ID": "POS",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "BLOCKERS": [],
+      "APPROVAL_BLOCKERS": [],
+      "EFFECTIVE": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ]
+    }
+  ]
+}
