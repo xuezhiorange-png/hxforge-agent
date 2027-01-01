@@ -62,7 +62,9 @@ def _effective_production_geometry(iec_id: str, spec: object, provider: object) 
         "baffle_cut_fraction": None
         if task024 is None
         else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
-        "baffle_cut_height_m": None if task024 is None else str(getattr(task024, "cut_height_m", None)),
+        "baffle_cut_height_m": None
+        if task024 is None
+        else str(getattr(task024, "cut_height_m", None)),
         "layout": spec.layout,
         "source": "task022_geometry.shell_inside_diameter_m",
     }
