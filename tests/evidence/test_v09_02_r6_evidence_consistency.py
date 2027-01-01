@@ -134,15 +134,28 @@ def _normalize_raw_baseline(output_dir: Path) -> None:
             )
             from v09_02_acceptance_integrity import effective_geometry_digest
 
-            row.setdefault(
-                "EFFECTIVE_GEOMETRY_DIGEST",
-                effective_geometry_digest(
-                    row["EFFECTIVE_CLEAN_SOLVE_GEOMETRY"],
-                    row["EFFECTIVE_FOULED_SOLVE_GEOMETRY"],
-                ),
+            for geometry in (
+                row.get("EFFECTIVE_CLEAN_SOLVE_GEOMETRY"),
+                row.get("EFFECTIVE_FOULED_SOLVE_GEOMETRY"),
+                row.get("EFFECTIVE_SOLVE_GEOMETRY"),
+            ):
+                if isinstance(geometry, dict):
+                    geometry.setdefault("source", "same_execution_task022_geometry")
+                    geometry.setdefault("provenance", "SAME_EXECUTION_PRODUCER_OBJECT")
+            row["EFFECTIVE_GEOMETRY_DIGEST"] = effective_geometry_digest(
+                row["EFFECTIVE_CLEAN_SOLVE_GEOMETRY"],
+                row["EFFECTIVE_FOULED_SOLVE_GEOMETRY"],
             )
         payload.setdefault("GEOMETRY_SOURCE", "LIVE_PRODUCER")
         _write(g06_path, payload)
+    matrix_path = output_dir / "V09-02-cross-entry-acceptance-matrix-r1.json"
+    if matrix_path.is_file():
+        matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+        for entries in (matrix.get("rows_by_slot") or {}).values():
+            for row in (entries or {}).values():
+                if isinstance(row, dict) and not row.get("CANONICAL_HASH_INPUT"):
+                    row["HISTORICAL_HASH_BODY_UNRECOVERED"] = True
+        _write(matrix_path, matrix)
     manifest_path = output_dir / "reference-regen" / "IEC-BENCH-AMENDED-MANIFEST.json"
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -189,6 +202,17 @@ def _normalize_raw_baseline(output_dir: Path) -> None:
             coverage["r0_v08_exact_replay_passed_nodes"] = list(nodes)
             coverage["r0_v08_exact_replay_failed_nodes"] = []
             coverage["r0_v08_exact_replay_skipped_nodes"] = []
+            coverage["r0_v08_exact_replay_passed_count"] = len(nodes)
+            coverage["r0_v08_exact_replay_failed_count"] = 0
+            coverage["r0_v08_exact_replay_skipped_count"] = 0
+            payload["pytest_exit_code"] = 0
+            payload["baseline_commit"] = "cdd48e361205dd3df1f24007aca36ca3ee048488"
+            payload["pytest_command"] = [
+                "python",
+                "-m",
+                "pytest",
+                "tests/exchangers/shell_tube/test_task169_selection_release.py",
+            ]
             coverage["r0_v08_exact_replay_collected_nodes_sample"] = nodes[:20]
             coverage["r0_v08_exact_replay_collected_node_count"] = len(nodes)
         _write(witness, payload)

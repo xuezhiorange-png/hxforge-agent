@@ -88,8 +88,18 @@ def _normalize_r6_raw(output_dir: Path) -> None:
             clean = row.get("EFFECTIVE_CLEAN_SOLVE_GEOMETRY")
             fouled = row.get("EFFECTIVE_FOULED_SOLVE_GEOMETRY")
             if isinstance(clean, dict) and isinstance(fouled, dict):
+                clean.setdefault("source", "same_execution_task022_geometry")
+                fouled.setdefault("source", "same_execution_task022_geometry")
                 row["EFFECTIVE_GEOMETRY_DIGEST"] = effective_geometry_digest(clean, fouled)
         _write(g06_path, payload)
+    matrix_path = output_dir / "V09-02-cross-entry-acceptance-matrix-r1.json"
+    if matrix_path.is_file():
+        matrix = json.loads(matrix_path.read_text(encoding="utf-8"))
+        for entries in (matrix.get("rows_by_slot") or {}).values():
+            for row in (entries or {}).values():
+                if isinstance(row, dict) and not row.get("CANONICAL_HASH_INPUT"):
+                    row["HISTORICAL_HASH_BODY_UNRECOVERED"] = True
+        _write(matrix_path, matrix)
     manifest_path = output_dir / "reference-regen" / "IEC-BENCH-AMENDED-MANIFEST.json"
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -104,6 +114,14 @@ def _normalize_r6_raw(output_dir: Path) -> None:
     if witness.is_file():
         payload = json.loads(witness.read_text(encoding="utf-8"))
         payload["LEGACY_REPLAY_COVERAGE"] = _fixture_r0_coverage()
+        payload["pytest_exit_code"] = 0
+        payload["baseline_commit"] = "cdd48e361205dd3df1f24007aca36ca3ee048488"
+        payload["pytest_command"] = [
+            "python",
+            "-m",
+            "pytest",
+            "tests/exchangers/shell_tube/test_task169_selection_release.py",
+        ]
         _write(witness, payload)
 
 

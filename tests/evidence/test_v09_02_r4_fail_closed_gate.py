@@ -85,7 +85,7 @@ def _write_receipt(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, **overrides:
     monkeypatch.setenv("HX_APPROVAL_SOURCE_ROOT", str(tmp_path))
     receipt = {
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-        "APPROVED_COMMIT_SHA": gate._git_head(),
+        "APPROVED_COMMIT_SHA": gate._ci_identity(gate._git_head())["REVIEWED_SOURCE_COMMIT"],
         "APPROVED_SOURCE_TREE_OR_SCOPE_DIGEST": scope_digest(REPO),
         "APPROVAL_SCOPE": ["engineering-final-acceptance"],
         "APPROVAL_SOURCE": source_text,

@@ -620,6 +620,7 @@ shards:
   - tests/evidence/test_v09_02_r5_evidence_integrity.py
   - tests/evidence/test_v09_02_r6_evidence_consistency.py
   - tests/evidence/test_v09_02_r7_approval_and_execution.py
+  - tests/evidence/test_v09_02_r8_final_package_consistency.py
   timeout: 7200
 - name: v08-03-shell-path-hydraulic
   job: shard-v08-03-shell-path-hydraulic

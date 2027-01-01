@@ -125,12 +125,20 @@ def test_v09_02_official_cross_entry_execution(slot: str, ref: str | Path, entry
         assert_negative_engineering(slot, eng)
         if slot == "N1":
             assert eng.get("validation_blockers") or eng.get("compute_status") == "INPUT_BLOCKED"
+    from hexagent.engineering_compute.canonical_hash import canonical_engineering_result_hash
+
+    hash_input = {key: value for key, value in eng.items() if key != "canonical_result_hash"}
     summary = {
         **engineering_summary(eng),
         "entry": entry,
         "slot": slot,
         "rating_engine": _payload_provenance(payload).get("rating_engine"),
         "thermal_authority_id": _payload_provenance(payload).get("thermal_authority_id"),
+        "CANONICAL_HASH_INPUT": hash_input,
+        "CANONICAL_HASH_VERSION": "canonical_engineering_result_hash",
+        "CANONICAL_HASH_RECOMPUTED": canonical_engineering_result_hash(hash_input),
+        "normalized_input_hash": eng.get("normalized_input_hash"),
+        "engineering_case_id": eng.get("engineering_case_id"),
     }
     assert summary["canonical_result_hash"]
     _V09_02_MATRIX_BUFFER.append(summary)

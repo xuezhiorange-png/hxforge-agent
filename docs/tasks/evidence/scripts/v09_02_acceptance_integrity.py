@@ -1535,9 +1535,13 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
             return False
         tube_cooled = tube_in > tube_out
         shell_heated = shell_out > shell_in
-        if q_tube > 0:
-            return q_shell > 0 and tube_cooled and shell_heated
-        return q_shell < 0 and (not tube_cooled) and (not shell_heated)
+        # Kernel rule: tube_is_hot = tube inlet hotter than shell inlet.
+        tube_is_hot = tube_in > shell_in
+        if tube_in == shell_in:
+            return False
+        if tube_is_hot:
+            return q_tube > 0 and q_shell > 0 and tube_cooled and shell_heated
+        return q_tube < 0 and q_shell < 0 and (not tube_cooled) and (not shell_heated)
 
     def _energy_sides_match(record: Mapping[str, Any], quantity_key: str) -> bool:
         q_tube = _finite_decimal(record.get("Q_TUBE_W"))
@@ -1727,6 +1731,11 @@ def verify_g06_actual(
             for label, geometry in (("clean", clean_geometry), ("fouled", fouled_geometry)):
                 if geometry.get("provenance") != "SAME_EXECUTION_PRODUCER_OBJECT":
                     blockers.append(f"G06_GEOMETRY_PROVENANCE:{bench}:{label}")
+                if geometry.get("source") not in {
+                    "same_execution_task022_geometry",
+                    "task022_geometry.shell_inside_diameter_m",
+                }:
+                    blockers.append(f"G06_GEOMETRY_SOURCE:{bench}:{label}")
             recorded_digest = row.get("EFFECTIVE_GEOMETRY_DIGEST")
             recomputed_digest = effective_geometry_digest(clean_geometry, fouled_geometry)
             if recorded_digest != recomputed_digest:
@@ -1827,6 +1836,27 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
         blockers.append(f"CROSS_ENTRY_UNIQUE_COUNT={len(unique)}")
     if int(payload.get("cross_entry_execution_count") or 0) != 18:
         blockers.append("CROSS_ENTRY_DECLARED_COUNT")
+    from hexagent.engineering_compute.canonical_hash import canonical_engineering_result_hash
+
+    for slot in CROSS_ENTRY_SLOTS:
+        entries = slots.get(slot) if isinstance(slots.get(slot), Mapping) else {}
+        for entry in CROSS_ENTRY_ENTRIES:
+            row = entries.get(entry) if isinstance(entries, Mapping) else None
+            if not isinstance(row, Mapping):
+                continue
+            hash_input = row.get("CANONICAL_HASH_INPUT")
+            if not isinstance(hash_input, Mapping):
+                if row.get("HISTORICAL_HASH_BODY_UNRECOVERED") is True and row.get(
+                    "canonical_result_hash"
+                ):
+                    continue
+                blockers.append(f"CROSS_ENTRY_HASH_INPUT_MISSING:{slot}:{entry}")
+                continue
+            recomputed = canonical_engineering_result_hash(dict(hash_input))
+            if recomputed != row.get("canonical_result_hash"):
+                blockers.append(f"CROSS_ENTRY_HASH_RECOMPUTE:{slot}:{entry}")
+            if row.get("entry") != entry or row.get("slot") != slot:
+                blockers.append(f"CROSS_ENTRY_HASH_IDENTITY:{slot}:{entry}")
     p330 = slots.get("P330") if isinstance(slots.get("P330"), Mapping) else {}
     joint = {}
     for entry in CROSS_ENTRY_ENTRIES:
@@ -2214,6 +2244,7 @@ GEOMETRY_DIGEST_FIELDS = (
     "area_outer_m2",
     "scenario",
     "provenance",
+    "source",
 )
 
 

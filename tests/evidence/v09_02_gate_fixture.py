@@ -62,6 +62,9 @@ def _fixture_r0_coverage() -> dict[str, Any]:
         "r0_v08_exact_replay_passed_nodes": list(nodes),
         "r0_v08_exact_replay_failed_nodes": [],
         "r0_v08_exact_replay_skipped_nodes": [],
+        "r0_v08_exact_replay_passed_count": len(nodes),
+        "r0_v08_exact_replay_failed_count": 0,
+        "r0_v08_exact_replay_skipped_count": 0,
         "r0_v08_exact_replay_collected_nodes_sample": nodes[:20],
         "pytest_targets_executed": [
             "tests/exchangers/shell_tube/test_task169_selection_release.py"
@@ -204,6 +207,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "layout": identity["layout"],
             "area_outer_m2": identity["area_outer_m2"],
             "provenance": "SAME_EXECUTION_PRODUCER_OBJECT",
+            "source": "same_execution_task022_geometry",
         }
         tube_in = float(identity["tube_inlet_temperature_k"])
         shell_in = float(identity["shell_inlet_temperature_k"])
@@ -338,6 +342,14 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "R0_V08_PINNED_EXPECTED_HASH": R0_PINNED_MATRIX_HASH,
             "R0_V08_MATRIX_HASH_MATCH": True,
             "pytest_r0_track_status": "PASS",
+            "pytest_exit_code": 0,
+            "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
+            "pytest_command": [
+                "python",
+                "-m",
+                "pytest",
+                "tests/exchangers/shell_tube/test_task169_selection_release.py",
+            ],
             "LEGACY_REPLAY_EXECUTED": True,
             "LEGACY_REPLAY_COVERAGE": _fixture_r0_coverage(),
         },
@@ -440,11 +452,23 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                 klass = "HAS_OFFICIAL_QUALIFIED_CANDIDATE"
             else:
                 klass = "HAS_OFFICIAL_QUALIFIED_CANDIDATE"
+            hash_input = {
+                "schema_version": "fixture",
+                "engineering_case_id": f"{slot}-case",
+                "slot": slot,
+            }
+            from hexagent.engineering_compute.canonical_hash import (
+                canonical_engineering_result_hash,
+            )
+
             slots[slot][entry] = {
                 "slot": slot,
                 "entry": entry,
                 "engineering_feasibility_class": klass,
-                "canonical_result_hash": f"{slot}-shared",
+                "CANONICAL_HASH_INPUT": hash_input,
+                "CANONICAL_HASH_VERSION": "canonical_engineering_result_hash",
+                "canonical_result_hash": canonical_engineering_result_hash(hash_input),
+                "CANONICAL_HASH_RECOMPUTED": canonical_engineering_result_hash(hash_input),
                 "rating_engine": "kernel_v09_fakheri",
                 "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
                 "compute_status": "INPUT_BLOCKED" if slot == "N1" else "COMPUTE_COMPLETE",

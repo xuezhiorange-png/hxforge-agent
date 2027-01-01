@@ -87,6 +87,18 @@ def main() -> int:
     cross_entry = _current_execution("V09-02-cross-entry-acceptance-matrix-r1.json")
     indep = _current_execution("V09-02-independent-reference-execution-r1.json")
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+    pr_head = None
+    event_path = os.environ.get("GITHUB_EVENT_PATH")
+    if event_path and Path(event_path).is_file():
+        try:
+            event = json.loads(Path(event_path).read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            event = {}
+        pull = event.get("pull_request") if isinstance(event, dict) else None
+        if isinstance(pull, dict):
+            pr_head = (pull.get("head") or {}).get("sha")
+    reviewed = pr_head or head
+    merge_ref = head if pr_head and head != pr_head else None
     qualified = [row for row in envelope.get("rows") or [] if row.get("joint_qualified") is True]
     a3_pass, _ = _pass_count(a3)
     a4_pass, a4_blocked = _pass_count(a4)
@@ -184,7 +196,7 @@ def main() -> int:
     approval = verify_approval_receipt(
         None if receipt_blocker else receipt,
         task_id="V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
-        commit_sha=head,
+        commit_sha=reviewed,
         scope_digest_value=scope_digest(REPO),
         threshold_digest=sha256_file(threshold_path) or "",
         reference_digest=sha256_file(reference_path) or "",
@@ -214,9 +226,12 @@ def main() -> int:
         "package_id": "V09-02-CONSOLIDATED-ENGINEERING-APPROVAL-PACKAGE-R1",
         "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
         "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
-        "HEAD_SHA": head,
+        "HEAD_SHA": reviewed,
+        "PR_HEAD_SHA": pr_head,
         "EXECUTION_COMMIT": head,
-        "REVIEWED_SOURCE_COMMIT": head,
+        "CI_ACTUAL_CHECKOUT_SHA": head,
+        "MERGE_REF_COMMIT": merge_ref,
+        "REVIEWED_SOURCE_COMMIT": reviewed,
         "EXECUTION_COMPLETE": True,
         "TECHNICAL_EXECUTION_COMPLETE": True,
         "approval_items": {
