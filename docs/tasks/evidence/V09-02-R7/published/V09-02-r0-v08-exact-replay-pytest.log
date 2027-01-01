@@ -1,0 +1,16 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.13, pytest-9.1.1, pluggy-1.6.0
+rootdir: <TMP_RUNTIME>
+configfile: pyproject.toml
+plugins: cov-7.1.0, timeout-2.4.0, anyio-4.14.2, xdist-3.8.0, hypothesis-6.155.7
+timeout: 600.0s
+timeout method: signal
+timeout func_only: False
+collected 41 items
+
+tests/exchangers/shell_tube/test_task169_selection_release.py .......... [ 24%]
+...............................                                          [100%]
+
+------- generated xml file: <TMP_RUNTIME> --------
+============================= 41 passed in 15.39s ==============================
+warning: `VIRTUAL_ENV=/home/ubuntu/.cache/uv/builds-v0/.tmpwUYrIr` does not match the project environment path `.venv` and will be ignored; use `--active` to target the active environment instead

@@ -1,0 +1,23 @@
+{
+  "EXECUTION_ID": "r7-full-gate-20270101",
+  "REFERENCE_AUTHORITY_REPLACED": false,
+  "benches": [
+    {
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-001",
+      "path": "/tmp/r7-full-gate/reference-regen/IEC-BENCH-001-reference.json"
+    },
+    {
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-002",
+      "path": "/tmp/r7-full-gate/reference-regen/IEC-BENCH-002-reference.json"
+    },
+    {
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-003",
+      "path": "/tmp/r7-full-gate/reference-regen/IEC-BENCH-003-reference.json"
+    }
+  ],
+  "output_dir": "/tmp/r7-full-gate/reference-regen",
+  "revision": "V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1"
+}

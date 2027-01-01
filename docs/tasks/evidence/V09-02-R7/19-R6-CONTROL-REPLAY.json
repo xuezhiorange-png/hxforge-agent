@@ -1,0 +1,1404 @@
+{
+  "FIXTURE": [
+    {
+      "APPROVAL_BLOCKERS": [],
+      "BLOCKERS": [],
+      "DISK_FINAL": true,
+      "DISK_GRANT": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CP"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CN"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP5"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP6"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP7"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP8"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AK1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "R0_EXIT_CODE=1",
+        "R0:GENERATOR_NONZERO_EXIT",
+        "R0_EXIT_CODE_ENFORCED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "AK2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "AK3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "TK"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_FORMULA_MISMATCH:IEC-BENCH-002",
+        "REFERENCE_WORKSHEET_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_JSON_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_OUTPUT_MISSING:IEC-BENCH-002-calculation-book.xlsx",
+        "EVIDENCE_BINDING_INCOMPLETE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_WORKSHEET_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_FORMULA_MISMATCH:IEC-BENCH-002",
+        "REFERENCE_WORKSHEET_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B5"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_OUTPUT_MISSING:IEC-BENCH-002-calculation-book.xlsx",
+        "EVIDENCE_BINDING_INCOMPLETE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "BK"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "CROSS_ENTRY_EXACT_18_FAIL",
+        "CROSS_ENTRY_NEGATIVE_STATUS:N1:I2_SYNC_API"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "N1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "CROSS_ENTRY_EXACT_18_FAIL",
+        "CROSS_ENTRY_NEGATIVE_QUALIFIED:N2:I2_SYNC_API",
+        "CROSS_ENTRY_NEGATIVE_IDS:N2:I2_SYNC_API"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "N2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "CROSS_ENTRY_EXACT_18_FAIL",
+        "CROSS_ENTRY_INPUT_INVALID:P250:I2_SYNC_API"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "P1_P3_N1_N2_REGRESSION_FAIL",
+        "P1_250kW:kernel_v1:CANDIDATE_Q:0"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "P1_P3_N1_N2_REGRESSION_FAIL",
+        "P1_250kW:kernel_v1:CANDIDATE_THERMAL_BLOCK:0"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "P1_P3_N1_N2_REGRESSION_FAIL",
+        "P1_250kW:kernel_v1:CANDIDATE_RESIDUAL:0"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "R0_COLLECTED_NODE_COUNT_INCONSISTENT"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "R1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "R0_COLLECTED_NODE_DUPLICATE",
+        "R0_COLLECTED_SAMPLE_MISMATCH",
+        "R0_EXECUTED_NODES_MISMATCH",
+        "R0_OUTCOME_COVERAGE_MISMATCH",
+        "R0_COLLECTED_NODES_NOT_INDEPENDENT"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "R2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_GEOMETRY_DIGEST:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean_identity:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled_identity:physical_tube_count"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "H1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_GEOMETRY_SOURCE_MISSING",
+        "G06_GEOMETRY_DIGEST:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean_identity:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled_identity:shell_id_m"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "H2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-003",
+        "G06_GEOMETRY_OR_BOUNDARY:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:layout",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "H3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_GEOMETRY_DIGEST:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean_identity:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled_identity:shell_id_m"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "HK"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "EK"
+    }
+  ],
+  "FIXTURE_COUNT": 41,
+  "RAW": [
+    {
+      "APPROVAL_BLOCKERS": [],
+      "BLOCKERS": [],
+      "DISK_FINAL": true,
+      "DISK_GRANT": true,
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CP"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CN"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP5"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP6"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP7"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AP8"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "AK1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "R0_EXIT_CODE=1",
+        "R0:GENERATOR_NONZERO_EXIT",
+        "R0_EXIT_CODE_ENFORCED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "AK2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "AK3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "T4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "TASK174_UNEXPECTED_FAILURE",
+        "TASK174_LOCATOR_OVERRODE_ACTUAL_RECORD",
+        "TASK174_LOCATOR_MASKED_UNEXPECTED_FAILURE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "TK"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_FORMULA_MISMATCH:IEC-BENCH-002",
+        "REFERENCE_WORKSHEET_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_JSON_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_OUTPUT_MISSING:IEC-BENCH-002-calculation-book.xlsx",
+        "EVIDENCE_BINDING_INCOMPLETE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_WORKSHEET_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_FORMULA_MISMATCH:IEC-BENCH-002",
+        "REFERENCE_WORKSHEET_MISMATCH:IEC-BENCH-002"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "approval",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "B5"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "REFERENCE_OUTPUT_MISSING:IEC-BENCH-002-calculation-book.xlsx",
+        "EVIDENCE_BINDING_INCOMPLETE"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "BK"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "CROSS_ENTRY_EXACT_18_FAIL",
+        "CROSS_ENTRY_NEGATIVE_STATUS:N1:I2_SYNC_API"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "N1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "CROSS_ENTRY_EXACT_18_FAIL",
+        "CROSS_ENTRY_NEGATIVE_QUALIFIED:N2:I2_SYNC_API",
+        "CROSS_ENTRY_NEGATIVE_IDS:N2:I2_SYNC_API"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "N2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "CROSS_ENTRY_EXACT_18_FAIL",
+        "CROSS_ENTRY_INPUT_INVALID:P250:I2_SYNC_API"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "P1_P3_N1_N2_REGRESSION_FAIL",
+        "P1_250kW:kernel_v1:CANDIDATE_Q:1"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "P1_P3_N1_N2_REGRESSION_FAIL",
+        "P1_250kW:kernel_v1:CANDIDATE_THERMAL_BLOCK:1"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "P1_P3_N1_N2_REGRESSION_FAIL",
+        "P1_250kW:kernel_v1:CANDIDATE_RESIDUAL:1"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "P4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "R0_COLLECTED_NODE_COUNT_INCONSISTENT"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "R1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_PACKAGE_FINAL_WHILE_TECHNICAL_FAILED"
+      ],
+      "BLOCKERS": [
+        "R0_COLLECTED_NODE_DUPLICATE",
+        "R0_COLLECTED_SAMPLE_MISMATCH",
+        "R0_EXECUTED_NODES_MISMATCH",
+        "R0_OUTCOME_COVERAGE_MISMATCH",
+        "R0_COLLECTED_NODES_NOT_INDEPENDENT"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "R2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_GEOMETRY_DIGEST:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean_identity:physical_tube_count",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled_identity:physical_tube_count"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "H1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_GEOMETRY_SOURCE_MISSING",
+        "G06_GEOMETRY_DIGEST:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean_identity:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled_identity:shell_id_m"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "H2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-003",
+        "G06_GEOMETRY_OR_BOUNDARY:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:layout",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "H3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_GEOMETRY_DIGEST:IEC-BENCH-003",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:recorded:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:clean_identity:shell_id_m",
+        "G06_EFFECTIVE_GEOMETRY:IEC-BENCH-003:fouled_identity:shell_id_m"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "HK"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E1"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E2"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E3"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "E4"
+    },
+    {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [
+        "G06_INDEPENDENT_GATE_FAIL",
+        "G06_ROW_FAIL:IEC-BENCH-001",
+        "G06_ENERGY_RESIDUAL:IEC-BENCH-001",
+        "G06_RECOMPUTED_NOT_CLOSED"
+      ],
+      "DISK_FINAL": false,
+      "DISK_GRANT": false,
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "technical",
+      "TECHNICAL_EVIDENCE_GATE_PASS": false,
+      "TEST_ID": "EK"
+    }
+  ],
+  "RAW_COUNT": 41
+}

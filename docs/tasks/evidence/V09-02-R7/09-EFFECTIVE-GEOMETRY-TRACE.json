@@ -1,0 +1,29 @@
+{
+  "GEOMETRY_SOURCE": "LIVE_PRODUCER",
+  "benches": [
+    {
+      "EFFECTIVE_GEOMETRY_DIGEST": "e8333477a2df22c71012c240c46bf33da2a1cc7cb48f8654c2addc8f849b654f",
+      "clean_shell_id_m": "0.438",
+      "fouled_shell_id_m": "0.438",
+      "geometry_identity": "43b659ef9e8f991fefd5f549cd8bccdc3f460887b01e3392fa0bc349d5d356f2",
+      "iec_id": "IEC-BENCH-001",
+      "production_shell_id_m": "0.438"
+    },
+    {
+      "EFFECTIVE_GEOMETRY_DIGEST": "ad40dc12af8e18ed09f10efc37f006fba2bfdb393917f713a02c2ecc02b41880",
+      "clean_shell_id_m": "0.787",
+      "fouled_shell_id_m": "0.787",
+      "geometry_identity": "84e36359e3bc68bbef2e2550be7c50033e6a3e0d1dc88cde79070aacc414174a",
+      "iec_id": "IEC-BENCH-002",
+      "production_shell_id_m": "0.787"
+    },
+    {
+      "EFFECTIVE_GEOMETRY_DIGEST": "8add90385ec5116c4b4e61c23f40453f4741c95e68da5f5e16f21b05c34c4d95",
+      "clean_shell_id_m": "0.554",
+      "fouled_shell_id_m": "0.554",
+      "geometry_identity": "ed04ff984078501f711069331cd5c748c2c4b74a50a009768e3a68cc2aa450bf",
+      "iec_id": "IEC-BENCH-003",
+      "production_shell_id_m": "0.554"
+    }
+  ]
+}
