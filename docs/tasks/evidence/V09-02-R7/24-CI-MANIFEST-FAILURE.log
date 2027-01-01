@@ -1,0 +1,4 @@
+job: verify-manifest
+run: 53145853809
+head: 9eb25805a623ede52ac48f8c240c23d29d246978
+{"d_equals_m":false,"error":"test file ownership mismatch; missing=['tests/evidence/test_v09_02_r7_approval_and_execution.py'], stale=[]","status":"fail"}

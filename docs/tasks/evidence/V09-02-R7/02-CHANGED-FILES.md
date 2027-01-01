@@ -1,6 +1,7 @@
 # Changed files
 
 - `.github/workflows/ci.yml`
+- `ci-shard-manifest.yml`
 - `docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py`
 - `docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py`
 - `docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py`
