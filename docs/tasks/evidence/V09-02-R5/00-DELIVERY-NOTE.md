@@ -14,3 +14,5 @@ BENCH-003 production and solve shell diameter is 0.554 m. The frozen reference r
 
 R2, R3, and R4 review evidence remain unchanged.
 No engineering approval record was created. Ready, merge, release, tag, threshold freeze, and V09-03 remain unauthorized.
+
+CI lint on `4814bb907ee13c8b933819c66161f429ff993aa1` failed because `v09_02_g06_fouling_solve_verification.py` was not formatted. The format-only fix is `b2c9a833dda8ab526b1d8587a8d54bc16f098026`. The failure log is `20-TEST-LOGS/ci-lint-failure-4814bb90.log`.

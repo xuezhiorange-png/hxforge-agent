@@ -1,0 +1,10 @@
+CI run: https://github.com/xuezhiorange-png/hxforge-agent/actions/runs/53114712811
+Job: lint https://github.com/xuezhiorange-png/hxforge-agent/actions/runs/53114712811/job/164476251562
+PR head: 4814bb907ee13c8b933819c66161f429ff993aa1
+CI checkout: a74707d9df6505506b01874e2d085d7df227e1b1 (refs/pull/330/merge)
+Command: uv run --locked ruff format --check .
+Result:
+Would reformat: docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+1 file would be reformatted, 1523 files already formatted
+Process completed with exit code 1.
+Fix commit: b2c9a833dda8ab526b1d8587a8d54bc16f098026
