@@ -1558,8 +1558,8 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
             or residual < 0
             or duty is None
             or quantity is None
-            or duty == 0
-            or quantity == 0
+            or duty <= 0
+            or quantity <= 0
             or tube_out is None
             or shell_out is None
         ):
@@ -1702,6 +1702,25 @@ def verify_g06_actual(
         recomputed[bench] = checks
         if row.get("status") != "RATING_COMPUTATION_VALID":
             blockers.append(f"G06_SOLVE_STATUS:{bench}")
+        clean_record, fouled_record, _pair = _scenario_pair(row)
+        for label, record, summary_key, quantity_key in (
+            ("CLEAN", clean_record, "q_clean_w", "Q_CLEAN"),
+            ("FOULED", fouled_record, "q_fouled_w", "Q_FOULED"),
+        ):
+            duty = _finite_decimal((record or {}).get("KERNEL_Q_W"))
+            quantity = _finite_decimal((record or {}).get(quantity_key))
+            summary = _finite_decimal(row.get(summary_key))
+            if (
+                duty is None
+                or duty <= 0
+                or quantity is None
+                or quantity <= 0
+                or summary is None
+                or summary <= 0
+            ):
+                blockers.append(f"G06_KERNEL_DUTY_NOT_POSITIVE:{bench}:{label}")
+            elif duty != quantity or duty != summary:
+                blockers.append(f"G06_KERNEL_DUTY_MISMATCH:{bench}:{label}")
         if not g06_row_passes(checks):
             blockers.append(f"G06_ROW_FAIL:{bench}")
         if checks.get("same_geometry_and_boundary") is not True:
@@ -1845,16 +1864,32 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
             if not isinstance(row, Mapping):
                 continue
             hash_input = row.get("CANONICAL_HASH_INPUT")
+            historical_binding = payload.get("HISTORICAL_OFFLINE_REPLAY_BINDING")
+            historical_ok = (
+                historical_binding
+                in {
+                    "r5-full-gate-20270101c",
+                    "r6-full-gate-20270101",
+                    "r7-full-gate-20270101",
+                }
+                and payload.get("EXECUTION_ID") == historical_binding
+            )
             if not isinstance(hash_input, Mapping):
-                if row.get("HISTORICAL_HASH_BODY_UNRECOVERED") is True and row.get(
-                    "canonical_result_hash"
+                if (
+                    historical_ok
+                    and row.get("HISTORICAL_HASH_BODY_UNRECOVERED") is True
+                    and row.get("canonical_result_hash")
                 ):
                     continue
                 blockers.append(f"CROSS_ENTRY_HASH_INPUT_MISSING:{slot}:{entry}")
                 continue
+            if row.get("CANONICAL_HASH_VERSION") != "canonical_engineering_result_hash":
+                blockers.append(f"CROSS_ENTRY_HASH_VERSION:{slot}:{entry}")
             recomputed = canonical_engineering_result_hash(dict(hash_input))
             if recomputed != row.get("canonical_result_hash"):
                 blockers.append(f"CROSS_ENTRY_HASH_RECOMPUTE:{slot}:{entry}")
+            if row.get("CANONICAL_HASH_RECOMPUTED") != recomputed:
+                blockers.append(f"CROSS_ENTRY_HASH_RECOMPUTED_FIELD:{slot}:{entry}")
             if row.get("entry") != entry or row.get("slot") != slot:
                 blockers.append(f"CROSS_ENTRY_HASH_IDENTITY:{slot}:{entry}")
     p330 = slots.get("P330") if isinstance(slots.get("P330"), Mapping) else {}

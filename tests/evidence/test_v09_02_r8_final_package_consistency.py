@@ -100,6 +100,8 @@ def _relocate_r7_raw(output_dir: Path) -> None:
                     continue
                 row["HISTORICAL_HASH_BODY_UNRECOVERED"] = True
                 row["CANONICAL_HASH_VERSION"] = "canonical_engineering_result_hash"
+        if matrix.get("EXECUTION_ID") in {"r6-full-gate-20270101", "r7-full-gate-20270101"}:
+            matrix["HISTORICAL_OFFLINE_REPLAY_BINDING"] = matrix.get("EXECUTION_ID")
         _write(matrix_path, matrix)
 
 

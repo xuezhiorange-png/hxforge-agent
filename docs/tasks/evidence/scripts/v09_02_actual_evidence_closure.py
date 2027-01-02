@@ -604,8 +604,11 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
         not isinstance(command, list)
         or required_r0_target not in command
         or any(str(item).startswith("tests/") and item != required_r0_target for item in command)
+        or "--collect-only" in command
     ):
         blockers.append("R0_PYTEST_COMMAND_MISMATCH")
+    if witness.get("pytest_execution_mode") != "executed_in_worktree":
+        blockers.append("R0_EXECUTION_MODE_MISMATCH")
     coverage_counts = coverage if isinstance(coverage, dict) else {}
     if coverage_counts.get("r0_v08_exact_replay_passed_count") != len(passed_nodes):
         blockers.append("R0_PASSED_COUNT_MISMATCH")
@@ -1200,6 +1203,181 @@ def build_report(*, skip_slow: bool = False) -> dict:
     return report
 
 
+def _disk_package_view(disk: dict) -> dict:
+    items = disk.get("approval_items") if isinstance(disk.get("approval_items"), dict) else {}
+    return {
+        "TASK_ID": disk.get("TASK_ID"),
+        "HEAD_SHA": disk.get("HEAD_SHA"),
+        "REVIEWED_SOURCE_COMMIT": disk.get("REVIEWED_SOURCE_COMMIT"),
+        "EXECUTION_COMMIT": disk.get("EXECUTION_COMMIT"),
+        "CI_ACTUAL_CHECKOUT_SHA": disk.get("CI_ACTUAL_CHECKOUT_SHA"),
+        "EXECUTION_ID": disk.get("EXECUTION_ID"),
+        "APPROVAL_SCOPE": disk.get("APPROVAL_SCOPE"),
+        "EVIDENCE_BINDING": disk.get("EVIDENCE_BINDING"),
+        "PACKAGE_STATUS": disk.get("PACKAGE_STATUS"),
+        "status": disk.get("status"),
+        "TECHNICAL_ACCEPTANCE_PASS": disk.get("TECHNICAL_ACCEPTANCE_PASS"),
+        "TECHNICAL_EXECUTION_COMPLETE": disk.get("TECHNICAL_EXECUTION_COMPLETE"),
+        "FORMAL_APPROVAL": disk.get("FORMAL_APPROVAL"),
+        "FINAL_ACCEPTANCE_RECORDED": disk.get("FINAL_ACCEPTANCE_RECORDED"),
+        "ENGINEERING_APPROVAL_REQUIRED": disk.get("ENGINEERING_APPROVAL_REQUIRED"),
+        "ENGINEERING_DECISION_RECORDED": disk.get("ENGINEERING_DECISION_RECORDED"),
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": disk.get(
+            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+        ),
+        "authorization_flags_all_false": disk.get("authorization_flags_all_false"),
+        "APPROVAL_BLOCKER": disk.get("APPROVAL_BLOCKER"),
+        "P330_DISCRETE_PRODUCTION_APPROVAL": (
+            items.get("A_P330_discrete_space_and_candidates") or {}
+        ).get("P330_DISCRETE_PRODUCTION_APPROVAL"),
+        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": (
+            items.get("B_churchill_transitional_model") or {}
+        ).get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED"),
+        "E_PRODUCTION_AUTHORIZED": (items.get("E_multipass_return_loss") or {}).get(
+            "production_authorized"
+        ),
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": (
+            items.get("C_independent_reference_geometry_amendment") or {}
+        ).get("REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"),
+        "IEC_FINAL_ADMISSION_AUTHORIZED": (
+            items.get("D_iec_admission_and_a3_a4_thresholds") or {}
+        ).get("IEC_FINAL_ADMISSION_AUTHORIZED"),
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": (
+            items.get("D_iec_admission_and_a3_a4_thresholds") or {}
+        ).get("A3_A4_THRESHOLD_FREEZE_AUTHORIZED"),
+        "OBTAINED_AUTHORIZATIONS": disk.get("OBTAINED_AUTHORIZATIONS"),
+        "MISSING_AUTHORIZATIONS": disk.get("MISSING_AUTHORIZATIONS"),
+        "REMAINING_BLOCKERS": disk.get("REMAINING_BLOCKERS"),
+        "READY_AUTHORIZED": disk.get("READY_AUTHORIZED"),
+        "MERGE_AUTHORIZED": disk.get("MERGE_AUTHORIZED"),
+        "RELEASE_AUTHORIZED": disk.get("RELEASE_AUTHORIZED"),
+        "V09_03_AUTHORIZED": disk.get("V09_03_AUTHORIZED"),
+    }
+
+
+def _expected_disk_package(
+    report: dict, package: dict, *, technical: bool, final: bool, obtained: list
+) -> dict:
+    return {
+        "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+        "HEAD_SHA": report.get("REVIEWED_SOURCE_COMMIT"),
+        "REVIEWED_SOURCE_COMMIT": report.get("REVIEWED_SOURCE_COMMIT"),
+        "EXECUTION_COMMIT": report.get("EXECUTION_COMMIT"),
+        "CI_ACTUAL_CHECKOUT_SHA": report.get("CI_CHECKOUT_SHA"),
+        "EXECUTION_ID": report.get("EXECUTION_ID"),
+        "APPROVAL_SCOPE": package.get("APPROVAL_SCOPE"),
+        "EVIDENCE_BINDING": package.get("EVIDENCE_BINDING"),
+        "PACKAGE_STATUS": "FINAL",
+        "status": (
+            "FINAL_ACCEPTANCE_RECORDED"
+            if final
+            else ("TECHNICAL_ACCEPTANCE_PASS" if technical else "TECHNICAL_ACCEPTANCE_INCOMPLETE")
+        ),
+        "TECHNICAL_ACCEPTANCE_PASS": technical,
+        "TECHNICAL_EXECUTION_COMPLETE": True,
+        "FORMAL_APPROVAL": final,
+        "FINAL_ACCEPTANCE_RECORDED": final,
+        "ENGINEERING_APPROVAL_REQUIRED": not final,
+        "ENGINEERING_DECISION_RECORDED": final,
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": final,
+        "authorization_flags_all_false": not final,
+        "APPROVAL_BLOCKER": package.get("APPROVAL_BLOCKER"),
+        "P330_DISCRETE_PRODUCTION_APPROVAL": False,
+        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": False,
+        "E_PRODUCTION_AUTHORIZED": False,
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": final,
+        "IEC_FINAL_ADMISSION_AUTHORIZED": final,
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": final,
+        "OBTAINED_AUTHORIZATIONS": obtained,
+        "MISSING_AUTHORIZATIONS": package.get("MISSING_AUTHORIZATIONS"),
+        "REMAINING_BLOCKERS": package.get("REMAINING_BLOCKERS"),
+        "READY_AUTHORIZED": False,
+        "MERGE_AUTHORIZED": False,
+        "RELEASE_AUTHORIZED": False,
+        "V09_03_AUTHORIZED": False,
+    }
+
+
+def _disk_package_matches(observed: dict, expected: dict) -> bool:
+    bool_fields = {
+        "TECHNICAL_ACCEPTANCE_PASS",
+        "TECHNICAL_EXECUTION_COMPLETE",
+        "FORMAL_APPROVAL",
+        "FINAL_ACCEPTANCE_RECORDED",
+        "ENGINEERING_APPROVAL_REQUIRED",
+        "ENGINEERING_DECISION_RECORDED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+        "authorization_flags_all_false",
+        "P330_DISCRETE_PRODUCTION_APPROVAL",
+        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED",
+        "E_PRODUCTION_AUTHORIZED",
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "READY_AUTHORIZED",
+        "MERGE_AUTHORIZED",
+        "RELEASE_AUTHORIZED",
+        "V09_03_AUTHORIZED",
+    }
+    for key, value in expected.items():
+        actual = observed.get(key)
+        if key in bool_fields:
+            if type(actual) is not bool or actual is not value:
+                return False
+        elif actual != value:
+            return False
+    return True
+
+
+def _rejected_disk_package(report: dict, package: dict) -> dict:
+    rejected = dict(package)
+    rejected["TASK_ID"] = "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+    rejected["HEAD_SHA"] = report.get("REVIEWED_SOURCE_COMMIT")
+    rejected["REVIEWED_SOURCE_COMMIT"] = report.get("REVIEWED_SOURCE_COMMIT")
+    rejected["EXECUTION_COMMIT"] = report.get("EXECUTION_COMMIT")
+    rejected["CI_ACTUAL_CHECKOUT_SHA"] = report.get("CI_CHECKOUT_SHA")
+    rejected["EXECUTION_ID"] = report.get("EXECUTION_ID")
+    rejected["PACKAGE_STATUS"] = "REJECTED"
+    rejected["status"] = "DISK_APPROVAL_PACKAGE_MISMATCH"
+    rejected["FORMAL_APPROVAL"] = False
+    rejected["FINAL_ACCEPTANCE_RECORDED"] = False
+    rejected["ENGINEERING_APPROVAL_REQUIRED"] = True
+    rejected["ENGINEERING_DECISION_RECORDED"] = False
+    rejected["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] = False
+    rejected["READY_AUTHORIZED"] = False
+    rejected["MERGE_AUTHORIZED"] = False
+    rejected["RELEASE_AUTHORIZED"] = False
+    rejected["V09_03_AUTHORIZED"] = False
+    rejected["OBTAINED_AUTHORIZATIONS"] = []
+    rejected["authorization_flags_all_false"] = True
+    rejected["MISSING_AUTHORIZATIONS"] = [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+    ]
+    rejected["REMAINING_BLOCKERS"] = ["DISK_APPROVAL_PACKAGE_MISMATCH"]
+    rejected["APPROVAL_BLOCKER"] = "DISK_APPROVAL_PACKAGE_MISMATCH"
+    items = rejected.setdefault("approval_items", {})
+    items.setdefault("A_P330_discrete_space_and_candidates", {})[
+        "P330_DISCRETE_PRODUCTION_APPROVAL"
+    ] = False
+    items.setdefault("B_churchill_transitional_model", {})[
+        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED"
+    ] = False
+    items.setdefault("E_multipass_return_loss", {})["production_authorized"] = False
+    items.setdefault("C_independent_reference_geometry_amendment", {})[
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"
+    ] = False
+    items.setdefault("D_iec_admission_and_a3_a4_thresholds", {})[
+        "IEC_FINAL_ADMISSION_AUTHORIZED"
+    ] = False
+    items.setdefault("D_iec_admission_and_a3_a4_thresholds", {})[
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED"
+    ] = False
+    return rejected
+
+
 def _finalize_approval_package(report: dict) -> None:
     """Write the disk approval package only after technical and approval decisions."""
     package_path = Path(str(report.get("OUTPUT_DIR"))) / (
@@ -1219,6 +1397,12 @@ def _finalize_approval_package(report: dict) -> None:
         if final
         else []
     )
+    package["TASK_ID"] = "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+    package["HEAD_SHA"] = report.get("REVIEWED_SOURCE_COMMIT")
+    package["REVIEWED_SOURCE_COMMIT"] = report.get("REVIEWED_SOURCE_COMMIT")
+    package["EXECUTION_COMMIT"] = report.get("EXECUTION_COMMIT")
+    package["CI_ACTUAL_CHECKOUT_SHA"] = report.get("CI_CHECKOUT_SHA")
+    package["EXECUTION_ID"] = report.get("EXECUTION_ID")
     package["PACKAGE_STATUS"] = "FINAL"
     package["status"] = (
         "FINAL_ACCEPTANCE_RECORDED"
@@ -1272,66 +1456,19 @@ def _finalize_approval_package(report: dict) -> None:
     temporary.replace(package_path)
     if _DISK_READBACK_HOOK is not None:
         _DISK_READBACK_HOOK(package_path)
-    disk = json.loads(package_path.read_text(encoding="utf-8"))
-    expected = {
-        "TASK_ID": package.get("TASK_ID"),
-        "HEAD_SHA": package.get("HEAD_SHA"),
-        "REVIEWED_SOURCE_COMMIT": package.get("REVIEWED_SOURCE_COMMIT"),
-        "EXECUTION_COMMIT": package.get("EXECUTION_COMMIT"),
-        "EXECUTION_ID": package.get("EXECUTION_ID"),
-        "APPROVAL_SCOPE": package.get("APPROVAL_SCOPE"),
-        "EVIDENCE_BINDING": package.get("EVIDENCE_BINDING"),
-        "status": package["status"],
-        "TECHNICAL_ACCEPTANCE_PASS": technical,
-        "FORMAL_APPROVAL": final,
-        "FINAL_ACCEPTANCE_RECORDED": final,
-        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": final,
-        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": final,
-        "IEC_FINAL_ADMISSION_AUTHORIZED": final,
-        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": final,
-        "OBTAINED_AUTHORIZATIONS": obtained,
-        "MISSING_AUTHORIZATIONS": package["MISSING_AUTHORIZATIONS"],
-        "REMAINING_BLOCKERS": package["REMAINING_BLOCKERS"],
-        "READY_AUTHORIZED": False,
-        "MERGE_AUTHORIZED": False,
-        "RELEASE_AUTHORIZED": False,
-        "V09_03_AUTHORIZED": False,
-    }
-    observed = {
-        "TASK_ID": disk.get("TASK_ID"),
-        "HEAD_SHA": disk.get("HEAD_SHA"),
-        "REVIEWED_SOURCE_COMMIT": disk.get("REVIEWED_SOURCE_COMMIT"),
-        "EXECUTION_COMMIT": disk.get("EXECUTION_COMMIT"),
-        "EXECUTION_ID": disk.get("EXECUTION_ID"),
-        "APPROVAL_SCOPE": disk.get("APPROVAL_SCOPE"),
-        "EVIDENCE_BINDING": disk.get("EVIDENCE_BINDING"),
-        "status": disk.get("status"),
-        "TECHNICAL_ACCEPTANCE_PASS": disk.get("TECHNICAL_ACCEPTANCE_PASS"),
-        "FORMAL_APPROVAL": disk.get("FORMAL_APPROVAL"),
-        "FINAL_ACCEPTANCE_RECORDED": disk.get("FINAL_ACCEPTANCE_RECORDED"),
-        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": disk.get(
-            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
-        ),
-        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": (
-            (disk.get("approval_items") or {}).get("C_independent_reference_geometry_amendment")
-            or {}
-        ).get("REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"),
-        "IEC_FINAL_ADMISSION_AUTHORIZED": (
-            (disk.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds") or {}
-        ).get("IEC_FINAL_ADMISSION_AUTHORIZED"),
-        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": (
-            (disk.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds") or {}
-        ).get("A3_A4_THRESHOLD_FREEZE_AUTHORIZED"),
-        "OBTAINED_AUTHORIZATIONS": disk.get("OBTAINED_AUTHORIZATIONS"),
-        "MISSING_AUTHORIZATIONS": disk.get("MISSING_AUTHORIZATIONS"),
-        "REMAINING_BLOCKERS": disk.get("REMAINING_BLOCKERS"),
-        "READY_AUTHORIZED": disk.get("READY_AUTHORIZED"),
-        "MERGE_AUTHORIZED": disk.get("MERGE_AUTHORIZED"),
-        "RELEASE_AUTHORIZED": disk.get("RELEASE_AUTHORIZED"),
-        "V09_03_AUTHORIZED": disk.get("V09_03_AUTHORIZED"),
-    }
+    try:
+        disk = json.loads(package_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        disk = {}
+        report["DISK_APPROVAL_PACKAGE_READ_FAILED"] = True
+    expected = _expected_disk_package(
+        report, package, technical=technical, final=final, obtained=obtained
+    )
+    observed = _disk_package_view(disk)
     report["DISK_APPROVAL_PACKAGE"] = observed
-    if observed != expected:
+    if report.get("DISK_APPROVAL_PACKAGE_READ_FAILED") is True or not _disk_package_matches(
+        observed, expected
+    ):
         fault_path = package_path.with_name(
             "V09-02-consolidated-engineering-approval-package-r1.fault.json"
         )
@@ -1350,46 +1487,12 @@ def _finalize_approval_package(report: dict) -> None:
             "expected": expected,
             "observed": observed,
         }
-        rejected = dict(disk)
-        rejected["PACKAGE_STATUS"] = "REJECTED"
-        rejected["status"] = "DISK_APPROVAL_PACKAGE_MISMATCH"
-        rejected["FORMAL_APPROVAL"] = False
-        rejected["FINAL_ACCEPTANCE_RECORDED"] = False
-        rejected["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] = False
-        rejected["READY_AUTHORIZED"] = False
-        rejected["MERGE_AUTHORIZED"] = False
-        rejected["RELEASE_AUTHORIZED"] = False
-        rejected["V09_03_AUTHORIZED"] = False
-        rejected["OBTAINED_AUTHORIZATIONS"] = []
-        rejected["authorization_flags_all_false"] = True
-        rejected_items = rejected.setdefault("approval_items", {})
-        rejected_items.setdefault("A_P330_discrete_space_and_candidates", {})[
-            "P330_DISCRETE_PRODUCTION_APPROVAL"
-        ] = False
-        rejected_items.setdefault("B_churchill_transitional_model", {})[
-            "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED"
-        ] = False
-        rejected_items.setdefault("C_independent_reference_geometry_amendment", {})[
-            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"
-        ] = False
-        rejected_items.setdefault("D_iec_admission_and_a3_a4_thresholds", {})[
-            "IEC_FINAL_ADMISSION_AUTHORIZED"
-        ] = False
-        rejected_items.setdefault("D_iec_admission_and_a3_a4_thresholds", {})[
-            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED"
-        ] = False
-        rejected["APPROVAL_BLOCKER"] = "DISK_APPROVAL_PACKAGE_MISMATCH"
+        rejected = _rejected_disk_package(report, package)
         package_path.write_text(
             json.dumps(rejected, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
-        report["DISK_APPROVAL_PACKAGE"] = {
-            **observed,
-            "FORMAL_APPROVAL": False,
-            "FINAL_ACCEPTANCE_RECORDED": False,
-            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": False,
-            "READY_AUTHORIZED": False,
-            "OBTAINED_AUTHORIZATIONS": [],
-        }
+        published = json.loads(package_path.read_text(encoding="utf-8"))
+        report["DISK_APPROVAL_PACKAGE"] = _disk_package_view(published)
 
 
 def _evaluate_approval_gate(report: dict) -> dict:
@@ -1487,6 +1590,13 @@ def _evaluate_approval_gate(report: dict) -> dict:
             or (
                 (package.get("approval_items") or {}).get("B_churchill_transitional_model") or {}
             ).get("TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED")
+            is not False
+            or package.get("PACKAGE_STATUS") != "PENDING_TECHNICAL_VERIFICATION"
+            or package.get("authorization_flags_all_false") is not False
+            or package.get("FINAL_ACCEPTANCE_RECORDED") is not False
+            or ((package.get("approval_items") or {}).get("E_multipass_return_loss") or {}).get(
+                "production_authorized"
+            )
             is not False
         ):
             package_conflict = "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
@@ -1668,7 +1778,10 @@ def main() -> int:
     ARTIFACT.mkdir(parents=True, exist_ok=True)
     (ARTIFACT / "V09-02-actual-evidence-gate-r1.json").write_text(out.read_text(encoding="utf-8"))
     print(json.dumps(report, indent=2))
-    if report.get("DISK_APPROVAL_PACKAGE_MISMATCH_REJECTED") is True:
+    if (
+        report.get("DISK_APPROVAL_PACKAGE_MISMATCH_REJECTED") is True
+        or report.get("DISK_APPROVAL_PACKAGE_READ_FAILED") is True
+    ):
         return 1
     if args.ci and not report.get("EVIDENCE_GATE_PASS"):
         # Artifact written; CI job fails closed when engineering blockers remain.

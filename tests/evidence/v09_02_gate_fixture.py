@@ -343,6 +343,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
             "R0_V08_MATRIX_HASH_MATCH": True,
             "pytest_r0_track_status": "PASS",
             "pytest_exit_code": 0,
+            "pytest_execution_mode": "executed_in_worktree",
             "baseline_commit": "cdd48e361205dd3df1f24007aca36ca3ee048488",
             "pytest_command": [
                 "python",

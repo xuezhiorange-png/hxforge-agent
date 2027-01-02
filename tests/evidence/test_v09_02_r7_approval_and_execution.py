@@ -99,6 +99,8 @@ def _normalize_r6_raw(output_dir: Path) -> None:
             for row in (entries or {}).values():
                 if isinstance(row, dict) and not row.get("CANONICAL_HASH_INPUT"):
                     row["HISTORICAL_HASH_BODY_UNRECOVERED"] = True
+        if matrix.get("EXECUTION_ID") in {"r6-full-gate-20270101", "r7-full-gate-20270101"}:
+            matrix["HISTORICAL_OFFLINE_REPLAY_BINDING"] = matrix.get("EXECUTION_ID")
         _write(matrix_path, matrix)
     manifest_path = output_dir / "reference-regen" / "IEC-BENCH-AMENDED-MANIFEST.json"
     if manifest_path.is_file():
@@ -115,6 +117,7 @@ def _normalize_r6_raw(output_dir: Path) -> None:
         payload = json.loads(witness.read_text(encoding="utf-8"))
         payload["LEGACY_REPLAY_COVERAGE"] = _fixture_r0_coverage()
         payload["pytest_exit_code"] = 0
+        payload["pytest_execution_mode"] = "executed_in_worktree"
         payload["baseline_commit"] = "cdd48e361205dd3df1f24007aca36ca3ee048488"
         payload["pytest_command"] = [
             "python",

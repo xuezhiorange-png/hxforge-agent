@@ -155,6 +155,12 @@ def _normalize_raw_baseline(output_dir: Path) -> None:
             for row in (entries or {}).values():
                 if isinstance(row, dict) and not row.get("CANONICAL_HASH_INPUT"):
                     row["HISTORICAL_HASH_BODY_UNRECOVERED"] = True
+        if matrix.get("EXECUTION_ID") in {
+            "r5-full-gate-20270101c",
+            "r6-full-gate-20270101",
+            "r7-full-gate-20270101",
+        }:
+            matrix["HISTORICAL_OFFLINE_REPLAY_BINDING"] = matrix.get("EXECUTION_ID")
         _write(matrix_path, matrix)
     manifest_path = output_dir / "reference-regen" / "IEC-BENCH-AMENDED-MANIFEST.json"
     if manifest_path.is_file():
@@ -206,6 +212,7 @@ def _normalize_raw_baseline(output_dir: Path) -> None:
             coverage["r0_v08_exact_replay_failed_count"] = 0
             coverage["r0_v08_exact_replay_skipped_count"] = 0
             payload["pytest_exit_code"] = 0
+            payload["pytest_execution_mode"] = "executed_in_worktree"
             payload["baseline_commit"] = "cdd48e361205dd3df1f24007aca36ca3ee048488"
             payload["pytest_command"] = [
                 "python",
