@@ -388,9 +388,7 @@ def test_io_fault_leaves_no_current_grant(tmp_path, monkeypatch, fault, raw) -> 
                 "def write_text(self, data, *args, **kwargs):",
                 "    if FAULT == 'IO_FAULT_WRITE' and self.name.endswith('.fault.json'):",
                 "        raise OSError(errno.ENOSPC, 'No space left on device')",
-                "    if FAULT == 'IO_REPORT' and self.name == 'V09-02-actual-evidence-gate-r1.json':",
-                "        raise OSError(errno.ENOSPC, 'No space left on device')",
-                "    if FAULT == 'IO_REPORT' and self.name == 'V09-02-actual-evidence-gate-r1.json.tmp':",
+                "    if FAULT == 'IO_REPORT' and self.name in {'V09-02-actual-evidence-gate-r1.json', 'V09-02-actual-evidence-gate-r1.json.tmp'}:",
                 "        raise OSError(errno.ENOSPC, 'No space left on device')",
                 "    return original(self, data, *args, **kwargs)",
                 "Path.write_text = write_text",
@@ -428,6 +426,12 @@ def test_io_fault_leaves_no_current_grant(tmp_path, monkeypatch, fault, raw) -> 
         assert payload.get("READY_AUTHORIZED") is not True
         assert payload.get("FINAL_ACCEPTANCE_RECORDED") is not True
     report_path = tmp_path / "execution" / "V09-02-actual-evidence-gate-r1.json"
-    if report_path.is_file():
+    if fault == "IO_REPORT":
+        assert not report_path.is_file()
+    elif report_path.is_file():
         report = json.loads(report_path.read_text(encoding="utf-8"))
         assert report.get("FINAL_ACCEPTANCE_GATE_PASS") is not True
+        package = json.loads(package_path.read_text(encoding="utf-8"))
+        assert (report.get("APPROVAL_EVALUATION") or {}).get(
+            "MISSING_AUTHORIZATIONS"
+        ) == package.get("MISSING_AUTHORIZATIONS")

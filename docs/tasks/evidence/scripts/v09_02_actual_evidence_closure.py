@@ -1971,6 +1971,14 @@ def main() -> int:
     except Exception as exc:
         if output_dir:
             close_current_batch_grants(output_dir, execution_id, report or None)
+            report_path = output_dir / "V09-02-actual-evidence-gate-r1.json"
+            if report_path.is_file():
+                with contextlib.suppress(OSError):
+                    report_path.unlink()
+            staging = output_dir / "V09-02-actual-evidence-gate-r1.json.tmp"
+            if staging.is_file():
+                with contextlib.suppress(OSError):
+                    staging.unlink()
         print(
             json.dumps(
                 {
