@@ -1,0 +1,212 @@
+{
+  "acceptance_checks": {
+    "bell_delaware_complete": false,
+    "bell_delaware_partial_note": "IEC Gon\u00e7alves/Jamil table float port; no independent vendor benchmark on these three cases",
+    "bell_delaware_verification_status": "PARTIAL",
+    "energy_balance_pass": true,
+    "epsilon_ntu_arrangement_accept": true,
+    "epsilon_ntu_arrangement_method": "1S_EVEN_NP_UNIFIED_EPSILON_NTU",
+    "f_physical_open_interval": true,
+    "four_nozzles_complete": true,
+    "geometry_valid": true,
+    "q_epsilon_ntu_arrangement_w": 423962.8183702325,
+    "shell_full_path_authoritative_pa": 996.5603329171579,
+    "shell_full_path_sum_pa": 996.5603329171579,
+    "shell_full_path_sum_pass": true,
+    "thermal_equation_residual_w": 0.009259890299290419,
+    "thermal_residual_pass": true,
+    "tube_full_path_authoritative_pa": 6832.221916226696,
+    "tube_full_path_sum_pa": 6832.221916226696,
+    "tube_full_path_sum_pass": true,
+    "tube_return_dp_pa": 217.73807938029714,
+    "ua_identity_pass": true,
+    "ua_w_per_k": 90955.78003032775
+  },
+  "arrangement": "1_shell_4_tube_passes",
+  "bench_id": "BENCH-BENCH-003",
+  "design_basis_note": "Amended independent reference V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1; consumes supplement revised shell/cut/scalars.",
+  "evidence_class": "IEC_AMENDED_INDEPENDENT",
+  "geometry": {
+    "area_outer_m2": 116.75019097126753,
+    "baffle_count": 6,
+    "baffle_cut_fraction_amended": 0.25592771303714,
+    "baffle_spacing_m": 0.6096,
+    "bell_delaware_inputs": {
+      "amendment_basis": "Unapproved amendment: shell ID for radial clearance plus independent baffle cut from tube-to-chord audit.",
+      "baffle_cut_fraction_amended": 0.25592771303714,
+      "bundle_od_m": 0.5284324697924427,
+      "revision_authority": "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1",
+      "shell_id_m_amended": 0.554
+    },
+    "layout": "triangular",
+    "pitch_m": 0.0238125,
+    "pitch_ratio": 1.25,
+    "shell_id_m": 0.554,
+    "tube_count": 400,
+    "tube_id_m": 0.01575,
+    "tube_length_m": 4.877,
+    "tube_od_m": 0.01905,
+    "tube_passes": 4,
+    "validity": {
+      "bell_delaware_uses_measured_clearance": true,
+      "bell_dotl_m": 0.5284324697924427,
+      "bundle_od_book_scalar_m": 0.495308126213702,
+      "bundle_od_m": 0.5184324697924427,
+      "bundle_od_measured_from_positions_m": 0.5184324697924427,
+      "bundle_outer_envelope_diameter_m": 0.5284324697924427,
+      "bundle_peripheral_allowance_m": 0.005,
+      "bundle_plus_clearance_fits_shell_id": true,
+      "coordinate_lattice_complete": true,
+      "geometry_valid": true,
+      "layout_triangular": true,
+      "partition_basis": "100 tubes/pass \u00d7 4 passes = 400",
+      "pitch_exceeds_od": true,
+      "placement_envelope_diameter_m": 0.5185321416587756,
+      "shell_bundle_clearance_radial_m": 0.012783765103778655,
+      "shell_id_m_rating": 0.554,
+      "shell_to_bundle_diametral_clearance_m": 0.02556753020755731,
+      "tube_count": 400,
+      "tube_passes": 4,
+      "tubes_per_pass": 100
+    }
+  },
+  "geometry_revision": {
+    "amendment_basis": "Unapproved amendment: shell ID for radial clearance plus independent baffle cut from tube-to-chord audit.",
+    "baffle_count": 6,
+    "baffle_cut_fraction": 0.25592771303714,
+    "frozen_reference_preserved": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+    "shell_id_m": 0.554,
+    "supplement_authority": "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1",
+    "tube_count": 400
+  },
+  "hydraulic_results": {
+    "dp_shell_full_path_pa": 996.5603329171579,
+    "dp_tube_full_path_pa": 6832.221916226696,
+    "four_nozzles": {
+      "shell_inlet": {
+        "d_inner_m": 0.15,
+        "dp_pa": 192.48145189072528,
+        "k": 1.2,
+        "k_source": "IEC-ASSUMED-SHELL-INLET",
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 998.2,
+        "role": "shell_inlet",
+        "v_m_s": 0.5669046705114373
+      },
+      "shell_outlet": {
+        "d_inner_m": 0.15,
+        "dp_pa": 160.40120990893777,
+        "k": 1.0,
+        "k_source": "IEC-ASSUMED-SHELL-OUTLET",
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 998.2,
+        "role": "shell_outlet",
+        "v_m_s": 0.5669046705114373
+      },
+      "tube_inlet": {
+        "d_inner_m": 0.12,
+        "dp_pa": 391.60451637924257,
+        "k": 1.0,
+        "k_source": "IEC-ASSUMED-TEMA-INLET",
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 998.2,
+        "role": "tube_inlet",
+        "v_m_s": 0.8857885476741209
+      },
+      "tube_outlet": {
+        "d_inner_m": 0.12,
+        "dp_pa": 469.92541965509105,
+        "k": 1.2,
+        "k_source": "IEC-ASSUMED-TEMA-OUTLET",
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 998.2,
+        "role": "tube_outlet",
+        "v_m_s": 0.8857885476741209
+      }
+    },
+    "shell_bell_delaware_dp_pa": {
+      "crossflow_area_m2": 0.065221104,
+      "dp_crossflow_pa": 118.44368234033855,
+      "dp_end_zone_pa": 50.609833656040585,
+      "dp_entrance_zone_pa": 25.304916828020293,
+      "dp_exit_zone_pa": 25.304916828020293,
+      "dp_ideal_crossflow_pa": 93.93288005543015,
+      "dp_total_internals_pa": 643.6776711174948,
+      "dp_window_pa": 474.62415512111573,
+      "r_b": 0.41304716459631435,
+      "r_l": 0.6105547480559647,
+      "r_s": 0.9637851779403498,
+      "re_shell": 2915.0037153471358
+    },
+    "shell_geometry_proof": {
+      "amendment_basis": "Unapproved amendment: shell ID for radial clearance plus independent baffle cut from tube-to-chord audit.",
+      "baffle_cut_fraction_amended": 0.25592771303714,
+      "bundle_od_m": 0.5284324697924427,
+      "revision_authority": "V09-02-IEC-INDEPENDENT-GEOMETRY-DESIGN-R1",
+      "shell_id_m_amended": 0.554
+    },
+    "tube_internals": {
+      "dp_friction_pa": 5346.9402371054075,
+      "dp_internals_pa": 5752.9539008120655,
+      "dp_local_pa": 406.0136637066577,
+      "friction_model": "COLEBROOK_SMOOTH",
+      "k_local": 0.5,
+      "k_local_source": "TASK028-ENTRANCE-K0.5",
+      "length_per_pass_m": 4.877,
+      "length_serpentine_m": 19.508,
+      "re_tube": 8067.924751989118,
+      "relative_roughness": null
+    },
+    "tube_return": {
+      "assumed_k_per_turn": 0.55,
+      "dp_return_pa": 217.73807938029714,
+      "k_source": "R27B_ASSUMPTION_LOSS_COEFFICIENT_SCENARIOS mid_band tube_channel_head_k; engineering assumption for a missing return-bend table. Not a measured return coefficient and not the rejected K=4/6/8 values.",
+      "measured_equipment_coefficient": false,
+      "tube_pass_count": 4,
+      "tube_velocity_m_s": 0.5141992476294216,
+      "turn_count": 3,
+      "velocity_basis": "tube_side_bulk_velocity"
+    }
+  },
+  "iec_id": "IEC-BENCH-003",
+  "operating": {
+    "m_shell_kg_s": 10.0,
+    "m_tube_kg_s": 10.0,
+    "t_shell_hot_in_k": 315.15,
+    "t_tube_cold_in_k": 297.15
+  },
+  "thermal_results": {
+    "disclosed_frozen_fouling_m2_k_w": {
+      "inner": 0.0,
+      "outer": 0.0
+    },
+    "energy_balance_relative_error": 1.6475311013140257e-15,
+    "f_factor": 0.5928617113785248,
+    "f_status": "OK_R_UNITY_ANALYTIC",
+    "fouling_scenario": "CLEAN",
+    "hi_w_m2_k": 2468.568830835857,
+    "ho_w_m2_k": 1505.568112375943,
+    "lmtd_k": 7.862199437566119,
+    "property_snapshot": {
+      "bulk_pressure_pa": 101325.0,
+      "bulk_temperature_k": 298.15,
+      "density_kg_m3": 998.2,
+      "dynamic_viscosity_pa_s": 0.001002,
+      "prandtl": 7.0072976588628775,
+      "source": "TASK026-FIXTURE-PROVIDER / TASK-172 stage-2 316L wall conductivity 14 W/mK",
+      "specific_heat_capacity_j_kg_k": 4182.0,
+      "thermal_conductivity_w_m_k": 0.598,
+      "wall_conductivity_w_m_k": 14.0
+    },
+    "q_w": 423962.8195209856,
+    "r_fouling_inside_m2_k_w": 0.0,
+    "r_fouling_outside_m2_k_w": 0.0,
+    "r_wall_m2_k_w": 0.00012942211880483378,
+    "re_tube": 8067.924751989118,
+    "t_out_shell_k": 305.0121994375661,
+    "t_out_tube_k": 307.28780056243386,
+    "u_clean_outer_w_m2_k": 779.0632227120909,
+    "u_fouled_outer_w_m2_k": 779.0632227120909,
+    "ua_w_per_k": 90955.78003032775
+  }
+}
