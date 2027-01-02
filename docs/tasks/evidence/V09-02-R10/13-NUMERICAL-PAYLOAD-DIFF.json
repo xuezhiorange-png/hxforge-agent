@@ -1,0 +1,22 @@
+{
+  "A3_PASS_COUNT": 30,
+  "A4_PASS_COUNT": 27,
+  "G06_ACTUAL_SCENARIO_COUNT": 6,
+  "CROSS_ENTRY_EXACT_COUNT": 18,
+  "CROSS_ENTRY_HASH_CHANGED_FROM_R9": 15,
+  "CROSS_ENTRY_HASH_CHANGE_FIELDS": [
+    "property_provider_identity.solver_source_revision",
+    "normalized_input_snapshot.property_provider_identity.solver_source_revision"
+  ],
+  "REPEAT_EXECUTION_HASH_CHANGED": 0,
+  "NUMERIC_LEAF_DIFF_COUNT": 0,
+  "NUMERIC_LEAF_FIELD_COUNT": 8998,
+  "HISTORICAL_3476_SCOPE_NOTE": "R8 and R9 published NUMERIC_LEAF_FIELD_COUNT=3476 without a path inventory. This round records every compared numeric path in 13-NUMERICAL-PATH-INVENTORY.json. The compared set is A3, A4, G06, IEC production, Churchill, independent-reference execution, the three regenerated IEC reference JSON files, and the cross-entry matrix. Integers, floats, and decimal strings are included. 40- and 64-character hex digests are excluded. That inventory contains 8998 paths and 0 differences against R9 raw.",
+  "HISTORICAL_SUBSET_WITHOUT_CROSS_ENTRY_COUNT": 2391,
+  "BENCH003_FROZEN_SHELL_ID_M": "0.520",
+  "BENCH003_AMENDED_SHELL_ID_M": "0.554",
+  "BENCH003_ACTUAL_PRODUCTION_SHELL_ID_M": "0.554",
+  "BENCH003_CLEAN_SOLVE_SHELL_ID_M": "0.554",
+  "BENCH003_FOULED_SOLVE_SHELL_ID_M": "0.554",
+  "NUMERICAL_PAYLOAD_CHANGED": false
+}

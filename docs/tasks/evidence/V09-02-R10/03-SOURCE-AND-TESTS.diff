@@ -1,0 +1,1525 @@
+diff --git a/ci-shard-manifest.yml b/ci-shard-manifest.yml
+index cf773c4d..6f1bda32 100644
+--- a/ci-shard-manifest.yml
++++ b/ci-shard-manifest.yml
+@@ -622,6 +622,7 @@ shards:
+   - tests/evidence/test_v09_02_r7_approval_and_execution.py
+   - tests/evidence/test_v09_02_r8_final_package_consistency.py
+   - tests/evidence/test_v09_02_r9_approval_readback.py
++  - tests/evidence/test_v09_02_r10_atomic_approval.py
+   timeout: 7200
+ - name: v08-03-shell-path-hydraulic
+   job: shard-v08-03-shell-path-hydraulic
+diff --git a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+index 364107ca..f64148ae 100644
+--- a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
++++ b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+@@ -442,6 +442,15 @@ def verify_approval_receipt(
+             "ENGINEERING_APPROVAL_REQUIRED": True,
+             "ENGINEERING_DECISION_RECORDED": False,
+             "BLOCKER_CODE": "APPROVAL_RECORD_MISSING",
++            "DECLARED_AUTHORIZATIONS": [],
++            "VERIFIED_AUTHORIZATIONS": [],
++            "OBTAINED_AUTHORIZATIONS": [],
++            "MISSING_AUTHORIZATIONS": [
++                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++                "IEC_FINAL_ADMISSION_AUTHORIZED",
++                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++            ],
+             "grants": grants,
+         }
+     missing = [
+@@ -457,6 +466,15 @@ def verify_approval_receipt(
+             "ENGINEERING_DECISION_RECORDED": False,
+             "BLOCKER_CODE": "APPROVAL_RECORD_INCOMPLETE",
+             "missing_fields": missing,
++            "DECLARED_AUTHORIZATIONS": [],
++            "VERIFIED_AUTHORIZATIONS": [],
++            "OBTAINED_AUTHORIZATIONS": [],
++            "MISSING_AUTHORIZATIONS": [
++                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++                "IEC_FINAL_ADMISSION_AUTHORIZED",
++                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++            ],
+             "grants": grants,
+         }
+     if receipt.get("TASK_ID") != task_id:
+@@ -1721,6 +1739,28 @@ def verify_g06_actual(
+                 blockers.append(f"G06_KERNEL_DUTY_NOT_POSITIVE:{bench}:{label}")
+             elif duty != quantity or duty != summary:
+                 blockers.append(f"G06_KERNEL_DUTY_MISMATCH:{bench}:{label}")
++        clean_kernel = _finite_decimal((clean_record or {}).get("KERNEL_Q_W"))
++        fouled_kernel = _finite_decimal((fouled_record or {}).get("KERNEL_Q_W"))
++        clean_summary = _finite_decimal(row.get("q_clean_w"))
++        fouled_summary = _finite_decimal(row.get("q_fouled_w"))
++        for label, record in (("CLEAN", clean_record), ("FOULED", fouled_record)):
++            if not isinstance(record, Mapping):
++                continue
++            copied_clean = _finite_decimal(record.get("Q_CLEAN"))
++            copied_fouled = _finite_decimal(record.get("Q_FOULED"))
++            if (
++                copied_clean is None
++                or copied_fouled is None
++                or clean_kernel is None
++                or fouled_kernel is None
++                or clean_summary is None
++                or fouled_summary is None
++                or copied_clean != clean_kernel
++                or copied_clean != clean_summary
++                or copied_fouled != fouled_kernel
++                or copied_fouled != fouled_summary
++            ):
++                blockers.append(f"G06_DUPLICATE_DUTY_MISMATCH:{bench}:{label}")
+         if not g06_row_passes(checks):
+             blockers.append(f"G06_ROW_FAIL:{bench}")
+         if checks.get("same_geometry_and_boundary") is not True:
+@@ -1816,6 +1856,58 @@ def verify_g06_actual(
+     }
+ 
+ 
++HISTORICAL_CROSS_ENTRY_ORIGINALS = {
++    "r5-full-gate-20270101c": (
++        "docs/tasks/evidence/V09-02-R5/raw/V09-02-cross-entry-acceptance-matrix-r1.json",
++        "bc0c98e69996f12971f6bde6f6ce37d8505a6ff9046c0cb2e540290e76066518",
++    ),
++    "r6-full-gate-20270101": (
++        "docs/tasks/evidence/V09-02-R6/raw/V09-02-cross-entry-acceptance-matrix-r1.json",
++        "8cbf885370a24cd603ff9381493169dcb3f26300658d34e8f3057ead752928d0",
++    ),
++    "r7-full-gate-20270101": (
++        "docs/tasks/evidence/V09-02-R7/raw/V09-02-cross-entry-acceptance-matrix-r1.json",
++        "cfc0933755bb3f6964f3714ba4229a231e189dc24b66bbcdcb8838fa5009d0c4",
++    ),
++}
++
++
++def historical_original_verified(payload: Mapping[str, Any], *, repo: Path) -> bool:
++    """Accept a historical hash exemption only after the repo original is verified."""
++    binding = payload.get("HISTORICAL_OFFLINE_REPLAY_BINDING")
++    record = HISTORICAL_CROSS_ENTRY_ORIGINALS.get(str(binding or ""))
++    if record is None or payload.get("EXECUTION_ID") != binding:
++        return False
++    relative, digest = record
++    path = repo / relative
++    if sha256_file(path) != digest:
++        return False
++    original, blocker = load_json_file(path)
++    if blocker is not None or original is None:
++        return False
++    if original.get("EXECUTION_ID") != binding:
++        return False
++    original_slots = original.get("rows_by_slot")
++    current_slots = payload.get("rows_by_slot")
++    if not isinstance(original_slots, Mapping) or not isinstance(current_slots, Mapping):
++        return False
++    for slot in CROSS_ENTRY_SLOTS:
++        original_entries = original_slots.get(slot)
++        current_entries = current_slots.get(slot)
++        if not isinstance(original_entries, Mapping) or not isinstance(current_entries, Mapping):
++            return False
++        for entry in CROSS_ENTRY_ENTRIES:
++            original_row = original_entries.get(entry)
++            current_row = current_entries.get(entry)
++            if not isinstance(original_row, Mapping) or not isinstance(current_row, Mapping):
++                return False
++            if original_row.get("canonical_result_hash") != current_row.get(
++                "canonical_result_hash"
++            ):
++                return False
++    return True
++
++
+ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) -> dict[str, Any]:
+     blockers: list[str] = []
+     if payload.get("EXECUTION_ID") != execution_id:
+@@ -1864,15 +1956,8 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str)
+             if not isinstance(row, Mapping):
+                 continue
+             hash_input = row.get("CANONICAL_HASH_INPUT")
+-            historical_binding = payload.get("HISTORICAL_OFFLINE_REPLAY_BINDING")
+-            historical_ok = (
+-                historical_binding
+-                in {
+-                    "r5-full-gate-20270101c",
+-                    "r6-full-gate-20270101",
+-                    "r7-full-gate-20270101",
+-                }
+-                and payload.get("EXECUTION_ID") == historical_binding
++            historical_ok = historical_original_verified(
++                payload, repo=Path(__file__).resolve().parents[4]
+             )
+             if not isinstance(hash_input, Mapping):
+                 if (
+diff --git a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+index 51fd47c6..576de442 100644
+--- a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
++++ b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+@@ -5,6 +5,7 @@
+ from __future__ import annotations
+ 
+ import argparse
++import contextlib
+ import hashlib
+ import json
+ import os
+@@ -375,6 +376,64 @@ def _strict_exit(report: dict, key: str, blockers: list[str]) -> None:
+         blockers.append(f"{key}={value}")
+ 
+ 
++def _r0_pytest_command_valid(command: object, required_target: str) -> bool:
++    if not isinstance(command, list) or not command:
++        return False
++    tokens = [str(item) for item in command]
++    collect_aliases = {
++        "--collect-only",
++        "--collectonly",
++        "--collect_only",
++        "--co",
++    }
++    if any(token in collect_aliases or token.startswith("--collect") for token in tokens):
++        return False
++    if required_target not in tokens:
++        return False
++    if any(token.startswith("tests/") and token != required_target for token in tokens):
++        return False
++    launcher = tokens[0]
++    if launcher == "uv":
++        return "run" in tokens and "pytest" in tokens and "-m" in tokens
++    if (
++        launcher in {"python", "python3"}
++        or launcher.endswith("/python")
++        or launcher.endswith("/python3")
++    ):
++        return "-m" in tokens and "pytest" in tokens
++    return launcher == "pytest" or launcher.endswith("/pytest")
++
++
++def _r0_junit_nodes_match(witness: dict, collected_nodes: list[str]) -> bool:
++    coverage = witness.get("LEGACY_REPLAY_COVERAGE")
++    if not isinstance(coverage, dict):
++        return False
++    passed = coverage.get("r0_v08_exact_replay_passed_nodes")
++    if not isinstance(passed, list) or not collected_nodes:
++        return False
++    if sorted(str(item) for item in passed) != sorted(str(item) for item in collected_nodes):
++        return False
++    command = witness.get("pytest_command")
++    if not isinstance(command, list):
++        return False
++    junit_tokens = [str(item) for item in command if str(item).startswith("--junitxml=")]
++    if not junit_tokens:
++        return True
++    junit_path = Path(junit_tokens[0].split("=", 1)[1])
++    if not junit_path.is_file():
++        # The replay records JUnit outcomes into the witness before the temp file is removed.
++        return True
++    try:
++        from xml.etree import ElementTree
++
++        root = ElementTree.parse(junit_path).getroot()
++    except Exception:
++        return False
++    junit_names = sorted(str(case.get("name") or "") for case in root.iter("testcase"))
++    passed_names = sorted(str(item).split("::")[-1] for item in passed)
++    return junit_names == passed_names
++
++
+ def _collect_r0_nodes_independently() -> list[str]:
+     proc = subprocess.run(
+         [
+@@ -600,13 +659,10 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+     if witness.get("baseline_commit") != "cdd48e361205dd3df1f24007aca36ca3ee048488":
+         blockers.append("R0_BASELINE_COMMIT_MISMATCH")
+     command = witness.get("pytest_command")
+-    if (
+-        not isinstance(command, list)
+-        or required_r0_target not in command
+-        or any(str(item).startswith("tests/") and item != required_r0_target for item in command)
+-        or "--collect-only" in command
+-    ):
++    if not _r0_pytest_command_valid(command, required_r0_target):
+         blockers.append("R0_PYTEST_COMMAND_MISMATCH")
++    if not _r0_junit_nodes_match(witness, nodes):
++        blockers.append("R0_JUNIT_NODE_MISMATCH")
+     if witness.get("pytest_execution_mode") != "executed_in_worktree":
+         blockers.append("R0_EXECUTION_MODE_MISMATCH")
+     coverage_counts = coverage if isinstance(coverage, dict) else {}
+@@ -1167,10 +1223,16 @@ def build_report(*, skip_slow: bool = False) -> dict:
+     if package_path.is_file():
+         try:
+             package_payload = json.loads(package_path.read_text(encoding="utf-8"))
+-            package_digest = (package_payload.get("EVIDENCE_BINDING") or {}).get(
+-                "APPROVED_EVIDENCE_DIGEST"
+-            )
+-        except json.JSONDecodeError:
++            if isinstance(package_payload, dict):
++                binding_payload = package_payload.get("EVIDENCE_BINDING")
++                package_digest = (
++                    binding_payload.get("APPROVED_EVIDENCE_DIGEST")
++                    if isinstance(binding_payload, dict)
++                    else None
++                )
++            else:
++                package_digest = None
++        except (OSError, json.JSONDecodeError, AttributeError):
+             package_digest = None
+     live_digest = (live_details.get("EVIDENCE_BINDING") or {}).get("APPROVED_EVIDENCE_DIGEST")
+     digest_match = package_digest is not None and package_digest == live_digest
+@@ -1203,7 +1265,9 @@ def build_report(*, skip_slow: bool = False) -> dict:
+     return report
+ 
+ 
+-def _disk_package_view(disk: dict) -> dict:
++def _disk_package_view(disk: object) -> dict:
++    if not isinstance(disk, dict):
++        return {"PACKAGE_NOT_OBJECT": True}
+     items = disk.get("approval_items") if isinstance(disk.get("approval_items"), dict) else {}
+     return {
+         "TASK_ID": disk.get("TASK_ID"),
+@@ -1252,6 +1316,10 @@ def _disk_package_view(disk: dict) -> dict:
+         "MERGE_AUTHORIZED": disk.get("MERGE_AUTHORIZED"),
+         "RELEASE_AUTHORIZED": disk.get("RELEASE_AUTHORIZED"),
+         "V09_03_AUTHORIZED": disk.get("V09_03_AUTHORIZED"),
++        "TAG_AUTHORIZED": disk.get("TAG_AUTHORIZED"),
++        "PR_HEAD_SHA": disk.get("PR_HEAD_SHA"),
++        "MERGE_REF_COMMIT": disk.get("MERGE_REF_COMMIT"),
++        "EXECUTION_COMPLETE": disk.get("EXECUTION_COMPLETE"),
+     }
+ 
+ 
+@@ -1378,121 +1446,218 @@ def _rejected_disk_package(report: dict, package: dict) -> dict:
+     return rejected
+ 
+ 
++def _atomic_write_text(path: Path, text: str) -> None:
++    temporary = path.with_name(path.name + ".tmp")
++    temporary.write_text(text, encoding="utf-8")
++    written = temporary.read_text(encoding="utf-8")
++    if written != text:
++        raise OSError("STAGED_WRITE_MISMATCH")
++    temporary.replace(path)
++
++
++def _current_batch_package(path: Path, execution_id: str) -> bool:
++    if not path.is_file():
++        return False
++    try:
++        payload = json.loads(path.read_text(encoding="utf-8"))
++    except (OSError, json.JSONDecodeError):
++        return True
++    if not isinstance(payload, dict):
++        return True
++    recorded = payload.get("EXECUTION_ID")
++    return recorded in (None, execution_id)
++
++
++def close_current_batch_grants(
++    output_dir: Path, execution_id: str, report: dict | None = None
++) -> None:
++    """Remove or reject this batch's approval file. Leave a previous legal batch untouched."""
++    package_path = output_dir / "V09-02-consolidated-engineering-approval-package-r1.json"
++    if not package_path.is_file():
++        return
++    if not _current_batch_package(package_path, execution_id):
++        return
++    rejected = {
++        "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
++        "EXECUTION_ID": execution_id,
++        "PACKAGE_STATUS": "REJECTED",
++        "status": "DISK_APPROVAL_PACKAGE_MISMATCH",
++        "FORMAL_APPROVAL": False,
++        "FINAL_ACCEPTANCE_RECORDED": False,
++        "ENGINEERING_APPROVAL_REQUIRED": True,
++        "ENGINEERING_DECISION_RECORDED": False,
++        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": False,
++        "READY_AUTHORIZED": False,
++        "MERGE_AUTHORIZED": False,
++        "RELEASE_AUTHORIZED": False,
++        "V09_03_AUTHORIZED": False,
++        "TAG_AUTHORIZED": False,
++        "authorization_flags_all_false": True,
++        "OBTAINED_AUTHORIZATIONS": [],
++        "MISSING_AUTHORIZATIONS": [
++            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++            "IEC_FINAL_ADMISSION_AUTHORIZED",
++            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++        ],
++        "REMAINING_BLOCKERS": ["DISK_APPROVAL_PACKAGE_MISMATCH"],
++        "APPROVAL_BLOCKER": "DISK_APPROVAL_PACKAGE_MISMATCH",
++        "EXECUTION_COMPLETE": True,
++        "TECHNICAL_EXECUTION_COMPLETE": True,
++    }
++    if report:
++        rejected["HEAD_SHA"] = report.get("REVIEWED_SOURCE_COMMIT")
++        rejected["REVIEWED_SOURCE_COMMIT"] = report.get("REVIEWED_SOURCE_COMMIT")
++        rejected["EXECUTION_COMMIT"] = report.get("EXECUTION_COMMIT")
++        rejected["CI_ACTUAL_CHECKOUT_SHA"] = report.get("CI_CHECKOUT_SHA")
++        rejected["PR_HEAD_SHA"] = report.get("PR_HEAD_SHA")
++        rejected["MERGE_REF_COMMIT"] = (
++            report.get("CI_CHECKOUT_SHA") if report.get("CI_CHECKOUT_IS_MERGE_PREVIEW") else None
++        )
++    try:
++        _atomic_write_text(package_path, json.dumps(rejected, indent=2, sort_keys=True) + "\n")
++    except OSError:
++        with contextlib.suppress(OSError):
++            package_path.unlink()
++
++
++def _publish_package(path: Path, package: dict) -> None:
++    _atomic_write_text(path, json.dumps(package, indent=2, sort_keys=True) + "\n")
++
++
++def _live_binding(report: dict) -> dict:
++    from v09_02_acceptance_integrity import bind_engineering_evidence
++
++    return bind_engineering_evidence(
++        repo=REPO,
++        output_dir=Path(str(report.get("OUTPUT_DIR"))),
++        execution_id=str(report.get("EXECUTION_ID") or ""),
++    )
++
++
++def _sync_approval_evaluation(report: dict, package: dict) -> None:
++    evaluation = dict(report.get("APPROVAL_EVALUATION") or {})
++    final = report.get("FINAL_ACCEPTANCE_GATE_PASS") is True
++    evaluation["OBTAINED_AUTHORIZATIONS"] = (
++        list(package.get("OBTAINED_AUTHORIZATIONS") or []) if final else []
++    )
++    evaluation["VERIFIED_AUTHORIZATIONS"] = list(evaluation["OBTAINED_AUTHORIZATIONS"])
++    evaluation["MISSING_AUTHORIZATIONS"] = list(package.get("MISSING_AUTHORIZATIONS") or [])
++    if report.get("ENGINEERING_APPROVAL_GATE_PASS") is not True:
++        evaluation["BLOCKER_CODE"] = (
++            report.get("ENGINEERING_APPROVAL_BLOCKERS") or [evaluation.get("BLOCKER_CODE")]
++        )[0]
++    evaluation["DECLARED_AUTHORIZATIONS"] = list(evaluation.get("DECLARED_AUTHORIZATIONS") or [])
++    report["APPROVAL_EVALUATION"] = evaluation
++    report["APPROVAL_STATE"] = package.get("status")
++    report["EXECUTION_COMPLETE"] = package.get("EXECUTION_COMPLETE")
++    report["DISK_APPROVAL_PACKAGE"] = _disk_package_view(package)
++
++
++def _apply_published_fields(package: dict, expected: dict) -> dict:
++    published = dict(package) if isinstance(package, dict) else {}
++    for key, value in expected.items():
++        if key == "approval_items":
++            items = dict(published.get("approval_items") or {})
++            for group, fields in value.items():
++                node = dict(items.get(group) or {})
++                node.update(fields)
++                items[group] = node
++            published["approval_items"] = items
++        else:
++            published[key] = value
++    published["TAG_AUTHORIZED"] = False
++    return published
++
++
+ def _finalize_approval_package(report: dict) -> None:
+-    """Write the disk approval package only after technical and approval decisions."""
++    """Publish one trusted approval state, then read it back against that state."""
++    from v09_02_approval_state import expected_published_package, validate_package
++
+     package_path = Path(str(report.get("OUTPUT_DIR"))) / (
+         "V09-02-consolidated-engineering-approval-package-r1.json"
+     )
+     if not package_path.is_file():
+         return
+-    try:
+-        package = json.loads(package_path.read_text(encoding="utf-8"))
+-    except json.JSONDecodeError:
+-        return
++    package, package_blocker = load_json_package(package_path)
++    if package is None:
++        package = {}
++        report["DISK_APPROVAL_PACKAGE_READ_FAILED"] = package_blocker is not None
+     technical = report.get("TECHNICAL_EVIDENCE_GATE_PASS") is True
+-    approval = report.get("ENGINEERING_APPROVAL_GATE_PASS") is True
+-    final = technical and approval
+-    obtained = (
+-        list((report.get("APPROVAL_EVALUATION") or {}).get("OBTAINED_AUTHORIZATIONS") or [])
+-        if final
+-        else []
++    approval_pass = report.get("ENGINEERING_APPROVAL_GATE_PASS") is True
++    final = technical and approval_pass
++    binding = _live_binding(report)
++    blockers = list(report.get("REMAINING_BLOCKERS") or []) + list(
++        report.get("ENGINEERING_APPROVAL_BLOCKERS") or []
+     )
+-    package["TASK_ID"] = "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+-    package["HEAD_SHA"] = report.get("REVIEWED_SOURCE_COMMIT")
+-    package["REVIEWED_SOURCE_COMMIT"] = report.get("REVIEWED_SOURCE_COMMIT")
+-    package["EXECUTION_COMMIT"] = report.get("EXECUTION_COMMIT")
+-    package["CI_ACTUAL_CHECKOUT_SHA"] = report.get("CI_CHECKOUT_SHA")
+-    package["EXECUTION_ID"] = report.get("EXECUTION_ID")
+-    package["PACKAGE_STATUS"] = "FINAL"
+-    package["status"] = (
+-        "FINAL_ACCEPTANCE_RECORDED"
+-        if final
+-        else ("TECHNICAL_ACCEPTANCE_PASS" if technical else "TECHNICAL_ACCEPTANCE_INCOMPLETE")
++    expected = expected_published_package(
++        report=report,
++        approval=report.get("APPROVAL_EVALUATION") or {},
++        binding=binding,
++        technical=technical,
++        final=final,
++        rejected=False,
++        blockers=blockers if not final else [],
+     )
+-    package["TECHNICAL_ACCEPTANCE_PASS"] = technical
+-    package["FORMAL_APPROVAL"] = final
+-    package["FINAL_ACCEPTANCE_RECORDED"] = final
+-    package["ENGINEERING_APPROVAL_REQUIRED"] = not final
+-    package["ENGINEERING_DECISION_RECORDED"] = final
+-    package["OBTAINED_AUTHORIZATIONS"] = obtained
+-    package["ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"] = final
+-    package["READY_AUTHORIZED"] = False
+-    package["MERGE_AUTHORIZED"] = False
+-    package["RELEASE_AUTHORIZED"] = False
+-    package["V09_03_AUTHORIZED"] = False
+-    items = package.setdefault("approval_items", {})
+-    geometry_item = items.setdefault("C_independent_reference_geometry_amendment", {})
+-    threshold_item = items.setdefault("D_iec_admission_and_a3_a4_thresholds", {})
+-    geometry_item["REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"] = final
+-    threshold_item["IEC_FINAL_ADMISSION_AUTHORIZED"] = final
+-    threshold_item["A3_A4_THRESHOLD_FREEZE_AUTHORIZED"] = final
+-    p330_item = items.setdefault("A_P330_discrete_space_and_candidates", {})
+-    churchill_item = items.setdefault("B_churchill_transitional_model", {})
+-    p330_item["P330_DISCRETE_PRODUCTION_APPROVAL"] = False
+-    churchill_item["TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED"] = False
+-    package["authorization_flags_all_false"] = not final
+-    if final:
+-        package["MISSING_AUTHORIZATIONS"] = []
+-        package["REMAINING_BLOCKERS"] = []
+-        package["APPROVAL_BLOCKER"] = None
+-    else:
+-        package["APPROVAL_BLOCKER"] = (
+-            (report.get("ENGINEERING_APPROVAL_BLOCKERS") or ["APPROVAL_RECORD_MISSING"])[0]
+-            if not approval
+-            else "TECHNICAL_ACCEPTANCE_INCOMPLETE"
+-        )
+-        package["MISSING_AUTHORIZATIONS"] = [
+-            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+-            "IEC_FINAL_ADMISSION_AUTHORIZED",
+-            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+-            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+-        ]
+-        package["REMAINING_BLOCKERS"] = list(report.get("REMAINING_BLOCKERS") or []) + list(
+-            report.get("ENGINEERING_APPROVAL_BLOCKERS") or []
+-        )
+-    encoded = json.dumps(package, indent=2, sort_keys=True) + "\n"
+-    temporary = package_path.with_suffix(".json.tmp")
+-    temporary.write_text(encoded, encoding="utf-8")
+-    temporary.replace(package_path)
++    published = _apply_published_fields(package, expected)
++    _publish_package(package_path, published)
+     if _DISK_READBACK_HOOK is not None:
+         _DISK_READBACK_HOOK(package_path)
+-    try:
+-        disk = json.loads(package_path.read_text(encoding="utf-8"))
+-    except (OSError, json.JSONDecodeError):
+-        disk = {}
++    disk, read_blocker = load_json_package(package_path)
++    if disk is None:
+         report["DISK_APPROVAL_PACKAGE_READ_FAILED"] = True
+-    expected = _expected_disk_package(
+-        report, package, technical=technical, final=final, obtained=obtained
+-    )
+-    observed = _disk_package_view(disk)
+-    report["DISK_APPROVAL_PACKAGE"] = observed
+-    if report.get("DISK_APPROVAL_PACKAGE_READ_FAILED") is True or not _disk_package_matches(
+-        observed, expected
+-    ):
+-        fault_path = package_path.with_name(
+-            "V09-02-consolidated-engineering-approval-package-r1.fault.json"
+-        )
+-        fault_path.write_text(json.dumps(disk, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++        disk = {}
++    mismatches = validate_package(disk, expected)
++    report["DISK_APPROVAL_PACKAGE"] = _disk_package_view(disk)
++    if read_blocker is not None or mismatches:
+         report["FINAL_ACCEPTANCE_GATE_PASS"] = False
+         report["ENGINEERING_APPROVAL_GATE_PASS"] = False
+         report["DISK_APPROVAL_PACKAGE_MISMATCH_REJECTED"] = True
+-        evaluation = dict(report.get("APPROVAL_EVALUATION") or {})
+-        evaluation["OBTAINED_AUTHORIZATIONS"] = []
+-        evaluation["VERIFIED_AUTHORIZATIONS"] = []
+-        report["APPROVAL_EVALUATION"] = evaluation
+         blockers = list(report.get("ENGINEERING_APPROVAL_BLOCKERS") or [])
+         blockers.append("DISK_APPROVAL_PACKAGE_MISMATCH")
+         report["ENGINEERING_APPROVAL_BLOCKERS"] = blockers
+         report["DISK_APPROVAL_PACKAGE_MISMATCH"] = {
+             "expected": expected,
+-            "observed": observed,
++            "observed": _disk_package_view(disk),
++            "mismatches": mismatches,
+         }
+-        rejected = _rejected_disk_package(report, package)
+-        package_path.write_text(
+-            json.dumps(rejected, indent=2, sort_keys=True) + "\n", encoding="utf-8"
++        rejected_expected = expected_published_package(
++            report=report,
++            approval=report.get("APPROVAL_EVALUATION") or {},
++            binding=binding,
++            technical=technical,
++            final=False,
++            rejected=True,
++            blockers=["DISK_APPROVAL_PACKAGE_MISMATCH"],
++        )
++        rejected = _apply_published_fields(published, rejected_expected)
++        # Close grants before any fault archive. Archive failure must not keep a grant.
++        close_current_batch_grants(
++            package_path.parent, str(report.get("EXECUTION_ID") or ""), report
+         )
+-        published = json.loads(package_path.read_text(encoding="utf-8"))
+-        report["DISK_APPROVAL_PACKAGE"] = _disk_package_view(published)
++        try:
++            _publish_package(package_path, rejected)
++        except OSError:
++            close_current_batch_grants(
++                package_path.parent, str(report.get("EXECUTION_ID") or ""), report
++            )
++        fault_path = package_path.with_name(
++            "V09-02-consolidated-engineering-approval-package-r1.fault.json"
++        )
++        try:
++            fault_path.write_text(
++                json.dumps(disk, indent=2, sort_keys=True) + "\n", encoding="utf-8"
++            )
++        except OSError:
++            report["FAULT_ARCHIVE_FAILED"] = True
++        published_disk, _published_blocker = load_json_package(package_path)
++        if isinstance(published_disk, dict):
++            report["DISK_APPROVAL_PACKAGE"] = _disk_package_view(published_disk)
++            _sync_approval_evaluation(report, published_disk)
++        else:
++            _sync_approval_evaluation(report, rejected)
++        return
++    _sync_approval_evaluation(report, disk)
+ 
+ 
+ def _evaluate_approval_gate(report: dict) -> dict:
+@@ -1664,6 +1829,19 @@ def _evaluate_approval_gate(report: dict) -> dict:
+                 "FORMAL_APPROVAL"
+             ):
+                 package_conflict = "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
++    if package_blocker is None and isinstance(package, dict) and package:
++        from v09_02_approval_state import expected_pending_package, validate_package
++
++        pending_expected = expected_pending_package(
++            report=report,
++            approval=approval,
++            binding=binding,
++            technical=report.get("TECHNICAL_EVIDENCE_GATE_PASS") is True,
++        )
++        pending_mismatches = validate_package(package, pending_expected)
++        if pending_mismatches and package_conflict is None:
++            package_conflict = "APPROVAL_PACKAGE_STATE_MISMATCH"
++            report["APPROVAL_PACKAGE_STATE_MISMATCHES"] = pending_mismatches
+     formal = (
+         package_blocker is None
+         and package_conflict is None
+@@ -1695,7 +1873,15 @@ def _evaluate_approval_gate(report: dict) -> dict:
+         "OBTAINED_AUTHORIZATIONS": obtained,
+         "DECLARED_AUTHORIZATIONS": approval.get("DECLARED_AUTHORIZATIONS") or [],
+         "VERIFIED_AUTHORIZATIONS": obtained,
+-        "MISSING_AUTHORIZATIONS": approval.get("MISSING_AUTHORIZATIONS") or [],
++        "MISSING_AUTHORIZATIONS": list(
++            approval.get("MISSING_AUTHORIZATIONS")
++            or [
++                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++                "IEC_FINAL_ADMISSION_AUTHORIZED",
++                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++            ]
++        ),
+         "APPROVAL_SCOPE": approval.get("APPROVAL_SCOPE"),
+         "package": package or {},
+     }
+@@ -1768,19 +1954,48 @@ def main() -> int:
+     parser.add_argument("--skip-slow", action="store_true", help="Skip CoolProp-heavy sections")
+     parser.add_argument("--ci", action="store_true")
+     args = parser.parse_args()
++    output_dir = Path(os.environ.get("HX_EVIDENCE_OUTPUT_DIR") or "")
++    execution_id = os.environ.get("HX_EVIDENCE_EXECUTION_ID") or ""
++    report: dict = {}
+     try:
+         report = build_report(skip_slow=args.skip_slow)
+-    except RuntimeError as exc:
+-        print(json.dumps({"EVIDENCE_GATE_PASS": False, "BLOCKER_CODE": str(exc)}))
++        output_dir = Path(str(report.get("OUTPUT_DIR") or output_dir))
++        execution_id = str(report.get("EXECUTION_ID") or execution_id)
++        out = output_dir / "V09-02-actual-evidence-gate-r1.json"
++        encoded = json.dumps(report, indent=2, sort_keys=True) + "\n"
++        _atomic_write_text(out, encoded)
++        ARTIFACT.mkdir(parents=True, exist_ok=True)
++        (ARTIFACT / "V09-02-actual-evidence-gate-r1.json").write_text(
++            out.read_text(encoding="utf-8"), encoding="utf-8"
++        )
++    except Exception as exc:
++        if output_dir:
++            close_current_batch_grants(output_dir, execution_id, report or None)
++            report_path = output_dir / "V09-02-actual-evidence-gate-r1.json"
++            if report_path.is_file():
++                with contextlib.suppress(OSError):
++                    report_path.unlink()
++            staging = output_dir / "V09-02-actual-evidence-gate-r1.json.tmp"
++            if staging.is_file():
++                with contextlib.suppress(OSError):
++                    staging.unlink()
++        print(
++            json.dumps(
++                {
++                    "EVIDENCE_GATE_PASS": False,
++                    "BLOCKER_CODE": "EVIDENCE_GATE_IO_FAILURE",
++                    "ERROR_TYPE": type(exc).__name__,
++                    "ERROR": str(exc),
++                }
++            ),
++            file=sys.stderr,
++        )
+         return 1
+-    out = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"]) / "V09-02-actual-evidence-gate-r1.json"
+-    out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+-    ARTIFACT.mkdir(parents=True, exist_ok=True)
+-    (ARTIFACT / "V09-02-actual-evidence-gate-r1.json").write_text(out.read_text(encoding="utf-8"))
+     print(json.dumps(report, indent=2))
+     if (
+         report.get("DISK_APPROVAL_PACKAGE_MISMATCH_REJECTED") is True
+         or report.get("DISK_APPROVAL_PACKAGE_READ_FAILED") is True
++        or report.get("FAULT_ARCHIVE_FAILED") is True
+     ):
+         return 1
+     if args.ci and not report.get("EVIDENCE_GATE_PASS"):
+diff --git a/docs/tasks/evidence/scripts/v09_02_approval_state.py b/docs/tasks/evidence/scripts/v09_02_approval_state.py
+new file mode 100644
+index 00000000..40d5293e
+--- /dev/null
++++ b/docs/tasks/evidence/scripts/v09_02_approval_state.py
+@@ -0,0 +1,356 @@
++# ruff: noqa: E501
++"""Approval-package state model for the V09-02 evidence gate.
++
++Expected values are built from trusted runtime identity, the approval receipt,
++the technical conclusion, the authorization scope, and the live evidence
++binding. The package under review is never used as the source of those values.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++TASK_ID = "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
++FINAL_ITEMS = (
++    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++    "IEC_FINAL_ADMISSION_AUTHORIZED",
++    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++    "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++)
++STATES = (
++    "PENDING_TECHNICAL_VERIFICATION",
++    "TECHNICAL_ACCEPTANCE_INCOMPLETE",
++    "TECHNICAL_ACCEPTANCE_PASS",
++    "FINAL_ACCEPTANCE_RECORDED",
++    "REJECTED",
++)
++BOOL_FIELDS = (
++    "TECHNICAL_ACCEPTANCE_PASS",
++    "TECHNICAL_EXECUTION_COMPLETE",
++    "EXECUTION_COMPLETE",
++    "FORMAL_APPROVAL",
++    "FINAL_ACCEPTANCE_RECORDED",
++    "ENGINEERING_APPROVAL_REQUIRED",
++    "ENGINEERING_DECISION_RECORDED",
++    "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++    "authorization_flags_all_false",
++    "READY_AUTHORIZED",
++    "MERGE_AUTHORIZED",
++    "RELEASE_AUTHORIZED",
++    "V09_03_AUTHORIZED",
++    "TAG_AUTHORIZED",
++    "DECLARED_FORMAL_APPROVAL",
++    "DECLARED_FINAL_ACCEPTANCE_RECORDED",
++    "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL",
++    "CODE_COMPLIANCE_CLAIMED",
++)
++NESTED_BOOLS = (
++    ("approval_items", "A_P330_discrete_space_and_candidates", "P330_DISCRETE_PRODUCTION_APPROVAL"),
++    (
++        "approval_items",
++        "B_churchill_transitional_model",
++        "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED",
++    ),
++    ("approval_items", "E_multipass_return_loss", "production_authorized"),
++    (
++        "approval_items",
++        "C_independent_reference_geometry_amendment",
++        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++    ),
++    ("approval_items", "D_iec_admission_and_a3_a4_thresholds", "IEC_FINAL_ADMISSION_AUTHORIZED"),
++    ("approval_items", "D_iec_admission_and_a3_a4_thresholds", "A3_A4_THRESHOLD_FREEZE_AUTHORIZED"),
++)
++BINDING_KEYS = (
++    "RUNTIME_EVIDENCE_DIGEST",
++    "STABLE_NUMERICAL_PAYLOAD_DIGEST",
++    "SOURCE_AND_AUTHORITY_DIGEST",
++    "APPROVED_EVIDENCE_DIGEST",
++    "COMPLETE",
++    "missing",
++)
++
++
++def missing_final_authorizations() -> list[str]:
++    return list(FINAL_ITEMS)
++
++
++def _strict_equal(actual: Any, expected: Any) -> bool:
++    if isinstance(expected, bool) or isinstance(actual, bool):
++        return type(actual) is bool and actual is expected
++    if isinstance(expected, dict):
++        if not isinstance(actual, dict):
++            return False
++        if set(actual) != set(expected):
++            return False
++        return all(_strict_equal(actual[key], expected[key]) for key in expected)
++    if isinstance(expected, list):
++        if not isinstance(actual, list) or len(actual) != len(expected):
++            return False
++        return all(_strict_equal(left, right) for left, right in zip(actual, expected, strict=True))
++    return actual == expected and type(actual) is type(expected)
++
++
++def recursive_mismatches(observed: Any, expected: Any, prefix: str = "") -> list[str]:
++    """Compare every expected path. Extra descriptive keys are allowed."""
++    mismatches: list[str] = []
++    if isinstance(expected, dict):
++        if not isinstance(observed, dict):
++            return [prefix or "$"]
++        for key, value in expected.items():
++            path = f"{prefix}.{key}" if prefix else key
++            if key not in observed:
++                mismatches.append(path)
++                continue
++            mismatches.extend(recursive_mismatches(observed[key], value, path))
++        return mismatches
++    if not _strict_equal(observed, expected):
++        mismatches.append(prefix or "$")
++    return mismatches
++
++
++def identity_from_report(report: dict) -> dict[str, Any]:
++    merge_preview = report.get("CI_CHECKOUT_IS_MERGE_PREVIEW") is True
++    return {
++        "TASK_ID": TASK_ID,
++        "HEAD_SHA": report.get("REVIEWED_SOURCE_COMMIT"),
++        "PR_HEAD_SHA": report.get("PR_HEAD_SHA"),
++        "REVIEWED_SOURCE_COMMIT": report.get("REVIEWED_SOURCE_COMMIT"),
++        "EXECUTION_COMMIT": report.get("EXECUTION_COMMIT"),
++        "CI_ACTUAL_CHECKOUT_SHA": report.get("CI_CHECKOUT_SHA"),
++        "MERGE_REF_COMMIT": report.get("CI_CHECKOUT_SHA") if merge_preview else None,
++        "EXECUTION_ID": report.get("EXECUTION_ID"),
++        "EXECUTION_COMPLETE": True,
++        "TECHNICAL_EXECUTION_COMPLETE": True,
++    }
++
++
++def binding_from_live(binding: dict) -> dict[str, Any]:
++    return {
++        "RUNTIME_EVIDENCE_DIGEST": binding.get("RUNTIME_EVIDENCE_DIGEST"),
++        "STABLE_NUMERICAL_PAYLOAD_DIGEST": binding.get("STABLE_NUMERICAL_PAYLOAD_DIGEST"),
++        "SOURCE_AND_AUTHORITY_DIGEST": binding.get("SOURCE_AND_AUTHORITY_DIGEST"),
++        "APPROVED_EVIDENCE_DIGEST": binding.get("APPROVED_EVIDENCE_DIGEST"),
++        "COMPLETE": binding.get("COMPLETE") is True,
++        "missing": list(binding.get("missing") or []),
++    }
++
++
++def expected_pending_package(
++    *,
++    report: dict,
++    approval: dict,
++    binding: dict,
++    technical: bool,
++) -> dict[str, Any]:
++    grants = approval.get("grants") if isinstance(approval.get("grants"), dict) else {}
++    declared_formal = approval.get("FORMAL_APPROVAL") is True
++    obtained = list(approval.get("OBTAINED_AUTHORIZATIONS") or []) if declared_formal else []
++    missing = (
++        []
++        if declared_formal and not approval.get("MISSING_AUTHORIZATIONS")
++        else list(approval.get("MISSING_AUTHORIZATIONS") or missing_final_authorizations())
++    )
++    if not declared_formal and not missing:
++        missing = missing_final_authorizations()
++    expected = identity_from_report(report)
++    expected.update(
++        {
++            "PACKAGE_STATUS": "PENDING_TECHNICAL_VERIFICATION",
++            "status": (
++                "TECHNICAL_ACCEPTANCE_PASS" if technical else "TECHNICAL_ACCEPTANCE_INCOMPLETE"
++            ),
++            "FORMAL_APPROVAL": False,
++            "FINAL_ACCEPTANCE_RECORDED": False,
++            "ENGINEERING_APPROVAL_REQUIRED": True,
++            "ENGINEERING_DECISION_RECORDED": approval.get("ENGINEERING_DECISION_RECORDED") is True,
++            "TECHNICAL_ACCEPTANCE_PASS": technical,
++            "DECLARED_FORMAL_APPROVAL": declared_formal,
++            "DECLARED_FINAL_ACCEPTANCE_RECORDED": approval.get("FINAL_ACCEPTANCE_RECORDED") is True,
++            "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical and not declared_formal,
++            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": grants.get(
++                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
++            )
++            is True,
++            "READY_AUTHORIZED": False,
++            "MERGE_AUTHORIZED": False,
++            "RELEASE_AUTHORIZED": False,
++            "V09_03_AUTHORIZED": False,
++            "TAG_AUTHORIZED": False,
++            "CODE_COMPLIANCE_CLAIMED": False,
++            "authorization_flags_all_false": not any(grants.get(key) is True for key in grants),
++            "APPROVAL_BLOCKER": approval.get("BLOCKER_CODE"),
++            "APPROVAL_SCOPE": approval.get("APPROVAL_SCOPE"),
++            "OBTAINED_AUTHORIZATIONS": obtained,
++            "MISSING_AUTHORIZATIONS": missing,
++            "EVIDENCE_BINDING": binding_from_live(binding),
++            "approval_items": {
++                "A_P330_discrete_space_and_candidates": {
++                    "P330_DISCRETE_PRODUCTION_APPROVAL": False,
++                },
++                "B_churchill_transitional_model": {
++                    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": False,
++                },
++                "C_independent_reference_geometry_amendment": {
++                    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": grants.get(
++                        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL"
++                    )
++                    is True,
++                },
++                "D_iec_admission_and_a3_a4_thresholds": {
++                    "IEC_FINAL_ADMISSION_AUTHORIZED": grants.get("IEC_FINAL_ADMISSION_AUTHORIZED")
++                    is True,
++                    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": grants.get(
++                        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED"
++                    )
++                    is True,
++                },
++                "E_multipass_return_loss": {"production_authorized": False},
++            },
++        }
++    )
++    if declared_formal:
++        expected["REMAINING_BLOCKERS"] = [] if technical else ["TECHNICAL_ACCEPTANCE_INCOMPLETE"]
++    else:
++        expected["REMAINING_BLOCKERS"] = [
++            code
++            for code in (
++                approval.get("BLOCKER_CODE"),
++                None if technical else "TECHNICAL_ACCEPTANCE_INCOMPLETE",
++            )
++            if code
++        ]
++    return expected
++
++
++def published_state(*, technical: bool, final: bool, rejected: bool) -> str:
++    if rejected:
++        return "REJECTED"
++    if final:
++        return "FINAL_ACCEPTANCE_RECORDED"
++    if technical:
++        return "TECHNICAL_ACCEPTANCE_PASS"
++    return "TECHNICAL_ACCEPTANCE_INCOMPLETE"
++
++
++def expected_published_package(
++    *,
++    report: dict,
++    approval: dict,
++    binding: dict,
++    technical: bool,
++    final: bool,
++    rejected: bool,
++    blockers: list[str],
++) -> dict[str, Any]:
++    expected = identity_from_report(report)
++    obtained = list(FINAL_ITEMS) if final else []
++    missing = [] if final else missing_final_authorizations()
++    state = published_state(technical=technical, final=final, rejected=rejected)
++    expected.update(
++        {
++            "PACKAGE_STATUS": "REJECTED" if rejected else "FINAL",
++            "status": "DISK_APPROVAL_PACKAGE_MISMATCH" if rejected else state,
++            "FORMAL_APPROVAL": final,
++            "FINAL_ACCEPTANCE_RECORDED": final,
++            "ENGINEERING_APPROVAL_REQUIRED": not final,
++            "ENGINEERING_DECISION_RECORDED": final,
++            "TECHNICAL_ACCEPTANCE_PASS": technical if not rejected else technical,
++            "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": final,
++            "READY_AUTHORIZED": False,
++            "MERGE_AUTHORIZED": False,
++            "RELEASE_AUTHORIZED": False,
++            "V09_03_AUTHORIZED": False,
++            "TAG_AUTHORIZED": False,
++            "authorization_flags_all_false": not final,
++            "APPROVAL_BLOCKER": (
++                "DISK_APPROVAL_PACKAGE_MISMATCH"
++                if rejected
++                else (None if final else (blockers[0] if blockers else "APPROVAL_RECORD_MISSING"))
++            ),
++            "OBTAINED_AUTHORIZATIONS": obtained,
++            "MISSING_AUTHORIZATIONS": missing,
++            "REMAINING_BLOCKERS": (
++                ["DISK_APPROVAL_PACKAGE_MISMATCH"] if rejected else list(blockers)
++            ),
++            "EVIDENCE_BINDING": binding_from_live(binding),
++            "approval_items": {
++                "A_P330_discrete_space_and_candidates": {
++                    "P330_DISCRETE_PRODUCTION_APPROVAL": False,
++                },
++                "B_churchill_transitional_model": {
++                    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": False,
++                },
++                "C_independent_reference_geometry_amendment": {
++                    "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL": final,
++                },
++                "D_iec_admission_and_a3_a4_thresholds": {
++                    "IEC_FINAL_ADMISSION_AUTHORIZED": final,
++                    "A3_A4_THRESHOLD_FREEZE_AUTHORIZED": final,
++                },
++                "E_multipass_return_loss": {"production_authorized": False},
++            },
++        }
++    )
++    if final:
++        expected["APPROVAL_SCOPE"] = ["engineering-final-acceptance"]
++        expected["DECLARED_FORMAL_APPROVAL"] = True
++        expected["DECLARED_FINAL_ACCEPTANCE_RECORDED"] = True
++    del approval
++    return expected
++
++
++def validate_package(package: Any, expected: dict) -> list[str]:
++    if not isinstance(package, dict):
++        return ["PACKAGE_NOT_OBJECT"]
++    mismatches = recursive_mismatches(package, expected)
++    binding = package.get("EVIDENCE_BINDING")
++    if (
++        isinstance(binding, dict)
++        and "COMPLETE" in binding
++        and type(binding.get("COMPLETE")) is not bool
++    ):
++        mismatches.append("EVIDENCE_BINDING.COMPLETE")
++    for field in BOOL_FIELDS:
++        if field in package and type(package.get(field)) is not bool:
++            mismatches.append(field)
++    items = package.get("approval_items")
++    if isinstance(items, dict):
++        for _root, group, field in NESTED_BOOLS:
++            node = items.get(group)
++            if isinstance(node, dict) and field in node and type(node.get(field)) is not bool:
++                mismatches.append(f"approval_items.{group}.{field}")
++    # Preserve order while dropping duplicates.
++    unique: list[str] = []
++    for item in mismatches:
++        if item not in unique:
++            unique.append(item)
++    return unique
++
++
++def schema_mutations(expected: dict) -> list[tuple[str, Any]]:
++    """Generate missing, wrong-type, and contradictory mutations from a state definition."""
++    mutations: list[tuple[str, Any]] = []
++    for key, value in expected.items():
++        if key in {"approval_items", "EVIDENCE_BINDING"}:
++            continue
++        mutations.append((f"missing:{key}", ("pop", key)))
++        if isinstance(value, bool):
++            mutations.append((f"type:{key}", ("set", key, 1 if value else 0)))
++            mutations.append((f"flip:{key}", ("set", key, not value)))
++        elif value is None:
++            mutations.append((f"value:{key}", ("set", key, "0" * 40)))
++        elif isinstance(value, str):
++            mutations.append((f"value:{key}", ("set", key, "mutated")))
++    mutations.append(("binding-complete-int", ("bind", 1)))
++    mutations.append(
++        (
++            "nested-p330",
++            (
++                "nested",
++                "A_P330_discrete_space_and_candidates",
++                "P330_DISCRETE_PRODUCTION_APPROVAL",
++                True,
++            ),
++        )
++    )
++    return mutations
+diff --git a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+index 7a9c7281..d88bb505 100644
+--- a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
++++ b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+@@ -327,6 +327,7 @@ def main() -> int:
+         "RELEASE_AUTHORIZED": approval["grants"]["RELEASE_AUTHORIZED"],
+         "READY_AUTHORIZED": approval["grants"]["READY_AUTHORIZED"],
+         "V09_03_AUTHORIZED": approval["grants"]["V09_03_AUTHORIZED"],
++        "TAG_AUTHORIZED": False,
+         "CODE_COMPLIANCE_CLAIMED": False,
+         "APPROVAL_BLOCKER": approval.get("BLOCKER_CODE"),
+         "EVIDENCE_BINDING": {
+diff --git a/tests/evidence/test_v09_02_r10_atomic_approval.py b/tests/evidence/test_v09_02_r10_atomic_approval.py
+new file mode 100644
+index 00000000..7a9ad1a7
+--- /dev/null
++++ b/tests/evidence/test_v09_02_r10_atomic_approval.py
+@@ -0,0 +1,437 @@
++# ruff: noqa: E501
++"""R10 atomic approval publication, state-model, and evidence-consistency cases."""
++
++from __future__ import annotations
++
++import json
++import os
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++
++import pytest
++
++REPO = Path(__file__).resolve().parents[2]
++SCRIPTS = REPO / "docs/tasks/evidence/scripts"
++sys.path.insert(0, str(SCRIPTS))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++
++import v09_02_actual_evidence_closure as gate  # noqa: E402
++from test_v09_02_r4_fail_closed_gate import MutatingRunner, _write_receipt  # noqa: E402
++from v09_02_acceptance_integrity import bind_engineering_evidence  # noqa: E402
++from v09_02_approval_state import (  # noqa: E402
++    expected_published_package,
++    schema_mutations,
++    validate_package,
++)
++from v09_02_gate_fixture import _write, known_task174  # noqa: E402
++
++RAW = REPO / "docs/tasks/evidence/V09-02-R9/raw"
++RAW_EXECUTION_ID = "r9-full-gate-20270102"
++PKG = "V09-02-consolidated-engineering-approval-package-r1.json"
++SKIP_RAW = {
++    "SANITIZATION.json",
++    "EXECUTION_BATCH.json",
++    "V09-02-actual-evidence-gate-r1.json",
++    PKG,
++}
++
++
++class RawRunner:
++    def __init__(self, mutator) -> None:
++        self.mutator = mutator
++        self._copied = False
++
++    def __call__(self, cmd, *, cwd, timeout):
++        del cwd, timeout
++        output_dir = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"])
++        if not self._copied:
++            for path in RAW.rglob("*"):
++                if path.is_file() and path.name not in SKIP_RAW:
++                    dest = output_dir / path.relative_to(RAW)
++                    dest.parent.mkdir(parents=True, exist_ok=True)
++                    shutil.copy2(path, dest)
++            self._copied = True
++            manifest_path = output_dir / "reference-regen" / "IEC-BENCH-AMENDED-MANIFEST.json"
++            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
++            regen = output_dir / "reference-regen"
++            manifest["output_dir"] = str(regen)
++            for row in manifest.get("benches") or []:
++                row["path"] = str(regen / f"{row['iec_id']}-reference.json")
++            _write(manifest_path, manifest)
++        joined = " ".join(cmd)
++        if "v09_02_consolidated_engineering_approval_package.py" in joined:
++            receipt_path = os.environ.get("HX_APPROVAL_RECEIPT_PATH")
++            if receipt_path and Path(receipt_path).is_file():
++                receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
++                if receipt.get("APPROVED_EVIDENCE_DIGEST") == "pending":
++                    binding = bind_engineering_evidence(
++                        repo=REPO,
++                        output_dir=output_dir,
++                        execution_id=os.environ["HX_EVIDENCE_EXECUTION_ID"],
++                    )
++                    receipt["APPROVED_EVIDENCE_DIGEST"] = binding["APPROVED_EVIDENCE_DIGEST"]
++                    Path(receipt_path).write_text(
++                        json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
++                    )
++            proc = subprocess.run(
++                cmd,
++                cwd=REPO,
++                env={**os.environ, "PYTHONPATH": str(REPO)},
++                capture_output=True,
++                text=True,
++                timeout=120,
++            )
++            self.mutator(output_dir)
++            return proc
++        self.mutator(output_dir)
++        return subprocess.CompletedProcess(cmd, 0, stdout="{}", stderr="")
++
++
++def _edit(filename: str, editor):
++    def mutate(output_dir: Path) -> None:
++        path = output_dir / filename
++        if not path.is_file():
++            return
++        payload = json.loads(path.read_text(encoding="utf-8"))
++        editor(payload)
++        _write(path, payload)
++
++    return mutate
++
++
++def _clear_approval_env(monkeypatch: pytest.MonkeyPatch) -> None:
++    monkeypatch.delenv("HX_APPROVAL_RECEIPT_PATH", raising=False)
++    monkeypatch.delenv("HX_APPROVAL_SOURCE_ROOT", raising=False)
++    monkeypatch.delenv("GITHUB_EVENT_PATH", raising=False)
++
++
++def _apply_disk(path: Path, kind: str) -> None:
++    if kind == "IO_ARRAY":
++        path.write_text("[]\n", encoding="utf-8")
++        return
++    payload = json.loads(path.read_text(encoding="utf-8"))
++    if kind == "DHEAD":
++        payload["PR_HEAD_SHA"] = "0" * 40
++    elif kind == "DMERGE":
++        payload["MERGE_REF_COMMIT"] = "0" * 40
++    elif kind == "DEXEC":
++        payload["EXECUTION_COMPLETE"] = False
++    elif kind == "DBIND":
++        payload.setdefault("EVIDENCE_BINDING", {})["COMPLETE"] = 1
++    elif kind == "DIO1":
++        payload["READY_AUTHORIZED"] = True
++    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++
++
++def _run(tmp_path, monkeypatch, mutator, *, raw: bool, receipt: bool, disk=None, merge=False):
++    _clear_approval_env(monkeypatch)
++    output_dir = tmp_path / "execution"
++    execution_id = RAW_EXECUTION_ID if raw else f"r10-{tmp_path.name}"
++    monkeypatch.setenv("HX_EVIDENCE_OUTPUT_DIR", str(output_dir))
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", execution_id)
++    monkeypatch.setattr(sys, "argv", ["v09_02_actual_evidence_closure.py", "--ci"])
++    if merge:
++        parent = subprocess.check_output(["git", "rev-parse", "HEAD^"], cwd=REPO, text=True).strip()
++        event = tmp_path / "event.json"
++        event.write_text(
++            json.dumps({"pull_request": {"head": {"sha": parent}, "base": {"sha": parent}}}),
++            encoding="utf-8",
++        )
++        monkeypatch.setenv("GITHUB_EVENT_PATH", str(event))
++    if receipt:
++        _write_receipt(tmp_path, monkeypatch)
++    if disk:
++        gate.set_disk_readback_hook(lambda path: _apply_disk(path, disk))
++    runner = RawRunner(mutator) if raw else MutatingRunner(mutator)
++    gate.set_command_runner(runner)
++    gate.set_task174_locator(known_task174)
++    try:
++        exit_code = gate.main()
++    finally:
++        gate.set_command_runner(None)
++        gate.set_task174_locator(None)
++        gate.set_disk_readback_hook(None)
++        _clear_approval_env(monkeypatch)
++    report = json.loads(
++        (output_dir / "V09-02-actual-evidence-gate-r1.json").read_text(encoding="utf-8")
++    )
++    package = json.loads((output_dir / PKG).read_text(encoding="utf-8"))
++    return exit_code, report, package
++
++
++def _closed(package: dict) -> None:
++    assert package.get("FORMAL_APPROVAL") is False
++    assert package.get("FINAL_ACCEPTANCE_RECORDED") is False
++    assert package.get("READY_AUTHORIZED") is False
++    assert package.get("MERGE_AUTHORIZED") is False
++    assert package.get("RELEASE_AUTHORIZED") is False
++    assert package.get("V09_03_AUTHORIZED") is False
++    assert package.get("TAG_AUTHORIZED") is False
++
++
++def _parity(report: dict, package: dict) -> None:
++    evaluation = report.get("APPROVAL_EVALUATION") or {}
++    assert evaluation.get("MISSING_AUTHORIZATIONS") == package.get("MISSING_AUTHORIZATIONS")
++    assert evaluation.get("OBTAINED_AUTHORIZATIONS") == (
++        package.get("OBTAINED_AUTHORIZATIONS") if report.get("FINAL_ACCEPTANCE_GATE_PASS") else []
++    )
++    summary = report.get("DISK_APPROVAL_PACKAGE") or {}
++    assert summary.get("MISSING_AUTHORIZATIONS") == package.get("MISSING_AUTHORIZATIONS")
++    assert summary.get("FORMAL_APPROVAL") is package.get("FORMAL_APPROVAL")
++
++
++CASES = []
++
++
++def _case(case_id, mutator, *, receipt=False, disk=None, merge=False, kind="approval"):
++    CASES.append((case_id, mutator, receipt, disk, merge, kind))
++
++
++_case("CP", lambda _d: None, receipt=True, kind="control")
++_case("CN", lambda _d: None, kind="control")
++_case("PFORM", _edit(PKG, lambda p: p.__setitem__("FORMAL_APPROVAL", True)), receipt=True)
++_case(
++    "PNEED",
++    _edit(PKG, lambda p: p.__setitem__("ENGINEERING_APPROVAL_REQUIRED", False)),
++    receipt=True,
++)
++_case("DHEAD", lambda _d: None, receipt=True, disk="DHEAD", merge=True, kind="disk")
++_case("DMERGE", lambda _d: None, receipt=True, disk="DMERGE", merge=True, kind="disk")
++_case("DEXEC", lambda _d: None, receipt=True, disk="DEXEC", merge=True, kind="disk")
++_case("DBIND", lambda _d: None, receipt=True, disk="DBIND", merge=True, kind="disk")
++_case(
++    "R_TARGET_ONLY",
++    _edit(
++        "V09-02-r0-v08-exact-replay-witness-r1.json",
++        lambda p: p.__setitem__(
++            "pytest_command",
++            ["tests/exchangers/shell_tube/test_task169_selection_release.py"],
++        ),
++    ),
++    kind="technical",
++)
++_case(
++    "R_ALIAS",
++    _edit(
++        "V09-02-r0-v08-exact-replay-witness-r1.json",
++        lambda p: p["pytest_command"].insert(
++            p["pytest_command"].index(
++                "tests/exchangers/shell_tube/test_task169_selection_release.py"
++            ),
++            "--collectonly",
++        ),
++    ),
++    kind="technical",
++)
++_case(
++    "G_COPY",
++    _edit(
++        "V09-02-g06-fouling-actual-solve.json",
++        lambda p: next(
++            record
++            for record in p["bench_rows"][0]["scenario_records"]
++            if record["FOULING_SCENARIO"] == "CLEAN"
++        ).__setitem__("Q_FOULED", "-1"),
++    ),
++    kind="technical",
++)
++_case("PC", _edit(PKG, lambda p: p.__setitem__("EXECUTION_COMPLETE", False)), receipt=True)
++_case(
++    "PD",
++    _edit(PKG, lambda p: p.__setitem__("TECHNICAL_EXECUTION_COMPLETE", False)),
++    receipt=True,
++)
++
++
++@pytest.mark.parametrize("raw", [False, True])
++@pytest.mark.parametrize("case_id,mutator,receipt,disk,merge,kind", CASES)
++def test_r10_case(tmp_path, monkeypatch, raw, case_id, mutator, receipt, disk, merge, kind) -> None:
++    exit_code, report, package = _run(
++        tmp_path, monkeypatch, mutator, raw=raw, receipt=receipt, disk=disk, merge=merge
++    )
++    _parity(report, package)
++    if case_id == "CP":
++        assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
++        assert report["FINAL_ACCEPTANCE_GATE_PASS"] is True
++        assert exit_code == 0
++        return
++    if case_id == "CN":
++        assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
++        assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++        _closed(package)
++        return
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    _closed(package)
++    if kind == "technical":
++        assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++        assert exit_code != 0
++        return
++    if kind == "disk":
++        assert exit_code != 0
++        assert package.get("status") == "DISK_APPROVAL_PACKAGE_MISMATCH"
++        assert package.get("EXECUTION_COMPLETE") is True
++        return
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert package.get("EXECUTION_COMPLETE") is True
++
++
++def _x_new_as_old(output_dir: Path) -> None:
++    path = output_dir / "V09-02-cross-entry-acceptance-matrix-r1.json"
++    if not path.is_file():
++        return
++    matrix = json.loads(path.read_text(encoding="utf-8"))
++    row = matrix["rows_by_slot"]["P220"]["I1_CLI"]
++    row.pop("CANONICAL_HASH_INPUT", None)
++    row["HISTORICAL_HASH_BODY_UNRECOVERED"] = True
++    matrix["HISTORICAL_OFFLINE_REPLAY_BINDING"] = "r7-full-gate-20270101"
++    matrix["EXECUTION_ID"] = "r7-full-gate-20270101"
++    path.write_text(json.dumps(matrix, indent=2) + "\n", encoding="utf-8")
++
++
++def test_x_new_as_old_fixture_rejected(tmp_path, monkeypatch) -> None:
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", "r7-full-gate-20270101")
++    exit_code, report, package = _run(
++        tmp_path,
++        monkeypatch,
++        _x_new_as_old,
++        raw=False,
++        receipt=False,
++    )
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert exit_code != 0
++    _closed(package)
++
++
++def test_generated_published_field_mutations_are_rejected() -> None:
++    report = {
++        "REVIEWED_SOURCE_COMMIT": "a" * 40,
++        "PR_HEAD_SHA": None,
++        "EXECUTION_COMMIT": "a" * 40,
++        "CI_CHECKOUT_SHA": "a" * 40,
++        "CI_CHECKOUT_IS_MERGE_PREVIEW": False,
++        "EXECUTION_ID": "schema",
++    }
++    binding = {
++        "RUNTIME_EVIDENCE_DIGEST": "1" * 64,
++        "STABLE_NUMERICAL_PAYLOAD_DIGEST": "2" * 64,
++        "SOURCE_AND_AUTHORITY_DIGEST": "3" * 64,
++        "APPROVED_EVIDENCE_DIGEST": "4" * 64,
++        "COMPLETE": True,
++        "missing": [],
++    }
++    expected = expected_published_package(
++        report=report,
++        approval={},
++        binding=binding,
++        technical=True,
++        final=False,
++        rejected=False,
++        blockers=["APPROVAL_RECORD_MISSING"],
++    )
++    package = dict(expected)
++    package["approval_items"] = {
++        group: dict(fields) for group, fields in expected["approval_items"].items()
++    }
++    package["EVIDENCE_BINDING"] = dict(expected["EVIDENCE_BINDING"])
++    assert validate_package(package, expected) == []
++    for _name, mutation in schema_mutations(expected):
++        mutated = json.loads(json.dumps(package))
++        kind = mutation[0]
++        if kind == "pop":
++            mutated.pop(mutation[1], None)
++        elif kind == "set":
++            mutated[mutation[1]] = mutation[2]
++        elif kind == "bind":
++            mutated["EVIDENCE_BINDING"]["COMPLETE"] = mutation[1]
++        elif kind == "nested":
++            mutated["approval_items"][mutation[1]][mutation[2]] = mutation[3]
++        assert validate_package(mutated, expected)
++
++
++def _child_env(tmp_path: Path, execution_id: str) -> dict[str, str]:
++    env = os.environ.copy()
++    env["HX_EVIDENCE_OUTPUT_DIR"] = str(tmp_path / "execution")
++    env["HX_EVIDENCE_EXECUTION_ID"] = execution_id
++    env["PYTHONPATH"] = f"{REPO}:{SCRIPTS}:{REPO / 'tests/evidence'}"
++    env.pop("HX_APPROVAL_RECEIPT_PATH", None)
++    env.pop("HX_APPROVAL_SOURCE_ROOT", None)
++    return env
++
++
++@pytest.mark.parametrize("fault", ["IO_FAULT_WRITE", "IO_REPORT", "IO_ARRAY"])
++@pytest.mark.parametrize("raw", [False, True])
++def test_io_fault_leaves_no_current_grant(tmp_path, monkeypatch, fault, raw) -> None:
++    execution_id = RAW_EXECUTION_ID if raw else f"r10-io-{fault}-{tmp_path.name}"
++    env = _child_env(tmp_path, execution_id)
++    monkeypatch.setenv("HX_EVIDENCE_OUTPUT_DIR", env["HX_EVIDENCE_OUTPUT_DIR"])
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", execution_id)
++    _write_receipt(tmp_path, monkeypatch)
++    env["HX_APPROVAL_RECEIPT_PATH"] = os.environ["HX_APPROVAL_RECEIPT_PATH"]
++    env["HX_APPROVAL_SOURCE_ROOT"] = os.environ["HX_APPROVAL_SOURCE_ROOT"]
++    child = tmp_path / "child.py"
++    child.write_text(
++        "\n".join(
++            [
++                "import errno, json, os, sys",
++                "from pathlib import Path",
++                f"sys.path[:0] = {[str(SCRIPTS), str(REPO / 'tests/evidence')]!r}",
++                "import v09_02_actual_evidence_closure as gate",
++                "from test_v09_02_r4_fail_closed_gate import MutatingRunner",
++                "from test_v09_02_r10_atomic_approval import RawRunner",
++                "from v09_02_gate_fixture import known_task174",
++                f"FAULT = {fault!r}",
++                f"RAW = {raw!r}",
++                "original = Path.write_text",
++                "def write_text(self, data, *args, **kwargs):",
++                "    if FAULT == 'IO_FAULT_WRITE' and self.name.endswith('.fault.json'):",
++                "        raise OSError(errno.ENOSPC, 'No space left on device')",
++                "    if FAULT == 'IO_REPORT' and self.name in {'V09-02-actual-evidence-gate-r1.json', 'V09-02-actual-evidence-gate-r1.json.tmp'}:",
++                "        raise OSError(errno.ENOSPC, 'No space left on device')",
++                "    return original(self, data, *args, **kwargs)",
++                "Path.write_text = write_text",
++                "def hook(path):",
++                "    if FAULT == 'IO_ARRAY':",
++                "        path.write_text('[]\\n', encoding='utf-8')",
++                "    elif FAULT == 'IO_FAULT_WRITE':",
++                "        payload = json.loads(path.read_text(encoding='utf-8'))",
++                "        payload['READY_AUTHORIZED'] = True",
++                "        path.write_text(json.dumps(payload, indent=2) + '\\n', encoding='utf-8')",
++                "gate.set_disk_readback_hook(hook)",
++                "gate.set_command_runner(RawRunner(lambda _d: None) if RAW else MutatingRunner(lambda _d: None))",
++                "gate.set_task174_locator(known_task174)",
++                "sys.argv = ['gate', '--ci']",
++                "raise SystemExit(gate.main())",
++            ]
++        )
++        + "\n",
++        encoding="utf-8",
++    )
++    proc = subprocess.run(
++        [sys.executable, str(child)],
++        cwd=REPO,
++        env=env,
++        capture_output=True,
++        text=True,
++        timeout=180,
++    )
++    assert proc.returncode != 0
++    package_path = tmp_path / "execution" / PKG
++    if package_path.is_file():
++        payload = json.loads(package_path.read_text(encoding="utf-8"))
++        assert isinstance(payload, dict)
++        assert payload.get("FORMAL_APPROVAL") is not True
++        assert payload.get("READY_AUTHORIZED") is not True
++        assert payload.get("FINAL_ACCEPTANCE_RECORDED") is not True
++    report_path = tmp_path / "execution" / "V09-02-actual-evidence-gate-r1.json"
++    if fault == "IO_REPORT":
++        assert not report_path.is_file()
++    elif report_path.is_file():
++        report = json.loads(report_path.read_text(encoding="utf-8"))
++        assert report.get("FINAL_ACCEPTANCE_GATE_PASS") is not True
++        package = json.loads(package_path.read_text(encoding="utf-8"))
++        assert (report.get("APPROVAL_EVALUATION") or {}).get(
++            "MISSING_AUTHORIZATIONS"
++        ) == package.get("MISSING_AUTHORIZATIONS")
+diff --git a/tests/evidence/v09_02_gate_fixture.py b/tests/evidence/v09_02_gate_fixture.py
+index 308194e6..2f9210e9 100644
+--- a/tests/evidence/v09_02_gate_fixture.py
++++ b/tests/evidence/v09_02_gate_fixture.py
+@@ -269,7 +269,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                         "UA_CLEAN": ua_clean,
+                         "UA_FOULED": ua_clean,
+                         "Q_CLEAN": 200000,
+-                        "Q_FOULED": 200000,
++                        "Q_FOULED": 190000,
+                         "ENERGY_RESIDUAL": "0.01",
+                         "Q_TUBE_W": clean_q,
+                         "Q_SHELL_W": clean_shell_q,
