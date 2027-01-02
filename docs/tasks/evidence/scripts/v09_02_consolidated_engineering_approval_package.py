@@ -327,6 +327,7 @@ def main() -> int:
         "RELEASE_AUTHORIZED": approval["grants"]["RELEASE_AUTHORIZED"],
         "READY_AUTHORIZED": approval["grants"]["READY_AUTHORIZED"],
         "V09_03_AUTHORIZED": approval["grants"]["V09_03_AUTHORIZED"],
+        "TAG_AUTHORIZED": False,
         "CODE_COMPLIANCE_CLAIMED": False,
         "APPROVAL_BLOCKER": approval.get("BLOCKER_CODE"),
         "EVIDENCE_BINDING": {

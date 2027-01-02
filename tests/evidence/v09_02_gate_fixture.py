@@ -269,7 +269,7 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
                         "UA_CLEAN": ua_clean,
                         "UA_FOULED": ua_clean,
                         "Q_CLEAN": 200000,
-                        "Q_FOULED": 200000,
+                        "Q_FOULED": 190000,
                         "ENERGY_RESIDUAL": "0.01",
                         "Q_TUBE_W": clean_q,
                         "Q_SHELL_W": clean_shell_q,

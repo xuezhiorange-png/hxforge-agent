@@ -442,6 +442,15 @@ def verify_approval_receipt(
             "ENGINEERING_APPROVAL_REQUIRED": True,
             "ENGINEERING_DECISION_RECORDED": False,
             "BLOCKER_CODE": "APPROVAL_RECORD_MISSING",
+            "DECLARED_AUTHORIZATIONS": [],
+            "VERIFIED_AUTHORIZATIONS": [],
+            "OBTAINED_AUTHORIZATIONS": [],
+            "MISSING_AUTHORIZATIONS": [
+                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+                "IEC_FINAL_ADMISSION_AUTHORIZED",
+                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+            ],
             "grants": grants,
         }
     missing = [
@@ -457,6 +466,15 @@ def verify_approval_receipt(
             "ENGINEERING_DECISION_RECORDED": False,
             "BLOCKER_CODE": "APPROVAL_RECORD_INCOMPLETE",
             "missing_fields": missing,
+            "DECLARED_AUTHORIZATIONS": [],
+            "VERIFIED_AUTHORIZATIONS": [],
+            "OBTAINED_AUTHORIZATIONS": [],
+            "MISSING_AUTHORIZATIONS": [
+                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+                "IEC_FINAL_ADMISSION_AUTHORIZED",
+                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
+            ],
             "grants": grants,
         }
     if receipt.get("TASK_ID") != task_id:
@@ -1721,6 +1739,28 @@ def verify_g06_actual(
                 blockers.append(f"G06_KERNEL_DUTY_NOT_POSITIVE:{bench}:{label}")
             elif duty != quantity or duty != summary:
                 blockers.append(f"G06_KERNEL_DUTY_MISMATCH:{bench}:{label}")
+        clean_kernel = _finite_decimal((clean_record or {}).get("KERNEL_Q_W"))
+        fouled_kernel = _finite_decimal((fouled_record or {}).get("KERNEL_Q_W"))
+        clean_summary = _finite_decimal(row.get("q_clean_w"))
+        fouled_summary = _finite_decimal(row.get("q_fouled_w"))
+        for label, record in (("CLEAN", clean_record), ("FOULED", fouled_record)):
+            if not isinstance(record, Mapping):
+                continue
+            copied_clean = _finite_decimal(record.get("Q_CLEAN"))
+            copied_fouled = _finite_decimal(record.get("Q_FOULED"))
+            if (
+                copied_clean is None
+                or copied_fouled is None
+                or clean_kernel is None
+                or fouled_kernel is None
+                or clean_summary is None
+                or fouled_summary is None
+                or copied_clean != clean_kernel
+                or copied_clean != clean_summary
+                or copied_fouled != fouled_kernel
+                or copied_fouled != fouled_summary
+            ):
+                blockers.append(f"G06_DUPLICATE_DUTY_MISMATCH:{bench}:{label}")
         if not g06_row_passes(checks):
             blockers.append(f"G06_ROW_FAIL:{bench}")
         if checks.get("same_geometry_and_boundary") is not True:
@@ -1816,6 +1856,58 @@ def verify_g06_actual(
     }
 
 
+HISTORICAL_CROSS_ENTRY_ORIGINALS = {
+    "r5-full-gate-20270101c": (
+        "docs/tasks/evidence/V09-02-R5/raw/V09-02-cross-entry-acceptance-matrix-r1.json",
+        "bc0c98e69996f12971f6bde6f6ce37d8505a6ff9046c0cb2e540290e76066518",
+    ),
+    "r6-full-gate-20270101": (
+        "docs/tasks/evidence/V09-02-R6/raw/V09-02-cross-entry-acceptance-matrix-r1.json",
+        "8cbf885370a24cd603ff9381493169dcb3f26300658d34e8f3057ead752928d0",
+    ),
+    "r7-full-gate-20270101": (
+        "docs/tasks/evidence/V09-02-R7/raw/V09-02-cross-entry-acceptance-matrix-r1.json",
+        "cfc0933755bb3f6964f3714ba4229a231e189dc24b66bbcdcb8838fa5009d0c4",
+    ),
+}
+
+
+def historical_original_verified(payload: Mapping[str, Any], *, repo: Path) -> bool:
+    """Accept a historical hash exemption only after the repo original is verified."""
+    binding = payload.get("HISTORICAL_OFFLINE_REPLAY_BINDING")
+    record = HISTORICAL_CROSS_ENTRY_ORIGINALS.get(str(binding or ""))
+    if record is None or payload.get("EXECUTION_ID") != binding:
+        return False
+    relative, digest = record
+    path = repo / relative
+    if sha256_file(path) != digest:
+        return False
+    original, blocker = load_json_file(path)
+    if blocker is not None or original is None:
+        return False
+    if original.get("EXECUTION_ID") != binding:
+        return False
+    original_slots = original.get("rows_by_slot")
+    current_slots = payload.get("rows_by_slot")
+    if not isinstance(original_slots, Mapping) or not isinstance(current_slots, Mapping):
+        return False
+    for slot in CROSS_ENTRY_SLOTS:
+        original_entries = original_slots.get(slot)
+        current_entries = current_slots.get(slot)
+        if not isinstance(original_entries, Mapping) or not isinstance(current_entries, Mapping):
+            return False
+        for entry in CROSS_ENTRY_ENTRIES:
+            original_row = original_entries.get(entry)
+            current_row = current_entries.get(entry)
+            if not isinstance(original_row, Mapping) or not isinstance(current_row, Mapping):
+                return False
+            if original_row.get("canonical_result_hash") != current_row.get(
+                "canonical_result_hash"
+            ):
+                return False
+    return True
+
+
 def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) -> dict[str, Any]:
     blockers: list[str] = []
     if payload.get("EXECUTION_ID") != execution_id:
@@ -1864,15 +1956,8 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str) 
             if not isinstance(row, Mapping):
                 continue
             hash_input = row.get("CANONICAL_HASH_INPUT")
-            historical_binding = payload.get("HISTORICAL_OFFLINE_REPLAY_BINDING")
-            historical_ok = (
-                historical_binding
-                in {
-                    "r5-full-gate-20270101c",
-                    "r6-full-gate-20270101",
-                    "r7-full-gate-20270101",
-                }
-                and payload.get("EXECUTION_ID") == historical_binding
+            historical_ok = historical_original_verified(
+                payload, repo=Path(__file__).resolve().parents[4]
             )
             if not isinstance(hash_input, Mapping):
                 if (
