@@ -76,6 +76,30 @@ def _int_value(mapping: Mapping[str, Any], path: str, *names: str) -> int:
     raise BellDelawareFailure(BlockerCode.INVALID_GEOMETRY_DOMAIN, path)
 
 
+def admitted_shell_reynolds(
+    geometry: BellGeometry,
+    *,
+    mass_flow_kg_s: Decimal,
+    dynamic_viscosity_pa_s: Decimal,
+) -> tuple[Decimal, Decimal]:
+    """Mass velocity and Reynolds number on admitted Sm.
+
+    Gs = m / Sm. Task031 Kern screening area is not this velocity.
+    """
+    if (
+        mass_flow_kg_s <= ZERO
+        or dynamic_viscosity_pa_s <= ZERO
+        or geometry.central_crossflow_flow_area_m2 <= ZERO
+        or geometry.tube_outer_diameter_m <= ZERO
+    ):
+        raise BellDelawareFailure(
+            BlockerCode.INVALID_GEOMETRY_DOMAIN, "shell_side_flow_state.admitted_sm"
+        )
+    mass_velocity = mass_flow_kg_s / geometry.central_crossflow_flow_area_m2
+    reynolds = mass_velocity * geometry.tube_outer_diameter_m / dynamic_viscosity_pa_s
+    return mass_velocity, reynolds
+
+
 def derive_geometry(request: Any) -> BellGeometry:
     """Evaluate source equations 3--35 in their published dependency order."""
     bundle = request.shell_bundle_geometry
@@ -300,4 +324,4 @@ def derive_geometry(request: Any) -> BellGeometry:
         )
 
 
-__all__ = ["derive_geometry"]
+__all__ = ["admitted_shell_reynolds", "derive_geometry"]

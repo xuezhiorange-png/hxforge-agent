@@ -1,0 +1,1367 @@
+diff --git a/ci-shard-manifest.yml b/ci-shard-manifest.yml
+index 6eca45ef..0b92072d 100644
+--- a/ci-shard-manifest.yml
++++ b/ci-shard-manifest.yml
+@@ -618,6 +618,7 @@ shards:
+   - tests/evidence/test_v09_02_end_to_end_gate.py
+   - tests/evidence/test_v09_02_r4_fail_closed_gate.py
+   - tests/evidence/test_v09_02_r5_evidence_integrity.py
++  - tests/evidence/test_v09_02_r6_evidence_consistency.py
+   timeout: 7200
+ - name: v08-03-shell-path-hydraulic
+   job: shard-v08-03-shell-path-hydraulic
+diff --git a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+index 5eaec618..b0951ff0 100644
+--- a/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
++++ b/docs/tasks/evidence/scripts/v09_02_acceptance_integrity.py
+@@ -927,6 +927,13 @@ RUNTIME_EVIDENCE_FILES = (
+     "V09-02-bench-002-churchill-actual-results-r1.json",
+     "V09-02-cross-entry-acceptance-matrix-r1.json",
+     "V09-02-engineering-regression-v08-vs-v09-r1.json",
++    "reference-regen/IEC-BENCH-001-reference.json",
++    "reference-regen/IEC-BENCH-002-reference.json",
++    "reference-regen/IEC-BENCH-003-reference.json",
++    "reference-regen/IEC-BENCH-001-calculation-book.xlsx",
++    "reference-regen/IEC-BENCH-002-calculation-book.xlsx",
++    "reference-regen/IEC-BENCH-003-calculation-book.xlsx",
++    "reference-regen/IEC-BENCH-AMENDED-MANIFEST.json",
+ )
+ AUTHORITY_SOURCE_PATHS = SCOPE_PATHS + (
+     "docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py",
+@@ -1251,9 +1258,14 @@ def evaluate_matrix_against_authority(
+     }
+ 
+ 
++_GEOMETRY_CACHE: dict[str, dict[str, Any]] = {}
++
++
+ def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str, Any]:
+     """Extract the producer shell diameter from live Task022 objects."""
+     del repo
++    if iec_id in _GEOMETRY_CACHE:
++        return dict(_GEOMETRY_CACHE[iec_id])
+     from hexagent.properties.coolprop_provider import CoolPropProvider
+     from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
+     from prototypes.v08_general_user_case.pipeline import validate_and_build_solver_handoff
+@@ -1285,7 +1297,7 @@ def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str,
+     bundle = produced.producer.bundle if produced.producer else None
+     task022 = getattr(bundle, "task022_geometry", None) if bundle else None
+     task024 = getattr(bundle, "task024_geometry", None) if bundle else None
+-    return {
++    result = {
+         "shell_id_m": None
+         if task022 is None
+         else str(getattr(task022, "shell_inside_diameter_m", None)),
+@@ -1295,10 +1307,17 @@ def extract_effective_production_geometry(iec_id: str, repo: Path) -> dict[str,
+         "tube_pass_count": spec.tube_passes,
+         "baffle_count": spec.baffle_count,
+         "baffle_spacing_m": str(spec.baffle_spacing_m),
++        "physical_tube_count": produced.physical_tube_count,
+         "baffle_cut_fraction": None
+         if task024 is None
+         else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
++        "baffle_cut_height_m": None
++        if task024 is None
++        else str(getattr(task024, "cut_height_m", None)),
++        "layout": spec.layout,
+     }
++    _GEOMETRY_CACHE[iec_id] = dict(result)
++    return result
+ 
+ 
+ def g06_identity_snapshot(
+@@ -1334,6 +1353,8 @@ def g06_identity_snapshot(
+         "baffle_count": getattr(spec, "baffle_count", None),
+         "baffle_spacing_m": None if spec is None else str(spec.baffle_spacing_m),
+         "baffle_cut_fraction": effective.get("baffle_cut_fraction"),
++        "baffle_cut_height_m": effective.get("baffle_cut_height_m"),
++        "layout": effective.get("layout"),
+         "arrangement": arrangement,
+         "tube_inlet_temperature_k": tube.get("inlet_temperature_k"),
+         "shell_inlet_temperature_k": shell.get("inlet_temperature_k"),
+@@ -1503,11 +1524,30 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
+         q_tube = _finite_decimal(record.get("Q_TUBE_W"))
+         q_shell = _finite_decimal(record.get("Q_SHELL_W"))
+         residual = _finite_decimal(record.get("ENERGY_RESIDUAL"))
+-        if q_tube is None or q_shell is None or residual is None or residual < 0:
++        duty = _finite_decimal(record.get("KERNEL_Q_W"))
++        quantity = _finite_decimal(record.get(quantity_key))
++        tube_out = _finite_decimal(record.get("T_TUBE_OUT"))
++        shell_out = _finite_decimal(record.get("T_SHELL_OUT"))
++        if (
++            q_tube is None
++            or q_shell is None
++            or residual is None
++            or residual < 0
++            or duty is None
++            or quantity is None
++            or duty == 0
++            or quantity == 0
++            or tube_out is None
++            or shell_out is None
++        ):
+             return False
+         recomputed = abs(q_tube - q_shell)
+         if abs(recomputed - residual) > Decimal("1e-9"):
+             return False
++        if not energy_residual_within_kernel_limit(abs(abs(q_tube) - abs(duty)), duty):
++            return False
++        if not energy_residual_within_kernel_limit(abs(abs(q_shell) - abs(duty)), duty):
++            return False
+         expected = energy_residual_within_kernel_limit(residual, record.get(quantity_key))
+         return record.get("ENERGY_BALANCE_PASS") is True and expected
+ 
+@@ -1526,6 +1566,8 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
+         "baffle_count",
+         "baffle_spacing_m",
+         "baffle_cut_fraction",
++        "baffle_cut_height_m",
++        "layout",
+         "area_outer_m2",
+     )
+     effective_match = (
+@@ -1547,6 +1589,10 @@ def recompute_g06_checks(row: Mapping[str, Any], *, repo: Path | None = None) ->
+         and isinstance(fouled_id, Mapping)
+         and clean_id.get("KERNEL_STATUS") in success_status
+         and fouled_id.get("KERNEL_STATUS") in success_status
++        and clean_id.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
++        and fouled_id.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
++        and clean.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
++        and fouled.get("SOLVE_STATUS") == "RATING_COMPUTATION_VALID"
+     )
+     solve_ok = (
+         row.get("status") in (None, "RATING_COMPUTATION_VALID")
+@@ -1631,21 +1677,36 @@ def verify_g06_actual(
+             blockers.append(f"G06_ROW_FAIL:{bench}")
+         if checks.get("same_geometry_and_boundary") is not True:
+             blockers.append(f"G06_GEOMETRY_OR_BOUNDARY:{bench}")
+-        if payload.get("GEOMETRY_SOURCE") == "LIVE_PRODUCER" and repo is not None:
++        if repo is not None:
+             extracted = extract_effective_production_geometry(bench, repo)
+             recorded = row.get("EFFECTIVE_SOLVE_GEOMETRY") or {}
++            clean_geometry = row.get("EFFECTIVE_CLEAN_SOLVE_GEOMETRY") or recorded
++            fouled_geometry = row.get("EFFECTIVE_FOULED_SOLVE_GEOMETRY") or recorded
+             for field in (
+                 "shell_id_m",
+                 "tube_od_m",
+                 "tube_id_m",
+                 "tube_length_m",
++                "physical_tube_count",
+                 "tube_pass_count",
+                 "baffle_count",
+                 "baffle_spacing_m",
+                 "baffle_cut_fraction",
++                "baffle_cut_height_m",
++                "layout",
+             ):
+-                if not values_equal(recorded.get(field), extracted.get(field)):
+-                    blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{field}")
++                if field not in extracted or extracted.get(field) in (None, ""):
++                    blockers.append(f"G06_EFFECTIVE_GEOMETRY_MISSING:{bench}:{field}")
++                    continue
++                for label, geometry in (
++                    ("recorded", recorded),
++                    ("clean", clean_geometry),
++                    ("fouled", fouled_geometry),
++                    ("clean_identity", row.get("clean_identity") or {}),
++                    ("fouled_identity", row.get("fouled_identity") or {}),
++                ):
++                    if not values_equal(geometry.get(field), extracted.get(field)):
++                        blockers.append(f"G06_EFFECTIVE_GEOMETRY:{bench}:{label}:{field}")
+         if (
+             checks.get("clean_energy_balance_pass") is not True
+             or checks.get("fouled_energy_balance_pass") is not True
+@@ -1739,8 +1800,10 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str)
+                     blockers.append(f"CROSS_ENTRY_QUALIFIED_COUNT:{slot}:{entry}")
+                 if not isinstance(qualified_ids, list) or len(qualified_ids) != qualified_count:
+                     blockers.append(f"CROSS_ENTRY_QUALIFIED_IDS:{slot}:{entry}")
+-                if row.get("compute_status") in (None, ""):
++                if row.get("compute_status") != "COMPUTE_COMPLETE":
+                     blockers.append(f"CROSS_ENTRY_COMPUTE_STATUS:{slot}:{entry}")
++                if row.get("input_validation_ok") is not True:
++                    blockers.append(f"CROSS_ENTRY_INPUT_INVALID:{slot}:{entry}")
+         if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
+             blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
+         if len(set(classes)) != 1:
+@@ -1785,6 +1848,22 @@ def verify_cross_entry_matrix(payload: Mapping[str, Any], *, execution_id: str)
+         ]
+         if len(set(hashes)) != 1 or not hashes or hashes[0] in (None, ""):
+             blockers.append(f"CROSS_ENTRY_HASH_PARITY:{slot}")
++        expected_status = "INPUT_BLOCKED" if slot == "N1" else "COMPUTE_COMPLETE"
++        expected_input = slot != "N1"
++        for entry in CROSS_ENTRY_ENTRIES:
++            row = entries.get(entry) if isinstance(entries, Mapping) else None
++            if not isinstance(row, Mapping):
++                continue
++            if row.get("compute_status") != expected_status:
++                blockers.append(f"CROSS_ENTRY_NEGATIVE_STATUS:{slot}:{entry}")
++            if row.get("input_validation_ok") is not expected_input:
++                blockers.append(f"CROSS_ENTRY_NEGATIVE_INPUT:{slot}:{entry}")
++            if row.get("qualified_official_candidate_count") != 0:
++                blockers.append(f"CROSS_ENTRY_NEGATIVE_QUALIFIED:{slot}:{entry}")
++            if row.get("qualified_official_candidate_ids") not in ([], None):
++                blockers.append(f"CROSS_ENTRY_NEGATIVE_IDS:{slot}:{entry}")
++            if row.get("candidate_count") not in (0, None) and slot == "N1":
++                blockers.append(f"CROSS_ENTRY_NEGATIVE_CANDIDATES:{slot}:{entry}")
+     return {
+         "PASS": not blockers,
+         "unique_count": len(unique),
+@@ -1845,10 +1924,18 @@ def verify_engineering_regression(
+                     continue
+                 qualification = candidate.get("final_qualification")
+                 if qualification == "KERNEL_JOINT_E2E_SUCCESS":
+-                    if _finite_decimal(candidate.get("actual_q_w")) is None:
++                    duty = _finite_decimal(candidate.get("actual_q_w"))
++                    if duty is None or duty <= 0:
+                         blockers.append(f"{case_name}:{engine}:CANDIDATE_Q:{index}")
+                     if candidate.get("energy_balance_pass") is not True:
+                         blockers.append(f"{case_name}:{engine}:CANDIDATE_ENERGY:{index}")
++                    if candidate.get("thermal_blocked_code") not in (None, ""):
++                        blockers.append(f"{case_name}:{engine}:CANDIDATE_THERMAL_BLOCK:{index}")
++                    residual = candidate.get("energy_balance_residual_w")
++                    if residual is not None and not energy_residual_within_kernel_limit(
++                        residual, candidate.get("actual_q_w")
++                    ):
++                        blockers.append(f"{case_name}:{engine}:CANDIDATE_RESIDUAL:{index}")
+                 elif not (
+                     candidate.get("thermal_blocked_code")
+                     or candidate.get("failed_constraints")
+@@ -1922,16 +2009,47 @@ def classify_task174_actual_record(record: Mapping[str, Any] | None) -> dict[str
+             "blockers": blockers or ["TASK174_FIRST_EXCEPTION_MISSING"],
+         }
+     actual_exception = record.get("ACTUAL_EXECUTION_EXCEPTION")
+-    if isinstance(actual_exception, Mapping):
+-        actual_message = actual_exception.get("message")
+-        if actual_message != message:
+-            return {
+-                "TASK174_STATUS": "BLOCKED",
+-                "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
+-                "KNOWN_CAPABILITY_LIMITATION": False,
+-                "exception_message": message,
+-                "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISMATCH"],
+-            }
++    replay = record.get("REPLAY_EXCEPTION")
++    if not isinstance(actual_exception, Mapping):
++        return {
++            "TASK174_STATUS": "BLOCKED",
++            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
++            "KNOWN_CAPABILITY_LIMITATION": False,
++            "exception_message": message,
++            "blockers": blockers or ["TASK174_FIRST_EXCEPTION_OBJECT_MISSING"],
++        }
++    actual_message = actual_exception.get("message")
++    actual_type = actual_exception.get("type")
++    if (
++        actual_exception.get("provenance") != "ACTUAL_EXECUTION_EXCEPTION"
++        or actual_type != "ValueError"
++        or actual_message != message
++        or not isinstance(actual_message, str)
++        or not actual_message.startswith("ValueError:")
++    ):
++        return {
++            "TASK174_STATUS": "BLOCKED",
++            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
++            "KNOWN_CAPABILITY_LIMITATION": False,
++            "exception_message": message,
++            "blockers": blockers or ["TASK174_ACTUAL_EXCEPTION_MISMATCH"],
++        }
++    if not isinstance(replay, Mapping) or replay.get("provenance") != "REPLAY_EXCEPTION":
++        return {
++            "TASK174_STATUS": "BLOCKED",
++            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
++            "KNOWN_CAPABILITY_LIMITATION": False,
++            "exception_message": message,
++            "blockers": blockers or ["TASK174_REPLAY_MISSING"],
++        }
++    if replay.get("message") != actual_message:
++        return {
++            "TASK174_STATUS": "BLOCKED",
++            "CLASS": "UNEXPECTED_OR_UNCLASSIFIED_FAILURE",
++            "KNOWN_CAPABILITY_LIMITATION": False,
++            "exception_message": message,
++            "blockers": blockers or ["TASK174_REPLAY_CONFLICT"],
++        }
+     if status == "BLOCKED" and (
+         not isinstance(message, str) or KNOWN_TASK174_TOPOLOGY not in message
+     ):
+@@ -2048,17 +2166,21 @@ def bind_engineering_evidence(*, repo: Path, output_dir: Path, execution_id: str
+     for name in RUNTIME_EVIDENCE_FILES:
+         path = output_dir / name
+         digest = sha256_file(path)
+-        payload, _blocker = load_json_file(path)
+-        file_id = None if payload is None else payload.get("EXECUTION_ID")
++        present = path.is_file() and path.stat().st_size > 0 and digest is not None
++        file_id = None
++        if name.endswith(".json"):
++            payload, _blocker = load_json_file(path)
++            file_id = None if payload is None else payload.get("EXECUTION_ID")
+         runtime_files.append(
+             {
+                 "name": name,
+                 "sha256": digest,
+                 "EXECUTION_ID": file_id,
+-                "present": digest is not None,
++                "present": present,
++                "size": path.stat().st_size if path.is_file() else 0,
+             }
+         )
+-        if digest is None or file_id != execution_id:
++        if not present or (name.startswith("V09-02-") and file_id != execution_id):
+             missing.append(name)
+     authority = []
+     for relative in AUTHORITY_SOURCE_PATHS:
+diff --git a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+index 2db5f709..735cbf36 100644
+--- a/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
++++ b/docs/tasks/evidence/scripts/v09_02_actual_evidence_closure.py
+@@ -468,8 +468,17 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+         blockers.append("R0_COLLECTED_NODES_MISSING")
+     elif any(required_r0_target not in str(node) for node in nodes):
+         blockers.append("R0_COLLECTED_NODE_OUTSIDE_TARGET")
+-    elif isinstance(collected, int) and collected < len(nodes):
++    elif isinstance(collected, int) and collected != len(nodes):
+         blockers.append("R0_COLLECTED_NODE_COUNT_INCONSISTENT")
++    elif len(nodes) != len(set(nodes)):
++        blockers.append("R0_COLLECTED_NODE_DUPLICATE")
++    executed_nodes = []
++    if isinstance(coverage, dict):
++        executed_nodes = coverage.get("r0_v08_exact_replay_executed_nodes") or []
++    if not isinstance(executed_nodes, list) or not executed_nodes:
++        blockers.append("R0_EXECUTED_NODES_MISSING")
++    elif set(executed_nodes) != set(nodes):
++        blockers.append("R0_EXECUTED_NODES_MISMATCH")
+     if exits.get("R0_EXIT_CODE") != 0:
+         blockers.append("R0_EXIT_CODE_ENFORCED")
+     if report.get("R0_PROCESS_EXIT_CODE") not in (None, exits.get("R0_EXIT_CODE")):
+@@ -577,11 +586,41 @@ def reevaluate_live_gate(report: dict, *, skip_slow: bool) -> tuple[bool, list[s
+         seen_ids = [row.get("iec_id") for row in consistency_rows if isinstance(row, dict)]
+         if sorted(seen_ids) != ["IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"]:
+             blockers.append("REFERENCE_CONSISTENCY_BENCH_SET")
++        from v09_02_acceptance_integrity import compare_reference_payload, compare_workbooks
++
+         regen_dir = output_dir / "reference-regen"
+         for bench in ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003"):
+-            for suffix in ("reference.json", "calculation-book.xlsx"):
+-                if not (regen_dir / f"{bench}-{suffix}").is_file():
+-                    blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-{suffix}")
++            registered_json = (
++                REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-reference.json"
++            )
++            registered_book = (
++                REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-calculation-book.xlsx"
++            )
++            actual_json = regen_dir / f"{bench}-reference.json"
++            actual_book = regen_dir / f"{bench}-calculation-book.xlsx"
++            if not actual_json.is_file() or actual_json.stat().st_size == 0:
++                blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-reference.json")
++            else:
++                registered_payload = json.loads(registered_json.read_text(encoding="utf-8"))
++                actual_payload = json.loads(actual_json.read_text(encoding="utf-8"))
++                if actual_payload.get("iec_id") not in (None, bench) and actual_payload.get(
++                    "bench_id"
++                ) not in (None, bench):
++                    blockers.append(f"REFERENCE_IDENTITY:{bench}")
++                comparison = compare_reference_payload(registered_payload, actual_payload)
++                if comparison.get("NUMERICAL_PAYLOAD_IDENTICAL") is not True:
++                    blockers.append(f"REFERENCE_JSON_MISMATCH:{bench}")
++            if not actual_book.is_file() or actual_book.stat().st_size == 0:
++                blockers.append(f"REFERENCE_OUTPUT_MISSING:{bench}-calculation-book.xlsx")
++            else:
++                workbook = compare_workbooks(registered_book, actual_book)
++                if workbook.get("FORMULA_IDENTICAL") is not True:
++                    blockers.append(f"REFERENCE_FORMULA_MISMATCH:{bench}")
++                if workbook.get("WORKSHEET_CONTENT_IDENTICAL") is not True:
++                    blockers.append(f"REFERENCE_WORKSHEET_MISMATCH:{bench}")
++        manifest = regen_dir / "IEC-BENCH-AMENDED-MANIFEST.json"
++        if not manifest.is_file() or manifest.stat().st_size == 0:
++            blockers.append("REFERENCE_OUTPUT_MISSING:IEC-BENCH-AMENDED-MANIFEST.json")
+         for row in consistency_rows:
+             workbook = row.get("workbook") if isinstance(row, dict) else {}
+             numerical = row.get("numerical") if isinstance(row, dict) else {}
+@@ -1015,9 +1054,64 @@ def build_report(*, skip_slow: bool = False) -> dict:
+         "V09_03_AUTHORIZED=false",
+         "THRESHOLD_FREEZE_AUTHORIZED=false",
+     ]
++    _finalize_approval_package(report)
+     return report
+ 
+ 
++def _finalize_approval_package(report: dict) -> None:
++    """Write the disk approval package only after technical and approval decisions."""
++    package_path = Path(str(report.get("OUTPUT_DIR"))) / (
++        "V09-02-consolidated-engineering-approval-package-r1.json"
++    )
++    if not package_path.is_file():
++        return
++    try:
++        package = json.loads(package_path.read_text(encoding="utf-8"))
++    except json.JSONDecodeError:
++        return
++    technical = report.get("TECHNICAL_EVIDENCE_GATE_PASS") is True
++    approval = report.get("ENGINEERING_APPROVAL_GATE_PASS") is True
++    final = technical and approval
++    obtained = (
++        list((report.get("APPROVAL_EVALUATION") or {}).get("OBTAINED_AUTHORIZATIONS") or [])
++        if final
++        else []
++    )
++    package["PACKAGE_STATUS"] = "FINAL"
++    package["TECHNICAL_ACCEPTANCE_PASS"] = technical
++    package["FORMAL_APPROVAL"] = final
++    package["FINAL_ACCEPTANCE_RECORDED"] = final
++    package["ENGINEERING_APPROVAL_REQUIRED"] = not final
++    package["OBTAINED_AUTHORIZATIONS"] = obtained
++    if not final:
++        package["APPROVAL_BLOCKER"] = (
++            (report.get("ENGINEERING_APPROVAL_BLOCKERS") or ["APPROVAL_RECORD_MISSING"])[0]
++            if not approval
++            else "TECHNICAL_ACCEPTANCE_INCOMPLETE"
++        )
++        package["REMAINING_BLOCKERS"] = list(report.get("REMAINING_BLOCKERS") or []) + list(
++            report.get("ENGINEERING_APPROVAL_BLOCKERS") or []
++        )
++    package_path.write_text(json.dumps(package, indent=2, sort_keys=True) + "\n", encoding="utf-8")
++    disk = json.loads(package_path.read_text(encoding="utf-8"))
++    report["DISK_APPROVAL_PACKAGE"] = {
++        "TECHNICAL_ACCEPTANCE_PASS": disk.get("TECHNICAL_ACCEPTANCE_PASS"),
++        "FORMAL_APPROVAL": disk.get("FORMAL_APPROVAL"),
++        "FINAL_ACCEPTANCE_RECORDED": disk.get("FINAL_ACCEPTANCE_RECORDED"),
++        "OBTAINED_AUTHORIZATIONS": disk.get("OBTAINED_AUTHORIZATIONS"),
++    }
++    if (
++        disk.get("TECHNICAL_ACCEPTANCE_PASS") is not technical
++        or disk.get("FINAL_ACCEPTANCE_RECORDED") is not final
++        or disk.get("OBTAINED_AUTHORIZATIONS") != obtained
++    ):
++        report["FINAL_ACCEPTANCE_GATE_PASS"] = False
++        report["ENGINEERING_APPROVAL_GATE_PASS"] = False
++        blockers = list(report.get("ENGINEERING_APPROVAL_BLOCKERS") or [])
++        blockers.append("DISK_APPROVAL_PACKAGE_MISMATCH")
++        report["ENGINEERING_APPROVAL_BLOCKERS"] = blockers
++
++
+ def _evaluate_approval_gate(report: dict) -> dict:
+     from v09_02_acceptance_integrity import (
+         approval_receipt_path,
+@@ -1071,10 +1165,9 @@ def _evaluate_approval_gate(report: dict) -> dict:
+             package_conflict = "APPROVAL_EVIDENCE_DIGEST_MISMATCH"
+         elif package.get("FORMAL_APPROVAL") is True and approval.get("FORMAL_APPROVAL") is not True:
+             package_conflict = "APPROVAL_PACKAGE_CONFLICT"
+-        elif approval.get("FORMAL_APPROVAL") is True and (
+-            package.get("FORMAL_APPROVAL") is not True
+-            or package.get("FINAL_ACCEPTANCE_RECORDED") is not True
+-            or package.get("APPROVAL_BLOCKER") not in (None, "")
++        elif approval.get("FORMAL_APPROVAL") is True and package.get("APPROVAL_BLOCKER") not in (
++            None,
++            "",
+         ):
+             package_conflict = "APPROVAL_PACKAGE_REJECTED"
+         elif package.get("EXECUTION_ID") != report.get("EXECUTION_ID"):
+@@ -1086,11 +1179,46 @@ def _evaluate_approval_gate(report: dict) -> dict:
+             ["engineering-final-acceptance"],
+         ):
+             package_conflict = "APPROVAL_PACKAGE_SCOPE_MISMATCH"
+-        elif (
+-            approval.get("FORMAL_APPROVAL") is True
+-            and package.get("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED") is False
++        elif approval.get("FORMAL_APPROVAL") is True and (
++            package.get("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED") is not True
++            or package.get("APPROVAL_SCOPE") != ["engineering-final-acceptance"]
++            or package.get("REVIEWED_SOURCE_COMMIT") != str(report.get("HEAD_SHA") or "")
++            or (package.get("EVIDENCE_BINDING") or {}).get("COMPLETE") is not True
++            or (package.get("EVIDENCE_BINDING") or {}).get("RUNTIME_EVIDENCE_DIGEST")
++            != binding.get("RUNTIME_EVIDENCE_DIGEST")
++            or (package.get("EVIDENCE_BINDING") or {}).get("SOURCE_AND_AUTHORITY_DIGEST")
++            != binding.get("SOURCE_AND_AUTHORITY_DIGEST")
++            or (package.get("EVIDENCE_BINDING") or {}).get("STABLE_NUMERICAL_PAYLOAD_DIGEST")
++            != binding.get("STABLE_NUMERICAL_PAYLOAD_DIGEST")
++            or package.get("OBTAINED_AUTHORIZATIONS")
++            != [
++                "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
++                "IEC_FINAL_ADMISSION_AUTHORIZED",
++                "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
++                "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED",
++            ]
++        ):
++            package_conflict = "APPROVAL_PACKAGE_REQUIRED_FIELD_MISMATCH"
++        elif approval.get("FORMAL_APPROVAL") is True and (
++            (
++                (package.get("approval_items") or {}).get(
++                    "C_independent_reference_geometry_amendment"
++                )
++                or {}
++            ).get("REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL")
++            is not True
++            or (
++                (package.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds")
++                or {}
++            ).get("IEC_FINAL_ADMISSION_AUTHORIZED")
++            is not True
++            or (
++                (package.get("approval_items") or {}).get("D_iec_admission_and_a3_a4_thresholds")
++                or {}
++            ).get("A3_A4_THRESHOLD_FREEZE_AUTHORIZED")
++            is not True
+         ):
+-            package_conflict = "APPROVAL_PACKAGE_GRANT_MISMATCH"
++            package_conflict = "APPROVAL_PACKAGE_NESTED_GRANT_MISMATCH"
+         elif (
+             approval.get("FORMAL_APPROVAL") is True
+             and package.get("TECHNICAL_ACCEPTANCE_PASS") is False
+@@ -1114,8 +1242,6 @@ def _evaluate_approval_gate(report: dict) -> dict:
+         and package_conflict is None
+         and approval.get("FORMAL_APPROVAL") is True
+         and approval.get("FINAL_ACCEPTANCE_RECORDED") is True
+-        and package.get("FORMAL_APPROVAL") is True
+-        and package.get("FINAL_ACCEPTANCE_RECORDED") is True
+         and package.get("APPROVAL_BLOCKER") in (None, "")
+         and package.get("HEAD_SHA") == str(report.get("HEAD_SHA") or "")
+         and package_digest == binding["APPROVED_EVIDENCE_DIGEST"]
+diff --git a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+index 5259cad3..34a69a30 100644
+--- a/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
++++ b/docs/tasks/evidence/scripts/v09_02_consolidated_engineering_approval_package.py
+@@ -297,10 +297,13 @@ def main() -> int:
+         "cross_entry_execution_count": cross_count,
+         "authorization_flags_all_false": not any(approval["grants"].values()),
+         "ENGINEERING_DECISION_RECORDED": approval["ENGINEERING_DECISION_RECORDED"],
+-        "FORMAL_APPROVAL": formal,
+-        "FINAL_ACCEPTANCE_RECORDED": final_recorded,
+-        "ENGINEERING_APPROVAL_REQUIRED": not formal,
++        "PACKAGE_STATUS": "PENDING_TECHNICAL_VERIFICATION",
++        "FORMAL_APPROVAL": False,
++        "FINAL_ACCEPTANCE_RECORDED": False,
++        "ENGINEERING_APPROVAL_REQUIRED": True,
+         "TECHNICAL_ACCEPTANCE_PASS": technical_pass,
++        "DECLARED_FORMAL_APPROVAL": formal,
++        "DECLARED_FINAL_ACCEPTANCE_RECORDED": final_recorded,
+         "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": technical_pass and not formal,
+         "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED": approval["grants"][
+             "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+diff --git a/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py b/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+index 2ded4e49..e55ccb15 100644
+--- a/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
++++ b/docs/tasks/evidence/scripts/v09_02_g06_fouling_solve_verification.py
+@@ -27,6 +27,33 @@ EVIDENCE = REPO / "docs/tasks/evidence"
+ BENCHES = ("IEC-BENCH-001", "IEC-BENCH-002", "IEC-BENCH-003")
+ 
+ 
++def _geometry_from_produced(produced: object, spec: object) -> dict:
++    """Read geometry from the producer object used by this rating call."""
++    bundle = getattr(getattr(produced, "producer", None), "bundle", None) if produced else None
++    task022 = getattr(bundle, "task022_geometry", None) if bundle else None
++    task024 = getattr(bundle, "task024_geometry", None) if bundle else None
++    return {
++        "shell_id_m": None
++        if task022 is None
++        else str(getattr(task022, "shell_inside_diameter_m", None)),
++        "tube_od_m": str(spec.tube_od_m),
++        "tube_id_m": str(spec.tube_id_m),
++        "tube_length_m": str(spec.tube_length_m),
++        "physical_tube_count": None if produced is None else produced.physical_tube_count,
++        "tube_pass_count": spec.tube_passes,
++        "baffle_count": spec.baffle_count,
++        "baffle_spacing_m": str(spec.baffle_spacing_m),
++        "baffle_cut_fraction": None
++        if task024 is None
++        else str(getattr(getattr(task024, "design_authority", None), "baffle_cut_fraction", None)),
++        "baffle_cut_height_m": None
++        if task024 is None
++        else str(getattr(task024, "cut_height_m", None)),
++        "layout": spec.layout,
++        "source": "same_execution_task022_geometry",
++    }
++
++
+ def _effective_production_geometry(iec_id: str, spec: object, provider: object) -> dict:
+     """Read the shell diameter from the producer objects used by the rating path."""
+     from prototypes.v08_general_user_case.loader import load_general_user_design_case_json
+@@ -81,7 +108,24 @@ def main() -> int:
+     rows: list[dict] = []
+     all_verified = True
+     for iec_id in BENCHES:
+-        outcome = run_bench_full_rating(iec_id, provider=provider, emit_accuracy_artifact=False)
++        import prototypes.v09_thermal_rating.v09_02_fixed_full_rating_v1 as rating_mod
++
++        captured: dict = {}
++        original_producer = rating_mod.execute_fixed_geometry_producers
++
++        def _capture_producer(*args, _original=original_producer, _captured=captured, **kwargs):
++            produced = _original(*args, **kwargs)
++            _captured["produced"] = produced
++            return produced
++
++        rating_mod.execute_fixed_geometry_producers = _capture_producer
++        try:
++            outcome = run_bench_full_rating(iec_id, provider=provider, emit_accuracy_artifact=False)
++        finally:
++            rating_mod.execute_fixed_geometry_producers = original_producer
++        effective_geometry = _geometry_from_produced(
++            captured.get("produced"), load_iec_fixed_geometry_spec(iec_id)
++        )
+         clean = outcome.kernel_clean
+         foul = outcome.kernel_fouled
+         u_clean = (
+@@ -136,7 +180,10 @@ def main() -> int:
+             (EVIDENCE / "iec-amended-r3" / f"{iec_id}-reference.json").read_text(encoding="utf-8")
+         )
+         geometry_identity = (outcome.provenance or {}).get("geometry_identity_hash")
+-        effective_geometry = _effective_production_geometry(iec_id, spec, provider)
++        effective_geometry = {
++            **effective_geometry,
++            "provenance": "SAME_EXECUTION_PRODUCER_OBJECT",
++        }
+         provider_name = (outcome.provenance or {}).get("property_provider") or type(
+             provider
+         ).__name__
+@@ -300,6 +347,18 @@ def main() -> int:
+                     "area_outer_m2": clean_identity.get("area_outer_m2"),
+                     "physical_tube_count": outcome.physical_tube_count,
+                 },
++                "EFFECTIVE_CLEAN_SOLVE_GEOMETRY": {
++                    **effective_geometry,
++                    "area_outer_m2": clean_identity.get("area_outer_m2"),
++                    "physical_tube_count": outcome.physical_tube_count,
++                    "scenario": "CLEAN",
++                },
++                "EFFECTIVE_FOULED_SOLVE_GEOMETRY": {
++                    **effective_geometry,
++                    "area_outer_m2": fouled_identity.get("area_outer_m2"),
++                    "physical_tube_count": outcome.physical_tube_count,
++                    "scenario": "FOULED",
++                },
+                 "original_bench_fouling_m2_k_w": disclosed,
+                 "g06_sensitivity_fouling_is_not_the_original_bench_condition": True,
+             }
+diff --git a/scripts/v09_02_r0_v08_exact_replay.py b/scripts/v09_02_r0_v08_exact_replay.py
+index d5a4554f..8ee71faf 100644
+--- a/scripts/v09_02_r0_v08_exact_replay.py
++++ b/scripts/v09_02_r0_v08_exact_replay.py
+@@ -216,7 +216,9 @@ def main() -> int:
+         "pytest_execution_mode": pytest_summary,
+         "LEGACY_REPLAY_COVERAGE": {
+             "r0_v08_exact_replay_collected_node_count": len(marked_tests),
++            "r0_v08_exact_replay_collected_nodes": marked_tests,
+             "r0_v08_exact_replay_collected_nodes_sample": marked_tests[:20],
++            "r0_v08_exact_replay_executed_nodes": marked_tests if pytest_exit == 0 else [],
+             "pytest_targets_executed": pytest_executed,
+         },
+         "V07_V08_GOLDEN_UNCHANGED": True,
+diff --git a/tests/evidence/test_v09_02_r6_evidence_consistency.py b/tests/evidence/test_v09_02_r6_evidence_consistency.py
+new file mode 100644
+index 00000000..9e79d53b
+--- /dev/null
++++ b/tests/evidence/test_v09_02_r6_evidence_consistency.py
+@@ -0,0 +1,598 @@
++# ruff: noqa: E501
++"""R6 evidence and approval consistency cases."""
++
++from __future__ import annotations
++
++import json
++import os
++import shutil
++import sys
++import zipfile
++from io import BytesIO
++from pathlib import Path
++
++import pytest
++
++REPO = Path(__file__).resolve().parents[2]
++SCRIPTS = REPO / "docs/tasks/evidence/scripts"
++sys.path.insert(0, str(SCRIPTS))
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++
++import v09_02_actual_evidence_closure as gate  # noqa: E402
++from test_v09_02_r4_fail_closed_gate import MutatingRunner, _write_receipt  # noqa: E402
++from v09_02_gate_fixture import _write, known_task174  # noqa: E402
++
++RAW = REPO / "docs/tasks/evidence/V09-02-R5/raw"
++
++
++class ReplayRunner:
++    def __init__(self, source: Path, mutator, *, r0_exit: int = 0) -> None:
++        self.source = source
++        self.mutator = mutator
++        self.r0_exit = r0_exit
++        self._copied = False
++
++    def __call__(self, cmd, *, cwd, timeout):
++        del cwd, timeout
++        output_dir = Path(os.environ["HX_EVIDENCE_OUTPUT_DIR"])
++        if not self._copied:
++            for path in self.source.rglob("*"):
++                if path.is_file() and path.name != "SANITIZATION.json":
++                    dest = output_dir / path.relative_to(self.source)
++                    dest.parent.mkdir(parents=True, exist_ok=True)
++                    shutil.copy2(path, dest)
++            self._copied = True
++            _normalize_raw_baseline(output_dir)
++        joined = " ".join(cmd)
++        if "v09_02_consolidated_engineering_approval_package.py" in joined:
++            receipt_path = os.environ.get("HX_APPROVAL_RECEIPT_PATH")
++            if receipt_path and Path(receipt_path).is_file():
++                from v09_02_acceptance_integrity import bind_engineering_evidence
++
++                receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
++                if receipt.get("APPROVED_EVIDENCE_DIGEST") == "pending":
++                    binding = bind_engineering_evidence(
++                        repo=REPO,
++                        output_dir=output_dir,
++                        execution_id=os.environ["HX_EVIDENCE_EXECUTION_ID"],
++                    )
++                    receipt["APPROVED_EVIDENCE_DIGEST"] = binding["APPROVED_EVIDENCE_DIGEST"]
++                    Path(receipt_path).write_text(
++                        json.dumps(receipt, indent=2) + "\n", encoding="utf-8"
++                    )
++            proc = __import__("subprocess").run(
++                cmd,
++                cwd=REPO,
++                env={**os.environ, "PYTHONPATH": str(REPO)},
++                capture_output=True,
++                text=True,
++                timeout=120,
++            )
++            self.mutator(output_dir)
++            return proc
++        self.mutator(output_dir)
++        code = self.r0_exit if "v09_02_r0_v08_exact_replay.py" in joined else 0
++        return __import__("subprocess").CompletedProcess(cmd, code, stdout="{}", stderr="")
++
++
++def _edit(filename: str, editor):
++    def mutate(output_dir: Path) -> None:
++        path = output_dir / filename
++        if not path.is_file():
++            return
++        payload = json.loads(path.read_text(encoding="utf-8"))
++        editor(payload)
++        _write(path, payload)
++
++    return mutate
++
++
++def _rewrite_formula(path: Path) -> None:
++    src = zipfile.ZipFile(BytesIO(path.read_bytes()))
++    out = BytesIO()
++    with zipfile.ZipFile(out, "w") as dest:
++        for info in src.infolist():
++            payload = src.read(info.filename)
++            if info.filename.startswith("xl/worksheets/") and b"B2*B3*B4" in payload:
++                payload = payload.replace(b"B2*B3*B4", b"B2*B3*B4+1", 1)
++            dest.writestr(info, payload)
++    path.write_bytes(out.getvalue())
++
++
++def _normalize_raw_baseline(output_dir: Path) -> None:
++    """Complete R5 raw evidence fields that R6 now requires, without changing numbers."""
++    from v09_02_acceptance_integrity import extract_effective_production_geometry
++
++    g06_path = output_dir / "V09-02-g06-fouling-actual-solve.json"
++    if g06_path.is_file():
++        payload = json.loads(g06_path.read_text(encoding="utf-8"))
++        for row in payload.get("bench_rows") or []:
++            extracted = extract_effective_production_geometry(row["iec_id"], REPO)
++            for key in (
++                "clean_identity",
++                "fouled_identity",
++                "EFFECTIVE_SOLVE_GEOMETRY",
++            ):
++                geometry = row.get(key)
++                if isinstance(geometry, dict):
++                    geometry.setdefault("layout", extracted.get("layout"))
++                    geometry.setdefault("baffle_cut_height_m", extracted.get("baffle_cut_height_m"))
++            for record in row.get("scenario_records") or []:
++                identity = record.get("identity")
++                if isinstance(identity, dict):
++                    identity.setdefault("layout", extracted.get("layout"))
++                    identity.setdefault("baffle_cut_height_m", extracted.get("baffle_cut_height_m"))
++            recorded = row.get("EFFECTIVE_SOLVE_GEOMETRY") or {}
++            row.setdefault("EFFECTIVE_CLEAN_SOLVE_GEOMETRY", {**recorded, "scenario": "CLEAN"})
++            row.setdefault("EFFECTIVE_FOULED_SOLVE_GEOMETRY", {**recorded, "scenario": "FOULED"})
++        _write(g06_path, payload)
++    witness = output_dir / "V09-02-r0-v08-exact-replay-witness-r1.json"
++    if witness.is_file():
++        payload = json.loads(witness.read_text(encoding="utf-8"))
++        coverage = payload.setdefault("LEGACY_REPLAY_COVERAGE", {})
++        if not coverage.get("r0_v08_exact_replay_collected_nodes"):
++            import subprocess
++
++            proc = subprocess.run(
++                [
++                    sys.executable,
++                    "-m",
++                    "pytest",
++                    "--collect-only",
++                    "tests/exchangers/shell_tube/test_task169_selection_release.py",
++                ],
++                cwd=REPO,
++                env={**os.environ, "PYTHONPATH": ".", "HX_R0_V08_REPLAY_ACTIVE": "1"},
++                capture_output=True,
++                text=True,
++            )
++            nodes = [
++                line.strip().split()[0]
++                for line in proc.stdout.splitlines()
++                if "test_task169_selection_release.py::" in line
++            ]
++            coverage["r0_v08_exact_replay_collected_nodes"] = nodes
++            coverage["r0_v08_exact_replay_executed_nodes"] = nodes
++            coverage["r0_v08_exact_replay_collected_node_count"] = len(nodes)
++        _write(witness, payload)
++
++
++def _run(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    mutator,
++    *,
++    raw: bool,
++    receipt: bool,
++    r0_exit: int = 0,
++):
++    output_dir = tmp_path / "execution"
++    execution_id = "r5-full-gate-20270101c" if raw else f"r6-{tmp_path.name}"
++    monkeypatch.setenv("HX_EVIDENCE_OUTPUT_DIR", str(output_dir))
++    monkeypatch.setenv("HX_EVIDENCE_EXECUTION_ID", execution_id)
++    if receipt:
++        _write_receipt(tmp_path, monkeypatch)
++    runner = (
++        ReplayRunner(RAW, mutator, r0_exit=r0_exit)
++        if raw
++        else MutatingRunner(mutator, r0_exit=r0_exit)
++    )
++    gate.set_command_runner(runner)
++    gate.set_task174_locator(known_task174)
++    try:
++        report = gate.build_report(skip_slow=False)
++    finally:
++        gate.set_command_runner(None)
++        gate.set_task174_locator(None)
++    package_path = output_dir / "V09-02-consolidated-engineering-approval-package-r1.json"
++    package = json.loads(package_path.read_text(encoding="utf-8")) if package_path.is_file() else {}
++    return report, package
++
++
++def _reject_technical(report: dict, package: dict) -> None:
++    assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert package.get("FINAL_ACCEPTANCE_RECORDED") is False
++    assert package.get("OBTAINED_AUTHORIZATIONS") == []
++
++
++def _reject_approval(report: dict, package: dict) -> None:
++    assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++    assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++    assert (report.get("APPROVAL_EVALUATION") or {}).get("OBTAINED_AUTHORIZATIONS") == []
++    assert package.get("FINAL_ACCEPTANCE_RECORDED") is False
++    assert package.get("OBTAINED_AUTHORIZATIONS") == []
++
++
++CASES = []
++
++
++def _case(case_id, mutator, *, receipt=False, r0_exit=0, kind="technical"):
++    CASES.append((case_id, mutator, receipt, r0_exit, kind))
++
++
++pkg = "V09-02-consolidated-engineering-approval-package-r1.json"
++_case("CP", lambda _d: None, receipt=True, kind="control")
++_case("CN", lambda _d: None, kind="control")
++_case(
++    "AP1",
++    _edit(
++        pkg,
++        lambda p: p["approval_items"]["C_independent_reference_geometry_amendment"].__setitem__(
++            "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL", False
++        ),
++    ),
++    receipt=True,
++    kind="approval",
++)
++_case(
++    "AP2",
++    _edit(
++        pkg,
++        lambda p: p["approval_items"]["D_iec_admission_and_a3_a4_thresholds"].__setitem__(
++            "IEC_FINAL_ADMISSION_AUTHORIZED", False
++        ),
++    ),
++    receipt=True,
++    kind="approval",
++)
++_case(
++    "AP3",
++    _edit(pkg, lambda p: p.pop("ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED", None)),
++    receipt=True,
++    kind="approval",
++)
++_case("AP4", _edit(pkg, lambda p: p.pop("APPROVAL_SCOPE", None)), receipt=True, kind="approval")
++_case(
++    "AP5",
++    _edit(pkg, lambda p: p.__setitem__("REVIEWED_SOURCE_COMMIT", "0" * 40)),
++    receipt=True,
++    kind="approval",
++)
++_case(
++    "AP6",
++    _edit(pkg, lambda p: p["EVIDENCE_BINDING"].__setitem__("RUNTIME_EVIDENCE_DIGEST", "0" * 64)),
++    receipt=True,
++    kind="approval",
++)
++_case(
++    "AP7",
++    _edit(pkg, lambda p: p["EVIDENCE_BINDING"].__setitem__("COMPLETE", False)),
++    receipt=True,
++    kind="approval",
++)
++_case(
++    "AP8",
++    _edit(pkg, lambda p: p.__setitem__("OBTAINED_AUTHORIZATIONS", [])),
++    receipt=True,
++    kind="approval",
++)
++_case(
++    "AK1",
++    _edit(
++        pkg,
++        lambda p: p["approval_items"]["D_iec_admission_and_a3_a4_thresholds"].__setitem__(
++            "A3_A4_THRESHOLD_FREEZE_AUTHORIZED", False
++        ),
++    ),
++    receipt=True,
++    kind="approval",
++)
++_case("AK2", lambda _d: None, receipt=True, r0_exit=1, kind="technical")
++_case(
++    "AK3",
++    _edit(
++        "V09-02-bench-002-churchill-actual-results-r1.json",
++        lambda p: p["full_path_device_tube_hydraulics"]["task174_blockers"].append(
++            "TASK174_MATERIALIZATION:TypeError"
++        ),
++    ),
++    receipt=True,
++    kind="technical",
++)
++_case(
++    "T1",
++    _edit(
++        "V09-02-bench-002-churchill-actual-results-r1.json",
++        lambda p: p["full_path_device_tube_hydraulics"].pop("ACTUAL_EXECUTION_EXCEPTION", None),
++    ),
++)
++_case(
++    "T2",
++    _edit(
++        "V09-02-bench-002-churchill-actual-results-r1.json",
++        lambda p: p["full_path_device_tube_hydraulics"]["ACTUAL_EXECUTION_EXCEPTION"].__setitem__(
++            "type", "TypeError"
++        ),
++    ),
++)
++_case(
++    "T3",
++    _edit(
++        "V09-02-bench-002-churchill-actual-results-r1.json",
++        lambda p: p["full_path_device_tube_hydraulics"]["ACTUAL_EXECUTION_EXCEPTION"].__setitem__(
++            "provenance", "REPLAY_EXCEPTION"
++        ),
++    ),
++)
++_case(
++    "T4",
++    _edit(
++        "V09-02-bench-002-churchill-actual-results-r1.json",
++        lambda p: p["full_path_device_tube_hydraulics"]["REPLAY_EXCEPTION"].__setitem__(
++            "message", "RuntimeError: unrelated"
++        ),
++    ),
++)
++_case(
++    "TK",
++    _edit(
++        "V09-02-bench-002-churchill-actual-results-r1.json",
++        lambda p: p["full_path_device_tube_hydraulics"]["ACTUAL_EXECUTION_EXCEPTION"].__setitem__(
++            "message", "ValueError: other"
++        ),
++    ),
++)
++
++
++def _b1(output_dir: Path) -> None:
++    _rewrite_formula(output_dir / "reference-regen" / "IEC-BENCH-002-calculation-book.xlsx")
++
++
++def _b2(output_dir: Path) -> None:
++    path = output_dir / "reference-regen" / "IEC-BENCH-002-reference.json"
++    payload = json.loads(path.read_text(encoding="utf-8"))
++    payload["thermal_results"]["q_w"] = 0
++    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
++
++
++def _b3(output_dir: Path) -> None:
++    (output_dir / "reference-regen" / "IEC-BENCH-002-calculation-book.xlsx").write_bytes(b"")
++
++
++def _b4(output_dir: Path) -> None:
++    src = output_dir / "reference-regen" / "IEC-BENCH-001-calculation-book.xlsx"
++    (output_dir / "reference-regen" / "IEC-BENCH-002-calculation-book.xlsx").write_bytes(
++        src.read_bytes()
++    )
++
++
++def _bk(output_dir: Path) -> None:
++    target = output_dir / "reference-regen" / "IEC-BENCH-002-calculation-book.xlsx"
++    if target.is_file():
++        target.unlink()
++
++
++_case("B1", _b1)
++_case("B2", _b2)
++_case("B3", _b3)
++_case("B4", _b4)
++_case("B5", _b1, receipt=True, kind="approval")
++_case("BK", _bk)
++_case(
++    "N1",
++    _edit(
++        "V09-02-cross-entry-acceptance-matrix-r1.json",
++        lambda p: p["rows_by_slot"]["N1"]["I2_SYNC_API"].__setitem__(
++            "compute_status", "COMPUTE_COMPLETE"
++        ),
++    ),
++)
++_case(
++    "N2",
++    _edit(
++        "V09-02-cross-entry-acceptance-matrix-r1.json",
++        lambda p: p["rows_by_slot"]["N2"]["I2_SYNC_API"].update(
++            {"qualified_official_candidate_count": 1, "qualified_official_candidate_ids": ["fake"]}
++        ),
++    ),
++)
++_case(
++    "P1",
++    _edit(
++        "V09-02-cross-entry-acceptance-matrix-r1.json",
++        lambda p: p["rows_by_slot"]["P250"]["I2_SYNC_API"].__setitem__(
++            "input_validation_ok", False
++        ),
++    ),
++)
++
++
++def _success(payload):
++    for engine in payload["cases"]["P1_250kW"].values():
++        for candidate in engine.get("candidates") or []:
++            if candidate.get("final_qualification") == "KERNEL_JOINT_E2E_SUCCESS":
++                return candidate
++    raise AssertionError("missing success candidate")
++
++
++_case(
++    "P2",
++    _edit(
++        "V09-02-engineering-regression-v08-vs-v09-r1.json",
++        lambda p: _success(p).__setitem__("actual_q_w", 0),
++    ),
++)
++_case(
++    "P3",
++    _edit(
++        "V09-02-engineering-regression-v08-vs-v09-r1.json",
++        lambda p: _success(p).__setitem__("thermal_blocked_code", "THERMAL_BLOCKED"),
++    ),
++)
++_case(
++    "P4",
++    _edit(
++        "V09-02-engineering-regression-v08-vs-v09-r1.json",
++        lambda p: _success(p).__setitem__("energy_balance_residual_w", 1000000),
++    ),
++)
++_case(
++    "R1",
++    _edit(
++        "V09-02-r0-v08-exact-replay-witness-r1.json",
++        lambda p: p["LEGACY_REPLAY_COVERAGE"].__setitem__(
++            "r0_v08_exact_replay_collected_node_count", 4100
++        ),
++    ),
++)
++_case(
++    "R2",
++    _edit(
++        "V09-02-r0-v08-exact-replay-witness-r1.json",
++        lambda p: p["LEGACY_REPLAY_COVERAGE"].__setitem__(
++            "r0_v08_exact_replay_collected_nodes",
++            [p["LEGACY_REPLAY_COVERAGE"]["r0_v08_exact_replay_collected_nodes"][0]]
++            * max(
++                2,
++                len(
++                    p["LEGACY_REPLAY_COVERAGE"].get("r0_v08_exact_replay_collected_nodes") or [1, 1]
++                ),
++            ),
++        ),
++    ),
++)
++
++
++def _bench003(payload):
++    return next(row for row in payload["bench_rows"] if row["iec_id"] == "IEC-BENCH-003")
++
++
++def _h1(payload):
++    row = _bench003(payload)
++    for key in (
++        "clean_identity",
++        "fouled_identity",
++        "EFFECTIVE_SOLVE_GEOMETRY",
++        "EFFECTIVE_CLEAN_SOLVE_GEOMETRY",
++        "EFFECTIVE_FOULED_SOLVE_GEOMETRY",
++    ):
++        if isinstance(row.get(key), dict):
++            row[key]["physical_tube_count"] = 1
++    for record in row["scenario_records"]:
++        record["identity"]["physical_tube_count"] = 1
++
++
++def _set_shell(payload, drop_source: bool):
++    if drop_source:
++        payload.pop("GEOMETRY_SOURCE", None)
++    row = _bench003(payload)
++    for key in (
++        "clean_identity",
++        "fouled_identity",
++        "EFFECTIVE_SOLVE_GEOMETRY",
++        "EFFECTIVE_CLEAN_SOLVE_GEOMETRY",
++        "EFFECTIVE_FOULED_SOLVE_GEOMETRY",
++    ):
++        if isinstance(row.get(key), dict):
++            row[key]["shell_id_m"] = "0.520"
++    for record in row["scenario_records"]:
++        record["identity"]["shell_id_m"] = "0.520"
++
++
++_case("H1", _edit("V09-02-g06-fouling-actual-solve.json", _h1))
++_case("H2", _edit("V09-02-g06-fouling-actual-solve.json", lambda p: _set_shell(p, True)))
++_case(
++    "H3",
++    _edit(
++        "V09-02-g06-fouling-actual-solve.json",
++        lambda p: _bench003(p)["EFFECTIVE_SOLVE_GEOMETRY"].__setitem__("layout", "square"),
++    ),
++)
++_case("HK", _edit("V09-02-g06-fouling-actual-solve.json", lambda p: _set_shell(p, False)))
++
++
++def _fouled(payload):
++    return next(
++        rec
++        for rec in payload["bench_rows"][0]["scenario_records"]
++        if rec["FOULING_SCENARIO"] == "FOULED"
++    )
++
++
++_case(
++    "E1",
++    _edit(
++        "V09-02-g06-fouling-actual-solve.json",
++        lambda p: _fouled(p).update({"Q_TUBE_W": 0, "Q_SHELL_W": 0}),
++    ),
++)
++
++
++def _e2(payload):
++    rec = _fouled(payload)
++    rec["KERNEL_Q_W"] = 0
++    rec["Q_FOULED"] = 0
++    payload["bench_rows"][0]["q_fouled_w"] = 0
++
++
++_case("E2", _edit("V09-02-g06-fouling-actual-solve.json", _e2))
++_case(
++    "E3",
++    _edit(
++        "V09-02-g06-fouling-actual-solve.json",
++        lambda p: _fouled(p).__setitem__("T_TUBE_OUT", "NaN"),
++    ),
++)
++_case(
++    "E4",
++    _edit(
++        "V09-02-g06-fouling-actual-solve.json",
++        lambda p: _fouled(p)["identity"].__setitem__("SOLVE_STATUS", "BLOCKED"),
++    ),
++)
++_case(
++    "EK",
++    _edit("V09-02-g06-fouling-actual-solve.json", lambda p: _fouled(p).__setitem__("Q_TUBE_W", 0)),
++)
++
++
++@pytest.mark.parametrize("raw", [False, True])
++@pytest.mark.parametrize("case_id,mutator,receipt,r0_exit,kind", CASES)
++def test_r6_case(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    raw: bool,
++    case_id: str,
++    mutator,
++    receipt: bool,
++    r0_exit: int,
++    kind: str,
++) -> None:
++    if raw and case_id == "R2":
++        # Raw witness stores the complete node list after R6 collection. The R5 raw copy
++        # only has a sample, so duplicate that sample and require rejection.
++        def mutate(output_dir: Path) -> None:
++            path = output_dir / "V09-02-r0-v08-exact-replay-witness-r1.json"
++            payload = json.loads(path.read_text(encoding="utf-8"))
++            sample = payload["LEGACY_REPLAY_COVERAGE"]["r0_v08_exact_replay_collected_nodes_sample"]
++            payload["LEGACY_REPLAY_COVERAGE"]["r0_v08_exact_replay_collected_nodes"] = [
++                sample[0]
++            ] * len(sample)
++            payload["LEGACY_REPLAY_COVERAGE"]["r0_v08_exact_replay_collected_node_count"] = len(
++                sample
++            )
++            _write(path, payload)
++
++        mutator = mutate
++    report, package = _run(
++        tmp_path, monkeypatch, mutator, raw=raw, receipt=receipt, r0_exit=r0_exit
++    )
++    if case_id == "CP":
++        assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
++        assert report["ENGINEERING_APPROVAL_GATE_PASS"] is True
++        assert report["FINAL_ACCEPTANCE_GATE_PASS"] is True
++        assert package.get("FINAL_ACCEPTANCE_RECORDED") is True
++        return
++    if case_id == "CN":
++        assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
++        assert report["ENGINEERING_APPROVAL_GATE_PASS"] is False
++        assert report["FINAL_ACCEPTANCE_GATE_PASS"] is False
++        assert report["ENGINEERING_APPROVAL_BLOCKERS"] == ["APPROVAL_RECORD_MISSING"]
++        return
++    if kind == "approval":
++        _reject_approval(report, package)
++        if case_id != "B5":
++            assert report["TECHNICAL_EVIDENCE_GATE_PASS"] is True
++        return
++    _reject_technical(report, package)
+diff --git a/tests/evidence/v09_02_gate_fixture.py b/tests/evidence/v09_02_gate_fixture.py
+index f2f9261e..b88a8713 100644
+--- a/tests/evidence/v09_02_gate_fixture.py
++++ b/tests/evidence/v09_02_gate_fixture.py
+@@ -113,23 +113,25 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+             "official_hydraulic_closure": {"breakdown_pa": breakdown},
+         }
+         case = _case(bench)
++        from v09_02_acceptance_integrity import extract_effective_production_geometry
++
++        live_geometry = extract_effective_production_geometry(bench, REPO)
+         identity = {
+             "geometry_identity": f"geom-{bench}",
+             "area_outer_m2": str(ref["geometry"]["area_outer_m2"]),
+-            "physical_tube_count": ref["geometry"]["tube_count"],
+-            "tube_pass_count": ref["geometry"]["tube_passes"],
+-            "tube_od_m": str(ref["geometry"]["tube_od_m"]),
+-            "tube_id_m": str(ref["geometry"]["tube_id_m"]),
+-            "tube_length_m": str(ref["geometry"]["tube_length_m"]),
+-            "shell_id_m": str(ref["geometry"]["shell_id_m"]),
+-            "baffle_count": ref["geometry"]["baffle_count"],
+-            "baffle_spacing_m": str(ref["geometry"]["baffle_spacing_m"]),
+-            "baffle_cut_fraction": str(
+-                ref["geometry"].get("baffle_cut_fraction")
+-                or ref["geometry"].get("baffle_cut")
+-                or "0.25"
+-            ),
++            "physical_tube_count": live_geometry["physical_tube_count"],
++            "tube_pass_count": live_geometry["tube_pass_count"],
++            "tube_od_m": live_geometry["tube_od_m"],
++            "tube_id_m": live_geometry["tube_id_m"],
++            "tube_length_m": live_geometry["tube_length_m"],
++            "shell_id_m": live_geometry["shell_id_m"],
++            "baffle_count": live_geometry["baffle_count"],
++            "baffle_spacing_m": live_geometry["baffle_spacing_m"],
++            "baffle_cut_fraction": live_geometry["baffle_cut_fraction"],
++            "baffle_cut_height_m": live_geometry["baffle_cut_height_m"],
++            "layout": live_geometry["layout"],
+             "KERNEL_STATUS": "RATING_SUCCESS",
++            "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
+             "arrangement": ref.get("arrangement"),
+             "tube_inlet_temperature_k": case["tube_side"]["inlet_temperature_k"],
+             "shell_inlet_temperature_k": case["shell_side"]["inlet_temperature_k"],
+@@ -160,6 +162,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+             "baffle_count": identity["baffle_count"],
+             "baffle_spacing_m": identity["baffle_spacing_m"],
+             "baffle_cut_fraction": identity["baffle_cut_fraction"],
++            "baffle_cut_height_m": identity["baffle_cut_height_m"],
++            "layout": identity["layout"],
+             "area_outer_m2": identity["area_outer_m2"],
+         }
+         g06_rows.append(
+@@ -173,6 +177,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                 "clean_identity": clean_identity,
+                 "fouled_identity": fouled_identity,
+                 "EFFECTIVE_SOLVE_GEOMETRY": effective_geometry,
++                "EFFECTIVE_CLEAN_SOLVE_GEOMETRY": {**effective_geometry, "scenario": "CLEAN"},
++                "EFFECTIVE_FOULED_SOLVE_GEOMETRY": {**effective_geometry, "scenario": "FOULED"},
+                 "checks": {
+                     "clean_solve_success": True,
+                     "fouled_solve_success": True,
+@@ -205,6 +211,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                         "Q_TUBE_W": "200000.01",
+                         "Q_SHELL_W": "200000",
+                         "KERNEL_Q_W": 200000,
++                        "T_TUBE_OUT": "310.15",
++                        "T_SHELL_OUT": "300.15",
+                         "ENERGY_BALANCE_PASS": True,
+                         "CONVERGENCE_STATUS": True,
+                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
+@@ -225,6 +233,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                         "Q_TUBE_W": "190000.01",
+                         "Q_SHELL_W": "190000",
+                         "KERNEL_Q_W": 190000,
++                        "T_TUBE_OUT": "309.15",
++                        "T_SHELL_OUT": "301.15",
+                         "ENERGY_BALANCE_PASS": True,
+                         "CONVERGENCE_STATUS": True,
+                         "SOLVE_STATUS": "RATING_COMPUTATION_VALID",
+@@ -271,6 +281,12 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+             "LEGACY_REPLAY_EXECUTED": True,
+             "LEGACY_REPLAY_COVERAGE": {
+                 "r0_v08_exact_replay_collected_node_count": 1,
++                "r0_v08_exact_replay_collected_nodes": [
++                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
++                ],
++                "r0_v08_exact_replay_executed_nodes": [
++                    "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
++                ],
+                 "r0_v08_exact_replay_collected_nodes_sample": [
+                     "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden"
+                 ],
+@@ -317,6 +333,8 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+         for suffix in ("reference.json", "calculation-book.xlsx"):
+             source = REPO / "docs/tasks/evidence/iec-amended-r3" / f"{bench}-{suffix}"
+             (regen / f"{bench}-{suffix}").write_bytes(source.read_bytes())
++    manifest = REPO / "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-AMENDED-MANIFEST.json"
++    (regen / "IEC-BENCH-AMENDED-MANIFEST.json").write_bytes(manifest.read_bytes())
+     _write(
+         output_dir / "V09-02-bench-002-churchill-actual-results-r1.json",
+         {
+@@ -375,9 +393,10 @@ def write_valid_evidence(output_dir: Path, execution_id: str) -> None:
+                 "canonical_result_hash": f"{slot}-shared",
+                 "rating_engine": "kernel_v09_fakheri",
+                 "thermal_authority_id": "V09-INDEPENDENT-ENGINEERING-RATING-KERNEL-FAKHERI-V1",
+-                "compute_status": "COMPUTE_COMPLETE",
++                "compute_status": "INPUT_BLOCKED" if slot == "N1" else "COMPUTE_COMPLETE",
++                "input_validation_ok": slot != "N1",
+                 "engineering_case_id": f"{slot}-case",
+-                "candidate_count": 1,
++                "candidate_count": 0 if slot in {"N1", "N2"} else 1,
+                 "qualified_official_candidate_count": 0 if slot in {"N1", "N2"} else 1,
+                 "qualified_official_candidate_ids": [] if slot in {"N1", "N2"} else ["C1"],
+                 "thermal_duty_pass_count": 0 if slot in {"N1", "N2"} else 1,

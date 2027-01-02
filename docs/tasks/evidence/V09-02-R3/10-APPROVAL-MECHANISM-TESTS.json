@@ -1,0 +1,37 @@
+{
+  "67": {
+    "pytest": "test_67_invalid_approval_timestamp",
+    "expected": "APPROVAL_TIMESTAMP_INVALID"
+  },
+  "68": {
+    "pytest": "test_68_review_only_scope_cannot_grant_final_approval",
+    "expected": "APPROVAL_SCOPE_INSUFFICIENT"
+  },
+  "69": {
+    "pytest": "test_69_final_flag_without_threshold_and_iec_grants",
+    "expected": "PARTIAL_ENGINEERING_AUTHORIZATION"
+  },
+  "70": {
+    "pytest": "test_70_replaced_a4_is_not_covered_by_old_a3_digest",
+    "expected": "technical reject and binding is not the old A3 file digest"
+  },
+  "71": {
+    "pytest": "test_71_replaced_g06_is_not_covered_by_old_a3_digest",
+    "expected": "technical reject and binding is not the old A3 file digest"
+  },
+  "75": {
+    "pytest": "test_75_valid_technical_evidence_without_approval_record",
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false
+  },
+  "LIVE_GATE": {
+    "TECHNICAL_EVIDENCE_GATE_PASS": true,
+    "ENGINEERING_APPROVAL_GATE_PASS": false,
+    "FINAL_ACCEPTANCE_GATE_PASS": false,
+    "ENGINEERING_APPROVAL_BLOCKERS": [
+      "APPROVAL_RECORD_MISSING"
+    ],
+    "APPROVAL_RECORD_CREATED": false
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "register_id": "V09-02-ACCURACY-THRESHOLD-REGISTER-CANDIDATE-R1",
+  "status": "CANDIDATE_TECHNICAL_REVIEW_STANDARD",
+  "ACCURACY_THRESHOLD_FREEZE_AUTHORIZED": false,
+  "owner_approved_frozen": false,
+  "FORMAL_ACCURACY_ACCEPTANCE_PASS": false,
+  "note": "Candidate numerical-comparison bands for review. This file does not freeze a threshold and does not authorize formal accuracy acceptance. Historical registers are unchanged.",
+  "classes_kept_distinct": [
+    "EPS_SOLVER",
+    "EPS_ENERGY",
+    "EPS_FORMULA_IMPLEMENTATION",
+    "EPS_SAME_BASIS_NUMERICAL_COMPARISON",
+    "EPS_CORRELATION_UNCERTAINTY",
+    "EPS_DEVICE_PREDICTION"
+  ],
+  "same_basis_numerical_comparison": {
+    "h_tube": "REL<=0.01",
+    "h_shell": "REL<=0.01",
+    "r_wall": "REL<=0.01",
+    "r_fouling_inside": "REL<=0.01",
+    "r_fouling_outside": "REL<=0.01",
+    "U": "REL<=0.01",
+    "UA": "REL<=0.01",
+    "Q": "ABS_ERROR<=max(1 W, 0.01*|Q_ref|)",
+    "T_out_tube": "ABS_ERROR<=0.1 K",
+    "T_out_shell": "ABS_ERROR<=0.1 K",
+    "pressure_components_and_totals": "ABS_ERROR<=max(50 Pa, 0.05*|dp_ref|)"
+  },
+  "not_device_prediction": true,
+  "development_freeze_gap": "Charter R2 required an owner freeze before model code. ACCURACY_THRESHOLD_FREEZE_AUTHORIZED remains false in r2, r3, the freeze proposal, and the final register. No pre-development freeze record is invented here."
+}

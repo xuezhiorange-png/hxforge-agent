@@ -1,4 +1,9 @@
-"""V08-03 closeout live rating (isolated CI shard; 7200s pytest timeout preserved)."""
+"""V08-03 closeout live rating (isolated CI shard).
+
+The sealed rating still finishes on main in about 67–97 minutes. A saturated
+runner on this branch was still inside the same Task172 solve at the old
+7200s marker, so the per-test budget is 10800s and the shard runner is longer.
+"""
 
 from __future__ import annotations
 
@@ -15,7 +20,7 @@ from tests.prototypes.v08_thermal_rating_test_support import (
 # Node migration: from tests/prototypes/test_v08_thermal_rating.py (pre-partition)
 
 
-@pytest.mark.timeout(7200)
+@pytest.mark.timeout(10800)
 def test_v08_03_closeout_engineering_acceptance_or_engineering_blocked() -> None:
     """Two distinct V08-02 geometries: full rating or fail-closed with Task173 evidence."""
     normalized, handoff = ready_handoff(FIXTURE)

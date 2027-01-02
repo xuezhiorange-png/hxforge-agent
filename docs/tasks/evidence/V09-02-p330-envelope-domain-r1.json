@@ -1,0 +1,466 @@
+{
+  "authority_id": "V09-02-P330-ENVELOPE-DOMAIN-R1",
+  "execution_identity": "OFFICIAL_V09",
+  "algorithms": {
+    "stage14": "symmetric_hole_cut_boundary",
+    "shell_mass_velocity": "admitted_bell_sm",
+    "nozzle_velocity_band_m_s": [
+      1,
+      3
+    ],
+    "nozzle_selection": "strict_band_preferred"
+  },
+  "user_envelope": {
+    "max_shell_inside_diameter_m": "1.2",
+    "max_tube_length_m": "6.0",
+    "target_duty_w": "330000",
+    "max_tube_side_pressure_drop_pa": "1150",
+    "max_shell_side_pressure_drop_pa": "1180",
+    "tube_pass_count": 1,
+    "baffle_count": 4,
+    "placement_envelope": "existing builder tube_center_envelope_diameter_m = 0.9 * shell_inside_diameter_m"
+  },
+  "stopped_path": "580 mm shell / 211-tube length and baffle-density trials were not continued",
+  "return_loss": {
+    "screened_tube_pass_count": 1,
+    "return_member_in_screened_path": false,
+    "task028_unsupported_component_tokens": [
+      "PASS_PARTITION",
+      "RETURN_HEADER",
+      "RETURN_BEND",
+      "U_BEND"
+    ],
+    "admitted_return_coefficient": null
+  },
+  "full_path": "kernel nozzle full path: tube and shell internals plus nozzle loss at low_loss_sensitivity, mid_band, and high_loss_sensitivity",
+  "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 4,
+  "P330_JOINT_QUALIFIED_IDS": [
+    "SHELL_0.94_L6.0_N955",
+    "SHELL_1.00_L5.5_N1075",
+    "SHELL_1.00_L6.0_N1075",
+    "SHELL_1.20_L6.0_N1585"
+  ],
+  "calculated_boundary": {
+    "length_6m_baffles_4": "0.90 m / 871 tubes duty is below 330 kW with all three full-path scenarios inside budget; 0.94 m / 955 tubes meets duty and all three scenarios",
+    "shell_1m_baffles_4": "5.0 m duty is below 330 kW with all three full-path scenarios inside budget; 5.5 m meets duty and all three scenarios",
+    "shell_0p85_length_6m": "duty below 330 kW and high_loss_sensitivity shell margin is negative"
+  },
+  "rows": [
+    {
+      "shell_m": "0.85",
+      "length_m": "6.0",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "6.0",
+          "baffle_spacing_m": "1.200000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 769,
+      "resolved_baffle_cut": "0.1750522947368421052631578947",
+      "shell_to_bundle_diametral_clearance_m": "0.0830373764458119606049484689520829539643552335177",
+      "tube_dp_pa": "648.054",
+      "shell_dp_pa": "250.53862677467414779801447273634172537012359371577",
+      "internals_within_budget": true,
+      "q_w": "291723.7835122677",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "CONDITIONAL_MID_K_ONLY",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "768.247",
+          "shell_full_path_dp_pa": "1034.064626774674147798014473",
+          "tube_margin_pa": "381.753",
+          "shell_margin_pa": "145.935373225325852201985527",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "611.437",
+          "shell_full_path_dp_pa": "877.0526267746741477980144727",
+          "tube_margin_pa": "538.563",
+          "shell_margin_pa": "302.9473732253258522019855273",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "925.059",
+          "shell_full_path_dp_pa": "1191.074626774674147798014473",
+          "tube_margin_pa": "224.941",
+          "shell_margin_pa": "-11.074626774674147798014473",
+          "full_path_feasible": false
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1108234677020648692386177824",
+      "nozzle_shell_inside_diameter_m": "0.1428821346791958771621285241",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": false,
+      "status": "JOINT_RATED"
+    },
+    {
+      "shell_m": "0.90",
+      "length_m": "6.0",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "6.0",
+          "baffle_spacing_m": "1.200000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 871,
+      "resolved_baffle_cut": "0.2421047894736842105263157895",
+      "shell_to_bundle_diametral_clearance_m": "0.08232192542977511252110232528972935987680591361388",
+      "tube_dp_pa": "640.766",
+      "shell_dp_pa": "204.20005791238022363185677019142176679812923042007",
+      "internals_within_budget": true,
+      "q_w": "315074.94553451",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "ROBUST_THREE_K_PASS",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "759.833",
+          "shell_full_path_dp_pa": "987.0080579123802236318567702",
+          "tube_margin_pa": "390.167",
+          "shell_margin_pa": "192.9919420876197763681432298",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "603.254",
+          "shell_full_path_dp_pa": "830.2050579123802236318567702",
+          "tube_margin_pa": "546.746",
+          "shell_margin_pa": "349.7949420876197763681432298",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "916.412",
+          "shell_full_path_dp_pa": "1143.812057912380223631856770",
+          "tube_margin_pa": "233.588",
+          "shell_margin_pa": "36.187942087619776368143230",
+          "full_path_feasible": true
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1108167535862844882086278348",
+      "nozzle_shell_inside_diameter_m": "0.1428829781130923182213960168",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": false,
+      "status": "JOINT_RATED"
+    },
+    {
+      "shell_m": "0.94",
+      "length_m": "6.0",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "6.0",
+          "baffle_spacing_m": "1.200000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 955,
+      "resolved_baffle_cut": "0.2782099789473684210526315789",
+      "shell_to_bundle_diametral_clearance_m": "0.09340137147637170734667699110066519919311143246308",
+      "tube_dp_pa": "635.934",
+      "shell_dp_pa": "169.54838609664760264139271654753082370783905084369",
+      "internals_within_budget": true,
+      "q_w": "331507.7648383323",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "FULL_E2E_SUCCESS",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "754.342",
+          "shell_full_path_dp_pa": "951.9113860966476026413927165",
+          "tube_margin_pa": "395.658",
+          "shell_margin_pa": "228.0886139033523973586072835",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "597.898",
+          "shell_full_path_dp_pa": "795.2353860966476026413927165",
+          "tube_margin_pa": "552.102",
+          "shell_margin_pa": "384.7646139033523973586072835",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "910.786",
+          "shell_full_path_dp_pa": "1108.589386096647602641392717",
+          "tube_margin_pa": "239.214",
+          "shell_margin_pa": "71.410613903352397358607283",
+          "full_path_feasible": true
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1108120818780014520053005231",
+      "nozzle_shell_inside_diameter_m": "0.1428835768263793914212652850",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": true,
+      "status": "JOINT_RATED"
+    },
+    {
+      "shell_m": "1.00",
+      "length_m": "5.0",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "5.0",
+          "baffle_spacing_m": "1.000000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 1075,
+      "resolved_baffle_cut": "0.2472626736842105263157894737",
+      "shell_to_bundle_diametral_clearance_m": "0.0910681897552577511660428395288127419490094715277",
+      "tube_dp_pa": "622.921",
+      "shell_dp_pa": "197.42160416913175845533195752275264766520530598041",
+      "internals_within_budget": true,
+      "q_w": "321091.08999215614",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "ROBUST_THREE_K_PASS",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "740.505",
+          "shell_full_path_dp_pa": "979.2576041691317584553319575",
+          "tube_margin_pa": "409.495",
+          "shell_margin_pa": "200.7423958308682415446680425",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "584.234",
+          "shell_full_path_dp_pa": "822.7326041691317584553319575",
+          "tube_margin_pa": "565.766",
+          "shell_margin_pa": "357.2673958308682415446680425",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "896.775",
+          "shell_full_path_dp_pa": "1135.786604169131758455331958",
+          "tube_margin_pa": "253.225",
+          "shell_margin_pa": "44.213395830868241544668042",
+          "full_path_feasible": true
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1108150381344654693585203712",
+      "nozzle_shell_inside_diameter_m": "0.1428831968110002810074504868",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": false,
+      "status": "JOINT_RATED"
+    },
+    {
+      "shell_m": "1.00",
+      "length_m": "5.5",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "5.5",
+          "baffle_spacing_m": "1.100000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 1075,
+      "resolved_baffle_cut": "0.2472626736842105263157894737",
+      "shell_to_bundle_diametral_clearance_m": "0.0910681897552577511660428395288127419490094715277",
+      "tube_dp_pa": "626.631",
+      "shell_dp_pa": "178.47267346353209430347235594676995832142565237273",
+      "internals_within_budget": true,
+      "q_w": "340240.6946128658",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "FULL_E2E_SUCCESS",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "744.311",
+          "shell_full_path_dp_pa": "960.3176734635320943034723559",
+          "tube_margin_pa": "405.689",
+          "shell_margin_pa": "219.6823265364679056965276441",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "588.018",
+          "shell_full_path_dp_pa": "803.7906734635320943034723559",
+          "tube_margin_pa": "561.982",
+          "shell_margin_pa": "376.2093265364679056965276441",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "900.602",
+          "shell_full_path_dp_pa": "1116.846673463532094303472356",
+          "tube_margin_pa": "249.398",
+          "shell_margin_pa": "63.153326536467905696527644",
+          "full_path_feasible": true
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1108096171515873142375945305",
+      "nozzle_shell_inside_diameter_m": "0.1428838967330071369363004251",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": true,
+      "status": "JOINT_RATED"
+    },
+    {
+      "shell_m": "1.00",
+      "length_m": "6.0",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "6.0",
+          "baffle_spacing_m": "1.200000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 1075,
+      "resolved_baffle_cut": "0.2472626736842105263157894737",
+      "shell_to_bundle_diametral_clearance_m": "0.0910681897552577511660428395288127419490094715277",
+      "tube_dp_pa": "630.340",
+      "shell_dp_pa": "162.86106062221579572887813560223670488925590641851",
+      "internals_within_budget": true,
+      "q_w": "358040.35576010984",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "FULL_E2E_SUCCESS",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "748.108",
+          "shell_full_path_dp_pa": "944.7140606222157957288781356",
+          "tube_margin_pa": "401.892",
+          "shell_margin_pa": "235.2859393777842042711218644",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "591.796",
+          "shell_full_path_dp_pa": "788.1850606222157957288781356",
+          "tube_margin_pa": "558.204",
+          "shell_margin_pa": "391.8149393777842042711218644",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "904.419",
+          "shell_full_path_dp_pa": "1101.245060622215795728878136",
+          "tube_margin_pa": "245.581",
+          "shell_margin_pa": "78.754939377784204271121864",
+          "full_path_feasible": true
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1108046322776023667306440850",
+      "nozzle_shell_inside_diameter_m": "0.1428845524831205432370306450",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": true,
+      "status": "JOINT_RATED"
+    },
+    {
+      "shell_m": "1.20",
+      "length_m": "6.0",
+      "baffle_count": 4,
+      "requested_baffle_cut": "0.25",
+      "ladder": [
+        {
+          "tube_length_m": "6.0",
+          "baffle_spacing_m": "1.200000",
+          "baffle_count": 4
+        }
+      ],
+      "envelope_filter_messages": [
+        "applied max_shell_inside_diameter_m",
+        "applied max_tube_length_m"
+      ],
+      "physical_tube_count": 1585,
+      "resolved_baffle_cut": "0.2524205578947368421052631579",
+      "shell_to_bundle_diametral_clearance_m": "0.1102148586943935753966933423009960206614613667253",
+      "tube_dp_pa": "616.017",
+      "shell_dp_pa": "111.72059321128751761061612359515159982557526771997",
+      "internals_within_budget": true,
+      "q_w": "440988.66990601795",
+      "thermal_status": "RATING_SUCCESS",
+      "hydraulic_joint_class": "FULL_E2E_SUCCESS",
+      "hydraulic_blockers": [],
+      "full_path_scenarios": [
+        {
+          "scenario_key": "mid_band",
+          "tube_full_path_dp_pa": "732.624",
+          "shell_full_path_dp_pa": "892.6495932112875176106161236",
+          "tube_margin_pa": "417.376",
+          "shell_margin_pa": "287.3504067887124823893838764",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "low_loss_sensitivity",
+          "tube_full_path_dp_pa": "576.547",
+          "shell_full_path_dp_pa": "736.3875932112875176106161236",
+          "tube_margin_pa": "573.453",
+          "shell_margin_pa": "443.6124067887124823893838764",
+          "full_path_feasible": true
+        },
+        {
+          "scenario_key": "high_loss_sensitivity",
+          "tube_full_path_dp_pa": "888.701",
+          "shell_full_path_dp_pa": "1048.912593211287517610616124",
+          "tube_margin_pa": "261.299",
+          "shell_margin_pa": "131.087406788712482389383876",
+          "full_path_feasible": true
+        }
+      ],
+      "full_path_feasible": true,
+      "nozzle_tube_inside_diameter_m": "0.1107820965978370443856331895",
+      "nozzle_shell_inside_diameter_m": "0.1428876734892247806937967711",
+      "nozzle_strict_velocity": "PASS",
+      "joint_qualified": true,
+      "status": "JOINT_RATED"
+    }
+  ],
+  "authorization_flags_all_false": true,
+  "FORMAL_APPROVAL": false,
+  "CODE_COMPLIANCE_CLAIMED": false
+}

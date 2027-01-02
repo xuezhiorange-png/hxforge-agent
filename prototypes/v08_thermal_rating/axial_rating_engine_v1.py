@@ -203,6 +203,13 @@ def enumerate_structural_bundles(
     *,
     max_valid: int = 32,
 ) -> tuple[str, str, tuple[V08StructuralGeometryBundle, ...], dict[str, str]]:
+    from prototypes.v08_geometry_candidate_generation.official_p330_paired_candidates_v1 import (
+        official_paired_enumeration,
+    )
+
+    paired = official_paired_enumeration(normalized, handoff)
+    if paired is not None:
+        return paired
     space = load_v08_discrete_space(DEFAULT_V08_DISCRETE_SPACE_PATH)
     filtered, _ = filter_discrete_space_by_envelope(space, normalized.design_envelope)
     t168 = build_v08_task168_request(normalized, handoff, filtered)

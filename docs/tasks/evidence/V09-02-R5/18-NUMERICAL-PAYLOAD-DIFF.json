@@ -1,0 +1,17 @@
+{
+  "A3_PASS_COUNT": 30,
+  "A4_PASS_COUNT": 27,
+  "A3_REFERENCE_AND_ACTUAL_DIFF_COUNT": 0,
+  "A4_REFERENCE_AND_ACTUAL_DIFF_COUNT": 0,
+  "G06_SCENARIO_NUMERICAL_DIFF_COUNT": 0,
+  "GEOMETRY_EVIDENCE_CORRECTIONS": [
+    {
+      "iec_id": "IEC-BENCH-003",
+      "field": "shell_id_m",
+      "R4_G06_IDENTITY": "0.52",
+      "R5_G06_IDENTITY": "0.554",
+      "reason": "R5 records Task022 shell diameter. Production solve already used 0.554 m."
+    }
+  ],
+  "NUMERICAL_PAYLOAD_CHANGED": false
+}

@@ -1,0 +1,29 @@
+{
+  "proposal_id": "V09-02-G06-DTO-FIELD-CONTRACT-PROPOSAL-R1",
+  "status": "PROPOSAL_NOT_APPROVED",
+  "fields": {
+    "h_tube": "W/m2/K tube-side convection coefficient (Task026)",
+    "h_shell": "W/m2/K shell-side corrected coefficient (Task166)",
+    "A_inner": "m2 internal heat transfer area (Task025)",
+    "A_outer": "m2 outer tube surface area used for U·A product",
+    "r_conv_tube_outer_basis": "m2·K/W tube convection on outer-area basis",
+    "r_conv_shell_outer_basis": "m2·K/W shell convection on outer-area basis",
+    "r_wall_outer_basis": "m2·K/W wall conduction on outer-area basis",
+    "r_fi_outer_basis": "m2·K/W inside fouling on outer-area basis",
+    "r_fo_outer_basis": "m2·K/W outside fouling on outer-area basis",
+    "R_clean_outer": "m2·K/W sum without fouling terms",
+    "R_fouled_outer": "m2·K/W sum including fouling",
+    "U_clean_outer": "W/m2/K = 1/R_clean_outer",
+    "U_fouled_outer": "W/m2/K = 1/R_fouled_outer",
+    "UA_clean": "W/K using A_outer and U_clean_outer",
+    "UA_fouled": "W/K using A_outer and U_fouled_outer",
+    "U_actual": "W/m2/K used in bisection (must match fouling_scenario)",
+    "UA_actual": "W/K used in bisection",
+    "fouling_scenario": "CLEAN | FOULED | named scenario id",
+    "fouling_authority": "Task037 authority / scenario source"
+  },
+  "known_defects": [
+    "u_clean_outer_w_m2_k includes fouling terms from selected Task037 scenario",
+    "Kernel path hard-codes fouling_scenario=CLEAN without FOULED rating branch"
+  ]
+}

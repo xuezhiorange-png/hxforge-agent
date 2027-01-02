@@ -1,0 +1,44 @@
+{
+  "A1_A2_FROZEN_EVIDENCE_UNCHANGED": true,
+  "A1_A2_HASH_ROWS": [
+    {
+      "actual_sha256": "1d9c088836f9e49f635c4f8ab98fcf299f4cf0fe2f37b3e049941bd1616b4628",
+      "expected_sha256": "1d9c088836f9e49f635c4f8ab98fcf299f4cf0fe2f37b3e049941bd1616b4628",
+      "match": true,
+      "path": "docs/tasks/evidence/V09-02-a1-analytic-epsilon-ntu-reference-r2.json",
+      "present": true
+    },
+    {
+      "actual_sha256": "e03b39f04195ab19342a66f92d7340345fcf41a3474faa8bd585f5dc41be4db1",
+      "expected_sha256": "e03b39f04195ab19342a66f92d7340345fcf41a3474faa8bd585f5dc41be4db1",
+      "match": true,
+      "path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
+      "present": true
+    },
+    {
+      "actual_sha256": "89961aca9c364bcb779ba2886e7b31f32a393c7192f4a2ffc3e670d9e2d26135",
+      "expected_sha256": "89961aca9c364bcb779ba2886e7b31f32a393c7192f4a2ffc3e670d9e2d26135",
+      "match": true,
+      "path": "docs/tasks/evidence/V09-02-a1-a2-frozen-reference-r1.json",
+      "present": true
+    }
+  ],
+  "A1_ACTUAL_HASH_VERIFIED": true,
+  "A2_ACTUAL_HASH_VERIFIED": true,
+  "EXECUTION_ID": "r9-full-gate-20270102",
+  "FROZEN_IEC_FILE_COUNT": 15,
+  "FROZEN_IEC_MANIFEST_MATCH": true,
+  "FROZEN_IEC_MISMATCHES": [],
+  "FROZEN_IEC_MISMATCH_COUNT": 0,
+  "FROZEN_XLSX_EXPECTED_SHA256": {
+    "IEC-BENCH-001": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+    "IEC-BENCH-002": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+    "IEC-BENCH-003": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed"
+  },
+  "IEC_MANIFEST_SET": {
+    "BLOCKERS": [],
+    "FROZEN_IEC_FILE_COUNT": 15,
+    "FROZEN_IEC_MANIFEST_MATCH": true,
+    "mismatches": []
+  }
+}

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -124,12 +125,20 @@ def test_v09_02_official_cross_entry_execution(slot: str, ref: str | Path, entry
         assert_negative_engineering(slot, eng)
         if slot == "N1":
             assert eng.get("validation_blockers") or eng.get("compute_status") == "INPUT_BLOCKED"
+    from hexagent.engineering_compute.canonical_hash import canonical_engineering_result_hash
+
+    hash_input = {key: value for key, value in eng.items() if key != "canonical_result_hash"}
     summary = {
         **engineering_summary(eng),
         "entry": entry,
         "slot": slot,
         "rating_engine": _payload_provenance(payload).get("rating_engine"),
         "thermal_authority_id": _payload_provenance(payload).get("thermal_authority_id"),
+        "CANONICAL_HASH_INPUT": hash_input,
+        "CANONICAL_HASH_VERSION": "canonical_engineering_result_hash",
+        "CANONICAL_HASH_RECOMPUTED": canonical_engineering_result_hash(hash_input),
+        "normalized_input_hash": eng.get("normalized_input_hash"),
+        "engineering_case_id": eng.get("engineering_case_id"),
     }
     assert summary["canonical_result_hash"]
     _V09_02_MATRIX_BUFFER.append(summary)
@@ -152,7 +161,15 @@ def _flush_v09_02_matrix_artifact() -> Any:
         "rating_engine": OFFICIAL_RATING_ENGINE_KEY,
         "rows_by_slot": by_slot,
     }
-    ARTIFACT_PATH.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
+    output_dir = os.environ.get("HX_EVIDENCE_OUTPUT_DIR")
+    destination = (
+        Path(output_dir) / "V09-02-cross-entry-acceptance-matrix-r1.json"
+        if output_dir
+        else ARTIFACT_PATH
+    )
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    artifact["EXECUTION_ID"] = os.environ.get("HX_EVIDENCE_EXECUTION_ID")
+    destination.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
     copy = Path("/opt/cursor/artifacts/v09_02_cross_entry_acceptance_matrix.json")
     copy.parent.mkdir(parents=True, exist_ok=True)
     copy.write_text(json.dumps(artifact, indent=2), encoding="utf-8")

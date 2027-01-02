@@ -1,0 +1,17 @@
+{
+  "R6_replay_fixture": 41,
+  "R6_replay_raw": 41,
+  "R6_repository_tests": "82 collected in the evidence suite",
+  "R7_repository_tests": "56 passed",
+  "disk_conflict_postfix": 0,
+  "evidence_suite": "tests/evidence",
+  "evidence_suite_result": "226 passed",
+  "false_accept_prefix": 18,
+  "false_reject_postfix": 0,
+  "note": "Prefix technical false accepts exclude approval-only cases, whose technical gate was expected to stay true. RAW R3c was rejected before the fix because deleting the collected list left the executed list unmatched; that rejection was not counted as a targeted pass.",
+  "postfix_disk_conflict_count": 0,
+  "postfix_false_reject_count": 0,
+  "prefix_final_false_accept_count": 18,
+  "prefix_technical_false_accept_count": 25,
+  "skipped": 0
+}

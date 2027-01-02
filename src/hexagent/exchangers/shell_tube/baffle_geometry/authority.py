@@ -1552,7 +1552,14 @@ def _stage8_validate(
         )
         return tuple(blockers), ()
 
-    if not _is_sorted_enums(authority.orientation_sequence):
+    from hexagent.exchangers.shell_tube.manufacturable_candidates.v09_fixed_geometry_r1 import (
+        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1,
+    )
+
+    physical_orientation_sequence = (
+        V09_02_PHYSICAL_BAFFLE_ORIENTATION_SEQUENCE_R1 in authority.evidence_refs
+    )
+    if not physical_orientation_sequence and not _is_sorted_enums(authority.orientation_sequence):
         blockers.append(
             _rank_blocker(
                 _STAGE_8_RANK,

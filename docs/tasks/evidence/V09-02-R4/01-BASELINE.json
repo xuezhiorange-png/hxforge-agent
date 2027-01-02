@@ -1,0 +1,12 @@
+{
+  "TASK_ID": "V09-02-R4-EVIDENCE-GATE-FAIL-CLOSED-REMEDIATION",
+  "PR_URL": "https://github.com/xuezhiorange-png/hxforge-agent/pull/330",
+  "BRANCH": "cursor/v09-02-g06-a3-a4-accuracy-closure-1202",
+  "BASELINE_HEAD": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b",
+  "REMOTE_HEAD_AT_START": "d04c7e1a5ee112911e4dda3a0a8bcd88561bec0b",
+  "WORKTREE_CLEAN_AT_START": true,
+  "UNTRACKED_PREEXISTING": ["tests/.tmp_v09_01_case.json"],
+  "R3_CI_RUN": "50492748467",
+  "REVIEWED_SOURCE_COMMIT": "8a75821ed8f7a263b4f90c1dbea8201bf46fab88",
+  "EXECUTION_ID": "r4-full-gate-20270101b"
+}

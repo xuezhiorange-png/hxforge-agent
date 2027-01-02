@@ -1,0 +1,16 @@
+{
+  "BASELINE": "docs/tasks/evidence/V09-02-R3",
+  "A3_ACTUAL_VALUE_DIFF_COUNT": 0,
+  "A4_ACTUAL_VALUE_DIFF_COUNT": 0,
+  "G06_NUMERIC_FIELD_DIFF_COUNT": 0,
+  "COMPARED_G06_FIELDS": [
+    "Q_CLEAN",
+    "Q_FOULED",
+    "U_CLEAN",
+    "U_FOULED",
+    "UA_CLEAN",
+    "UA_FOULED",
+    "ENERGY_RESIDUAL"
+  ],
+  "NUMERICAL_PAYLOAD_CHANGED": false
+}

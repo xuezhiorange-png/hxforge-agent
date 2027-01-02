@@ -2237,7 +2237,10 @@ def _task172_request(
         support_definition = candidate.task171_result.topology_definition
         if support_definition is None or type(support) is not CandidateLocalSupport:
             raise _Stage3Failure("BLOCKED_CANDIDATE_TASK172_SUPPORT")
-        projection_hash = canonical_sha256(support_definition.model_dump(mode="json"))
+        projection_hash = getattr(candidate_context, "_definition_projection_hash", None)
+        if projection_hash is None:
+            projection_hash = canonical_sha256(support_definition.model_dump(mode="json"))
+            object.__setattr__(candidate_context, "_definition_projection_hash", projection_hash)
         candidate_topology = CandidateTopologyBinding(
             topology_id=candidate_context.topology_id,
             task171_result_hash=candidate_context.task171_result_hash,

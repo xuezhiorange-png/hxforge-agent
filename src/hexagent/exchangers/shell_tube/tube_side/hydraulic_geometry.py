@@ -48,6 +48,8 @@ def compute_hydraulic_geometry(
     active_tube_count: int,
     internal_flow_length_m: Decimal,
     heat_transfer_length_m: Decimal,
+    *,
+    physical_tube_count: int | None = None,
 ) -> HydraulicGeometryOutputs:
     """§9 — Compute the seven geometry outputs at precision 160 + ROUND_HALF_EVEN.
 
@@ -66,7 +68,21 @@ def compute_hydraulic_geometry(
         )
 
     pi = pi_decimal()._value
-    n = Decimal(active_tube_count)
+    n_parallel = Decimal(active_tube_count)
+    if physical_tube_count is not None:
+        if not isinstance(physical_tube_count, int) or physical_tube_count <= 0:
+            raise ValueError(
+                "physical_tube_count must be a strictly positive int when provided; "
+                f"got {physical_tube_count!r}"
+            )
+        if physical_tube_count < active_tube_count:
+            raise ValueError(
+                "physical_tube_count must not be less than active_tube_count "
+                "(parallel hydraulic path)"
+            )
+        n_physical = Decimal(physical_tube_count)
+    else:
+        n_physical = n_parallel
     flow_length = validate_finite_decimal(internal_flow_length_m, "internal_flow_length_m")
     if flow_length <= Decimal(0):
         raise ValueError("internal_flow_length_m must be strictly positive")
@@ -79,16 +95,26 @@ def compute_hydraulic_geometry(
     with _decimal.localcontext(ctx):
         # §9.1 — unquantized formulas.
         unquantized_single_tube_flow_area_m2 = pi * tube_inner_diameter**2 / Decimal(4)
-        unquantized_total_parallel_flow_area_m2 = unquantized_single_tube_flow_area_m2 * n
+        unquantized_total_parallel_flow_area_m2 = unquantized_single_tube_flow_area_m2 * n_parallel
 
         unquantized_flow_cross_section_wetted_perimeter_m = pi * tube_inner_diameter
         unquantized_total_flow_cross_section_wetted_perimeter_m = (
-            unquantized_flow_cross_section_wetted_perimeter_m * n
+            unquantized_flow_cross_section_wetted_perimeter_m * n_parallel
         )
 
-        unquantized_internal_volume_m3 = unquantized_single_tube_flow_area_m2 * flow_length * n
+        # Volume: legacy single-pass path uses internal flow length × parallel count;
+        # V09 multipass uses physical tube count × heat-transfer length (per-tube volume).
+        if physical_tube_count is not None:
+            volume_length = heat_length
+            volume_tube_count = n_physical
+        else:
+            volume_length = flow_length
+            volume_tube_count = n_parallel
+        unquantized_internal_volume_m3 = (
+            unquantized_single_tube_flow_area_m2 * volume_length * volume_tube_count
+        )
         unquantized_internal_heat_transfer_surface_area_m2 = (
-            unquantized_flow_cross_section_wetted_perimeter_m * heat_length * n
+            unquantized_flow_cross_section_wetted_perimeter_m * heat_length * n_physical
         )
 
         # §9.2 — hydraulic diameter before quantization equals tube_inner_diameter_m.

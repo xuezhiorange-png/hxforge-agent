@@ -1,0 +1,93 @@
+{
+  "EXECUTION_ID": "r10-full-gate-20270102",
+  "benches": {
+    "IEC-BENCH-001": {
+      "kernel_clean": {
+        "q_w": 207006.32949047704,
+        "resistance": {
+          "r_fouling_inside_m2_k_w": 0.0,
+          "r_fouling_outside_m2_k_w": 0.0,
+          "r_wall_m2_k_w": 0.000129422118805,
+          "u_clean_outer_w_m2_k": 288.3300237586788
+        },
+        "shell_htc_w_m2_k": 330.9581668095751,
+        "shell_outlet_t_k": 296.089218410518,
+        "tube_htc_w_m2_k": 3811.974601,
+        "tube_outlet_t_k": 336.58839857351484,
+        "ua_w_per_k": 4575.820037544431
+      },
+      "official_hydraulic_closure": {
+        "breakdown_pa": {
+          "nozzle_shell_inlet_dp": 230.6594405461332,
+          "nozzle_shell_outlet_dp": 230.6594405461332,
+          "nozzle_tube_inlet_dp": 797.1785344779494,
+          "nozzle_tube_outlet_dp": 1594.3570689558987,
+          "shell_full_path_dp": 999.2546936160115,
+          "shell_internals_dp": 537.9358125237452,
+          "tube_full_path_dp": 5057.482603433848,
+          "tube_internals_dp": 2665.947,
+          "tube_return_dp": 0.0
+        }
+      }
+    },
+    "IEC-BENCH-002": {
+      "kernel_clean": {
+        "q_w": 379824.38342271745,
+        "resistance": {
+          "r_fouling_inside_m2_k_w": 0.0,
+          "r_fouling_outside_m2_k_w": 0.0,
+          "r_wall_m2_k_w": 0.000129422118805,
+          "u_clean_outer_w_m2_k": 107.15001698247904
+        },
+        "shell_htc_w_m2_k": 1979.2991016914825,
+        "shell_outlet_t_k": 313.8047062025249,
+        "tube_htc_w_m2_k": 139.056762,
+        "tube_outlet_t_k": 301.7194967693233,
+        "ua_w_per_k": 20926.90537948893
+      },
+      "official_hydraulic_closure": {
+        "breakdown_pa": {
+          "nozzle_shell_inlet_dp": 221.87884300430656,
+          "nozzle_shell_outlet_dp": 177.50307440344525,
+          "nozzle_tube_inlet_dp": 277.23009169597975,
+          "nozzle_tube_outlet_dp": 346.5376146199747,
+          "shell_full_path_dp": 1281.6698632077143,
+          "shell_internals_dp": 882.2879457999626,
+          "tube_full_path_dp": 1348.8842127812527,
+          "tube_internals_dp": 719.8424318855704,
+          "tube_return_dp": 5.274074579727786
+        }
+      }
+    },
+    "IEC-BENCH-003": {
+      "kernel_clean": {
+        "q_w": 423906.62069224933,
+        "resistance": {
+          "r_fouling_inside_m2_k_w": 0.0,
+          "r_fouling_outside_m2_k_w": 0.0,
+          "r_wall_m2_k_w": 0.000129422118805,
+          "u_clean_outer_w_m2_k": 781.1712374081973
+        },
+        "shell_htc_w_m2_k": 1510.8633468528026,
+        "shell_outlet_t_k": 305.0071274174784,
+        "tube_htc_w_m2_k": 2474.305233,
+        "tube_outlet_t_k": 307.2908525500507,
+        "ua_w_per_k": 91201.89114865733
+      },
+      "official_hydraulic_closure": {
+        "breakdown_pa": {
+          "nozzle_shell_inlet_dp": 193.79451989318773,
+          "nozzle_shell_outlet_dp": 161.4954332443231,
+          "nozzle_tube_inlet_dp": 391.95816232875677,
+          "nozzle_tube_outlet_dp": 470.34979479450817,
+          "shell_full_path_dp": 997.7502150574506,
+          "shell_internals_dp": 642.4602619199399,
+          "tube_full_path_dp": 6842.2294419775735,
+          "tube_internals_dp": 5761.512,
+          "tube_return_dp": 218.4094848543084
+        }
+      }
+    }
+  },
+  "producer": "run_bench_full_rating"
+}

@@ -38,12 +38,11 @@ def test_primary_310_295_k_r25_task172_closure_status() -> None:
         load_general_engineering_case_json,
     )
     from prototypes.v07_general_rating_sizing_mvp.positive_duty_cell import (
-        DEFAULT_LEGACY_LOW_MESH_CI_RESOURCE_BUDGET_S,
-        LEGACY_LOW_MESH_RESOURCE_BUDGET_FAILURE,
         build_native_cell_context,
         run_mesh_numeric_with_profile,
     )
 
+    # Same PropsSI mesh pin as test_r23_primary_310_295_k_reports_honest_outcome.
     case = load_general_engineering_case_json(_R23_FIXTURE.read_text(encoding="utf-8"))
     native = build_native_cell_context(case)
     mesh, _, _ = run_mesh_numeric_with_profile(
@@ -51,12 +50,12 @@ def test_primary_310_295_k_r25_task172_closure_status() -> None:
         subdivisions=1,
         case=case,
         enable_live_thermal_boundary=True,
-        resource_budget_wall_s=DEFAULT_LEGACY_LOW_MESH_CI_RESOURCE_BUDGET_S,
+        resource_budget_wall_s=180.0,
     )
-    assert mesh.get("status") == "BLOCKED"
-    assert mesh.get("failure_code") in {
-        LEGACY_LOW_MESH_RESOURCE_BUDGET_FAILURE,
-        "PRECISION_FLOOR_UNRESOLVED",
-        "BLOCKED_CELL_VALID_EVALUATION_BRACKET_UNRESOLVED",
-        "BLOCKED_CELL_VALID_POINT_BRACKET_SIGN_INVALID",
-    }
+    assert mesh.get("status") == "NUMERIC_VALID"
+    assert mesh.get("failure_code") is None
+    assert (
+        mesh.get("mesh_result_hash")
+        == "c08643f64d8f728fc34949345ed975e5897985cb9370955ffee159cd95eb73f0"
+    )
+    assert mesh.get("total_duty_w") == "331524.25921622762"

@@ -1,0 +1,14 @@
+{
+  "supplement_id": "V09-02-IEC-REFERENCE-SUPPLEMENT-FOULING-SENSITIVITY-R1",
+  "amends": ["IEC-BENCH-001-reference.json"],
+  "does_not_replace_original_sha256": true,
+  "scenario": {
+    "id": "T039_DEMO_FOULING",
+    "source": "Task037 demo fouling scenario (engineering test only)"
+  },
+  "outer_area_baseline_check_IEC_BENCH_001_production_geometry": {
+    "source_run": "docs/tasks/evidence/V09-02-g06-fouling-semantic-audit-r1.json",
+    "u_fouled_lt_u_clean": true,
+    "notes": "Independent outer-area audit on production bundle shows U_fouled < U_clean when demo fouling applied via Task037; kernel rating path still uses CLEAN only."
+  }
+}

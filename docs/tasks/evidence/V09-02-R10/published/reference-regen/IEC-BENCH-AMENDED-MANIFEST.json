@@ -1,0 +1,23 @@
+{
+  "EXECUTION_ID": "r10-full-gate-20270102",
+  "REFERENCE_AUTHORITY_REPLACED": false,
+  "benches": [
+    {
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-001",
+      "path": "EVIDENCE_OUTPUT/reference-regen/IEC-BENCH-001-reference.json"
+    },
+    {
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-002",
+      "path": "EVIDENCE_OUTPUT/reference-regen/IEC-BENCH-002-reference.json"
+    },
+    {
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-003",
+      "path": "EVIDENCE_OUTPUT/reference-regen/IEC-BENCH-003-reference.json"
+    }
+  ],
+  "output_dir": "EVIDENCE_OUTPUT/reference-regen",
+  "revision": "V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1"
+}

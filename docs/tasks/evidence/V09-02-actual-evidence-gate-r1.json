@@ -1,0 +1,574 @@
+{
+  "A1_A2_FROZEN_EVIDENCE_UNCHANGED": true,
+  "A3_A4_ACTUAL_COMPARISON_MATRIX": {
+    "a3_complete_bench_ids": [
+      "IEC-BENCH-001",
+      "IEC-BENCH-002",
+      "IEC-BENCH-003"
+    ],
+    "a3_pass_count": 30,
+    "a3_pass_count_is_not_the_acceptance_basis": true,
+    "a3_row_count": 30,
+    "a3_sha256": "71fa71a125262d0636a9de4c996db2e971b16db7148b4602850bfbe2d4564adb",
+    "a4_complete_bench_ids": [
+      "IEC-BENCH-001",
+      "IEC-BENCH-002",
+      "IEC-BENCH-003"
+    ],
+    "a4_pass_count": 27,
+    "a4_pass_count_is_not_the_acceptance_basis": true,
+    "a4_row_count": 27,
+    "a4_sha256": "279e0c5ba320cb5911448f729761524df9b71bc646bef60e7dcb4938397a5005",
+    "contains_legacy_872kW_proxy_rows": false
+  },
+  "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "CHURCHILL_ACTUAL_BENCH_002_RESULTS": {
+    "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": true,
+    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+    "admission_not_counted_toward_a4_pass": true,
+    "bench_id": "IEC-BENCH-002",
+    "bench_operating_point": {
+      "churchill_darcy_f_at_operating_re": "0.03013711",
+      "flow_regime": "gap",
+      "hydraulic_diameter_m": "0.01575000",
+      "relative_roughness": "0",
+      "reynolds": "2175.0836",
+      "roughness_blockers": []
+    },
+    "experimental_transitional_evaluation": {
+      "blockers": [],
+      "friction_dp_pa": "134.018",
+      "local_loss_dp_pa": "585.825",
+      "status": "SUCCESS",
+      "task028_component_count": 1,
+      "task028_ran_independent_of_task027": true,
+      "total_tube_dp_pa": "719.843"
+    },
+    "formal_task027_blocked_at_producer": true,
+    "formal_task027_transitional_policy": "BLOCKED",
+    "full_path_device_tube_hydraulics": {
+      "fixed_producer_blockers": [
+        "TUBE_SIDE_REPLAY_FAILED"
+      ],
+      "formal_task027_available": false,
+      "full_device_path_proven": true,
+      "gap_note": "Official fixed-rating closure proved the equipment path from the admitted Churchill friction, admitted entrance, disclosed return, shell end zones, and four nozzle losses. Task027 stays blocked in the transitional gap, and Task029 success is not claimed.",
+      "hydraulic_full_path_pass": false,
+      "official_hydraulic_closure": {
+        "blockers": [],
+        "breakdown_pa": {
+          "nozzle_shell_inlet_dp": "221.8788430043065578797607482",
+          "nozzle_shell_outlet_dp": "177.5030744034452463038085986",
+          "nozzle_tube_inlet_dp": "277.2300916959797762129356137",
+          "nozzle_tube_outlet_dp": "346.5376146199747202661695171",
+          "shell_entrance_zone_dp": "138.26591442013090998021198550237243503828782581297",
+          "shell_exit_zone_dp": "138.26591442013090998021198550237243503828782581297",
+          "shell_full_path_dp": "1281.669863207714428857558327",
+          "shell_inlet_density_kg_m3": "989.7909263052384",
+          "shell_internals_dp": "882.28794579996262467398897937886510543935865677480",
+          "tube_entrance_dp": "585.8247532185085963854710813",
+          "tube_friction_dp": "134.0176786670617156060538002",
+          "tube_full_path_dp": "1348.884212781252594770623887",
+          "tube_inlet_density_kg_m3": "997.9954813229818",
+          "tube_internals_dp": "719.8424318855703119915248815",
+          "tube_return_dp": "5.274074579727786299993874800"
+        },
+        "friction_source": "LIMITED_CHURCHILL_1977_PLUS_ADMITTED_ENTRANCE",
+        "full_path_pass": true,
+        "limited_churchill_friction_used": true,
+        "shell_outlet_absolute_pressure_pa": "100043.3301367922855711424417",
+        "shell_property_valid": true,
+        "shell_total_dp_pa": "1281.669863207714428857558327",
+        "status": "COMPLETE",
+        "task029_modeled_internals_used": false,
+        "tube_outlet_absolute_pressure_pa": "99976.11578721874740522937611",
+        "tube_property_valid": true,
+        "tube_total_dp_pa": "1348.884212781252594770623887"
+      },
+      "partial_producer_task029_available": false,
+      "partial_producer_task029_dp_pa": null,
+      "production_rating_status": "RATING_COMPUTATION_VALID",
+      "shell_modeled_total_dp_pa": "882.28794579996262467398897937886510543935865677480",
+      "status": "COMPLETE",
+      "task029_modeled_tube_dp_pa": null,
+      "task029_success": false,
+      "task174_blockers": [
+        "TASK174_MATERIALIZATION:ValueError"
+      ],
+      "task174_status": "BLOCKED",
+      "tube_modeled_total_dp_pa": null,
+      "tube_pressure_decomposition_pa": {
+        "churchill_friction_along_stub": "134.018",
+        "experimental_partial_sum": "719.843",
+        "task027_formal_friction": null,
+        "task028_local_losses": "585.825"
+      }
+    },
+    "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+    "limited_domain_admission": {
+      "LIMITED_DOMAIN_ADMITTED": true,
+      "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+      "bench_002_relative_roughness": "0",
+      "boundaries_hold": true,
+      "correlation_id": "CHURCHILL_1977_UNIVERSAL",
+      "crosscheck_limit": "0.000001",
+      "domain": "single-phase ordinary water, circular tube, 2000 < Re < 4000",
+      "friction_factor_convention": "DARCY",
+      "max_relative_delta": "1.394665630845160667363260777E-7",
+      "roughness_basis": "TASK027 smooth roughness authority on IEC-BENCH-002",
+      "samples": [
+        {
+          "independent_darcy_f": "0.030137114203119153",
+          "production_darcy_f": "0.03013711",
+          "regime": "gap",
+          "relative_delta": "1.394665630845160667363260777E-7",
+          "relative_roughness": "0",
+          "reynolds": "2175.0836"
+        },
+        {
+          "independent_darcy_f": "0.03514509162912668",
+          "production_darcy_f": "0.03514509",
+          "regime": "gap",
+          "relative_delta": "4.635431805694621923005461076E-8",
+          "relative_roughness": "0",
+          "reynolds": "2500"
+        },
+        {
+          "independent_darcy_f": "0.042262324244671606",
+          "production_darcy_f": "0.04226232",
+          "regime": "gap",
+          "relative_delta": "1.004363131508161407135244823E-7",
+          "relative_roughness": "0",
+          "reynolds": "3500"
+        },
+        {
+          "independent_darcy_f": "0.03528561474461189",
+          "production_darcy_f": "0.03528561",
+          "regime": "gap",
+          "relative_delta": "1.344630825427135877770003126E-7",
+          "relative_roughness": "0.002857142857142857142857142857",
+          "reynolds": "2500"
+        }
+      ],
+      "switch_boundaries": {
+        "admitted_interval": "open",
+        "laminar_upper_re_inclusive": "2000",
+        "turbulent_lower_re_inclusive": "4000"
+      },
+      "uncertainty_disclosure": "Churchill 1977 Darcy friction factor is admitted only for single-phase ordinary water in a circular tube while 2000 < Re < 4000. IEC-BENCH-002 uses the Task027 smooth roughness authority, relative roughness 0. An independent evaluation of the same published expression is the numerical cross-check. The admission does not extend any other correlation, and it is not a measured-equipment friction factor."
+    },
+    "producer_failure_preserved": {
+      "code": "TUBE_SIDE_REPLAY_FAILED",
+      "field_path": "task027.result",
+      "message": "",
+      "stage": "TUBE_DP"
+    },
+    "producer_last_successful_stage": "SHELL_SIDE_BELL",
+    "script_exit_code": 0,
+    "status": "PASS",
+    "task168_request_hash": "edc418e74b02e4226fd6465b24d274f77d9c73cf087302de2310eaaf16683f22",
+    "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+  },
+  "CI_STATUS": "LOCAL_EVIDENCE_GATE",
+  "CONSOLIDATED_APPROVAL_PROPOSAL": {
+    "all_authorizations_false": true,
+    "paths": [
+      "docs/tasks/evidence/V09-02-p330-structural-design-r1.json",
+      "docs/tasks/evidence/V09-02-p330-unauthorized-discrete-supplement-proposal-r1.json",
+      "docs/tasks/evidence/V09-02-bench-002-churchill-actual-results-r1.json",
+      "docs/tasks/evidence/V09-02-independent-reference-execution-r1.json"
+    ],
+    "status": "PENDING_OWNER_REVIEW"
+  },
+  "CONSOLIDATED_ENGINEERING_APPROVAL_PACKAGE": "docs/tasks/evidence/V09-02-consolidated-engineering-approval-package-r1.json",
+  "CORRECTION": "AUTONOMOUS_ENGINEERING_CLOSURE_LONG_TASK",
+  "CURRENT_MODULE_REGRESSION_STATUS": [
+    {
+      "exit_code": 0,
+      "module": "tests/exchangers/shell_tube/test_task168_manufacturable_candidates.py",
+      "status": "PASS",
+      "tail": [
+        "..............................                                           [100%]"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "module": "tests/exchangers/shell_tube/test_task169_v09_02_current_geometry_contract.py",
+      "status": "PASS",
+      "tail": [
+        "..                                                                       [100%]"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "module": "tests/exchangers/shell_tube/test_task173_integrated_sizing.py",
+      "status": "PASS",
+      "tail": [
+        "........                                                                 [100%]"
+      ]
+    }
+  ],
+  "ENGINEERING_APPROVALS": {
+    "MERGE_AUTHORIZED": false,
+    "READY_AUTHORIZED": false,
+    "RELEASE_AUTHORIZED": false,
+    "V09_03_AUTHORIZED": false,
+    "approval_flag_alone_passes_gate": false,
+    "churchill_limited_domain_admitted_after_verification": true,
+    "churchill_transitional_production_approved": false,
+    "iec_final_admission_authorized": false,
+    "iec_same_basis_numerical_baseline_approved": true,
+    "independent_reference_final_approved": true,
+    "p330_discrete_supplement_approved": true,
+    "p330_paired_candidates_approved": true
+  },
+  "EVIDENCE_GATE_PASS": true,
+  "EXECUTION_COMPLETE": false,
+  "FROZEN_IEC_MANIFEST": {
+    "A1_A2_FROZEN_EVIDENCE_UNCHANGED": true,
+    "FROZEN_IEC_FILE_COUNT": 15,
+    "FROZEN_IEC_MANIFEST_MATCH": true,
+    "FROZEN_IEC_MISMATCHES": [],
+    "FROZEN_IEC_MISMATCH_COUNT": 0,
+    "FROZEN_XLSX_EXPECTED_SHA256": {
+      "IEC-BENCH-001": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+      "IEC-BENCH-002": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+      "IEC-BENCH-003": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed"
+    },
+    "script_exit_code": 0
+  },
+  "FROZEN_IEC_MANIFEST_MATCH": true,
+  "G06_ACTUAL_SOLVE_RESULTS": {
+    "G06_ACTUAL_SOLVE_VERIFICATION": true,
+    "G06_RERUN": false,
+    "G06_STATUS": "CLOSED",
+    "audit_id": "V09-02-G06-FOULING-ACTUAL-SOLVE-R1",
+    "bench_rows": [
+      {
+        "blockers": [],
+        "checks": {
+          "clean_fouled_verification_pass": true,
+          "clean_kernel_converged": true,
+          "fouled_kernel_converged": true,
+          "fouled_q_le_clean_q": true,
+          "zero_fouling_matches_clean_u": true
+        },
+        "fouling_scenarios_solved": [
+          "CLEAN",
+          "FOULED"
+        ],
+        "g06_row_verified": true,
+        "iec_id": "IEC-BENCH-001",
+        "q_clean_w": "207006.32949047704",
+        "q_fouled_w": "191016.62628518205",
+        "status": "RATING_COMPUTATION_VALID",
+        "u_clean_outer_w_m2_k": "288.3300237586787992418373680",
+        "u_fouled_outer_w_m2_k": "263.9079291968149795389621273"
+      },
+      {
+        "blockers": [
+          "PRODUCTION_CHAIN_BLOCKED:TUBE_SIDE_REPLAY_FAILED",
+          "TUBE_DP_EXPERIMENTAL_CHURCHILL_NOT_TASK027"
+        ],
+        "checks": {
+          "clean_fouled_verification_pass": true,
+          "clean_kernel_converged": true,
+          "fouled_kernel_converged": true,
+          "fouled_q_le_clean_q": true,
+          "zero_fouling_matches_clean_u": true
+        },
+        "fouling_scenarios_solved": [
+          "CLEAN",
+          "FOULED"
+        ],
+        "g06_row_verified": true,
+        "iec_id": "IEC-BENCH-002",
+        "q_clean_w": "379824.38342271745",
+        "q_fouled_w": "370760.08716578805",
+        "status": "RATING_COMPUTATION_VALID",
+        "u_clean_outer_w_m2_k": "107.1500169824790437177917353",
+        "u_fouled_outer_w_m2_k": "103.5876327933596447093973185"
+      },
+      {
+        "blockers": [],
+        "checks": {
+          "clean_fouled_verification_pass": true,
+          "clean_kernel_converged": true,
+          "fouled_kernel_converged": true,
+          "fouled_q_le_clean_q": true,
+          "zero_fouling_matches_clean_u": true
+        },
+        "fouling_scenarios_solved": [
+          "CLEAN",
+          "FOULED"
+        ],
+        "g06_row_verified": true,
+        "iec_id": "IEC-BENCH-003",
+        "q_clean_w": "423906.62069224933",
+        "q_fouled_w": "409296.66662803",
+        "status": "RATING_COMPUTATION_VALID",
+        "u_clean_outer_w_m2_k": "781.1712374081972175346430189",
+        "u_fouled_outer_w_m2_k": "624.5778483811733906293288137"
+      }
+    ],
+    "kernel_path": "run_bench_full_rating CLEAN+FOULED bisection",
+    "script_exit_code": 0,
+    "source": "EXISTING_CLOSED_ARTIFACT"
+  },
+  "HEAD_SHA": "95c8dc1aac073f3dfbf034a58a46b8eb0f293965",
+  "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": [
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "e14cc86cf0ee71df51607f3b271dd15efd940e8fc5af2966159eac66b82091cb"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "fe5fbe1a79cd59add4c7cbf07a7464efd8d1ef0ac10fd18a4985dd14c795a928"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "6e216c1fc053ca9d60c974f4a9def444542e30ea07a5efe313014e744d76219d"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "da81dac988efac846a55c006d17ccafe05853c13d785a649f5ed6d27b45c88bc",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271",
+      "thermal_q_w": 206380.11864789188
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "8af5624961739a5aeb3b25279285ec73c7fbebc99c0f9edebc95e1ee3d883100",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757",
+      "thermal_q_w": 379635.0550702214
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "058f86971af73c69b721ee334dd2f7a6f2eb533cbbd00d3dc50db9d0ab3ed640",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92",
+      "thermal_q_w": 423962.8195209856
+    }
+  ],
+  "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "LEGACY_REPLAY_COVERAGE": {
+    "pytest_targets_executed": [
+      "tests/exchangers/shell_tube/test_task169_selection_release.py"
+    ],
+    "r0_v08_exact_replay_collected_node_count": 41,
+    "r0_v08_exact_replay_collected_nodes_sample": [
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g02_literal_pairing_passes_task021_and_task024",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g03_floating_head_passes_task024_applicability",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_frozen_negative_class_is_real",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_has_no_recommendation",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_review_evidence_is_bound_per_golden",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_g05_unrelated_blocked_candidate_does_not_satisfy_golden",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_golden_authority_payload_is_registered_and_not_self_approved",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_production_ranking_authority_identity_replays",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_real_family_materialization_attempts_u_tube_and_floating_head",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_real_g04_request_has_one_feasible_and_one_dp_blocked_candidate",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_approved_goldens_pass_all_22_gates",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_constraint_gates_use_native_evidence_for_bound_requirements",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_does_not_have_caller_supplied_task168_result_surface",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_frozen_tolerance_cannot_be_overridden",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_g04_replays_real_multi_candidate_dp_constraint",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_g05_is_real_no_recommendation_path",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_golden_proposals_cannot_self_approve",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_negative_batch_keeps_provenance_gate_replayable",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_rejects_test_ranking_authority",
+      "tests/exchangers/shell_tube/test_task169_selection_release.py::test_release_replays_task168_public_validator_for_each_golden"
+    ]
+  },
+  "LEGACY_REPLAY_EXECUTED": true,
+  "LEGACY_REPLAY_STATUS": "PASS",
+  "LONG_TASK_CONTINUES": false,
+  "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 4,
+  "P330_CANDIDATE_GEOMETRY_AND_JOINT_RESULTS": {
+    "P330_ACTUAL_JOINT_QUALIFIED_COUNT": 4,
+    "P330_JOINT_QUALIFIED_IDS": [
+      "SHELL_0.94_L6.0_N955",
+      "SHELL_1.00_L5.5_N1075",
+      "SHELL_1.00_L6.0_N1075",
+      "SHELL_1.20_L6.0_N1585"
+    ],
+    "envelope_domain_path": "docs/tasks/evidence/V09-02-p330-envelope-domain-r1.json",
+    "execution_identity": "OFFICIAL_V09",
+    "p330_candidates_abc": {
+      "P330_ACTUAL_JOINT_QUALIFIED_CANDIDATE_COUNT": 0,
+      "P330_ACTUAL_RATED_TRIAL_COUNT": 3,
+      "candidates_abc": [
+        {
+          "geometry_projection_hash": "a350a8a669e7b12223bc61baf8ccb0a78aabcfd8fa7afb277544bb0d8eaa39e5",
+          "hydraulic_blockers": [
+            "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+          ],
+          "hydraulic_joint_class": "THERMAL_ONLY",
+          "joint_qualified": false,
+          "physical_tube_count": 211,
+          "rejections": [],
+          "shell_dp_pa": "712.16515383284496256583539336201108437496187118037",
+          "spec": {
+            "baffle_count": 7,
+            "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
+            "baffle_spacing_m": "0.625",
+            "bell_cut_domain": "0<cut<0.5",
+            "candidate_id": "P330-CANDIDATE-A",
+            "layout_tube_count": 211,
+            "pinned_layout_authority": "P330-580MM-211",
+            "shell_m": "0.58",
+            "tube_length_m": "5.0"
+          },
+          "status": "RATED",
+          "t168_request_hash": "c8eb5243ae3e260f5fa456af27057c9ced798149c3d16d111cb976961e9c7117",
+          "thermal_breakdown": {
+            "area_outer_m2": "63.1389437536705010483280620",
+            "f_correction_factor": "1.0",
+            "hi_w_m2_k": "1404.050811",
+            "ho_w_m2_k": "757.62901687776093474184364109991992113464743474033",
+            "lmtd_k": "10.41876276166909154595422097",
+            "q_w": "284678.3390715143",
+            "u_clean_outer_w_m2_k": "432.7538689055115580752221818",
+            "ua_w_per_k": "27323.62218800839185977201649"
+          },
+          "tube_dp_pa": "1105.970"
+        },
+        {
+          "geometry_projection_hash": "0d81cc0687964baff7a4ebadc9e37696ae50731f71d37df2d7986a4906b162dc",
+          "hydraulic_blockers": [
+            "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+          ],
+          "hydraulic_joint_class": "THERMAL_ONLY",
+          "joint_qualified": false,
+          "physical_tube_count": 211,
+          "rejections": [],
+          "shell_dp_pa": "1084.8378762562378226475074819806685229454612581488",
+          "spec": {
+            "baffle_count": 9,
+            "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
+            "baffle_spacing_m": "0.500",
+            "bell_cut_domain": "0<cut<0.5",
+            "candidate_id": "P330-CANDIDATE-B",
+            "layout_tube_count": 211,
+            "pinned_layout_authority": "P330-580MM-211",
+            "shell_m": "0.58",
+            "tube_length_m": "5.0"
+          },
+          "status": "RATED",
+          "t168_request_hash": "71ef9a5995cc08a6326d1d1c3633a534f63026f83cd7ccc3fc8039dec38596ce",
+          "thermal_breakdown": {
+            "area_outer_m2": "63.1389437536705010483280620",
+            "f_correction_factor": "1.0",
+            "hi_w_m2_k": "1404.050811",
+            "ho_w_m2_k": "846.49798939108197645404705527842372823762774621293",
+            "lmtd_k": "10.21778170282725386632823383",
+            "q_w": "296996.64605642046",
+            "u_clean_outer_w_m2_k": "460.3600421325124076677126421",
+            "ua_w_per_k": "29066.64680664208297116451478"
+          },
+          "tube_dp_pa": "1105.970"
+        },
+        {
+          "geometry_projection_hash": "cd408e864b124f2a4bb42b03770ebac7fb3ae19af78c97fca2d7791f77f9a57b",
+          "hydraulic_blockers": [
+            "NOZZLE_VELOCITY_OUTSIDE_1_3_M_S"
+          ],
+          "hydraulic_joint_class": "THERMAL_ONLY",
+          "joint_qualified": false,
+          "physical_tube_count": 211,
+          "rejections": [],
+          "shell_dp_pa": "1173.2033161528061385854212369321677739100925925269",
+          "spec": {
+            "baffle_count": 9,
+            "baffle_cut_from_coordinates": "0.2524205578947368421052631579",
+            "baffle_spacing_m": "0.450",
+            "bell_cut_domain": "0<cut<0.5",
+            "candidate_id": "P330-CANDIDATE-C",
+            "layout_tube_count": 211,
+            "pinned_layout_authority": "P330-580MM-211",
+            "shell_m": "0.58",
+            "tube_length_m": "4.5"
+          },
+          "status": "RATED",
+          "t168_request_hash": "ff3934edfe03bb2dde3f34260d822fb172fbc3524b57d899cf0f14fcf5a406bb",
+          "thermal_breakdown": {
+            "area_outer_m2": "56.8250493783276414196857320",
+            "f_correction_factor": "1.0",
+            "hi_w_m2_k": "1404.050811",
+            "ho_w_m2_k": "890.17329368077187257822347626644590780944682766521",
+            "lmtd_k": "10.47148543418043978192721759",
+            "q_w": "281443.59463893715",
+            "u_clean_outer_w_m2_k": "472.9805356380970434083711818",
+            "ua_w_per_k": "26877.14229262272124381668590"
+          },
+          "tube_dp_pa": "1053.956"
+        }
+      ],
+      "engineering_case_id": "HXFORGE_330KW_STRICT_DP",
+      "production_search_domain_write_authorized": false
+    },
+    "return_loss": {
+      "admitted_return_coefficient": null,
+      "return_member_in_screened_path": false,
+      "screened_tube_pass_count": 1,
+      "task028_unsupported_component_tokens": [
+        "PASS_PARTITION",
+        "RETURN_HEADER",
+        "RETURN_BEND",
+        "U_BEND"
+      ]
+    },
+    "stopped_580mm_211_joint_qualified_count": 0
+  },
+  "P330_THREE_ENTRY_JOINT": {
+    "I1_CLI": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+    "I2_SYNC_API": "HAS_OFFICIAL_QUALIFIED_CANDIDATE",
+    "I3_STREAM_API": "HAS_OFFICIAL_QUALIFIED_CANDIDATE"
+  },
+  "R0_V08_ACTUAL_RECOMPUTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "R0_V08_MATRIX_HASH_MATCH": true,
+  "R0_V08_PINNED_EXPECTED_HASH": "02c6bbad1cb3b301185afc7708289482deded797f2213d7a89e63c2c324cbfe2",
+  "REGRESSION_18_OF_18": true,
+  "REMAINING_BLOCKERS": [],
+  "TASK_ID": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "TECHNICAL_WORK_COMPLETE_PENDING_APPROVAL": true,
+  "consolidated_package_script_exit_code": 0,
+  "generated_from_execution": true,
+  "hexagent_import_path_baseline": "/tmp/hxforge-r0-v08-j2ju3yzt/baseline/src/hexagent/__init__.py"
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "path": "EXECUTION_BATCH.json",
+    "raw_sha256": "4b09838736c9acd56d634eb69f27cb1972ecffae519802ca9b372a0c3b9c083a",
+    "published_sha256": "4b09838736c9acd56d634eb69f27cb1972ecffae519802ca9b372a0c3b9c083a",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-a3-production-comparison-matrix-r1.json",
+    "raw_sha256": "2bcbba0448a4e77576c1dfa53bb194485f7609878076ee76fb8cc536af6f4a6b",
+    "published_sha256": "83b4dd61f53418c1a7c35cc2fd5b9092423a89fe716f7711bf62a2d3f2f3372f",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-a4-production-comparison-matrix-r1.json",
+    "raw_sha256": "a4c6632019ee9981d8db8d1ab1d8d41050bdb8e69836aad147d6b31473e6faf5",
+    "published_sha256": "0a7899d9631e9d3a23f5f6a7ffe8f3df7cf0fbaa12e51b8642a4d78b2718e882",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-actual-evidence-gate-r1.json",
+    "raw_sha256": "4fbcd0db05460d62fcbb6103e7c83c19bf5458c84c608ac684fb01d350ad073e",
+    "published_sha256": "6d9f1ade2878a8cf06e8a6b59bb306d002606f9787f2638cfa53084a72a0a6df",
+    "sanitized": true
+  },
+  {
+    "path": "V09-02-bench-002-churchill-actual-results-r1.json",
+    "raw_sha256": "a232593a1a7d12ed5015efedfaaa4cb3395771ce861309004fe3916ebe497221",
+    "published_sha256": "a232593a1a7d12ed5015efedfaaa4cb3395771ce861309004fe3916ebe497221",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-consolidated-engineering-approval-package-r1.json",
+    "raw_sha256": "8ddc9ee004ccaec0e77568756cb4f13981747d027649c39839ad3d6ea714934b",
+    "published_sha256": "8ddc9ee004ccaec0e77568756cb4f13981747d027649c39839ad3d6ea714934b",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-cross-entry-acceptance-matrix-r1.json",
+    "raw_sha256": "24d87111d0a53cb94eb69c8f788403c929d8bc4840d943c2291ab842625a4098",
+    "published_sha256": "0e4ac40439580a3095bda8b41868ec5a15dc1e490211b780ba8c2a3d8dc8463c",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-engineering-regression-v08-vs-v09-r1.json",
+    "raw_sha256": "97ab37e236622e0a3ceae699ebaaf084e466ab7e988f06a1cb45a604e4c57d40",
+    "published_sha256": "f2f9586eb207ecb40df275fe158dce1cabc6295ec94be14a93115b3b49b51386",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-frozen-iec-manifest-verify-r1.json",
+    "raw_sha256": "db2dd8191fb554e23f872542fc3138c2dbabd2f23b9c6fbb82b22f61d0ee7c85",
+    "published_sha256": "db2dd8191fb554e23f872542fc3138c2dbabd2f23b9c6fbb82b22f61d0ee7c85",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-g06-fouling-actual-solve.json",
+    "raw_sha256": "68f7bc0cfb2b321fd7c5048643295b7a21ac2ed277117ec6d68fd75057d18a9f",
+    "published_sha256": "68f7bc0cfb2b321fd7c5048643295b7a21ac2ed277117ec6d68fd75057d18a9f",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-iec-production-actual-results-r1.json",
+    "raw_sha256": "9cdfcb7a11b6d95bc383fc5612b18bb6888f3df16a7e08bad279735dd324af5a",
+    "published_sha256": "9eaa6f7ffd74e80dded6c1c3557210cea09a033f4b8b6d2a18a487c86f48f233",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-independent-reference-execution-r1.json",
+    "raw_sha256": "92fcc9cfe9d50a898afe1e0b8aa3d533f8e7e0554957fa0f7352c2adca31889e",
+    "published_sha256": "56868cae48eef4816ac1d017552dca2b195f12ba6a887e5e079baaf52d5e644a",
+    "sanitized": true
+  },
+  {
+    "path": "V09-02-r0-v08-exact-replay-pytest.log",
+    "raw_sha256": "8ae40cbd385bf6ffba87b7b99c8f0a56fec2d9053bfc9994db9494816789a043",
+    "published_sha256": "8ae40cbd385bf6ffba87b7b99c8f0a56fec2d9053bfc9994db9494816789a043",
+    "sanitized": false
+  },
+  {
+    "path": "V09-02-r0-v08-exact-replay-witness-r1.json",
+    "raw_sha256": "d478add22a99575453c2ae3897f590d1226d082a96878f63b1bdd9c15aa8260e",
+    "published_sha256": "d478add22a99575453c2ae3897f590d1226d082a96878f63b1bdd9c15aa8260e",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-001-calculation-book.xlsx",
+    "raw_sha256": "f76a7fc18aa0ee3e5e052fa25f7ceb6f6f1a69df2d28e12cdc68ff57bdad9ee2",
+    "published_sha256": "f76a7fc18aa0ee3e5e052fa25f7ceb6f6f1a69df2d28e12cdc68ff57bdad9ee2",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-001-reference.json",
+    "raw_sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271",
+    "published_sha256": "978c1e36997b742436982fef354150aa152daed865efe975af062b49983cdf55",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-002-calculation-book.xlsx",
+    "raw_sha256": "b244aa1fd3e6787a744b8897fd0a58b9f10ce8b468d2e7f60946c72dcda8abe0",
+    "published_sha256": "b244aa1fd3e6787a744b8897fd0a58b9f10ce8b468d2e7f60946c72dcda8abe0",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-002-reference.json",
+    "raw_sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757",
+    "published_sha256": "1eb37aef727024e555e9f52e11db2d31ab8cc8acc8c58bc40f7c93c642f8bba5",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-003-calculation-book.xlsx",
+    "raw_sha256": "588594bd98ef14f51ac505f358046fd921a824cd57d58f9ac91082e51256d8ca",
+    "published_sha256": "588594bd98ef14f51ac505f358046fd921a824cd57d58f9ac91082e51256d8ca",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-003-reference.json",
+    "raw_sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92",
+    "published_sha256": "b9d6701f92c63870d4dae52d0cc1b6ab8498b9b227425e61e6ae914f589266c5",
+    "sanitized": false
+  },
+  {
+    "path": "reference-regen/IEC-BENCH-AMENDED-MANIFEST.json",
+    "raw_sha256": "202d61fdc680064374b2b8e814b668191e2fe8bdd64530397d3ee264ab8596d3",
+    "published_sha256": "3bf45285427c54d491d461e7c01b72964a9a2e419fa18044b0be93bb8d9991bc",
+    "sanitized": true
+  }
+]

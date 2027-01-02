@@ -1,0 +1,68 @@
+[
+  {
+    "iec_id": "IEC-BENCH-001",
+    "EFFECTIVE_SOLVE_GEOMETRY": {
+      "area_outer_m2": "15.8700782453866729147289680",
+      "baffle_count": 10,
+      "baffle_cut_fraction": "0.2395290858723456040024757386",
+      "baffle_cut_height_m": "0.103764000000",
+      "baffle_spacing_m": "0.3048",
+      "layout": "triangular",
+      "physical_tube_count": 87,
+      "shell_id_m": "0.438",
+      "source": "task022_geometry.shell_inside_diameter_m",
+      "tube_id_m": "0.01575",
+      "tube_length_m": "3.048",
+      "tube_od_m": "0.01905",
+      "tube_pass_count": 1
+    },
+    "CLEAN_IDENTITY_SHELL_ID_M": "0.438",
+    "FOULED_IDENTITY_SHELL_ID_M": "0.438",
+    "CLEAN_BAFFLE_CUT": "0.2395290858723456040024757386",
+    "FOULED_BAFFLE_CUT": "0.2395290858723456040024757386"
+  },
+  {
+    "iec_id": "IEC-BENCH-002",
+    "EFFECTIVE_SOLVE_GEOMETRY": {
+      "area_outer_m2": "195.3047322699991245106744970",
+      "baffle_count": 4,
+      "baffle_cut_fraction": "0.24953848120685",
+      "baffle_cut_height_m": "0.195189000000",
+      "baffle_spacing_m": "0.7317",
+      "layout": "triangular",
+      "physical_tube_count": 892,
+      "shell_id_m": "0.787",
+      "source": "task022_geometry.shell_inside_diameter_m",
+      "tube_id_m": "0.01575",
+      "tube_length_m": "3.6585",
+      "tube_od_m": "0.01905",
+      "tube_pass_count": 2
+    },
+    "CLEAN_IDENTITY_SHELL_ID_M": "0.787",
+    "FOULED_IDENTITY_SHELL_ID_M": "0.787",
+    "CLEAN_BAFFLE_CUT": "0.24953848120685",
+    "FOULED_BAFFLE_CUT": "0.24953848120685"
+  },
+  {
+    "iec_id": "IEC-BENCH-003",
+    "EFFECTIVE_SOLVE_GEOMETRY": {
+      "area_outer_m2": "116.7501909712533792979754480",
+      "baffle_count": 6,
+      "baffle_cut_fraction": "0.25592771303714",
+      "baffle_cut_height_m": "0.140555500000",
+      "baffle_spacing_m": "0.6096",
+      "layout": "triangular",
+      "physical_tube_count": 400,
+      "shell_id_m": "0.554",
+      "source": "task022_geometry.shell_inside_diameter_m",
+      "tube_id_m": "0.01575",
+      "tube_length_m": "4.877",
+      "tube_od_m": "0.01905",
+      "tube_pass_count": 4
+    },
+    "CLEAN_IDENTITY_SHELL_ID_M": "0.554",
+    "FOULED_IDENTITY_SHELL_ID_M": "0.554",
+    "CLEAN_BAFFLE_CUT": "0.25592771303714",
+    "FOULED_BAFFLE_CUT": "0.25592771303714"
+  }
+]

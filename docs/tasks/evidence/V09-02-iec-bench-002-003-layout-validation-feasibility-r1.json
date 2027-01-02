@@ -1,0 +1,43 @@
+{
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE",
+  "approval_status": "UNAPPROVED_ENGINEERING_SUPPLEMENT_PENDING_REVIEW",
+  "retains_frozen_reference": true,
+  "task021_physical_layout_validated": {
+    "IEC-BENCH-002": {
+      "evidence_tube_count": 892,
+      "pass_partition": [446, 446],
+      "task021_validated_physical_tube_count": 892,
+      "root_cause_fixed": "Removed VARIABLE_SHELL 0.9×shell envelope override on fixed import; explicit placement envelope from supplement is honored."
+    },
+    "IEC-BENCH-003": {
+      "evidence_tube_count": 400,
+      "pass_partition": [100, 100, 100, 100],
+      "task021_validated_physical_tube_count": 400,
+      "amendment_shell_id_m": 0.554,
+      "retains_frozen_shell_id_m": 0.52
+    }
+  },
+  "task024_baffle_hole_blocker": {
+    "code": null,
+    "status": "CLOSED_AT_HEAD_PENDING_FULL_PRODUCER",
+    "root_cause_resolved": "Task024 template used 1 mm default diametral clearances while supplement independent geometry audit uses 4.8 mm shell-baffle and 0.4 mm tube-hole; candidate baffle_cut_fraction overwrote template before template-authority gate.",
+    "remediation": "V09_02_FIXED_BAFFLE_TEMPLATE_AUTHORITY_R1, supplement manufacturing clearances patch, TOP/BOTTOM physical orientation ref, independent cut fractions in amendment candidates.",
+    "002_TASK024_ACTUAL_CUT_AND_ORIENTATIONS": {
+      "baffle_cut_fraction": "0.24953848120685",
+      "orientation_sequence": ["TOP", "BOTTOM", "TOP", "BOTTOM"],
+      "shell_to_baffle_diametral_clearance_m": "0.0048",
+      "tube_to_baffle_hole_diametral_clearance_m": "0.0004"
+    },
+    "003_TASK024_ACTUAL_CUT_AND_ORIENTATIONS": {
+      "baffle_cut_fraction": "0.25592771303714",
+      "shell_id_m_amendment_candidate": "0.554",
+      "orientation_sequence": ["TOP", "BOTTOM", "TOP", "BOTTOM"],
+      "shell_to_baffle_diametral_clearance_m": "0.0048",
+      "tube_to_baffle_hole_diametral_clearance_m": "0.0004"
+    }
+  },
+  "task025_tube_side_blocker": {
+    "status": "OPEN",
+    "message": "Producer advances past Task024 for 002/003 but TASK-025 replay does not return a valid result on 892/400-tube fixed imports (next closure item)."
+  }
+}

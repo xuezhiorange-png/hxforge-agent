@@ -30,6 +30,9 @@ from prototypes.v08_thermal_rating.v08_kernel_hydraulic_integration_v1 import (
     candidate_geometry_snapshot,
     evaluate_kernel_joint_hydraulics,
 )
+from prototypes.v09_thermal_rating.v09_independent_engineering_rating_kernel_v1 import (
+    KERNEL_AUTHORITY_ID as V09_KERNEL_AUTHORITY_ID,
+)
 
 TASK_ID = "V08-04"
 EXECUTION_STAGE = "NEW_RATING_KERNEL_ENGINEERING_INTEGRATION"
@@ -265,7 +268,11 @@ def _run_kernel_case_engineering_matrix_core(
                     final_qualification="BINDINGS_BLOCKED",
                     joint_class="BINDINGS_BLOCKED",
                     failed_constraints=("TASK174_BINDINGS_BLOCKED",),
-                    thermal_authority_id=KERNEL_AUTHORITY_ID,
+                    thermal_authority_id=(
+                        KERNEL_AUTHORITY_ID
+                        if rating_engine == V08_LEGACY_RATING_ENGINE_KEY
+                        else V09_KERNEL_AUTHORITY_ID
+                    ),
                     hydraulic_authority_id=HYDRAULIC_AUTHORITY_ID,
                     legacy_v08_04_blockers=(),
                 )

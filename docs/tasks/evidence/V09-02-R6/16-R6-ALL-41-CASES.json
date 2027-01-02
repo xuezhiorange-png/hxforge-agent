@@ -1,0 +1,11 @@
+{
+  "pytest": "tests/evidence/test_v09_02_r6_evidence_consistency.py",
+  "collected": 82,
+  "passed": 82,
+  "failed": 0,
+  "inputs": [
+    "ISOLATED_FIXTURE",
+    "RAW_EVIDENCE_COPY"
+  ],
+  "raw_baseline_note": "R5 raw copies were schema-completed for fields R6 now requires. Numerical values were not changed."
+}

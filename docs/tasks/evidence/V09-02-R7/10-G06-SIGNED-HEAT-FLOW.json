@@ -1,0 +1,65 @@
+{
+  "records": [
+    {
+      "Q_SHELL_W": "207006.32949047707",
+      "Q_TUBE_W": "207006.32949047704",
+      "T_SHELL_IN": "290.15",
+      "T_SHELL_OUT": "296.089218410518",
+      "T_TUBE_IN": "340.15",
+      "T_TUBE_OUT": "336.58839857351484",
+      "iec_id": "IEC-BENCH-001",
+      "scenario": "CLEAN"
+    },
+    {
+      "Q_SHELL_W": "191016.6262851821",
+      "Q_TUBE_W": "191016.62628518237",
+      "T_SHELL_IN": "290.15",
+      "T_SHELL_OUT": "295.63026281914887",
+      "T_TUBE_IN": "340.15",
+      "T_TUBE_OUT": "336.86356058621016",
+      "iec_id": "IEC-BENCH-001",
+      "scenario": "FOULED"
+    },
+    {
+      "Q_SHELL_W": "-379824.3834227177",
+      "Q_TUBE_W": "-379824.38342271745",
+      "T_SHELL_IN": "319.15",
+      "T_SHELL_OUT": "313.8047062025249",
+      "T_TUBE_IN": "294.15",
+      "T_TUBE_OUT": "301.7194967693233",
+      "iec_id": "IEC-BENCH-002",
+      "scenario": "CLEAN"
+    },
+    {
+      "Q_SHELL_W": "-370760.0871657882",
+      "Q_TUBE_W": "-370760.0871657881",
+      "T_SHELL_IN": "319.15",
+      "T_SHELL_OUT": "313.93228020893525",
+      "T_TUBE_IN": "294.15",
+      "T_TUBE_OUT": "301.53879618399276",
+      "iec_id": "IEC-BENCH-002",
+      "scenario": "FOULED"
+    },
+    {
+      "Q_SHELL_W": "-423906.6206922493",
+      "Q_TUBE_W": "-423906.6206922494",
+      "T_SHELL_IN": "315.15",
+      "T_SHELL_OUT": "305.0071274174784",
+      "T_TUBE_IN": "297.15",
+      "T_TUBE_OUT": "307.2908525500507",
+      "iec_id": "IEC-BENCH-003",
+      "scenario": "CLEAN"
+    },
+    {
+      "Q_SHELL_W": "-409296.66662803007",
+      "Q_TUBE_W": "-409296.6666280299",
+      "T_SHELL_IN": "315.15",
+      "T_SHELL_OUT": "305.35669025297915",
+      "T_TUBE_IN": "297.15",
+      "T_TUBE_OUT": "306.9412743702087",
+      "iec_id": "IEC-BENCH-003",
+      "scenario": "FOULED"
+    }
+  ],
+  "scenario_count": 6
+}

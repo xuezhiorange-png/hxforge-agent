@@ -1,0 +1,146 @@
+{
+  "CHURCHILL_BENCH_002_FULL_PATH_DP_PROVEN": true,
+  "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+  "admission_not_counted_toward_a4_pass": true,
+  "bench_id": "IEC-BENCH-002",
+  "bench_operating_point": {
+    "churchill_darcy_f_at_operating_re": "0.03013711",
+    "flow_regime": "gap",
+    "hydraulic_diameter_m": "0.01575000",
+    "relative_roughness": "0",
+    "reynolds": "2175.0836",
+    "roughness_blockers": []
+  },
+  "experimental_transitional_evaluation": {
+    "blockers": [],
+    "friction_dp_pa": "134.018",
+    "local_loss_dp_pa": "585.825",
+    "status": "SUCCESS",
+    "task028_component_count": 1,
+    "task028_ran_independent_of_task027": true,
+    "total_tube_dp_pa": "719.843"
+  },
+  "formal_task027_blocked_at_producer": true,
+  "formal_task027_transitional_policy": "BLOCKED",
+  "full_path_device_tube_hydraulics": {
+    "fixed_producer_blockers": [
+      "TUBE_SIDE_REPLAY_FAILED"
+    ],
+    "formal_task027_available": false,
+    "full_device_path_proven": true,
+    "gap_note": "Official fixed-rating closure proved the equipment path from the admitted Churchill friction, admitted entrance, disclosed return, shell end zones, and four nozzle losses. Task027 stays blocked in the transitional gap, and Task029 success is not claimed.",
+    "hydraulic_full_path_pass": false,
+    "official_hydraulic_closure": {
+      "blockers": [],
+      "breakdown_pa": {
+        "nozzle_shell_inlet_dp": "221.8788430043065578797607482",
+        "nozzle_shell_outlet_dp": "177.5030744034452463038085986",
+        "nozzle_tube_inlet_dp": "277.2300916959797762129356137",
+        "nozzle_tube_outlet_dp": "346.5376146199747202661695171",
+        "shell_entrance_zone_dp": "138.26591442013090998021198550237243503828782581297",
+        "shell_exit_zone_dp": "138.26591442013090998021198550237243503828782581297",
+        "shell_full_path_dp": "1281.669863207714428857558327",
+        "shell_inlet_density_kg_m3": "989.7909263052384",
+        "shell_internals_dp": "882.28794579996262467398897937886510543935865677480",
+        "tube_entrance_dp": "585.8247532185085963854710813",
+        "tube_friction_dp": "134.0176786670617156060538002",
+        "tube_full_path_dp": "1348.884212781252594770623887",
+        "tube_inlet_density_kg_m3": "997.9954813229818",
+        "tube_internals_dp": "719.8424318855703119915248815",
+        "tube_return_dp": "5.274074579727786299993874800"
+      },
+      "friction_source": "LIMITED_CHURCHILL_1977_PLUS_ADMITTED_ENTRANCE",
+      "full_path_pass": true,
+      "limited_churchill_friction_used": true,
+      "shell_outlet_absolute_pressure_pa": "100043.3301367922855711424417",
+      "shell_property_valid": true,
+      "shell_total_dp_pa": "1281.669863207714428857558327",
+      "status": "COMPLETE",
+      "task029_modeled_internals_used": false,
+      "tube_outlet_absolute_pressure_pa": "99976.11578721874740522937611",
+      "tube_property_valid": true,
+      "tube_total_dp_pa": "1348.884212781252594770623887"
+    },
+    "partial_producer_task029_available": false,
+    "partial_producer_task029_dp_pa": null,
+    "production_rating_status": "RATING_COMPUTATION_VALID",
+    "shell_modeled_total_dp_pa": "882.28794579996262467398897937886510543935865677480",
+    "status": "COMPLETE",
+    "task029_modeled_tube_dp_pa": null,
+    "task029_success": false,
+    "task174_blockers": [
+      "TASK174_MATERIALIZATION:ValueError"
+    ],
+    "task174_status": "BLOCKED",
+    "tube_modeled_total_dp_pa": null,
+    "tube_pressure_decomposition_pa": {
+      "churchill_friction_along_stub": "134.018",
+      "experimental_partial_sum": "719.843",
+      "task027_formal_friction": null,
+      "task028_local_losses": "585.825"
+    }
+  },
+  "implementation_module": "prototypes/v07_general_rating_sizing_mvp/experimental_transitional_tube_hydraulic.py",
+  "limited_domain_admission": {
+    "LIMITED_DOMAIN_ADMITTED": true,
+    "TRANSITIONAL_MODEL_PRODUCTION_AUTHORIZED": false,
+    "bench_002_relative_roughness": "0",
+    "boundaries_hold": true,
+    "correlation_id": "CHURCHILL_1977_UNIVERSAL",
+    "crosscheck_limit": "0.000001",
+    "domain": "single-phase ordinary water, circular tube, 2000 < Re < 4000",
+    "friction_factor_convention": "DARCY",
+    "max_relative_delta": "1.394665630845160667363260777E-7",
+    "roughness_basis": "TASK027 smooth roughness authority on IEC-BENCH-002",
+    "samples": [
+      {
+        "independent_darcy_f": "0.030137114203119153",
+        "production_darcy_f": "0.03013711",
+        "regime": "gap",
+        "relative_delta": "1.394665630845160667363260777E-7",
+        "relative_roughness": "0",
+        "reynolds": "2175.0836"
+      },
+      {
+        "independent_darcy_f": "0.03514509162912668",
+        "production_darcy_f": "0.03514509",
+        "regime": "gap",
+        "relative_delta": "4.635431805694621923005461076E-8",
+        "relative_roughness": "0",
+        "reynolds": "2500"
+      },
+      {
+        "independent_darcy_f": "0.042262324244671606",
+        "production_darcy_f": "0.04226232",
+        "regime": "gap",
+        "relative_delta": "1.004363131508161407135244823E-7",
+        "relative_roughness": "0",
+        "reynolds": "3500"
+      },
+      {
+        "independent_darcy_f": "0.03528561474461189",
+        "production_darcy_f": "0.03528561",
+        "regime": "gap",
+        "relative_delta": "1.344630825427135877770003126E-7",
+        "relative_roughness": "0.002857142857142857142857142857",
+        "reynolds": "2500"
+      }
+    ],
+    "switch_boundaries": {
+      "admitted_interval": "open",
+      "laminar_upper_re_inclusive": "2000",
+      "turbulent_lower_re_inclusive": "4000"
+    },
+    "uncertainty_disclosure": "Churchill 1977 Darcy friction factor is admitted only for single-phase ordinary water in a circular tube while 2000 < Re < 4000. IEC-BENCH-002 uses the Task027 smooth roughness authority, relative roughness 0. An independent evaluation of the same published expression is the numerical cross-check. The admission does not extend any other correlation, and it is not a measured-equipment friction factor."
+  },
+  "producer_failure_preserved": {
+    "code": "TUBE_SIDE_REPLAY_FAILED",
+    "field_path": "task027.result",
+    "message": "",
+    "stage": "TUBE_DP"
+  },
+  "producer_last_successful_stage": "SHELL_SIDE_BELL",
+  "status": "PASS",
+  "task168_request_hash": "edc418e74b02e4226fd6465b24d274f77d9c73cf087302de2310eaaf16683f22",
+  "task_id": "V09-02-THERMAL_HYDRAULIC_ACCURACY_AND_G06_CLOSURE"
+}

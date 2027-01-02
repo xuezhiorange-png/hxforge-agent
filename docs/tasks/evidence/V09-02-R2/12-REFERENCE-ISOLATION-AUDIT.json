@@ -1,0 +1,410 @@
+{
+  "EXECUTION_ID": "r2-full-gate-20261219d",
+  "BASELINE_HEAD": "4f7cdc1d9823d2234d91306698bf4ac06da554fe",
+  "WORKTREE": "REPOSITORY_ROOT",
+  "OUTPUT_DIR": "ISOLATED_EXECUTION_OUTPUT",
+  "REFERENCE_REGEN_DIR": "ISOLATED_EXECUTION_OUTPUT/reference-regen",
+  "REGISTERED_AUTHORITY_DIRS": [
+    "docs/tasks/evidence/iec",
+    "docs/tasks/evidence/iec-amended-r3"
+  ],
+  "REFERENCE_AUTHORITY_REPLACED": false,
+  "HARD_LINKS_IN_AUTHORITY_DIRS": [],
+  "AUTHORITY_HASH_FILE_COUNT": 553,
+  "AUTHORITY_HASH_CHANGED_COUNT": 0,
+  "AUTHORITY_HASH_CHANGED_PATHS": [],
+  "ORIGINAL_IEC": {
+    "files": [
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+        "sha256": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+        "bytes": 8447
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-001-independent-geometry-supplement-r1.json",
+        "sha256": "aa52527b8799a361352d9d4efed8635322c4646403bb094da2350c4ad188db46",
+        "bytes": 15039
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-001-layout-evidence-r1.json",
+        "sha256": "4d27fdc0aa6d9e51a7937fbee9a7735e72fa87631a09dfe1fa414221b0ffe199",
+        "bytes": 12509
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+        "sha256": "e14cc86cf0ee71df51607f3b271dd15efd940e8fc5af2966159eac66b82091cb",
+        "bytes": 6160
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+        "sha256": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+        "bytes": 8341
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-002-independent-geometry-supplement-r1.json",
+        "sha256": "7eac2fe002d10468a44c47e3e44ae96907350b826d09d419c4a33c6652350901",
+        "bytes": 125734
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-002-layout-evidence-r1.json",
+        "sha256": "531201d7d653431a1d2736cc45e161c11d199a4eed90bb2532db0f855379eb53",
+        "bytes": 123351
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+        "sha256": "fe5fbe1a79cd59add4c7cbf07a7464efd8d1ef0ac10fd18a4985dd14c795a928",
+        "bytes": 6133
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+        "sha256": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed",
+        "bytes": 8412
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-003-independent-geometry-supplement-r1.json",
+        "sha256": "61376e0b036ccbd7cfd915b808db43a54a1e4f985a9e46ed4d54765bc234b1bc",
+        "bytes": 58016
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-003-layout-evidence-r1.json",
+        "sha256": "e8b59cc7a24f1ef3b261f73446abda6e50e7af2537bf939a066a64c08760a22d",
+        "bytes": 55647
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+        "sha256": "6e216c1fc053ca9d60c974f4a9def444542e30ea07a5efe313014e744d76219d",
+        "bytes": 6338
+      },
+      {
+        "path": "docs/tasks/evidence/iec/IEC-BENCH-MANIFEST.json",
+        "sha256": "77fac850f3602a9d77f0247185b33775122cebd27cd37d9a1cde09c00a4e5fb6",
+        "bytes": 157
+      }
+    ],
+    "group_sha256": "bdae8ced9a0ca0eb096c4a9312cad5cd7eca06483fbe99bb5e74cfcc557b7531"
+  },
+  "IEC_AMENDED_R3": {
+    "files": [
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-calculation-book.xlsx",
+        "sha256": "da81dac988efac846a55c006d17ccafe05853c13d785a649f5ed6d27b45c88bc",
+        "bytes": 8526
+      },
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-reference.json",
+        "sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271",
+        "bytes": 8210
+      },
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-calculation-book.xlsx",
+        "sha256": "8af5624961739a5aeb3b25279285ec73c7fbebc99c0f9edebc95e1ee3d883100",
+        "bytes": 8516
+      },
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-reference.json",
+        "sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757",
+        "bytes": 8132
+      },
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-calculation-book.xlsx",
+        "sha256": "058f86971af73c69b721ee334dd2f7a6f2eb533cbbd00d3dc50db9d0ab3ed640",
+        "bytes": 8528
+      },
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-reference.json",
+        "sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92",
+        "bytes": 7986
+      },
+      {
+        "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-AMENDED-MANIFEST.json",
+        "sha256": "fbc51d3a91f0201e4c990fabfb10e13b542dcf48234d5e909f5fef43943b1535",
+        "bytes": 669
+      }
+    ],
+    "group_sha256": "cd1e22710df94d4d9b8148c5556f420602079431fa3db96d4f29260537d082f1"
+  },
+  "A1_A2_FROZEN": {
+    "files": [
+      {
+        "path": "docs/tasks/evidence/V09-02-a1-a2-frozen-reference-r1.json",
+        "sha256": "89961aca9c364bcb779ba2886e7b31f32a393c7192f4a2ffc3e670d9e2d26135",
+        "bytes": 785
+      },
+      {
+        "path": "docs/tasks/evidence/V09-02-a1-analytic-epsilon-ntu-reference-r2.json",
+        "sha256": "1d9c088836f9e49f635c4f8ab98fcf299f4cf0fe2f37b3e049941bd1616b4628",
+        "bytes": 1123
+      },
+      {
+        "path": "docs/tasks/evidence/V09-02-a2-f-factor-reference-r3.json",
+        "sha256": "e03b39f04195ab19342a66f92d7340345fcf41a3474faa8bd585f5dc41be4db1",
+        "bytes": 5780
+      }
+    ],
+    "group_sha256": "2437968730a4b0927124380e0879ff01954b133601879738b5dafa93c904b7e6"
+  },
+  "GOLDEN": {
+    "files": [
+      {
+        "path": "tests/golden/double_pipe_rating/_provenance_metadata.json",
+        "sha256": "ed5ee1427423c5e4a0566c38c67a550a848d1df526b21e59ff550b1f04b93983",
+        "bytes": 77318
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/_tolerance_metadata.json",
+        "sha256": "be54f22fe212cad7914026f49017b7de8548f606ad5395dcc44fd9243336bcab",
+        "bytes": 29935
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/case1_counterflow_water_water.json",
+        "sha256": "42b4166c3c9097eae8124c2e7cc42df4473240028dd1cac37f0d96e0a0c2074e",
+        "bytes": 1402
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/case2_parallelflow_water_water.json",
+        "sha256": "7ba908dd29dca2883575e59b8102148299d97950146d79ab63f6f86f1b045a0d",
+        "bytes": 1380
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/case3_variable_property.json",
+        "sha256": "784a1d65ee7758cfd4a855a11f28bc205973c7651fcdbabe28c08ea88acb1a61",
+        "bytes": 1439
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/case_01_heat_balance_rating.json",
+        "sha256": "02cff087ff7cc2ae4dc81911209d675b965b330c3698449373f56f9f56db24ff",
+        "bytes": 9197
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/case_02_materials_mass_mechanical.json",
+        "sha256": "cb061743ae9f244b2346d851450a95d660818f3c3a3bc312a53f46594f2c0563",
+        "bytes": 22907
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/case_03_cost_lifecycle_envelope.json",
+        "sha256": "4f4b89799fde77860e9a583aafde59a3e91116a86b7c5ffe4308c65e7828d6b9",
+        "bytes": 15558
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/README.md",
+        "sha256": "023a24ce666326b2170ca3797065a4f25a386a20a978a7fae983111e961e296d",
+        "bytes": 7622
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/case1_counterflow_reference.py",
+        "sha256": "2d2771fc1fe34bdca62875d1b8e598aa3ac25f296a1ff08233a5a9ce210b2cf8",
+        "bytes": 17245
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/case1_reference_result.json",
+        "sha256": "d3fb58bd21575ca118896450341ef855b979c14d0190f14ea6f869ecc1b3a9ba",
+        "bytes": 2624
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/case2_parallelflow_reference.py",
+        "sha256": "2e2a83c0ccc4af7ff35d7298ad9aa336511097dcf60344896a2466f401838bd5",
+        "bytes": 16859
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/case2_reference_result.json",
+        "sha256": "7127bb5f716ea98d305b3c26b95a69f7f5eaf05b6b4df6c65a1c2edb52b1fb9b",
+        "bytes": 2620
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/case3_reference_result.json",
+        "sha256": "7be06b0aafdb4245ee8d029de1c7734a7e917cafcfb0bcf6ce43f7bc760510d1",
+        "bytes": 2653
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/derivations/case3_variable_property_reference.py",
+        "sha256": "29a594866e0c4ccf6ed78a74a125b0c4ac60db1b7c1288a10055b2c7bb2895f9",
+        "bytes": 16550
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/test_golden_double_pipe.py",
+        "sha256": "69dd7c1d2559e2909e2f49c0d5b178b7a0c7b3d1d614c4efb2864fa2c05ab12c",
+        "bytes": 7467
+      },
+      {
+        "path": "tests/golden/double_pipe_rating/test_independent_references.py",
+        "sha256": "bc448f7cfa58e730011fcdcbcf06d8eb09a1ca8f821bebda5dc1b58c95f20baa",
+        "bytes": 13965
+      },
+      {
+        "path": "tests/golden/heat_balance/gas_liquid_known_duty.json",
+        "sha256": "a2e3ae133afb0b3d94cc62ca393f33e944e5ae1a24ed12066a53b18e2d6f5b08",
+        "bytes": 783
+      },
+      {
+        "path": "tests/golden/heat_balance/liquid_liquid_both_outlets.json",
+        "sha256": "4f412956fc3f604a0e0d1f5f0f3406cd2148f1330d266439fa4c821410dd576b",
+        "bytes": 811
+      },
+      {
+        "path": "tests/golden/heat_balance/liquid_liquid_known_cold_outlet.json",
+        "sha256": "6a4bc420ca449ddb56f4ac821201704b55fdd97c4f97a49631b3ee57dc884b74",
+        "bytes": 809
+      },
+      {
+        "path": "tests/golden/heat_balance/liquid_liquid_known_duty.json",
+        "sha256": "efec82d00f682e173f7dc84c928502842b527238dbaa8dd3b0dfe3e7eee1701b",
+        "bytes": 787
+      },
+      {
+        "path": "tests/golden/heat_balance/liquid_liquid_known_hot_outlet.json",
+        "sha256": "f609a681e0f1043443dc838b07b5ac8a35e5ce6030b28c37548441e272338938",
+        "bytes": 806
+      },
+      {
+        "path": "tests/golden/heat_balance/test_golden.py",
+        "sha256": "75ad49ce52ca1717349119344b730626b1f8b70aab805ce846c8f00b996729d9",
+        "bytes": 5134
+      },
+      {
+        "path": "tests/golden/heat_balance/zero_duty.json",
+        "sha256": "4a67f21c8989ab59a83121cc8760ee40ce29f086cca23a48febc751f1daffb79",
+        "bytes": 752
+      },
+      {
+        "path": "tests/golden/task016_alpha_preview_v0_1/test_trial005_alpha_preview.py",
+        "sha256": "80ae781fadf17ba7544f1b49790fe71f44c1a8dc41da998ddf80e3e02cd9bbeb",
+        "bytes": 15025
+      }
+    ],
+    "group_sha256": "bc6ab8ad3b9ffc6e9c859414c5e312e0dbe2c75893a4ac807f9dffeb4822ebd9"
+  },
+  "PRODUCTION_SOURCE": {
+    "files": [
+      {
+        "path": "src/hexagent/properties/coolprop_provider.py",
+        "sha256": "278aee85a4d0f02b47868880ced0d94728b8f66d4a9a75976e2afeb1bc9bdad6",
+        "bytes": 54741
+      },
+      {
+        "path": "src/hexagent/exchangers/shell_tube/baffle_geometry/geometry.py",
+        "sha256": "86d3a39801b48a126a334e9b526fa810378118af2b0ea5048728c5b4e025262f",
+        "bytes": 87906
+      },
+      {
+        "path": "prototypes/v09_thermal_rating/v09_independent_engineering_rating_kernel_v1.py",
+        "sha256": "5d5c0454f58ecf1a6d39383b7549602d30bf232f75d506fa8b2ff4f05bbf440a",
+        "bytes": 24949
+      }
+    ],
+    "group_sha256": "ceaa15569a1255e0f81fc569655388bd61a498b2639d71bfe1eaf3768fa39322"
+  },
+  "CORRELATION_SOURCE": {
+    "files": [
+      {
+        "path": "prototypes/v09_thermal_rating/official_limited_churchill_admission_v1.py",
+        "sha256": "734620ae137f4dc75bb95d8fbd9c26021bfec15396d1f97237bf27b34629d5b0",
+        "bytes": 6684
+      },
+      {
+        "path": "prototypes/v09_thermal_rating/official_multipass_return_loss_v1.py",
+        "sha256": "a8deea44df5857b42035d3d1e37052aa76c24a5ffc2dec9042e839e6071e8750",
+        "bytes": 3095
+      }
+    ],
+    "group_sha256": "929b2180b52236d8b4d42d1a52736a919c0e76e7c809fd4bb46b83df9a66fd10"
+  },
+  "NESTED_GATE": {
+    "BLOCKERS": [],
+    "CURRENT_OUTPUT_VERIFIED": true,
+    "FINAL_GATE_RESULT": "PASS",
+    "GENERATOR_REPORTED_STATUS": "PASS",
+    "INNER_CALCULATOR_EXIT_CODE": 0,
+    "OUTER_GENERATOR_EXIT_CODE": 0
+  },
+  "REFERENCE_CONSISTENCY": [
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-001",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    },
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-002",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    },
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-003",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    }
+  ],
+  "REGENERATED_FILES": [
+    {
+      "path": "reference-regen/IEC-BENCH-001-calculation-book.xlsx",
+      "sha256": "6aa2f09538180b2782893d862b8b4dd11816931b93bb358b52d19ba0f83bf9c4"
+    },
+    {
+      "path": "reference-regen/IEC-BENCH-001-reference.json",
+      "sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271"
+    },
+    {
+      "path": "reference-regen/IEC-BENCH-002-calculation-book.xlsx",
+      "sha256": "35e998997b7e69e0bbfc4a50c970667f15f3671c2d10d48924c2b9ee6d7ba4bb"
+    },
+    {
+      "path": "reference-regen/IEC-BENCH-002-reference.json",
+      "sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757"
+    },
+    {
+      "path": "reference-regen/IEC-BENCH-003-calculation-book.xlsx",
+      "sha256": "631fe463c73086c7588b76f7b1edcc2cf2040822274b43ee69488172e4412ed4"
+    },
+    {
+      "path": "reference-regen/IEC-BENCH-003-reference.json",
+      "sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92"
+    },
+    {
+      "path": "reference-regen/IEC-BENCH-AMENDED-MANIFEST.json",
+      "sha256": "260e0e2b0a1452d67962c1ab958ea4073d5a3f7413ae8f12fbebe7e88130ab41"
+    }
+  ],
+  "SCORING_USES_REGISTERED_AMENDED_R3": true,
+  "REGENERATED_BOOKS_USED_FOR_OFFICIAL_SCORING": false
+}

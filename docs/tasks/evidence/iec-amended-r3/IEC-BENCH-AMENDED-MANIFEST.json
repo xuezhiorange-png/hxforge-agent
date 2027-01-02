@@ -1,0 +1,21 @@
+{
+  "revision": "V09-02-AMENDED-INDEPENDENT-REFERENCE-COMPUTE-R1",
+  "benches": [
+    {
+      "iec_id": "IEC-BENCH-001",
+      "differs_from_frozen_reference_json": true,
+      "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-001-reference.json"
+    },
+    {
+      "iec_id": "IEC-BENCH-002",
+      "differs_from_frozen_reference_json": true,
+      "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-002-reference.json"
+    },
+    {
+      "iec_id": "IEC-BENCH-003",
+      "differs_from_frozen_reference_json": true,
+      "path": "docs/tasks/evidence/iec-amended-r3/IEC-BENCH-003-reference.json"
+    }
+  ],
+  "output_dir": "docs/tasks/evidence/iec-amended-r3"
+}

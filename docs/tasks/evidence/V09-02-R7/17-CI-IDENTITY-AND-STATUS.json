@@ -1,0 +1,9 @@
+{
+  "CI_CHECKOUT_IS_MERGE_PREVIEW": false,
+  "CI_CHECKOUT_SHA": "11413d6fa58ff9c37e1cc548617ba9a5e74b7661",
+  "CI_STATUS": "pending",
+  "EXECUTION_COMMIT": "11413d6fa58ff9c37e1cc548617ba9a5e74b7661",
+  "PR_HEAD_SHA": "11413d6fa58ff9c37e1cc548617ba9a5e74b7661",
+  "REVIEWED_SOURCE_COMMIT": "11413d6fa58ff9c37e1cc548617ba9a5e74b7661",
+  "note": "Exact-head CI is recorded after push. Local gate identity is not a CI PASS."
+}

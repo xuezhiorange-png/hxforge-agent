@@ -1,0 +1,10 @@
+{
+  "baseline_head": "4f7cdc1d9823d2234d91306698bf4ac06da554fe",
+  "apply_check_exit": 0,
+  "apply_check_stderr": "",
+  "apply_exit": 0,
+  "apply_stderr": "",
+  "restore_mismatch_count": 0,
+  "restore_mismatches": [],
+  "PATCH_INDEPENDENT_APPLY_PASS": true
+}

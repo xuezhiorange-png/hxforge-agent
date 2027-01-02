@@ -1,0 +1,248 @@
+[
+  {
+    "INPUT_SOURCE": "FIXTURE",
+    "POSTFIX": {
+      "APPROVAL_BLOCKERS": [],
+      "BLOCKERS": [],
+      "DISK_BLOCKERS": [],
+      "DISK_FINAL": true,
+      "DISK_FINAL_GRANT": true,
+      "DISK_FORMAL": true,
+      "DISK_MERGE": false,
+      "DISK_MISSING": [],
+      "DISK_OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "DISK_READY": false,
+      "DISK_RELEASE": false,
+      "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+      "DISK_TECH": true,
+      "DISK_V09": false,
+      "EFFECTIVE": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "EXIT_CODE": 0,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CP"
+    },
+    "PREFIX": {
+      "APPROVAL_BLOCKERS": [],
+      "BLOCKERS": [],
+      "DISK_FINAL": true,
+      "DISK_FINAL_GRANT": true,
+      "DISK_FORMAL": true,
+      "DISK_MERGE": false,
+      "DISK_OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+      "DISK_TECH": true,
+      "EFFECTIVE": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CP"
+    },
+    "TEST_ID": "CP"
+  },
+  {
+    "INPUT_SOURCE": "FIXTURE",
+    "POSTFIX": {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [],
+      "DISK_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "DISK_FINAL": false,
+      "DISK_FINAL_GRANT": false,
+      "DISK_FORMAL": false,
+      "DISK_MERGE": false,
+      "DISK_MISSING": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "DISK_OBTAINED": [],
+      "DISK_READY": false,
+      "DISK_RELEASE": false,
+      "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+      "DISK_TECH": true,
+      "DISK_V09": false,
+      "EFFECTIVE": [],
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "EXIT_CODE": 0,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CN"
+    },
+    "PREFIX": {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_FINAL_GRANT": false,
+      "DISK_FORMAL": false,
+      "DISK_MERGE": false,
+      "DISK_OBTAINED": [],
+      "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+      "DISK_TECH": true,
+      "EFFECTIVE": [],
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "FIXTURE",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CN"
+    },
+    "TEST_ID": "CN"
+  },
+  {
+    "INPUT_SOURCE": "RAW",
+    "POSTFIX": {
+      "APPROVAL_BLOCKERS": [],
+      "BLOCKERS": [],
+      "DISK_BLOCKERS": [],
+      "DISK_FINAL": true,
+      "DISK_FINAL_GRANT": true,
+      "DISK_FORMAL": true,
+      "DISK_MERGE": false,
+      "DISK_MISSING": [],
+      "DISK_OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "DISK_READY": false,
+      "DISK_RELEASE": false,
+      "DISK_STATUS": "FINAL_ACCEPTANCE_RECORDED",
+      "DISK_TECH": true,
+      "DISK_V09": false,
+      "EFFECTIVE": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "EXIT_CODE": 0,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CP"
+    },
+    "PREFIX": {
+      "APPROVAL_BLOCKERS": [],
+      "BLOCKERS": [],
+      "DISK_FINAL": true,
+      "DISK_FINAL_GRANT": true,
+      "DISK_FORMAL": true,
+      "DISK_MERGE": false,
+      "DISK_OBTAINED": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+      "DISK_TECH": true,
+      "EFFECTIVE": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "ENGINEERING_APPROVAL_GATE_PASS": true,
+      "FINAL_ACCEPTANCE_GATE_PASS": true,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CP"
+    },
+    "TEST_ID": "CP"
+  },
+  {
+    "INPUT_SOURCE": "RAW",
+    "POSTFIX": {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [],
+      "DISK_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "DISK_FINAL": false,
+      "DISK_FINAL_GRANT": false,
+      "DISK_FORMAL": false,
+      "DISK_MERGE": false,
+      "DISK_MISSING": [
+        "REFERENCE_GEOMETRY_AMENDMENT_FINAL_APPROVAL",
+        "IEC_FINAL_ADMISSION_AUTHORIZED",
+        "A3_A4_THRESHOLD_FREEZE_AUTHORIZED",
+        "ENGINEERING_FINAL_ACCEPTANCE_AUTHORIZED"
+      ],
+      "DISK_OBTAINED": [],
+      "DISK_READY": false,
+      "DISK_RELEASE": false,
+      "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+      "DISK_TECH": true,
+      "DISK_V09": false,
+      "EFFECTIVE": [],
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "EXIT_CODE": 0,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CN"
+    },
+    "PREFIX": {
+      "APPROVAL_BLOCKERS": [
+        "APPROVAL_RECORD_MISSING"
+      ],
+      "BLOCKERS": [],
+      "DISK_FINAL": false,
+      "DISK_FINAL_GRANT": false,
+      "DISK_FORMAL": false,
+      "DISK_MERGE": false,
+      "DISK_OBTAINED": [],
+      "DISK_STATUS": "TECHNICAL_ACCEPTANCE_PASS",
+      "DISK_TECH": true,
+      "EFFECTIVE": [],
+      "ENGINEERING_APPROVAL_GATE_PASS": false,
+      "FINAL_ACCEPTANCE_GATE_PASS": false,
+      "INPUT_SOURCE": "RAW",
+      "KIND": "control",
+      "TECHNICAL_EVIDENCE_GATE_PASS": true,
+      "TEST_ID": "CN"
+    },
+    "TEST_ID": "CN"
+  }
+]

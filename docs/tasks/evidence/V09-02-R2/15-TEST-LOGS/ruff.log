@@ -1,0 +1,6 @@
+=== ruff check . ===
+[1;32mAll checks passed![0m
+RUFF_CHECK_EXIT:0
+=== ruff format --check . ===
+1520 files already formatted
+RUFF_FORMAT_EXIT:0

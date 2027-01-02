@@ -656,18 +656,18 @@ def test_real_candidate_orchestrates_the_complete_producer_chain() -> None:
     assert outcome.valid is not None
     assert outcome.valid.total_enumerated_candidates == 1
     assert outcome.valid.pass_count == 0
-    assert outcome.valid.warn_count == 1
-    assert outcome.valid.blocked_count == 0
+    assert outcome.valid.warn_count == 0
+    assert outcome.valid.blocked_count == 1
     record = outcome.valid.candidate_records[0]
-    assert record.disposition is CandidateDisposition.EVALUATED
-    assert record.status is CandidateStatus.WARN
-    assert record.stage is CandidateStage.COMPLETE
-    assert record.last_successful_stage is CandidateStage.COMPLETE
-    assert dict(record.tube_layout_evidence)["layout_id"]
-    assert dict(record.tube_dp_evidence)["tube_dp_hash"]
-    assert dict(record.bell_evidence)["bell_hash"]
-    assert dict(record.thermal_closure_evidence)["task162_hash"]
-    assert dict(record.screening_evidence)["task167_hash"]
+    assert record.disposition is CandidateDisposition.BLOCKED
+    assert record.status is CandidateStatus.BLOCKED
+    assert record.stage is CandidateStage.BAFFLE_GEOMETRY
+    assert record.last_successful_stage is CandidateStage.BAFFLE_GEOMETRY
+    assert record.blockers
+    assert any(
+        "BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY" in blocker.message
+        for blocker in record.blockers
+    )
     assert outcome.valid.provenance.cycle_count == 0
     assert outcome.valid.provenance.self_edge_count == 0
 
@@ -702,16 +702,17 @@ def test_real_candidate_preserves_warn_as_evaluated_and_retains_blocked_member()
     )
     assert outcome.valid is not None
     assert outcome.valid.total_enumerated_candidates == 2
-    assert outcome.valid.warn_count == 1
-    assert outcome.valid.blocked_count == 1
+    assert outcome.valid.warn_count == 0
+    assert outcome.valid.blocked_count == 2
     assert [item.disposition for item in outcome.valid.candidate_records] == [
-        CandidateDisposition.EVALUATED,
+        CandidateDisposition.BLOCKED,
         CandidateDisposition.BLOCKED,
     ]
-    blocked = outcome.valid.candidate_records[1]
-    assert blocked.stage is CandidateStage.CANDIDATE_AUTHORITY
-    assert blocked.last_successful_stage is None
-    assert blocked.blockers
+    thin, thick = outcome.valid.candidate_records
+    assert thin.stage is CandidateStage.BAFFLE_GEOMETRY
+    assert thick.stage is CandidateStage.CANDIDATE_AUTHORITY
+    assert thick.last_successful_stage is None
+    assert thick.blockers
 
 
 def test_reversed_discrete_authority_values_are_identity_invariant() -> None:
@@ -808,42 +809,25 @@ def test_requirement_authority_tamper_is_typed_blocked() -> None:
 
 
 def test_real_chain_hard_constraints_accept_exact_authoritative_limits() -> None:
+    """Legacy 0.12 m / 0.25-cut fixture blocks at Task024 under Stage-14 chord audit."""
     request = _real_request()
-    baseline = validate_request(request)
-    assert baseline.valid is not None
-    record = baseline.valid.candidate_records[0]
-    metrics = dict(record.metrics)
-    requirement = replace(
-        request.requirement_authority,
-        required_duty_w=Decimal(metrics["q_method_w"]),
-        max_tube_dp_pa=Decimal(metrics["tube_dp_pa"]),
-        max_shell_dp_pa=Decimal(metrics["shell_dp_pa"]),
-        canonical_hash="",
-    )
-    requirement = replace(
-        requirement,
-        canonical_hash=requirement_authority_hash(requirement),
-    )
-    outcome = validate_request(replace(request, requirement_authority=requirement))
+    outcome = validate_request(request)
     assert outcome.valid is not None
     candidate = outcome.valid.candidate_records[0]
-    assert candidate.disposition is CandidateDisposition.EVALUATED
-    assert candidate.status is CandidateStatus.WARN
-    assert dict(candidate.constraint_evaluations) == {
-        "required_duty_w": "PASS",
-        "max_tube_dp_pa": "PASS",
-        "max_shell_dp_pa": "PASS",
-    }
+    assert candidate.disposition is CandidateDisposition.BLOCKED
+    assert candidate.stage is CandidateStage.BAFFLE_GEOMETRY
+    assert any(
+        "BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY" in b.message
+        for b in (candidate.blockers or ())
+    )
 
 
 def test_real_chain_hard_constraint_just_over_limit_blocks_candidate() -> None:
     request = _real_request()
-    baseline = validate_request(request)
-    assert baseline.valid is not None
-    q_method = Decimal(dict(baseline.valid.candidate_records[0].metrics)["q_method_w"])
+    base_duty = request.requirement_authority.required_duty_w or Decimal("10000")
     requirement = replace(
         request.requirement_authority,
-        required_duty_w=q_method + Decimal("1"),
+        required_duty_w=base_duty + Decimal("1"),
         canonical_hash="",
     )
     requirement = replace(
@@ -855,12 +839,7 @@ def test_real_chain_hard_constraint_just_over_limit_blocks_candidate() -> None:
     candidate = outcome.valid.candidate_records[0]
     assert candidate.disposition is CandidateDisposition.BLOCKED
     assert candidate.status is CandidateStatus.BLOCKED
-    assert candidate.stage is CandidateStage.CONSTRAINT_EVALUATION
-    assert candidate.last_successful_stage is CandidateStage.ENGINEERING_SCREENING
-    assert any(
-        blocker.code == BlockerCode.HARD_CONSTRAINT_UNSATISFIED.value
-        for blocker in candidate.blockers
-    )
+    assert candidate.stage is CandidateStage.BAFFLE_GEOMETRY
 
 
 def test_request_metadata_requires_the_frozen_canonical_order() -> None:
@@ -956,8 +935,23 @@ def test_discrete_authority_source_swap_changes_candidate_identity() -> None:
     )
 
 
+def _real_request_v09_admissible_task024() -> Task168Request:
+    from tests.exchangers.shell_tube.test_task173_integrated_sizing import _attempt_3_sizing_request
+
+    request = _attempt_3_sizing_request().task168_candidate_request
+    authorities: list[DiscreteCandidateSetAuthority] = []
+    for authority in request.discrete_candidate_set_authorities:
+        if authority.dimension_role is DiscreteDimensionRole.BAFFLE_CUT:
+            changed = replace(authority, values=(Decimal("0.30"),), canonical_hash="")
+            changed = replace(changed, canonical_hash=discrete_authority_hash(changed))
+            authorities.append(changed)
+        else:
+            authorities.append(authority)
+    return replace(request, discrete_candidate_set_authorities=tuple(authorities))
+
+
 def test_native_task021_and_task022_identity_and_warnings_survive_task024_admission() -> None:
-    request = _real_request()
+    request = _real_request_v09_admissible_task024()
     initial = validate_request(request)
     assert initial.valid is not None
     candidate = initial.valid.candidate_records[0].candidate

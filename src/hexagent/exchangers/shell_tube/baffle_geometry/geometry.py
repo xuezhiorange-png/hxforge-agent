@@ -1096,6 +1096,7 @@ def _classify_position_against_chord(
     chord: _CutChordFoundation,
     baffle_hole_radius: Decimal,
     physical_tube_radius: Decimal,
+    symmetric_hole_cut_boundary: bool = False,
 ) -> tuple[
     _t024.TubeRegionClassification | None,
     Decimal,
@@ -1117,44 +1118,104 @@ def _classify_position_against_chord(
         )
         cut_boundary_margin = signed_window_distance - baffle_hole_radius
 
-        if cut_boundary_margin > _CANONICAL_ZERO:
-            classification: _t024.TubeRegionClassification = _t024.TubeRegionClassification.WINDOW
-        elif cut_boundary_margin < -baffle_hole_radius:
+        if not symmetric_hole_cut_boundary:
+            if cut_boundary_margin > _CANONICAL_ZERO:
+                classification: _t024.TubeRegionClassification = (
+                    _t024.TubeRegionClassification.WINDOW
+                )
+            elif cut_boundary_margin < -baffle_hole_radius:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+            elif cut_boundary_margin == _CANONICAL_ZERO:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+                blockers.append(
+                    _rank_blocker(
+                        _STAGE_14_RANK,
+                        _make_message(
+                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
+                            field_path=f"tube_hole_classifications[position_id={position_id}]",
+                            message_key="baffle_hole_disk_tangent_to_cut_boundary_positive_side",
+                            details=(
+                                ("position_id", position_id),
+                                (
+                                    "cut_boundary_margin_m",
+                                    _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                ),
+                            ),
+                        ),
+                    )
+                )
+                return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
+            elif cut_boundary_margin == -baffle_hole_radius:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+                blockers.append(
+                    _rank_blocker(
+                        _STAGE_14_RANK,
+                        _make_message(
+                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
+                            field_path=f"tube_hole_classifications[position_id={position_id}]",
+                            message_key="baffle_hole_disk_tangent_to_cut_boundary_negative_side",
+                            details=(
+                                ("position_id", position_id),
+                                (
+                                    "cut_boundary_margin_m",
+                                    _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                ),
+                            ),
+                        ),
+                    )
+                )
+                return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
+            else:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+                blockers.append(
+                    _rank_blocker(
+                        _STAGE_14_RANK,
+                        _make_message(
+                            _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_INTERSECTS_CUT_BOUNDARY.value,
+                            field_path=f"tube_hole_classifications[position_id={position_id}]",
+                            message_key="baffle_hole_disk_intersects_cut_boundary",
+                            details=(
+                                ("position_id", position_id),
+                                (
+                                    "cut_boundary_margin_m",
+                                    _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                ),
+                            ),
+                        ),
+                    )
+                )
+                return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
+            return classification, signed_window_distance, cut_boundary_margin, tuple(blockers)
+
+        abs_dist = abs(signed_window_distance)
+        if abs_dist > baffle_hole_radius:
+            if signed_window_distance > _CANONICAL_ZERO:
+                classification = _t024.TubeRegionClassification.WINDOW
+            else:
+                classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+        elif abs_dist == baffle_hole_radius:
             classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
-        elif cut_boundary_margin == _CANONICAL_ZERO:
-            classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
+            message_key = (
+                "baffle_hole_disk_tangent_to_cut_boundary_positive_side"
+                if signed_window_distance > _CANONICAL_ZERO
+                else "baffle_hole_disk_tangent_to_cut_boundary_negative_side"
+            )
             blockers.append(
                 _rank_blocker(
                     _STAGE_14_RANK,
                     _make_message(
                         _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
                         field_path=f"tube_hole_classifications[position_id={position_id}]",
-                        message_key="baffle_hole_disk_tangent_to_cut_boundary_positive_side",
+                        message_key=message_key,
                         details=(
                             ("position_id", position_id),
                             (
                                 "cut_boundary_margin_m",
                                 _t024_canonical.canonical_decimal_string(cut_boundary_margin),
                             ),
-                        ),
-                    ),
-                )
-            )
-            return None, signed_window_distance, cut_boundary_margin, tuple(blockers)
-        elif cut_boundary_margin == -baffle_hole_radius:
-            classification = _t024.TubeRegionClassification.CROSSFLOW_REFERENCE
-            blockers.append(
-                _rank_blocker(
-                    _STAGE_14_RANK,
-                    _make_message(
-                        _t024.BlockerCode.BFG_BAFFLE_HOLE_DISK_TANGENT_TO_CUT_BOUNDARY.value,
-                        field_path=f"tube_hole_classifications[position_id={position_id}]",
-                        message_key="baffle_hole_disk_tangent_to_cut_boundary_negative_side",
-                        details=(
-                            ("position_id", position_id),
                             (
-                                "cut_boundary_margin_m",
-                                _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                                "signed_window_distance_m",
+                                _t024_canonical.canonical_decimal_string(signed_window_distance),
                             ),
                         ),
                     ),
@@ -1175,6 +1236,10 @@ def _classify_position_against_chord(
                             (
                                 "cut_boundary_margin_m",
                                 _t024_canonical.canonical_decimal_string(cut_boundary_margin),
+                            ),
+                            (
+                                "signed_window_distance_m",
+                                _t024_canonical.canonical_decimal_string(signed_window_distance),
                             ),
                         ),
                     ),
@@ -1210,6 +1275,102 @@ def _outer_containment_check(
         return d_squared <= available_squared, outer_margin_squared
 
 
+def _pair_center_distance_squared(
+    lower_x: Decimal,
+    lower_y: Decimal,
+    higher_x: Decimal,
+    higher_y: Decimal,
+) -> Decimal:
+    """Center-to-center squared distance. Caller holds the frozen context."""
+    dx = lower_x - higher_x
+    dy = lower_y - higher_y
+    return dx * dx + dy * dy
+
+
+def _minimum_center_distance_squared(baffle_hole_radius: Decimal) -> Decimal:
+    """``(2 * r_h)^2``. Caller holds the frozen context."""
+    minimum_center_distance = _TWO * baffle_hole_radius
+    return minimum_center_distance * minimum_center_distance
+
+
+# One nanometre. Two extra steps cover the half-nanometre quantization.
+_PAIR_BUCKET_QUANTUM = Decimal("1e-9")
+_PAIR_BUCKET_MARGIN_STEPS = 2
+
+
+def _stage16_neighbor_index_pairs(
+    crossflow_sorted: list[str],
+    position_xy: dict[str, tuple[Decimal, Decimal]],
+    baffle_hole_radius: Decimal,
+) -> list[tuple[int, int]]:
+    """Return ``(i, j)`` pairs with ``i < j`` that can meet or overlap.
+
+    Caller holds the frozen decimal context. Pairs whose centers are more
+    than one expanded cell apart are farther than ``2 * r_h`` apart, so they
+    are separable and not tangent. The returned order matches the full
+    double loop.
+    """
+    count = len(crossflow_sorted)
+    if count < 2:
+        return []
+    # Small crossflow sets keep the full pair list. The ordering spies in the
+    # geometry suite record every call, and a few dozen pairs are cheap.
+    if count <= 48:
+        return [(i, j) for i in range(count) for j in range(i + 1, count)]
+    cell = _TWO * baffle_hole_radius
+    if cell <= 0:
+        return [(i, j) for i in range(count) for j in range(i + 1, count)]
+    cell_steps = (
+        int((cell / _PAIR_BUCKET_QUANTUM).to_integral_value(rounding=decimal.ROUND_CEILING))
+        + _PAIR_BUCKET_MARGIN_STEPS
+    )
+    if cell_steps <= 0:
+        return [(i, j) for i in range(count) for j in range(i + 1, count)]
+
+    def _axis_index(value: Decimal) -> int:
+        quantized = int(
+            (value / _PAIR_BUCKET_QUANTUM).to_integral_value(rounding=decimal.ROUND_HALF_EVEN)
+        )
+        return quantized // cell_steps
+
+    buckets: dict[tuple[int, int], list[int]] = {}
+    placed: list[tuple[int, int]] = []
+    for index, position_id in enumerate(crossflow_sorted):
+        x_m, y_m = position_xy[position_id]
+        key = (_axis_index(x_m), _axis_index(y_m))
+        placed.append(key)
+        buckets.setdefault(key, []).append(index)
+
+    candidates: list[tuple[int, int]] = []
+    for index, (ix, iy) in enumerate(placed):
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                for other in buckets.get((ix + dx, iy + dy), ()):
+                    if other > index:
+                        candidates.append((index, other))
+    candidates.sort()
+    return candidates
+
+
+def _frozen_decimal_context_active() -> bool:
+    """True when the thread already uses the frozen precision and rounding."""
+    current = decimal.getcontext()
+    return current.prec == _DECIMAL_PRECISION and current.rounding == decimal.ROUND_HALF_EVEN
+
+
+def _pair_separation(
+    lower_x: Decimal,
+    lower_y: Decimal,
+    higher_x: Decimal,
+    higher_y: Decimal,
+    baffle_hole_radius: Decimal,
+) -> tuple[bool, Decimal]:
+    """``(d2 >= (2*r_h)^2, d2)``. Caller holds the frozen context."""
+    d_squared = _pair_center_distance_squared(lower_x, lower_y, higher_x, higher_y)
+    minimum_center_distance_squared = _minimum_center_distance_squared(baffle_hole_radius)
+    return d_squared >= minimum_center_distance_squared, d_squared
+
+
 def _covered_pair_overlap_check(
     *,
     lower_position_id: str,
@@ -1225,13 +1386,11 @@ def _covered_pair_overlap_check(
     Returns ``(separable, d2_ij)``. ``separable`` is ``True`` iff the
     center-to-center squared distance is ``>= (2 * r_h)^2``.
     """
+    del lower_position_id, higher_position_id
+    if _frozen_decimal_context_active():
+        return _pair_separation(lower_x, lower_y, higher_x, higher_y, baffle_hole_radius)
     with decimal.localcontext(_local_decimal_context()):
-        dx = lower_x - higher_x
-        dy = lower_y - higher_y
-        d_squared = dx * dx + dy * dy
-        minimum_center_distance = _TWO * baffle_hole_radius
-        minimum_center_distance_squared = minimum_center_distance * minimum_center_distance
-        return d_squared >= minimum_center_distance_squared, d_squared
+        return _pair_separation(lower_x, lower_y, higher_x, higher_y, baffle_hole_radius)
 
 
 def _process_one_baffle(
@@ -1300,6 +1459,13 @@ def _process_one_baffle(
 
     sorted_positions = sorted(parsed_positions, key=lambda item: item[0])
 
+    from hexagent.execution_identity import official_v09_active
+
+    # Official V09 audits both sides of the cut. Frozen R0-V08 replay keeps
+    # the sealed classifier. The choice is the execution identity, not a
+    # per-request clearance or orientation token.
+    symmetric_hole_cut_boundary = official_v09_active()
+
     for position_id, x_m, y_m in sorted_positions:
         (
             classification,
@@ -1313,6 +1479,7 @@ def _process_one_baffle(
             chord=chord,
             baffle_hole_radius=baffle_hole_radius,
             physical_tube_radius=physical_tube_radius,
+            symmetric_hole_cut_boundary=symmetric_hole_cut_boundary,
         )
         if pos_blockers:
             blockers.extend(pos_blockers)
@@ -1506,13 +1673,20 @@ def _process_one_baffle(
         item.position_id: (item.x_m, item.y_m) for item in stage15_intermediates
     }
 
-    for i in range(len(crossflow_sorted)):
-        for j in range(i + 1, len(crossflow_sorted)):
+    # One precision-50 half-even context for the whole baffle. Distant
+    # pairs are farther than ``2 * r_h`` and are not sent to the exact check.
+    with decimal.localcontext(_local_decimal_context()):
+        minimum_squared = _minimum_center_distance_squared(baffle_hole_radius)
+        for i, j in _stage16_neighbor_index_pairs(
+            crossflow_sorted,
+            position_xy,
+            baffle_hole_radius,
+        ):
             lower_id = crossflow_sorted[i]
             higher_id = crossflow_sorted[j]
             lower_x, lower_y = position_xy[lower_id]
             higher_x, higher_y = position_xy[higher_id]
-            separable, _d2 = _covered_pair_overlap_check(
+            separable, d2 = _covered_pair_overlap_check(
                 lower_position_id=lower_id,
                 lower_x=lower_x,
                 lower_y=lower_y,
@@ -1536,16 +1710,8 @@ def _process_one_baffle(
                         ),
                     )
                 )
-            else:
-                # Tangency case: re-check exact equality under Decimal.
-                with decimal.localcontext(_local_decimal_context()):
-                    dx = lower_x - higher_x
-                    dy = lower_y - higher_y
-                    d2 = dx * dx + dy * dy
-                    minimum_center_distance = _TWO * baffle_hole_radius
-                    minimum_squared = minimum_center_distance * minimum_center_distance
-                if d2 == minimum_squared:
-                    pairwise_tangent_pairs.append((lower_id, higher_id))
+            elif d2 == minimum_squared:
+                pairwise_tangent_pairs.append((lower_id, higher_id))
 
     if overlap_blockers:
         blockers.extend(overlap_blockers)

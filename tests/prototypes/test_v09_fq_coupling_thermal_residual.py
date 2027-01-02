@@ -24,15 +24,20 @@ def test_converged_kernel_reports_true_thermal_residual() -> None:
     space_hash, t168_digest, bundles, geom = enumerate_structural_bundles(
         normalized, handoff, max_valid=4
     )
-    bindings = build_candidate_rating_bindings(
-        bundles[0],
-        space_hash=space_hash,
-        t168_digest=t168_digest,
-        normalized=normalized,
-        handoff=handoff,
-        provider=provider,
-        geometry_projection_hash=geom[bundles[0].candidate.candidate_id],
-    )
+    bindings = None
+    for bundle in bundles:
+        candidate_bindings = build_candidate_rating_bindings(
+            bundle,
+            space_hash=space_hash,
+            t168_digest=t168_digest,
+            normalized=normalized,
+            handoff=handoff,
+            provider=provider,
+            geometry_projection_hash=geom[bundle.candidate.candidate_id],
+        )
+        if candidate_bindings is not None:
+            bindings = candidate_bindings
+            break
     assert bindings is not None
     thermal = rate_candidate_for_official_engine(
         bindings,

@@ -1,0 +1,81 @@
+{
+  "G06_INDEPENDENT_GATE_PASS": true,
+  "scenario_count": 6,
+  "rows": [
+    {
+      "iec_id": "IEC-BENCH-001",
+      "scenarios": [
+        {
+          "FOULING_SCENARIO": "CLEAN",
+          "KERNEL_Q_W": "207006.32949047704",
+          "Q_TUBE_W": "207006.32949047704",
+          "Q_SHELL_W": "207006.32949047707",
+          "ENERGY_RESIDUAL": "0.000000000029103830456733704",
+          "ENERGY_BALANCE_PASS": true,
+          "UA_CLEAN": "4575.820037544430952481246633",
+          "UA_FOULED": "4575.820037544430952481246633"
+        },
+        {
+          "FOULING_SCENARIO": "FOULED",
+          "KERNEL_Q_W": "191016.62628518205",
+          "Q_TUBE_W": "191016.62628518237",
+          "Q_SHELL_W": "191016.6262851821",
+          "ENERGY_RESIDUAL": "0.00000000026193447411060333",
+          "ENERGY_BALANCE_PASS": true,
+          "UA_CLEAN": "4575.820037544430952481246633",
+          "UA_FOULED": "4188.239485931419778274021549"
+        }
+      ]
+    },
+    {
+      "iec_id": "IEC-BENCH-002",
+      "scenarios": [
+        {
+          "FOULING_SCENARIO": "CLEAN",
+          "KERNEL_Q_W": "379824.38342271745",
+          "Q_TUBE_W": "-379824.38342271745",
+          "Q_SHELL_W": "-379824.3834227177",
+          "ENERGY_RESIDUAL": "0.00000000023283064365386963",
+          "ENERGY_BALANCE_PASS": true,
+          "UA_CLEAN": "20926.90537948892910549284467",
+          "UA_FOULED": "20926.90537948892910549284467"
+        },
+        {
+          "FOULING_SCENARIO": "FOULED",
+          "KERNEL_Q_W": "370760.08716578805",
+          "Q_TUBE_W": "-370760.0871657881",
+          "Q_SHELL_W": "-370760.0871657882",
+          "ENERGY_RESIDUAL": "0.00000000011641532182693481",
+          "ENERGY_BALANCE_PASS": true,
+          "UA_CLEAN": "20926.90537948892910549284467",
+          "UA_FOULED": "20231.15488919008695392440053"
+        }
+      ]
+    },
+    {
+      "iec_id": "IEC-BENCH-003",
+      "scenarios": [
+        {
+          "FOULING_SCENARIO": "CLEAN",
+          "KERNEL_Q_W": "423906.62069224933",
+          "Q_TUBE_W": "-423906.6206922494",
+          "Q_SHELL_W": "-423906.6206922493",
+          "ENERGY_RESIDUAL": "0.00000000011641532182693481",
+          "ENERGY_BALANCE_PASS": true,
+          "UA_CLEAN": "91201.89114865733684773350330",
+          "UA_FOULED": "91201.89114865733684773350330"
+        },
+        {
+          "FOULING_SCENARIO": "FOULED",
+          "KERNEL_Q_W": "409296.66662803",
+          "Q_TUBE_W": "-409296.6666280299",
+          "Q_SHELL_W": "-409296.66662803007",
+          "ENERGY_RESIDUAL": "0.00000000017462298274040222",
+          "ENERGY_BALANCE_PASS": true,
+          "UA_CLEAN": "91201.89114865733684773350330",
+          "UA_FOULED": "72919.58307491653165379155839"
+        }
+      ]
+    }
+  ]
+}

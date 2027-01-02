@@ -1,0 +1,154 @@
+{
+  "AMENDED_INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "EXECUTION_ID": "r2-full-gate-20261219d",
+  "FROZEN_IEC_XLSX_UNTOUCHED": true,
+  "INDEPENDENT_CALCULATION_BOOK_PATHS_AND_HASHES": [
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "55e6bcb30626b7e6f1c24d86bfa105fc32bf06fdbb8d11da69f17b70fb598296",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "e14cc86cf0ee71df51607f3b271dd15efd940e8fc5af2966159eac66b82091cb"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "a72c50233214064c7979a8ad5d85f86b81c88f24255f911b8a284410594d2300",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "fe5fbe1a79cd59add4c7cbf07a7464efd8d1ef0ac10fd18a4985dd14c795a928"
+    },
+    {
+      "calculation_book_path": "docs/tasks/evidence/iec/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "216255a1ce32bd9ab6c1cb8ae5266a33935b5f802e37a77e521105b879dd63ed",
+      "frozen_xlsx_sha256_match": true,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "layer": "FROZEN_HISTORICAL",
+      "missing_acceptance_items": [],
+      "reference_json_path": "docs/tasks/evidence/iec/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "6e216c1fc053ca9d60c974f4a9def444542e30ea07a5efe313014e744d76219d"
+    },
+    {
+      "calculation_book_path": "ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-001-calculation-book.xlsx",
+      "calculation_book_sha256": "6aa2f09538180b2782893d862b8b4dd11816931b93bb358b52d19ba0f83bf9c4",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-001",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-001-reference.json",
+      "reference_json_sha256": "cec88babbd0bd7eb8369a09f97e59d9365c9550b327b7950cb47ae2293684271",
+      "thermal_q_w": 206380.11864789188
+    },
+    {
+      "calculation_book_path": "ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-002-calculation-book.xlsx",
+      "calculation_book_sha256": "35e998997b7e69e0bbfc4a50c970667f15f3671c2d10d48924c2b9ee6d7ba4bb",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-002",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-002-reference.json",
+      "reference_json_sha256": "04497a197c3d4b0d7a28f8378f4d1289a88c238c13328ba64b560f29a0c07757",
+      "thermal_q_w": 379635.0550702214
+    },
+    {
+      "calculation_book_path": "ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-003-calculation-book.xlsx",
+      "calculation_book_sha256": "631fe463c73086c7588b76f7b1edcc2cf2040822274b43ee69488172e4412ed4",
+      "differs_from_frozen_reference_json": true,
+      "iec_id": "IEC-BENCH-003",
+      "independent_reference_complete": true,
+      "layer": "AMENDED_R3",
+      "missing_acceptance_items": [],
+      "reference_json_path": "ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-003-reference.json",
+      "reference_json_sha256": "00ecd2de4b9915d5d72e3315a0e2f1fad958661df182f29eb462151bfc1b1d92",
+      "thermal_q_w": 423962.8195209856
+    }
+  ],
+  "INDEPENDENT_REFERENCE_COMPLETE_COUNT": 3,
+  "INNER_CALCULATOR_EXIT_CODE": 0,
+  "NESTED_GATE": {
+    "BLOCKERS": [],
+    "CURRENT_OUTPUT_VERIFIED": true,
+    "FINAL_GATE_RESULT": "PASS",
+    "GENERATOR_REPORTED_STATUS": "PASS",
+    "INNER_CALCULATOR_EXIT_CODE": 0,
+    "OUTER_GENERATOR_EXIT_CODE": 0
+  },
+  "REFERENCE_AUTHORITY_REPLACED": false,
+  "REFERENCE_CONSISTENCY": [
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-001",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    },
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-002",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    },
+    {
+      "consistent": true,
+      "iec_id": "IEC-BENCH-003",
+      "numerical": {
+        "NUMERICAL_PAYLOAD_IDENTICAL": true,
+        "changed_count": 0,
+        "changed_paths": [],
+        "extra_paths": [],
+        "missing_paths": []
+      },
+      "workbook": {
+        "BLOCKER_CODE": null,
+        "BYTE_IDENTICAL": false,
+        "FORMULA_IDENTICAL": true,
+        "WORKSHEET_CONTENT_IDENTICAL": true,
+        "regenerated_formula_count": 3,
+        "registered_formula_count": 3
+      }
+    }
+  ],
+  "amended_output_dir": "ISOLATED_EXECUTION_OUTPUT/reference-regen",
+  "calculator_exit_code": 0,
+  "calculator_failed": false,
+  "calculator_stderr_tail": "",
+  "calculator_stdout_tail": "\n      \"iec_id\": \"IEC-BENCH-002\",\n      \"differs_from_frozen_reference_json\": true,\n      \"path\": \"ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-002-reference.json\"\n    },\n    {\n      \"iec_id\": \"IEC-BENCH-003\",\n      \"differs_from_frozen_reference_json\": true,\n      \"path\": \"ISOLATED_EXECUTION_OUTPUT/reference-regen/IEC-BENCH-003-reference.json\"\n    }\n  ],\n  \"output_dir\": \"ISOLATED_EXECUTION_OUTPUT/reference-regen\",\n  \"EXECUTION_ID\": \"r2-full-gate-20261219d\",\n  \"REFERENCE_AUTHORITY_REPLACED\": false\n}\n",
+  "note": "Regenerated books are verification output only. Scoring continues to use iec-amended-r3.",
+  "registered_authority_dir": "docs/tasks/evidence/iec-amended-r3",
+  "status": "PASS"
+}

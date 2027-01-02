@@ -1,0 +1,183 @@
+{
+  "bench_id": "BENCH-003",
+  "iec_id": "IEC-BENCH-003",
+  "evidence_class": "IEC",
+  "arrangement": "1_shell_4_tube_passes",
+  "geometry": {
+    "shell_id_m": 0.52,
+    "tube_od_m": 0.01905,
+    "tube_id_m": 0.01575,
+    "tube_length_m": 4.877,
+    "pitch_ratio": 1.25,
+    "tube_count": 400,
+    "tube_passes": 4,
+    "baffle_count": 6,
+    "baffle_spacing_m": 0.6096,
+    "layout": "triangular",
+    "pitch_m": 0.0238125,
+    "area_outer_m2": 116.75019097126753,
+    "validity": {
+      "tube_count": 400,
+      "tube_passes": 4,
+      "tubes_per_pass": 100,
+      "partition_basis": "100 tubes/pass \u00d7 4 passes = 400",
+      "bundle_od_m": 0.495308126213702,
+      "shell_bundle_clearance_radial_m": 0.012345936893149001,
+      "bundle_outer_envelope_diameter_m": 0.495308126213702,
+      "bell_delaware_uses_measured_clearance": true,
+      "bundle_plus_clearance_fits_shell_id": true,
+      "pitch_exceeds_od": true,
+      "layout_triangular": true,
+      "geometry_valid": true,
+      "freeze_note": "IEC-GEOM-003: 400 tubes (100/pass), corrected from illegal 445-tube partition"
+    },
+    "bell_delaware_inputs": {
+      "bundle_od_m": 0.495308126213702,
+      "shell_bundle_clearance_m": 0.012345936893149001,
+      "bypass_area_ratio": 0.12322524097364011,
+      "crossflow_area_m2": 0.05724803137398726,
+      "baffle_count": 6,
+      "baffle_spacing_m": 0.6096,
+      "effective_tube_length_m": 4.877,
+      "geometry_consistent_with_validity_block": true
+    }
+  },
+  "operating": {
+    "m_shell_kg_s": 10.0,
+    "m_tube_kg_s": 10.0,
+    "t_shell_hot_in_k": 315.15,
+    "t_tube_cold_in_k": 297.15
+  },
+  "thermal_results": {
+    "hi_w_m2_k": 3190.3694997741995,
+    "re_tube": 12379.878409637206,
+    "ho_w_m2_k": 2363.391083658239,
+    "u_clean_outer_w_m2_k": 1192.6397241341529,
+    "ua_w_per_k": 139240.91555258216,
+    "f_factor": 0.41697491640716405,
+    "f_status": "OK_R_UNITY_ANALYTIC",
+    "p": 0.5814138489961636,
+    "r": 1.0,
+    "lmtd_k": 7.534550718069056,
+    "q_w": 437455.77998471266,
+    "q_epsilon_ntu_arrangement_w": 437455.7800578815,
+    "f_factor_at_Q180kW_audit": 0.9832954594569343,
+    "t_shell_hot_out_k": 304.68455071806903,
+    "t_tube_cold_out_k": 307.6154492819309,
+    "energy_balance_relative_error": 1.8628334338547808e-15
+  },
+  "hydraulic_results": {
+    "tube_internals": {
+      "re_tube": 12379.878409637206,
+      "length_serpentine_m": 19.508,
+      "length_per_pass_m": 4.877,
+      "dp_friction_pa": 4927.158277492549,
+      "dp_local_pa": 1062.2979024311467,
+      "k_local": 8.0,
+      "k_local_source": "IEC-ASSUMED-4P-RETURN-K8",
+      "dp_internals_pa": 5989.456179923696
+    },
+    "shell_bell_delaware_dp_pa": {
+      "dp_ideal_crossflow_pa": 107.13721848520878,
+      "dp_crossflow_pa": 206.1918328311005,
+      "dp_window_pa": 704.3113696586644,
+      "dp_end_zone_pa": 183.5865485899247,
+      "dp_entrance_zone_pa": 91.79327429496234,
+      "dp_exit_zone_pa": 91.79327429496234,
+      "dp_total_internals_pa": 1094.0897510796894,
+      "r_l": 0.6072540834367683,
+      "r_b": 0.6338560558286168,
+      "r_s": 2.0,
+      "crossflow_area_m2": 0.05724803137398726,
+      "mass_velocity_kg_m2_s": 174.67849566166683,
+      "re_shell": 5095.904046485073
+    },
+    "shell_geometry_proof": {
+      "bundle_od_m": 0.495308126213702,
+      "shell_bundle_clearance_m": 0.012345936893149001,
+      "bypass_area_ratio": 0.12322524097364011,
+      "crossflow_area_m2": 0.05724803137398726,
+      "baffle_count": 6,
+      "baffle_spacing_m": 0.6096,
+      "effective_tube_length_m": 4.877,
+      "geometry_consistent_with_validity_block": true
+    },
+    "four_nozzles": {
+      "tube_inlet": {
+        "role": "tube_inlet",
+        "d_inner_m": 0.12,
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 992.0,
+        "v_m_s": 0.8913247260970841,
+        "k": 1.0,
+        "k_source": "IEC-ASSUMED-TEMA-INLET",
+        "dp_pa": 394.05204460661287
+      },
+      "tube_outlet": {
+        "role": "tube_outlet",
+        "d_inner_m": 0.12,
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 992.0,
+        "v_m_s": 0.8913247260970841,
+        "k": 1.2,
+        "k_source": "IEC-ASSUMED-TEMA-OUTLET",
+        "dp_pa": 472.8624535279354
+      },
+      "shell_inlet": {
+        "role": "shell_inlet",
+        "d_inner_m": 0.15,
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 992.0,
+        "v_m_s": 0.5704478247021338,
+        "k": 1.2,
+        "k_source": "IEC-ASSUMED-SHELL-INLET",
+        "dp_pa": 193.68446096504232
+      },
+      "shell_outlet": {
+        "role": "shell_outlet",
+        "d_inner_m": 0.15,
+        "m_kg_s": 10.0,
+        "rho_kg_m3": 992.0,
+        "v_m_s": 0.5704478247021338,
+        "k": 1.0,
+        "k_source": "IEC-ASSUMED-SHELL-OUTLET",
+        "dp_pa": 161.40371747086863
+      }
+    },
+    "dp_tube_internals_pa": 5989.456179923696,
+    "dp_shell_internals_pa": 1094.0897510796894,
+    "dp_tube_full_path_pa": 6856.370678058244,
+    "dp_shell_full_path_pa": 1449.1779295156002
+  },
+  "acceptance_checks": {
+    "ua_identity_pass": true,
+    "ua_w_per_k": 139240.91555258216,
+    "thermal_equation_residual_w": -0.0020620160503312945,
+    "thermal_residual_pass": true,
+    "epsilon_ntu_arrangement_accept": true,
+    "epsilon_ntu_arrangement_method": "1S_EVEN_NP_UNIFIED_EPSILON_NTU",
+    "q_epsilon_ntu_arrangement_w": 437455.7800578815,
+    "f_physical_open_interval": true,
+    "energy_balance_pass": true,
+    "f_at_Q180kW_audit": 0.9832954594569343,
+    "f_audit_target": 0.9832954595,
+    "tube_full_path_sum_pa": 6856.370678058244,
+    "tube_full_path_authoritative_pa": 6856.370678058244,
+    "tube_full_path_sum_pass": true,
+    "shell_full_path_sum_pa": 1449.1779295156005,
+    "shell_full_path_authoritative_pa": 1449.1779295156002,
+    "shell_full_path_sum_pass": true,
+    "four_nozzles_complete": true,
+    "bell_delaware_verification_status": "PARTIAL",
+    "bell_delaware_complete": false,
+    "bell_delaware_partial_note": "IEC Gon\u00e7alves/Jamil table float port; no independent vendor benchmark on these three cases",
+    "geometry_valid": true,
+    "dp_tube_full_within_allowance": true,
+    "dp_shell_full_within_allowance": true
+  },
+  "design_basis_note": "400 tubes / 4 passes / low approach; full-path hydraulics with four nozzles.",
+  "hydraulic_constraints": {
+    "allowable_tube_dp_pa": 32000,
+    "allowable_shell_dp_pa": 28000
+  }
+}

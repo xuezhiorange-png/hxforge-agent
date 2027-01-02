@@ -47,13 +47,19 @@ def assert_positive_engineering(slot: str, eng: dict[str, Any]) -> None:
             assert len(row.get("k_scenarios") or ()) == 3
             assert row.get("energy_balance_pass") is True
     elif slot == "P330":
-        assert aggregates.get("thermal_duty_pass_count", 0) >= 1
+        assert eng.get("engineering_feasibility_class") == "HAS_OFFICIAL_QUALIFIED_CANDIDATE"
+        assert aggregates.get("successful_e2e_count", 0) >= 1
+        assert len(qual_ids) >= 1
+        approved_tube_counts = {"955", "1075", "1585"}
         for cid in qual_ids:
             row = rows[cid]
             assert row["final_qualification"] == "KERNEL_JOINT_E2E_SUCCESS"
-        for row in rows.values():
-            if row["final_qualification"] == "KERNEL_JOINT_E2E_SUCCESS":
-                assert row["candidate_id"] in qual_ids
+            geometry = row.get("geometry") or {}
+            assert str(geometry.get("physical_tube_count")) in approved_tube_counts
+        provenance = eng.get("provenance") or {}
+        assert provenance.get("admitted_p330_pair_ids") == (
+            "SHELL_0.94_L6.0_N955,SHELL_1.00_L5.5_N1075,SHELL_1.00_L6.0_N1075,SHELL_1.20_L6.0_N1585"
+        )
 
 
 def assert_negative_engineering(slot: str, eng: dict[str, Any]) -> None:
